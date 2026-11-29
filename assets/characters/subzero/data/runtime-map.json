@@ -11,10 +11,14 @@
         {
           "event": "on_impact",
           "action_id": "damage_target",
-          "parameters": {"multiplier_source": "abilities.basic.damage_multiplier"}
+          "parameters": {
+            "multiplier_source": "abilities.basic.damage_multiplier"
+          }
         }
       ],
-      "vfx": {"impact": "shared.vfx.impact.default"}
+      "vfx": {
+        "impact": "shared.vfx.impact.default"
+      }
     },
     "freeze_blast": {
       "slot": "jutsu",
@@ -25,23 +29,45 @@
         {
           "event": "on_projectile_arrival",
           "action_id": "damage_target",
-          "parameters": {"multiplier_source": "abilities.jutsu.damage_multiplier"}
+          "parameters": {
+            "multiplier_source": "abilities.jutsu.damage_multiplier"
+          }
         },
         {
           "event": "on_projectile_arrival",
           "action_id": "reduce_target_gauge",
-          "parameters": {"amount": 35}
+          "parameters": {
+            "amount": 35
+          }
         }
       ],
       "vfx": {
         "projectile": "subzero.vfx.jutsu.freeze_blast.projectile",
         "frozen_target": "subzero.vfx.jutsu.freeze_blast.frozen_target"
       },
-      "projectile_presentation": {"trajectory": "direct", "cast_duration_ms": 340, "flight_duration_ms": 420, "freeze_hold_ms": 520}
+      "projectile_presentation": {
+        "trajectory": "direct",
+        "cast_duration_ms": 340,
+        "flight_duration_ms": 420,
+        "freeze_hold_ms": 520
+      }
     }
   },
   "states": {
     "idle": "subzero.animation.idle",
     "recoil": "subzero.animation.recoil"
+  },
+  "movement_intake": {
+    "general_run": {
+      "approved": false,
+      "expected_frames": 8,
+      "frame_ms": 100,
+      "loop": true,
+      "path": "assets/characters/subzero/sprites/runtime/movement/general_run/",
+      "files": "frame_01.png through frame_08.png",
+      "runtime_route": "BlazingGeneralMovement.frames \u2192 unitIdleFrames during personal drag",
+      "transform_contract": "FIGHTER_VISUAL_STANDARD.md; one fixed canvas, shared feet pivot and approved render scale",
+      "separate_from": "abilities/basic presentation; specialized retreat remains unchanged"
+    }
   }
 }

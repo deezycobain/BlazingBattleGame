@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const store=new Map(),window={BLAZING_UNIT_DATA:{}};const context=vm.createContext({window,console,Date,Math,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}});
+for(const id of ['subzero','senku','tyler'])window.BLAZING_UNIT_DATA[id]=JSON.parse(fs.readFileSync(`assets/characters/${id}/data/unit.json`));
+for(const path of ['runtime/combat/combat-runtime.js','runtime/combat/chakra-system.js','runtime/modes/blazing-road-run.js'])vm.runInContext(fs.readFileSync(path,'utf8'),context);
+window.localStorage=context.localStorage;
+const C=window.BlazingChakra,R=window.BlazingRoadRun;
+const create=id=>{const d=window.BLAZING_UNIT_DATA[id];return C.initialize({unit_id:id,name:d.display_name,hp:d.stats.hp,maxHp:d.stats.hp,chakra:d.combat.chakra_start,maxChakra:d.combat.chakra_max})};
+const a=create('subzero'),b=create('senku');const start=a.chakra;
+assert.equal(C.complete(a,1),1);assert.equal(C.complete(a,1),0);assert.equal(a.chakra,start+1);assert.equal(b.chakra,8);
+a.chakra=8;assert.equal(C.complete(a,'cap'),0);assert.equal(C.commit(a,2),true);assert.equal(a.chakra,4);assert.equal(C.commit(a,2),false);assert.equal(a.chakra,4);a.chakra=0;assert.equal(C.commit(a,3),false);a.chakra=Infinity;C.normalize(a);assert.equal(a.chakra,0);a.chakra=999;C.normalize(a);assert.equal(a.chakra,8);a.chakra=-2;C.normalize(a);assert.equal(a.chakra,0);
+C.configure({units:{subzero:[{effect:'starting_chakra',amount:2,label:'Test start'}]},synergies:[{id:'test-pair',unit_ids:['subzero','senku'],effects:[{effect:'starting_chakra',amount:1}]}]});
+const bonus=create('subzero');assert.equal(bonus.chakra,start+2);C.initializePair(bonus,b);assert.equal(bonus.chakra,start+3);C.initializePair(bonus,b);assert.equal(bonus.chakra,start+3);C.initialize(bonus);assert.equal(bonus.chakra,start+3);assert.equal(C.labels(bonus,b).length,2);
+bonus.chakra=1;let run=R.createRun([bonus,b],{runId:'test'});R.saveRun(run);run=R.loadRun();assert.equal(run.fighters[0].chakra,1);const restored=create('subzero');R.applyRunToBattle(run,[restored]);assert.equal(restored.chakra,1);C.initialize(restored);assert.equal(restored.chakra,1);run=R.advanceStage(run);R.saveRun(run);R.applyRunToBattle(R.loadRun(),[restored]);assert.equal(restored.chakra,1);assert.equal(restored.bbChakra.initialized,true);
+assert.throws(()=>C.configure({synergies:[{id:'bad',unit_ids:['no','senku'],effects:[]}]}));
+// Existing name-derived Road identities must remain compatible with pre-V2 saves.
+const legacy={name:'Sub-Zero',hp:50,maxHp:100,chakra:3,maxChakra:8};const oldId=R.stateUnitId(legacy);C.initialize(legacy);assert.equal(R.stateUnitId(legacy),oldId);
+C.configure({units:{subzero:[{effect:'conditional_gain',id:'once',when:'first_completed_turn',amount:2},{effect:'partner_transfer',amount:1}]}});
+const conditional=create('subzero'),receiver=create('tyler');conditional.chakra=0;receiver.chakra=0;
+C.complete(conditional,'conditional1',receiver);assert.equal(conditional.chakra,2);assert.equal(receiver.chakra,1);C.complete(conditional,'conditional1',receiver);assert.equal(receiver.chakra,1);C.complete(conditional,'conditional2',receiver);assert.equal(conditional.chakra,2);assert.equal(receiver.chakra,2);assert.equal(conditional.bbChakra.once.length,1);
+C.configure({units:{subzero:[{effect:'chakra_capacity',amount:2},{effect:'jutsu_cost_reduction',amount:1}]}});
+const expanded=create('subzero');expanded.chakra=10;const expandedRun=R.createRun([expanded]);C.configure({});const reconstructed=create('subzero');R.applyRunToBattle(expandedRun,[reconstructed]);assert.equal(reconstructed.maxChakra,10);assert.equal(reconstructed.chakra,10);assert.equal(C.cost(reconstructed),3);
+console.log('Chakra V2 PASS: turn deduplication, canonical cost, single commit, caps, independent fighters, starting bonuses, save/reload and stage carry.');

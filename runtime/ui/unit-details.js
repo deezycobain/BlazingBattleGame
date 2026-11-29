@@ -41,6 +41,7 @@ function fromUnit(unit){
   rarity:unit.rarity||'Unknown',
   collection:Object.freeze({owned:collection.owned!==false,inventoryVisible:collection.inventory_visible!==false,battleReady:!!collection.battle_ready}),
   stats:Object.freeze({level:number(stats.level),hp:number(stats.hp),attack:number(stats.attack),defense:number(stats.defense),speed:number(stats.speed)}),
+  chakraPerks:window.BlazingChakra?.labels({unit_id:unit.id})||[],
   resources:Object.freeze({chakraMax:number(combat.chakra_max),chakraStart:number(combat.chakra_start)}),
   abilities:Object.freeze({basic:abilitySummary(abilities.basic,'basic'),jutsu:abilitySummary(abilities.jutsu,'jutsu')}),
   art:Object.freeze({full:fullArt,card:mockupArt,mockup:mockupArt,portrait:assetPath(unit,assets.portrait),icon:assetPath(unit,assets.icon)}),

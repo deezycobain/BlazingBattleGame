@@ -47,7 +47,7 @@ function normalizeFighter(input){
   const hp=readHp(input,max_hp);
   const max_chakra=readMaxChakra(input);
   const chakra=readChakra(input,max_chakra);
-  return Object.freeze({unit_id,max_hp,hp,defeated:hp<=0,max_chakra,chakra});
+  return Object.freeze({unit_id,max_hp,hp,defeated:hp<=0,max_chakra,chakra,...(input.bbChakra?{bbChakra:JSON.parse(JSON.stringify(input.bbChakra))}:{})});
 }
 
 function cloneRun(run){
@@ -128,12 +128,14 @@ function applyRunToBattle(run,battlers){
     if('maxHp' in state)state.maxHp=battleMax;
     state.bbRoadDefeated=carried<=0;
 
+    if(fighter.bbChakra)window.BlazingChakra?.restore?.(state,fighter.bbChakra);
     const battleMaxChakra=readMaxChakra(state)||Math.max(0,finite(fighter.max_chakra,0));
     const hasPersistedChakra=Object.prototype.hasOwnProperty.call(fighter,'chakra');
     const carriedChakra=hasPersistedChakra
       ?clamp(finite(fighter.chakra,0),0,battleMaxChakra)
       :readChakra(state,battleMaxChakra);
     state.chakra=carriedChakra;
+    if(fighter.bbChakra)state.bbChakra=JSON.parse(JSON.stringify(fighter.bbChakra));
     if('max_chakra' in state)state.max_chakra=battleMaxChakra;
     if('maxChakra' in state||battleMaxChakra>0)state.maxChakra=battleMaxChakra;
   }
@@ -152,7 +154,7 @@ function recordBattleResult(run,battlers){
     const hp=clamp(readHp(state,battleMax),0,fighter.max_hp);
     const max_chakra=readMaxChakra(state)||Math.max(0,finite(fighter.max_chakra,0));
     const chakra=readChakra(state,max_chakra);
-    return {...fighter,hp,defeated:hp<=0,max_chakra,chakra};
+    return {...fighter,hp,defeated:hp<=0,max_chakra,chakra,...(state.bbChakra?{bbChakra:JSON.parse(JSON.stringify(state.bbChakra))}:{})};
   });
   if(!next.fighters.some(f=>f.hp>0))next.status='failed';
   next.updated_at=now();

@@ -62,5 +62,18 @@
   "states": {
     "idle": "senku.animation.idle",
     "recoil": "senku.animation.recoil"
+  },
+  "movement_intake": {
+    "general_run": {
+      "approved": false,
+      "expected_frames": 8,
+      "frame_ms": 100,
+      "loop": true,
+      "path": "assets/characters/senku/sprites/runtime/movement/general_run/",
+      "files": "frame_01.png through frame_08.png",
+      "runtime_route": "BlazingGeneralMovement.frames \u2192 unitIdleFrames during personal drag",
+      "transform_contract": "FIGHTER_VISUAL_STANDARD.md; one fixed canvas, shared feet pivot and approved render scale",
+      "separate_from": "abilities/basic presentation; specialized retreat remains unchanged"
+    }
   }
 }
