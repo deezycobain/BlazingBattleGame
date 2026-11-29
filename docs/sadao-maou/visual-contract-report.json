@@ -1,0 +1,562 @@
+{
+  "strict_pass": false,
+  "frame_count": 36,
+  "threshold": "body/baseline: alpha > 128 (package QA); transparent gutter: alpha > 0; edge coordinates exclusive",
+  "pixels_modified": false,
+  "per_pose_compensation": false,
+  "frames": [
+    {
+      "animation": "idle",
+      "path": "sprites/runtime/idle/frame_01.png",
+      "bounds": [
+        90,
+        100,
+        421,
+        700
+      ],
+      "body_height": 600,
+      "minimum_gutter": 65,
+      "failures": []
+    },
+    {
+      "animation": "idle",
+      "path": "sprites/runtime/idle/frame_02.png",
+      "bounds": [
+        91,
+        108,
+        422,
+        700
+      ],
+      "body_height": 592,
+      "minimum_gutter": 65,
+      "failures": []
+    },
+    {
+      "animation": "idle",
+      "path": "sprites/runtime/idle/frame_03.png",
+      "bounds": [
+        91,
+        127,
+        422,
+        700
+      ],
+      "body_height": 573,
+      "minimum_gutter": 65,
+      "failures": []
+    },
+    {
+      "animation": "idle",
+      "path": "sprites/runtime/idle/frame_04.png",
+      "bounds": [
+        91,
+        121,
+        421,
+        699
+      ],
+      "body_height": 578,
+      "minimum_gutter": 66,
+      "failures": []
+    },
+    {
+      "animation": "idle",
+      "path": "sprites/runtime/idle/frame_05.png",
+      "bounds": [
+        91,
+        104,
+        421,
+        699
+      ],
+      "body_height": 595,
+      "minimum_gutter": 66,
+      "failures": []
+    },
+    {
+      "animation": "idle",
+      "path": "sprites/runtime/idle/frame_06.png",
+      "bounds": [
+        92,
+        96,
+        422,
+        699
+      ],
+      "body_height": 603,
+      "minimum_gutter": 66,
+      "failures": []
+    },
+    {
+      "animation": "run",
+      "path": "sprites/runtime/run/frame_01.png",
+      "bounds": [
+        51,
+        124,
+        476,
+        696
+      ],
+      "body_height": 572,
+      "minimum_gutter": 33,
+      "failures": [
+        "gutter"
+      ]
+    },
+    {
+      "animation": "run",
+      "path": "sprites/runtime/run/frame_02.png",
+      "bounds": [
+        124,
+        136,
+        459,
+        696
+      ],
+      "body_height": 560,
+      "minimum_gutter": 50,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "run",
+      "path": "sprites/runtime/run/frame_03.png",
+      "bounds": [
+        35,
+        129,
+        457,
+        696
+      ],
+      "body_height": 567,
+      "minimum_gutter": 32,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "run",
+      "path": "sprites/runtime/run/frame_04.png",
+      "bounds": [
+        18,
+        126,
+        487,
+        693
+      ],
+      "body_height": 567,
+      "minimum_gutter": 15,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "run",
+      "path": "sprites/runtime/run/frame_05.png",
+      "bounds": [
+        10,
+        127,
+        502,
+        699
+      ],
+      "body_height": 572,
+      "minimum_gutter": 7,
+      "failures": [
+        "gutter"
+      ]
+    },
+    {
+      "animation": "run",
+      "path": "sprites/runtime/run/frame_06.png",
+      "bounds": [
+        114,
+        129,
+        452,
+        693
+      ],
+      "body_height": 564,
+      "minimum_gutter": 57,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "run",
+      "path": "sprites/runtime/run/frame_07.png",
+      "bounds": [
+        69,
+        128,
+        442,
+        700
+      ],
+      "body_height": 572,
+      "minimum_gutter": 66,
+      "failures": []
+    },
+    {
+      "animation": "run",
+      "path": "sprites/runtime/run/frame_08.png",
+      "bounds": [
+        18,
+        123,
+        476,
+        671
+      ],
+      "body_height": 548,
+      "minimum_gutter": 15,
+      "failures": [
+        "baseline",
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "basic_attack",
+      "path": "sprites/runtime/attack/basic/frame_01.png",
+      "bounds": [
+        14,
+        137,
+        416,
+        698
+      ],
+      "body_height": 561,
+      "minimum_gutter": 10,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "basic_attack",
+      "path": "sprites/runtime/attack/basic/frame_02.png",
+      "bounds": [
+        11,
+        145,
+        418,
+        698
+      ],
+      "body_height": 553,
+      "minimum_gutter": 8,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "basic_attack",
+      "path": "sprites/runtime/attack/basic/frame_03.png",
+      "bounds": [
+        11,
+        150,
+        418,
+        696
+      ],
+      "body_height": 546,
+      "minimum_gutter": 8,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "basic_attack",
+      "path": "sprites/runtime/attack/basic/frame_04.png",
+      "bounds": [
+        11,
+        149,
+        497,
+        695
+      ],
+      "body_height": 546,
+      "minimum_gutter": 8,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "basic_attack",
+      "path": "sprites/runtime/attack/basic/frame_05.png",
+      "bounds": [
+        10,
+        149,
+        501,
+        698
+      ],
+      "body_height": 549,
+      "minimum_gutter": 6,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "basic_attack",
+      "path": "sprites/runtime/attack/basic/frame_06.png",
+      "bounds": [
+        11,
+        145,
+        418,
+        699
+      ],
+      "body_height": 554,
+      "minimum_gutter": 8,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "basic_attack",
+      "path": "sprites/runtime/attack/basic/frame_07.png",
+      "bounds": [
+        14,
+        141,
+        419,
+        699
+      ],
+      "body_height": 558,
+      "minimum_gutter": 10,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "basic_attack",
+      "path": "sprites/runtime/attack/basic/frame_08.png",
+      "bounds": [
+        15,
+        137,
+        418,
+        699
+      ],
+      "body_height": 562,
+      "minimum_gutter": 12,
+      "failures": [
+        "body_height",
+        "gutter"
+      ]
+    },
+    {
+      "animation": "recoil",
+      "path": "sprites/runtime/recoil/frame_01.png",
+      "bounds": [
+        54,
+        100,
+        449,
+        700
+      ],
+      "body_height": 600,
+      "minimum_gutter": 52,
+      "failures": [
+        "gutter"
+      ]
+    },
+    {
+      "animation": "recoil",
+      "path": "sprites/runtime/recoil/frame_02.png",
+      "bounds": [
+        58,
+        101,
+        451,
+        699
+      ],
+      "body_height": 598,
+      "minimum_gutter": 55,
+      "failures": [
+        "gutter"
+      ]
+    },
+    {
+      "animation": "recoil",
+      "path": "sprites/runtime/recoil/frame_03.png",
+      "bounds": [
+        58,
+        117,
+        443,
+        699
+      ],
+      "body_height": 582,
+      "minimum_gutter": 55,
+      "failures": [
+        "gutter"
+      ]
+    },
+    {
+      "animation": "recoil",
+      "path": "sprites/runtime/recoil/frame_04.png",
+      "bounds": [
+        68,
+        107,
+        457,
+        700
+      ],
+      "body_height": 593,
+      "minimum_gutter": 52,
+      "failures": [
+        "gutter"
+      ]
+    },
+    {
+      "animation": "recoil",
+      "path": "sprites/runtime/recoil/frame_05.png",
+      "bounds": [
+        58,
+        106,
+        454,
+        700
+      ],
+      "body_height": 594,
+      "minimum_gutter": 55,
+      "failures": [
+        "gutter"
+      ]
+    },
+    {
+      "animation": "recoil",
+      "path": "sprites/runtime/recoil/frame_06.png",
+      "bounds": [
+        58,
+        102,
+        455,
+        700
+      ],
+      "body_height": 598,
+      "minimum_gutter": 54,
+      "failures": [
+        "gutter"
+      ]
+    },
+    {
+      "animation": "special",
+      "path": "sprites/runtime/jutsu/minimum_wage_mayhem/frame_01.png",
+      "bounds": [
+        98,
+        99,
+        397,
+        699
+      ],
+      "body_height": 600,
+      "minimum_gutter": 26,
+      "failures": [
+        "gutter",
+        "baked_glow_visual_review"
+      ]
+    },
+    {
+      "animation": "special",
+      "path": "sprites/runtime/jutsu/minimum_wage_mayhem/frame_02.png",
+      "bounds": [
+        98,
+        99,
+        400,
+        699
+      ],
+      "body_height": 600,
+      "minimum_gutter": 26,
+      "failures": [
+        "gutter",
+        "baked_glow_visual_review"
+      ]
+    },
+    {
+      "animation": "special",
+      "path": "sprites/runtime/jutsu/minimum_wage_mayhem/frame_03.png",
+      "bounds": [
+        97,
+        99,
+        401,
+        699
+      ],
+      "body_height": 600,
+      "minimum_gutter": 26,
+      "failures": [
+        "gutter",
+        "baked_glow_visual_review"
+      ]
+    },
+    {
+      "animation": "special",
+      "path": "sprites/runtime/jutsu/minimum_wage_mayhem/frame_04.png",
+      "bounds": [
+        95,
+        107,
+        400,
+        699
+      ],
+      "body_height": 592,
+      "minimum_gutter": 26,
+      "failures": [
+        "gutter",
+        "baked_glow_visual_review"
+      ]
+    },
+    {
+      "animation": "special",
+      "path": "sprites/runtime/jutsu/minimum_wage_mayhem/frame_05.png",
+      "bounds": [
+        90,
+        111,
+        402,
+        700
+      ],
+      "body_height": 589,
+      "minimum_gutter": 35,
+      "failures": [
+        "gutter",
+        "baked_glow_visual_review"
+      ]
+    },
+    {
+      "animation": "special",
+      "path": "sprites/runtime/jutsu/minimum_wage_mayhem/frame_06.png",
+      "bounds": [
+        85,
+        102,
+        439,
+        700
+      ],
+      "body_height": 598,
+      "minimum_gutter": 35,
+      "failures": [
+        "gutter",
+        "baked_glow_visual_review"
+      ]
+    },
+    {
+      "animation": "special",
+      "path": "sprites/runtime/jutsu/minimum_wage_mayhem/frame_07.png",
+      "bounds": [
+        84,
+        102,
+        429,
+        700
+      ],
+      "body_height": 598,
+      "minimum_gutter": 26,
+      "failures": [
+        "gutter",
+        "baked_glow_visual_review"
+      ]
+    },
+    {
+      "animation": "special",
+      "path": "sprites/runtime/jutsu/minimum_wage_mayhem/frame_08.png",
+      "bounds": [
+        100,
+        102,
+        405,
+        700
+      ],
+      "body_height": 598,
+      "minimum_gutter": 35,
+      "failures": [
+        "gutter",
+        "baked_glow_visual_review"
+      ]
+    }
+  ],
+  "blockers": [
+    "Approved special contains baked hand glow and a hand switch; separate charge overlay suppressed.",
+    "Run frame 7 and special source cells already contact edges; original source detail cannot be restored.",
+    "Source registration and narrow gutters require revised approved source art for strict production approval."
+  ]
+}

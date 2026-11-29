@@ -1,0 +1,237 @@
+{
+  "schema_version": 3,
+  "id": "sadao_maou_mgronald",
+  "display_name": "Sadao Maou",
+  "title": "MgRonald Worker",
+  "role": "playable",
+  "archetype": "hybrid_striker",
+  "element": "Dark",
+  "rarity": "Common",
+  "collection": {
+    "owned": false,
+    "inventory_visible": false,
+    "battle_ready": false
+  },
+  "stats": {
+    "level": 1,
+    "hp": 76,
+    "attack": 36,
+    "defense": 40,
+    "speed": 64
+  },
+  "combat": {
+    "mark": "M",
+    "movement_range": 88,
+    "basic_shape": {
+      "type": "circle",
+      "r": 76
+    },
+    "jutsu_shape": {
+      "type": "circle",
+      "r": 220
+    },
+    "chakra_max": 8,
+    "chakra_start": 0
+  },
+  "render": {
+    "scale": 1,
+    "size_class": "standard",
+    "sprite_anchor": "bottom_center",
+    "sprite_canvas": {
+      "width": 512,
+      "height": 768
+    },
+    "frame_registration": "fixed_canvas"
+  },
+  "abilities": {
+    "basic": {
+      "id": "customer_service_combo",
+      "name": "Customer Service Combo",
+      "damage_multiplier": 1,
+      "chakra_gain": 1,
+      "delivery": "melee",
+      "target_mode": "single",
+      "single_target_selector": "nearest_in_shape",
+      "presentation": {
+        "runtime_driver": "animateLunge",
+        "animation_kind": "basic_attack",
+        "melee_animation_kind": "basic_attack"
+      }
+    },
+    "jutsu": {
+      "id": "minimum_wage_mayhem",
+      "name": "Minimum Wage Mayhem",
+      "cost": 4,
+      "damage_multiplier": 1.6,
+      "delivery": "projectile",
+      "target_mode": "single",
+      "category": "jutsu",
+      "ultimate": false,
+      "presentation": {
+        "runtime_driver": "animateMaouDemonBurst",
+        "release_frame": 6,
+        "projectile_speed_px_s": 420,
+        "impact_duration_ms": 240,
+        "hand_socket": {
+          "x": 30,
+          "y": -49
+        },
+        "charge_overlay": false,
+        "charge_overlay_reason": "Approved character art already contains glow; separate charge frames retained, never double-layered."
+      }
+    }
+  },
+  "assets": {
+    "art": "art/approved_master.png",
+    "card": "art/approved_master.png",
+    "portrait": "art/approved_master.png",
+    "summon_art": "art/approved_master.png",
+    "team_art": "art/approved_master.png",
+    "sprites": {
+      "idle": "sprites/runtime/idle/",
+      "run": "sprites/runtime/run/",
+      "attack_basic": "sprites/runtime/attack/basic/",
+      "jutsu": "sprites/runtime/jutsu/minimum_wage_mayhem/"
+    }
+  },
+  "readiness": {
+    "collection": false,
+    "battle": false,
+    "idle": true,
+    "basic_attack": true,
+    "jutsu": true,
+    "recoil": true,
+    "animation_map": true,
+    "visual_contract": false,
+    "preview_only": true,
+    "notes": "Approved pixels and run order preserved; strict gutters, height/baseline and baked-glow blockers remain. Only bbMaouTest=1 registers this candidate for isolated gameplay."
+  },
+  "balance": {
+    "status": "provisional",
+    "notes": "Common melee baseline follows Tyler attack/speed/range and standard progression. HP 76 / defense 40 trade durability for 1.6x ranged special; playtest balance only."
+  },
+  "animation_standard": {
+    "version": "maou-approved-isolated-v1",
+    "animations": {
+      "idle": {
+        "frames": [
+          "sprites/runtime/idle/frame_01.png",
+          "sprites/runtime/idle/frame_02.png",
+          "sprites/runtime/idle/frame_03.png",
+          "sprites/runtime/idle/frame_04.png",
+          "sprites/runtime/idle/frame_05.png",
+          "sprites/runtime/idle/frame_06.png"
+        ],
+        "frame_ms": 150,
+        "loop": true,
+        "events": []
+      },
+      "run": {
+        "frames": [
+          "sprites/runtime/run/frame_01.png",
+          "sprites/runtime/run/frame_02.png",
+          "sprites/runtime/run/frame_03.png",
+          "sprites/runtime/run/frame_04.png",
+          "sprites/runtime/run/frame_05.png",
+          "sprites/runtime/run/frame_06.png",
+          "sprites/runtime/run/frame_07.png",
+          "sprites/runtime/run/frame_08.png"
+        ],
+        "frame_ms": 90,
+        "loop": true,
+        "events": []
+      },
+      "basic_attack": {
+        "frames": [
+          "sprites/runtime/attack/basic/frame_01.png",
+          "sprites/runtime/attack/basic/frame_02.png",
+          "sprites/runtime/attack/basic/frame_03.png",
+          "sprites/runtime/attack/basic/frame_04.png",
+          "sprites/runtime/attack/basic/frame_05.png",
+          "sprites/runtime/attack/basic/frame_06.png",
+          "sprites/runtime/attack/basic/frame_07.png",
+          "sprites/runtime/attack/basic/frame_08.png"
+        ],
+        "frame_ms": 100,
+        "loop": false,
+        "events": [
+          {
+            "frame": 4,
+            "event": "apply_melee"
+          }
+        ]
+      },
+      "recoil": {
+        "frames": [
+          "sprites/runtime/recoil/frame_01.png",
+          "sprites/runtime/recoil/frame_02.png",
+          "sprites/runtime/recoil/frame_03.png",
+          "sprites/runtime/recoil/frame_04.png",
+          "sprites/runtime/recoil/frame_05.png",
+          "sprites/runtime/recoil/frame_06.png"
+        ],
+        "frame_ms": 100,
+        "loop": false,
+        "events": []
+      },
+      "special": {
+        "frames": [
+          "sprites/runtime/jutsu/minimum_wage_mayhem/frame_01.png",
+          "sprites/runtime/jutsu/minimum_wage_mayhem/frame_02.png",
+          "sprites/runtime/jutsu/minimum_wage_mayhem/frame_03.png",
+          "sprites/runtime/jutsu/minimum_wage_mayhem/frame_04.png",
+          "sprites/runtime/jutsu/minimum_wage_mayhem/frame_05.png",
+          "sprites/runtime/jutsu/minimum_wage_mayhem/frame_06.png",
+          "sprites/runtime/jutsu/minimum_wage_mayhem/frame_07.png",
+          "sprites/runtime/jutsu/minimum_wage_mayhem/frame_08.png"
+        ],
+        "frame_ms": 100,
+        "loop": false,
+        "events": [
+          {
+            "frame": 6,
+            "event": "release_projectile"
+          }
+        ]
+      }
+    },
+    "vfx": {
+      "charge": {
+        "frames": [
+          "vfx/jutsu/minimum_wage_mayhem/charge/frame_01.png",
+          "vfx/jutsu/minimum_wage_mayhem/charge/frame_02.png",
+          "vfx/jutsu/minimum_wage_mayhem/charge/frame_03.png",
+          "vfx/jutsu/minimum_wage_mayhem/charge/frame_04.png"
+        ],
+        "frame_ms": 100,
+        "loop": false,
+        "body_asset": false
+      },
+      "launch": {
+        "frames": [
+          "vfx/jutsu/minimum_wage_mayhem/launch/frame_01.png"
+        ],
+        "frame_ms": 120,
+        "loop": false,
+        "body_asset": false
+      },
+      "travel": {
+        "frames": [
+          "vfx/jutsu/minimum_wage_mayhem/travel/frame_01.png"
+        ],
+        "frame_ms": 120,
+        "loop": false,
+        "body_asset": false
+      },
+      "impact": {
+        "frames": [
+          "vfx/jutsu/minimum_wage_mayhem/impact/frame_01.png",
+          "vfx/jutsu/minimum_wage_mayhem/impact/frame_02.png"
+        ],
+        "frame_ms": 120,
+        "loop": false,
+        "body_asset": false
+      }
+    }
+  }
+}

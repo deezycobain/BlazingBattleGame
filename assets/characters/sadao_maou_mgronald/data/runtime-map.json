@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "unit_id": "sadao_maou_mgronald",
+  "source_unit_data": "assets/characters/sadao_maou_mgronald/data/unit.json",
+  "abilities": {
+    "customer_service_combo": {
+      "slot": "basic",
+      "animation_id": "sadao_maou_mgronald.animations.basic_attack",
+      "runtime_handler": "animateLunge",
+      "gameplay_actions": [
+        {
+          "event": "on_impact",
+          "action_id": "damage_target",
+          "parameters": {
+            "multiplier_source": "abilities.basic.damage_multiplier"
+          }
+        }
+      ],
+      "vfx": {
+        "impact": "shared.vfx.impact.default"
+      }
+    },
+    "minimum_wage_mayhem": {
+      "slot": "jutsu",
+      "animation_id": "sadao_maou_mgronald.animations.special",
+      "runtime_handler": "animateMaouDemonBurst",
+      "gameplay_actions": [
+        {
+          "event": "on_impact",
+          "action_id": "damage_target",
+          "parameters": {
+            "multiplier_source": "abilities.jutsu.damage_multiplier"
+          }
+        }
+      ],
+      "vfx": {
+        "charge": "sadao_maou_mgronald.vfx.charge",
+        "launch": "sadao_maou_mgronald.vfx.launch",
+        "travel": "sadao_maou_mgronald.vfx.travel",
+        "impact": "sadao_maou_mgronald.vfx.impact"
+      }
+    }
+  },
+  "states": {
+    "idle": "sadao_maou_mgronald.animations.idle",
+    "run": "sadao_maou_mgronald.animations.run",
+    "recoil": "sadao_maou_mgronald.animations.recoil"
+  }
+}

@@ -9,6 +9,7 @@ const SKIP_TOP = new Set([
   '.git', '.github', 'node_modules', 'dist', 'scripts', 'dev-tools', '_rollback_v0611', '_not_for_runtime'
 ]);
 const SKIP_FILES = new Set([
+  'BlazingBattle_SadaoMaou_Unit_Pack.zip',
   'wrangler.jsonc', 'package.json', 'package-lock.json', 'DEV_SENKU_CHECKPOINT.md', 'DEV_WORKFLOW.md',
   'legacy_of_the_shinobi_banner_pack_v1_under25.zip', 'legacy_of_the_shinobi_banner_pack_v2.zip', 'legacy_of_the_shinobi_banner_pack_v3_clean_cards.zip',
   'Blazing_Battle_SubZero_Test_Assets.zip', 'Blazing_Battle_Scorpion_Test_Assets.zip', 'Blazing_Battle_Mashle_Test_Assets.zip',

@@ -28,6 +28,10 @@ function referenceFor(name,idle=[]){
  const reference=Object.freeze({width:average('width'),height:average('height'),bodyHeight:average('bodyHeight'),bottom:average('bottom')});actorReferences.set(name,reference);return reference;
 }
 function spritePlacement(name,sprite,idle,{baseHeight,footY=12}={}){
+ // Canonical canvases carry their authored registration. Preserve one transform
+ // across poses instead of measuring and independently resizing their bounds.
+ const unit=Object.values(window.BLAZING_UNIT_DATA||{}).find(item=>item?.display_name===name);
+ if(unit?.render?.frame_registration==='fixed_canvas')return Object.freeze({height:baseHeight,y:footY-baseHeight,scale:1});
  const reference=referenceFor(name,idle),current=measureFrame(sprite);const height=Math.max(1,Number(baseHeight)||1);
  if(!reference||!current||!reference.bodyHeight||!current.bodyHeight)return Object.freeze({height,y:footY-height,scale:1});
  const referenceBodyWorld=height*(reference.bodyHeight/reference.height);

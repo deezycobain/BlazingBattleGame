@@ -1,0 +1,176 @@
+{
+  "schema": "handoff-proposal-not-native-roster-schema",
+  "unit_id_proposed": "sadao_maou_mgronald",
+  "name": "Sadao Maou",
+  "variant": "MgRonald Worker",
+  "rarity": "Common",
+  "element": "Dark",
+  "role": "Hybrid Striker",
+  "size_class": "standard",
+  "orientation": "three_quarter_screen_right",
+  "master": "sprites/master.png",
+  "animations": {
+    "idle": {
+      "frames": [
+        "sprites/idle/frame_01.png",
+        "sprites/idle/frame_02.png",
+        "sprites/idle/frame_03.png",
+        "sprites/idle/frame_04.png",
+        "sprites/idle/frame_05.png",
+        "sprites/idle/frame_06.png"
+      ],
+      "frame_ms": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ],
+      "loop": true
+    },
+    "run": {
+      "frames": [
+        "sprites/run/frame_01.png",
+        "sprites/run/frame_02.png",
+        "sprites/run/frame_03.png",
+        "sprites/run/frame_04.png",
+        "sprites/run/frame_05.png",
+        "sprites/run/frame_06.png",
+        "sprites/run/frame_07.png",
+        "sprites/run/frame_08.png"
+      ],
+      "frame_ms": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "loop": true
+    },
+    "basic_attack": {
+      "frames": [
+        "sprites/basic_attack/frame_01.png",
+        "sprites/basic_attack/frame_02.png",
+        "sprites/basic_attack/frame_03.png",
+        "sprites/basic_attack/frame_04.png",
+        "sprites/basic_attack/frame_05.png",
+        "sprites/basic_attack/frame_06.png",
+        "sprites/basic_attack/frame_07.png",
+        "sprites/basic_attack/frame_08.png"
+      ],
+      "frame_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "loop": false
+    },
+    "recoil": {
+      "frames": [
+        "sprites/recoil/frame_01.png",
+        "sprites/recoil/frame_02.png",
+        "sprites/recoil/frame_03.png",
+        "sprites/recoil/frame_04.png",
+        "sprites/recoil/frame_05.png",
+        "sprites/recoil/frame_06.png"
+      ],
+      "frame_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "loop": false
+    },
+    "special": {
+      "frames": [
+        "sprites/special/frame_01.png",
+        "sprites/special/frame_02.png",
+        "sprites/special/frame_03.png",
+        "sprites/special/frame_04.png",
+        "sprites/special/frame_05.png",
+        "sprites/special/frame_06.png",
+        "sprites/special/frame_07.png",
+        "sprites/special/frame_08.png"
+      ],
+      "frame_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "loop": false
+    }
+  },
+  "approved_run_original_order_1_based": [
+    1,
+    2,
+    3,
+    8,
+    5,
+    6,
+    7,
+    4
+  ],
+  "run_already_reordered": true,
+  "basic_attack": {
+    "name": "Customer Service Combo",
+    "hits": 1,
+    "impact_frame_1_based": 4,
+    "note": "Approved sheet is a single punch, not a two-hit combo; proposed single damage event."
+  },
+  "special": {
+    "name": "Minimum Wage Mayhem",
+    "type": "ranged dark projectile",
+    "charge_character_frames_1_based": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "release_character_frame_1_based": 6,
+    "vfx": {
+      "charge": [
+        "vfx/charge/frame_01.png",
+        "vfx/charge/frame_02.png",
+        "vfx/charge/frame_03.png",
+        "vfx/charge/frame_04.png"
+      ],
+      "launch": [
+        "vfx/launch/frame_01.png"
+      ],
+      "travel": [
+        "vfx/travel/frame_01.png"
+      ],
+      "impact": [
+        "vfx/impact/frame_01.png",
+        "vfx/impact/frame_02.png"
+      ]
+    },
+    "timing_note": "Proposed 2.3s total based on approved preview, tune against existing runtime. Spawn projectile once on release; impact when it reaches target. Charge on hand socket, avoid double glow. Travel frame held until collision. Actual game damage and cooldown TBD."
+  },
+  "balance": "Map to current Common roster progression and damage conventions; no invented engine stats. Passive is optional, not approved for implementation.",
+  "qa_blockers": [
+    "Some GIF inputs are palette-limited and lower resolution; original bytes retained.",
+    "Character special frames contain baked hand aura, conflicting with strict no-baked-VFX contract; use as visual reference or explicit temporary test exception, never mark strict QA as passed.",
+    "Source poses may touch cell edges, and some normalized frames have horizontal margin below 64px; verify the contract interpretation and wider source requirements without clipping or warping.",
+    "Set-specific fixed scale and anchor are candidates, not verified against existing renderer; validate transitions and in-game footprint.",
+    "No dedicated summon card art; use temporary master-derived card if required."
+  ]
+}

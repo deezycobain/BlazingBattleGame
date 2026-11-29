@@ -743,6 +743,75 @@
           "renderer": "animateSolarNarutoRasengan"
         }
       }
+    },
+    "sadao_maou_mgronald": {
+      "animations": {
+        "idle": {
+          "resource_id": "sadao_maou_mgronald.animations.idle",
+          "path": "assets/characters/sadao_maou_mgronald/sprites/runtime/idle",
+          "required_runtime_frames": 6,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        },
+        "run": {
+          "resource_id": "sadao_maou_mgronald.animations.run",
+          "path": "assets/characters/sadao_maou_mgronald/sprites/runtime/run",
+          "required_runtime_frames": 8,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        },
+        "basic_attack": {
+          "resource_id": "sadao_maou_mgronald.animations.basic_attack",
+          "path": "assets/characters/sadao_maou_mgronald/sprites/runtime/attack/basic",
+          "required_runtime_frames": 8,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        },
+        "recoil": {
+          "resource_id": "sadao_maou_mgronald.animations.recoil",
+          "path": "assets/characters/sadao_maou_mgronald/sprites/runtime/recoil",
+          "required_runtime_frames": 6,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        },
+        "special": {
+          "resource_id": "sadao_maou_mgronald.animations.special",
+          "path": "assets/characters/sadao_maou_mgronald/sprites/runtime/jutsu/minimum_wage_mayhem",
+          "required_runtime_frames": 8,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        }
+      },
+      "vfx": {
+        "charge": {
+          "resource_id": "sadao_maou_mgronald.vfx.charge",
+          "path": "assets/characters/sadao_maou_mgronald/vfx/jutsu/minimum_wage_mayhem/charge",
+          "required_runtime_frames": 4,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        },
+        "launch": {
+          "resource_id": "sadao_maou_mgronald.vfx.launch",
+          "path": "assets/characters/sadao_maou_mgronald/vfx/jutsu/minimum_wage_mayhem/launch",
+          "required_runtime_frames": 1,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        },
+        "travel": {
+          "resource_id": "sadao_maou_mgronald.vfx.travel",
+          "path": "assets/characters/sadao_maou_mgronald/vfx/jutsu/minimum_wage_mayhem/travel",
+          "required_runtime_frames": 1,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        },
+        "impact": {
+          "resource_id": "sadao_maou_mgronald.vfx.impact",
+          "path": "assets/characters/sadao_maou_mgronald/vfx/jutsu/minimum_wage_mayhem/impact",
+          "required_runtime_frames": 2,
+          "renderer": "BlazingFrameRuntime",
+          "preview_only": true
+        }
+      }
     }
   }
 }

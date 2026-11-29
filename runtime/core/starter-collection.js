@@ -26,6 +26,7 @@ function earned(){
 }
 function clean(value){return [...new Set([...STARTERS,...(Array.isArray(value)?value:[])].map(id).filter(Boolean))]}
 function testOwnership(state){
+ if(window.BB_MAOU_TEST)return {...state,owned:clean([...(state?.owned||[]),'sadao_maou_mgronald'])};
  if(!TEST_MODE)return state;
  const available=Object.values(window.BLAZING_UNIT_DATA||{})
   .filter(unit=>unit?.id&&unit?.role==='playable'&&unit?.collection?.battle_ready!==false)

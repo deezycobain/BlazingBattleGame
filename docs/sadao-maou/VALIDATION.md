@@ -1,0 +1,35 @@
+# Validation record
+
+Base: `cd769a600748022c99be22df4badc772ebf8d06d`. These checks exercise the final built `dist`, not the standalone source shell. The deployment must additionally report this branch's actual deployed commit through `BB_BUILD_META`.
+
+| Check | Result |
+| --- | --- |
+| ZIP CRC and 64 supplied SHA-256 entries | PASS |
+| Exact runtime bytes: 36 body frames, eight VFX, master | PASS |
+| Corrected run resolver order, no second 4/8 swap | PASS |
+| `npm run validate` | PASS, including all existing validators and new Maou integration checks |
+| `BB_BRANCH=codex/sadao-maou-common npm run build` | PASS; unchanged visual-contract finalizer remains last |
+| `git diff --check` | PASS |
+| Maou targeted browser suite, Chromium at 390×844 | PASS |
+| Maou targeted browser suite, WebKit at 390×844 | PASS |
+| Existing paired-team/browser QA smoke, Chromium and WebKit | PASS |
+| Existing Legendary Itachi summon smoke, Chromium and WebKit | PASS |
+| Existing combat-recovery smoke, Chromium | PASS |
+| Existing combat-recovery smoke, WebKit (final serial run) | PASS |
+| Strict Maou pixel/visual audit | **FAIL as required**: 29/36 frames have an unresolved issue; production readiness remains false |
+
+The existing WebKit combat-recovery smoke initially failed its unchanged fixed 900 ms Scorpion capture (two and three distinct run frames observed, minimum four). Those loaded runs are failures, not passing evidence. The final serial run **passes the unchanged assertion and entire recovery smoke**. No production/test assertion was relaxed to hide this result. The unrelated full browser suite was not declared universally passing; the recovery handoff also documents an older Chromium Home HUD text-boundary issue.
+
+## Targeted browser coverage
+
+Both engines verify normal roster/starter defaults, a test grant of only Maou plus normal starters, inventory/card and level-1 progression, saved team selection, real UI Road entry, all 44 required body/VFX images decoded before gameplay, and first-drag rendering of all eight run frames with a fixed draw rectangle. The delivered frame order is read from the runtime resolver and checked against the exact imported PNG hashes.
+
+Explicit deterministic combat scenarios verify one Basic damage event and all eight body poses, one special damage event during actual impact, eight casting poses, frame-6 release, three distances (70/210/340 logical px), left/right projectile mirroring, a single independent projectile, no damage on target death/token interruption, cleanup, all six recoil poses and recovery to idle. They use the existing `resolvePlayer`, configured melee driver and action tokens. Road initiative is excluded from those scenario fixtures, and a controlled browser clock supplies deterministic one-shot sampling. Normal entry, drag and paid summoning run on real browser clocks; sustained device FPS is not certified.
+
+The paid summon test selects Maou through the actual pool/paid-pull handler, shows **COMMON**, uses the delivered master, subtracts one Ember and adds one duplicate. The final normal-account check compares the original raw collection, progression, unit progression, team, wallet and Road-save values and confirms Maou is still unowned there. Browser page errors are required to remain empty.
+
+Example WebKit timing record: frame-6 releases at 500–512 ms, projectile arrival at 624/936/1236 ms for the three distances, exactly one projectile/impact, and zero surviving projectile or casting-pose objects after cleanup. These are runtime measurements under the controlled clock, not the supplied 2.3-second reference video.
+
+## Limits
+
+The full artwork blocker table and unchanged archive hash are in [INTEGRATION.md](INTEGRATION.md); every frame measurement is in [visual-contract-report.json](visual-contract-report.json). Idle passes the numeric source checks. Run/basic/recoil/cast art still requires revised approved sources for strict production compliance. Cold WebKit pose sampling under host load was unreliable before deterministic timing fixtures; real-device motion/performance remains a playtest concern.
