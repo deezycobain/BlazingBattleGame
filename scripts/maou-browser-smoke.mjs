@@ -137,6 +137,10 @@ async function check(engine,type){
   await page.waitForFunction(()=>document.getElementById('pullScene')?.dataset.bbRevealStage==='done');
   assert.match(await page.locator('#pullName').innerText(),/Sadao Maou/i);assert.equal(await page.locator('#pullRarity').innerText(),'COMMON');
   assert.ok((await page.locator('#pullCardImage').getAttribute('src')).endsWith('art/approved_master.png'));
+  const faces=await page.evaluate(()=>({front:getComputedStyle(document.querySelector('#pullCardWrap .bb-card-front')).transform,
+   back:getComputedStyle(document.querySelector('#pullCardWrap .bb-card-back')).display,
+   flip:getComputedStyle(document.querySelector('#pullCardWrap .bb-card-flipper')).transform}));
+  assert.deepEqual(faces,{front:'none',back:'none',flip:'none'},'settled Maou art must face the player in WebKit too');
   const afterPull=await page.evaluate(()=>({embers:window.BlazingEconomy.emberBalance(),copies:window.BlazingUnitProgression.unit('Sadao Maou').copies}));
   assert.equal(afterPull.embers,beforePull.embers-1);assert.equal(afterPull.copies,beforePull.copies+1);
   await page.screenshot({path:`test-artifacts/maou-${engine}-summon.png`});

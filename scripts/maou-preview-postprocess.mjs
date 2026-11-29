@@ -36,6 +36,13 @@ one('SUMMON_FIGHTERS=LEGACY_FIGHTERS;', "SUMMON_FIGHTERS=LEGACY_FIGHTERS.concat(
 one("function weightedRarity(name){return name==='Tyler'?'super':'legendary'}", "function weightedRarity(name){return name==='Sadao Maou'?'common':name==='Tyler'?'super':'legendary'}");
 // Suppress the generic active-fighter bloom on the already-glowing casting art.
 one('if(active && !visual){\n     let elapsed=',"if(active && !visual && !(name==='Sadao Maou'&&attackState?.kind==='special')){\n     let elapsed=");
+// WPE/WebKit can composite the hidden back face over a settled Common card.
+// Flatten only Maou's completed reveal; the existing flip sequence is preserved.
+one('</head>',`<style id="bb-maou-settled-card">
+#summonPullScreen #pullScene[data-bb-reveal-stage="done"] #pullCardWrap[data-fighter="Sadao Maou"] .bb-card-flipper{animation:none!important;transform:none!important;-webkit-transform:none!important}
+#summonPullScreen #pullScene[data-bb-reveal-stage="done"] #pullCardWrap[data-fighter="Sadao Maou"] .bb-card-front{transform:none!important;-webkit-transform:none!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
+#summonPullScreen #pullScene[data-bb-reveal-stage="done"] #pullCardWrap[data-fighter="Sadao Maou"] .bb-card-back{display:none!important}
+</style></head>`);
 for(const [i,match] of [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].entries())if(match[1].trim())new vm.Script(match[1],{filename:'maou-final-'+i});
 await fs.writeFile('dist/index.html',html);
 console.log('Maou isolated preview integrated: ?bbMaouTest=1; immutable frames; existing configured melee; independent projectile; strict artwork approval remains false.');

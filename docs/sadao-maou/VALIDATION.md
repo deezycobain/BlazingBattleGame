@@ -16,6 +16,7 @@ Base: `cd769a600748022c99be22df4badc772ebf8d06d`. These checks exercise the fina
 | Existing Legendary Itachi summon smoke, Chromium and WebKit | PASS |
 | Existing combat-recovery smoke, Chromium | PASS |
 | Existing combat-recovery smoke, WebKit (final serial run) | PASS |
+| Completed Maou summon face / paid pull after WebKit CSS fix, both engines | PASS; screenshot inspected, front facing player, back hidden, one Ember / one duplicate |
 | Strict Maou pixel/visual audit | **FAIL as required**: 29/36 frames have an unresolved issue; production readiness remains false |
 
 The existing WebKit combat-recovery smoke initially failed its unchanged fixed 900 ms Scorpion capture (two and three distinct run frames observed, minimum four). Those loaded runs are failures, not passing evidence. The final serial run **passes the unchanged assertion and entire recovery smoke**. No production/test assertion was relaxed to hide this result. The unrelated full browser suite was not declared universally passing; the recovery handoff also documents an older Chromium Home HUD text-boundary issue.
@@ -27,6 +28,8 @@ Both engines verify normal roster/starter defaults, a test grant of only Maou pl
 Explicit deterministic combat scenarios verify one Basic damage event and all eight body poses, one special damage event during actual impact, eight casting poses, frame-6 release, three distances (70/210/340 logical px), left/right projectile mirroring, a single independent projectile, no damage on target death/token interruption, cleanup, all six recoil poses and recovery to idle. They use the existing `resolvePlayer`, configured melee driver and action tokens. Road initiative is excluded from those scenario fixtures, and a controlled browser clock supplies deterministic one-shot sampling. Normal entry, drag and paid summoning run on real browser clocks; sustained device FPS is not certified.
 
 The paid summon test selects Maou through the actual pool/paid-pull handler, shows **COMMON**, uses the delivered master, subtracts one Ember and adds one duplicate. The final normal-account check compares the original raw collection, progression, unit progression, team, wallet and Road-save values and confirms Maou is still unowned there. Browser page errors are required to remain empty.
+
+Final screenshot inspection caught a WPE/WebKit back-face compositing problem that label/reward assertions alone did not detect. Maou's settled `done` state now explicitly flattens the front and hides the back. Focused Chromium/WebKit paid-pull checks and screenshot review pass after the fix; the targeted suite now asserts the computed face state as well. No preceding reveal stage or another fighter's CSS was changed.
 
 Example WebKit timing record: frame-6 releases at 500–512 ms, projectile arrival at 624/936/1236 ms for the three distances, exactly one projectile/impact, and zero surviving projectile or casting-pose objects after cleanup. These are runtime measurements under the controlled clock, not the supplied 2.3-second reference video.
 

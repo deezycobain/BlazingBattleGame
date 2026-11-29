@@ -29,6 +29,8 @@ Balance is provisional. Tyler supplies the current Common-like melee baseline (3
 
 The test URL prefixes every localStorage get/set/remove/clear with `blazing.maou.qa.v1:` before account systems start. It uses its own active-team key. Normal saves, starters, currency, ownership, progression, Road attempts and the six-fighter animation QA team remain separate. The plain URL omits Maou from runtime data, playable selection and summons. The test wallet retains normal limits; Maou is eligible as a Common in the test summon pool, with no unlimited-wallet change.
 
+Screenshot review found WPE/WebKit displaying the hidden card back after Maou's completed Common reveal. A scoped settled-state CSS rule flattens Maou's front and hides his back **only after** the existing `done` stage. The existing flip animation, other fighters' reveals and all supplied artwork remain intact. The browser test checks the visible face state as well as labels/rewards.
+
 ## Strict artwork blockers — still failing
 
 See [visual-contract-report.json](visual-contract-report.json) for all 36 measurements. Body/baseline measurements use alpha >128 as in the supplied QA; transparent gutters include **every nonzero-alpha pixel**. The 512×768 RGBA canvas passes for all frames. **29/36 frames have at least one strict failure.**
