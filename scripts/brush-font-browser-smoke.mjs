@@ -33,18 +33,11 @@ async function enterFreshRoad(page){
   },null,{timeout:15000});
 }
 
-async function inspectWord(page,word,count){
-  await page.waitForFunction(({word,count})=>{
+function captureWord({word,count}){
     const overlay=document.getElementById('bbRoadFightIntro');
     const target=overlay?.querySelector('.bb-road-fight-word');
     const glyphs=[...(target?.querySelectorAll('.bb-brush-glyph')||[])];
-    return overlay?.dataset?.word===word&&target?.dataset?.brushText===word&&target?.dataset?.brushError==='0'&&glyphs.length===count&&glyphs.every(img=>img.complete&&img.naturalWidth>0&&img.naturalHeight>0);
-  },{word,count},{timeout:10000});
-
-  return page.evaluate(({word,count})=>{
-    const overlay=document.getElementById('bbRoadFightIntro');
-    const target=overlay.querySelector('.bb-road-fight-word');
-    const glyphs=[...target.querySelectorAll('.bb-brush-glyph')];
+    if(overlay?.dataset.word!==word||target?.dataset.brushText!==word||target?.dataset.brushError!=='0'||glyphs.length!==count||!glyphs.every(img=>img.complete&&img.naturalWidth>0))return false;
     const alphaStats=glyphs.map(img=>{
       const canvas=document.createElement('canvas');
       canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
@@ -70,7 +63,9 @@ async function inspectWord(page,word,count){
       secondMargin:secondGlyphStyle?.marginLeft||'',
       alphaStats
     };
-  },{word,count});
+}
+async function inspectWord(page,word,count){
+ const snapshot=await page.waitForFunction(word=>window.__bbBrushSamples?.[word],word,{timeout:15000});return snapshot.jsonValue();
 }
 
 let browser;
@@ -85,6 +80,12 @@ try{
   await waitHome(page);
   const meta=await page.evaluate(()=>window.BB_BUILD_META||null);
   if(EXPECT&&(!meta?.commit||!String(meta.commit).startsWith(EXPECT.slice(0,12))))throw new Error(`commit mismatch: expected ${EXPECT.slice(0,12)}, got ${meta?.commit||'missing'}`);
+  // Start observing before navigation triggers the short countdown beats.
+  await page.evaluate(source=>{
+   const capture=(0,eval)('('+source+')');window.__bbBrushSamples={};
+   const sample=()=>{for(const [word,count] of [['3',1],['FIGHT',5]])if(!window.__bbBrushSamples[word]){const result=capture({word,count});if(result)window.__bbBrushSamples[word]=result}if(!window.__bbBrushSamples.FIGHT)requestAnimationFrame(sample)};
+   requestAnimationFrame(sample);
+  },captureWord.toString());
   await enterFreshRoad(page);
 
   const three=await inspectWord(page,'3',1);

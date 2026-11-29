@@ -1,0 +1,335 @@
+{
+  "unit": "road_rookie",
+  "master": {
+    "url": "workspaces/road-rookie/master.png",
+    "source": "assets/sprites/enemies/road_rookie/road_rookie_idle.png",
+    "source_sha256": "187702bb922bf2201bafc201895754e70b4220466b85e742478c5375d09e1198",
+    "source_rect": [
+      0,
+      0,
+      543,
+      724
+    ],
+    "sha256": "5278ac2422040f9d88b8c46b23a382e8fbf06cedfcee8a1a478bc171879a05f5",
+    "status": "existing gameplay design reference; not a new production animation approval"
+  },
+  "reference": {
+    "idle": [
+      {
+        "number": 1,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_01.png",
+        "sha256": "39b2b7ed63832730d9815508ed83a33eb9f31e9babf6c21f44cbf00ad8f90d08"
+      },
+      {
+        "number": 2,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_02.png",
+        "sha256": "9b18247fdce750b837a91182b20725675c0a3e7fc8b41c4671ac4906c6b6274b"
+      },
+      {
+        "number": 3,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_03.png",
+        "sha256": "0507ea4368755687682e71695c39506a0f60faa0ec6f457f21fa5a84150186bb"
+      },
+      {
+        "number": 4,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_04.png",
+        "sha256": "1194b1e75165142b408b96d3dbd09e22b72d9e9d2ea63f892c5aec3e0b4fdb49"
+      },
+      {
+        "number": 5,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_05.png",
+        "sha256": "ae21e48ef66aba857d95b58648f67f9befd82846fe38f10151a021362489842b"
+      },
+      {
+        "number": 6,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_06.png",
+        "sha256": "1bc42a638eb430ccad66894b02534d5d353a995425884c0500fc14fd19a7f292"
+      },
+      {
+        "number": 7,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_07.png",
+        "sha256": "ea497e154af358f994a978b60daed0d10c21300862c7a5e3d16ad18a1bee0d28"
+      },
+      {
+        "number": 8,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_08.png",
+        "sha256": "a44a8dcf25ef2a1ad3363cf6ca43fcd84b526eff3b3e1d7237b345a5f5187cfc"
+      },
+      {
+        "number": 9,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_09.png",
+        "sha256": "ed7982ca69390c279f520dd2fcca86f5eee10a3a8a3477c891ac44b390fbec9e"
+      },
+      {
+        "number": 10,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_10.png",
+        "sha256": "bbed5d0fe7965a7ce3b96d1fc756a0261e884c262faf2638f1463ef1b6c32c26"
+      },
+      {
+        "number": 11,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_11.png",
+        "sha256": "3a7a127b0bfdef23e91eebf6a5034c04d35700d60548f4ff2c1a2c73c8695448"
+      },
+      {
+        "number": 12,
+        "url": "../assets/characters/itachi/sprites/runtime/idle/frame_12.png",
+        "sha256": "88e8af246401cf37510365e6ad5443a075406f1dd12b4fd11f79a862edfcf66d"
+      }
+    ],
+    "run": [
+      {
+        "number": 1,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_01.png",
+        "sha256": "492c9554de2a867f586f58949d87e6aa3b52d836b385bf479571778f09aa5d10"
+      },
+      {
+        "number": 2,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_02.png",
+        "sha256": "87bcc8688947daef924be401a198cea2d93248f747cc7400fff6ae31ff7b9598"
+      },
+      {
+        "number": 3,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_03.png",
+        "sha256": "7c16f6af4c6a20d9ea03acb3d567ecfd315059ed71f6d220c5b9c6b28b4be9ff"
+      },
+      {
+        "number": 4,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_04.png",
+        "sha256": "39a7a093b16f21295bdac9b4b50a74ea5af2edb266139f503b54852608bd172f"
+      },
+      {
+        "number": 5,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_05.png",
+        "sha256": "c16075f02d71ce168952649a458c1ef64cafb3f63324d59711bdcb158c154c0f"
+      },
+      {
+        "number": 6,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_06.png",
+        "sha256": "493fdfcae3e3c3df3a7b629dc1c9a179844a9ec1981d39167634436f09fad2e2"
+      },
+      {
+        "number": 7,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_07.png",
+        "sha256": "eb2d5c791d51c8db53d81d5358fbb38918ea283075b5d226c56827957e4aa5df"
+      },
+      {
+        "number": 8,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_08.png",
+        "sha256": "2a677a621b3976e8043c81f38af2e5490bb9cc5a3befa2220e90acf32d887f8b"
+      },
+      {
+        "number": 9,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_09.png",
+        "sha256": "32d57525fa1cbdf0b89665596c082013a7c020667fac185d946e90ba0c005502"
+      },
+      {
+        "number": 10,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_10.png",
+        "sha256": "477146145f6a4b6bcacc6385aaf98c5d3b7f785f90a13aadbd678c79b58b1b13"
+      },
+      {
+        "number": 11,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_11.png",
+        "sha256": "ab7287d20662503f4c10308551f2f1cd37ec8c20370168d642f1244cae02092f"
+      },
+      {
+        "number": 12,
+        "url": "../assets/characters/itachi/sprites/runtime/run/frame_12.png",
+        "sha256": "c485b6c04f084c08e23b8592905a013efcde059bf1e229986389d131ea7bb652"
+      }
+    ],
+    "basic_attack": [
+      {
+        "number": 1,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_01.png",
+        "sha256": "6888fb821d2c7412905d2aa4b245cc8d8692a9faec475d9890233c5d4f48922c"
+      },
+      {
+        "number": 2,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_02.png",
+        "sha256": "238f45b4896e42d68896d92ed65240ba1465ce1b21739d64a593220a3a4911b1"
+      },
+      {
+        "number": 3,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_03.png",
+        "sha256": "79f81c2ad28d65e3a257d5d9dcaad61576b2c6e30b0c49b04678ff8ce6a52256"
+      },
+      {
+        "number": 4,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_04.png",
+        "sha256": "416bc3e94c5e0c08c9c166b43aac7b8bc4cf755a73802858b0dab0513ae2b692"
+      },
+      {
+        "number": 5,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_05.png",
+        "sha256": "6bbd3ac783388b356071818ff9f1a8e0b395ee0310078713d0f196eabef6a4ea"
+      },
+      {
+        "number": 6,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_06.png",
+        "sha256": "b42c47253dc5f8d8d33be5c4dd2c8ff40333403f2e1792aa6305b42041acdc26"
+      },
+      {
+        "number": 7,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_07.png",
+        "sha256": "dd148ac9e17581000cf8dcf45d4aa976aea5cf6c4e8ef1f663758e2de174b258"
+      },
+      {
+        "number": 8,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_08.png",
+        "sha256": "0728f07e81fb2d6cd22b0fa541214cbe011938992bd2a3399188f241c2a23d7e"
+      },
+      {
+        "number": 9,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_09.png",
+        "sha256": "fd6a3d4be5b34c518f734f7fa7f913f9c45e2755454bf1dfb74640bb26a9aa2e"
+      },
+      {
+        "number": 10,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_10.png",
+        "sha256": "f6623ab8ead0d9ccc33990203b11930d125cbb0b60cc28d18875b93f665964ac"
+      },
+      {
+        "number": 11,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_11.png",
+        "sha256": "f90df1e7e93f4c218b7b81d707d3d222ba7304a736b8ed682c35d5279961f177"
+      },
+      {
+        "number": 12,
+        "url": "../assets/characters/itachi/sprites/runtime/attack/basic/frame_12.png",
+        "sha256": "c10f4c937c10a7a6f7b1be0138aae0bedce720c05e1881dc20dee9c88ea596fe"
+      }
+    ],
+    "jutsu": [
+      {
+        "number": 1,
+        "url": "../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_01.png",
+        "sha256": "9b2f2922947188f2ce4cd9391991fd93e226913ca4a6f8c6c3792e594b6c9656"
+      },
+      {
+        "number": 2,
+        "url": "../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_02.png",
+        "sha256": "fc46144e5b6ae27bb52c032a1ec56357270bc0286447c65bb232620bd5b61fc8"
+      },
+      {
+        "number": 3,
+        "url": "../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_03.png",
+        "sha256": "ed72cff94886f55a6f9c9c1d96f0a3f3924b047ad16133d4270b059f981449e2"
+      },
+      {
+        "number": 4,
+        "url": "../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_04.png",
+        "sha256": "0f48e3c5c32d432baa3cda90df287fea3d5b7dfdb7131704cf43f0e3075231df"
+      },
+      {
+        "number": 5,
+        "url": "../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_05.png",
+        "sha256": "79428978e58ee183ebe0b76e0410d0507386dcfceeafc0a598b42f267cc201d5"
+      },
+      {
+        "number": 6,
+        "url": "../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_06.png",
+        "sha256": "92c37c71134d80c02e7df5088b7786c41acba542d675a1aabe46ce1ff2385f62"
+      }
+    ]
+  },
+  "contract": {
+    "reference": "approved Itachi runtime motion; preserve all approved legacy frame counts",
+    "source": {
+      "width": 512,
+      "height": 768,
+      "feetBaselineY": 700,
+      "anchor": "bottom_center",
+      "bodyHeight": 600,
+      "bodyTolerance": 30,
+      "feetTolerance": 8
+    },
+    "layers": [
+      "transparent character body",
+      "separate world-space VFX"
+    ],
+    "templates": {
+      "idle": {
+        "frames": 6,
+        "frameMs": 150,
+        "poses": [
+          "neutral",
+          "inhale",
+          "peak inhale",
+          "neutral",
+          "exhale",
+          "settle"
+        ]
+      },
+      "run": {
+        "frames": 8,
+        "frameMs": 85,
+        "poses": [
+          "left contact / right back",
+          "left down / right passing",
+          "left push / right knee forward",
+          "flight / right reaching",
+          "right contact / left back",
+          "right down / left passing",
+          "right push / left knee forward",
+          "flight / left reaching"
+        ],
+        "gate": "Frames 1 and 5 must show genuine opposite support legs. Do not mirror or reorder one-legged poses as a substitute. Verify seamless stride, ground contact, fixed costume, facing, baseline and body scale."
+      },
+      "basic": {
+        "frames": 8,
+        "frameMs": 90,
+        "poses": [
+          "guard",
+          "anticipation",
+          "windup",
+          "release",
+          "contact",
+          "follow through",
+          "recovery",
+          "guard"
+        ],
+        "complexMaximumFrames": 12
+      },
+      "recoil": {
+        "frames": 6,
+        "frameMs": 80,
+        "poses": [
+          "guard",
+          "contact",
+          "compression",
+          "recoil peak",
+          "recover",
+          "guard"
+        ]
+      },
+      "jutsu": {
+        "frames": 8,
+        "frameMs": 110,
+        "poses": [
+          "guard",
+          "anticipation",
+          "seal one",
+          "seal two",
+          "cast",
+          "release",
+          "recovery",
+          "guard"
+        ],
+        "complexMaximumFrames": 12
+      }
+    },
+    "approvalGates": [
+      "distinct authored poses",
+      "transparent gutters",
+      "no body/VFX baking",
+      "no limb duplication",
+      "opposite-leg run alternation",
+      "source alpha/baseline review",
+      "Animation Lab playback in both facings",
+      "final built-game pointer/touch review",
+      "manifest and final runtime routing match",
+      "do not promote incomplete assets to battle-ready"
+    ]
+  }
+}

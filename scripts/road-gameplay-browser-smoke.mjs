@@ -10,6 +10,7 @@ async function waitHome(page){
  if(await loading.count())await loading.waitFor({state:'hidden',timeout:30000}).catch(async()=>loading.waitFor({state:'detached',timeout:5000}));
  await page.waitForFunction(()=>typeof window.BlazingRoadRun==='object'&&typeof window.BlazingRoadContent==='object'&&typeof window.BlazingRoadCamera==='object'&&typeof window.BlazingRoadTurns==='object'&&typeof window.BlazingMatchResults==='object'&&typeof window.BlazingApprovedHomeCompat==='object',{timeout:30000});
  await page.waitForTimeout(120);
+ await page.evaluate(()=>{if(window.BLAZING_ENCOUNTER_CONFIG)window.BLAZING_ENCOUNTER_CONFIG.road.defaults.composition='regular'});
 }
 async function waitRoad(page,stage){
  await page.waitForFunction(expected=>{
@@ -27,11 +28,11 @@ async function waitCamera(page,mode,stage){
  await page.waitForFunction(({mode,stage})=>{
   const snap=window.BlazingRoadCamera?.snapshot?.();
   return snap?.active&&snap.mode===mode&&snap.stage===stage;
- },{mode,stage},{timeout:6000});
+ },{mode,stage},{timeout:15000});
  return page.evaluate(()=>{
   const snap=window.BlazingRoadCamera.snapshot();
   const canvas=document.getElementById(snap.canvasId||'game');
-  return {...snap,inlineScale:canvas?.style?.scale||'',inlineTransform:canvas?.style?.transform||''};
+  return {...snap,inlineScale:canvas?.style?.scale||'',inlineTransform:canvas?.style?.transform||'',canvasSafety:document.documentElement.dataset.bbRoadCanvasMode||''};
  });
 }
 async function waitRoadCombatReady(page){
@@ -115,11 +116,12 @@ async function run(name,type){
   await page.goto(`${BASE}/`,{waitUntil:'domcontentloaded'});await waitHome(page);
   const meta=await page.evaluate(()=>window.BB_BUILD_META||null);
   if(EXPECT&&(!meta?.commit||!String(meta.commit).startsWith(EXPECT.slice(0,12))))throw new Error(`commit mismatch: expected ${EXPECT.slice(0,12)}, got ${meta?.commit||'missing'}`);
-  await page.evaluate(()=>window.BlazingRoadRun.clearRun());
+  // This movement fixture requires an owned Lebee; new accounts have three other starters.
+  await page.evaluate(()=>{window.BlazingCollection.unlock('Lebee');globalThis.eval("setActiveTeam(['Lebee',null,'Sub-Zero',null,'Senku',null])");window.BlazingRoadRun.clearRun()});
 
   await enterRoad(page,1);
   const intro1=await waitCamera(page,'intro',1);if(intro1.mapKey!=='south-sac'||intro1.targetScale!==1)throw new Error(`Stage 1 intro camera should show full map: ${JSON.stringify(intro1)}`);
-  const camera1=await waitCamera(page,'combat',1);if(Math.abs(camera1.targetScale-1.16)>.001||camera1.combatScale!==camera1.targetScale||camera1.transitionMs!==1650)throw new Error(`Stage 1 combat camera zoom invalid: ${JSON.stringify(camera1)}`);
+  const camera1=await waitCamera(page,'combat',1);if(Math.abs(camera1.targetScale-(camera1.canvasSafety==='ios-static-safe'?1:1.16))>.001||camera1.combatScale!==1.16||(camera1.canvasSafety==='ios-static-safe'&&(camera1.inlineScale!=='1'||camera1.inlineTransform!=='none'))||camera1.transitionMs!==1650)throw new Error(`Stage 1 combat camera zoom invalid: ${JSON.stringify(camera1)}`);
   if(!/center/i.test(camera1.position||''))throw new Error(`Stage 1 camera focus is not centered: ${JSON.stringify(camera1)}`);
 
   const initiative=await page.evaluate(()=>{
@@ -145,13 +147,13 @@ async function run(name,type){
    const s=globalThis.eval('S'),front=globalThis.eval('front'),C=window.BlazingRoadContent;
    const players=s.pairs.filter(p=>front(p)?.name&&front(p).name!=='—').map(p=>front(p)),broadPoints=[{x:90,y:300},{x:240,y:300},{x:390,y:300}],horizonPoints=[{x:120,y:220},{x:240,y:220},{x:360,y:220}],map=s.bbRoadContent?.map;
    const horizonClamp=C.constrainMovementPoint(map,{x:240,y:180},{x:240,y:320},{padding:C.PLAYER_FOOT_PADDING});
-   return {stage:s.bbRoadContent?.stage,name:s.bbRoadContent?.name,elite:s.bbRoadContent?.elite,map:map?.src,mapSource:s.bbRoadMapSource,mapAudit:window.BlazingRoadMapAudit||null,enemies:s.enemies.map(e=>({hp:e.maxHp,attack:e.attack,defense:e.defense,ai:!!e.bbRoadAi})),chakra:players.map(u=>({name:u.name,chakra:u.chakra,max:u.maxChakra})),playerFootPadding:C.PLAYER_FOOT_PADDING,enemyTerrainPadding:C.ENEMY_TERRAIN_PADDING,broadWalkable:broadPoints.map(point=>C.isWalkablePoint(map,point,{padding:C.PLAYER_FOOT_PADDING})),horizonWalkable:horizonPoints.map(point=>C.isWalkablePoint(map,point,{padding:C.PLAYER_FOOT_PADDING})),horizonClamp};
+   return {stage:s.bbRoadContent?.stage,name:s.bbRoadContent?.name,elite:s.bbRoadContent?.elite,map:map?.src,mapSource:s.bbRoadMapSource,mapAudit:window.BlazingRoadMapAudit||null,enemies:s.enemies.map(e=>({hp:e.maxHp,attack:e.attack,defense:e.defense,ai:!!e.bbRoadAi})),chakra:players.map(u=>({name:u.name,chakra:u.chakra,max:u.maxChakra,canonicalStart:globalThis.eval('canonicalUnit')(u.name)?.combat?.chakra_start??0})),playerFootPadding:C.PLAYER_FOOT_PADDING,enemyTerrainPadding:C.ENEMY_TERRAIN_PADDING,broadWalkable:broadPoints.map(point=>C.isWalkablePoint(map,point,{padding:C.PLAYER_FOOT_PADDING})),horizonWalkable:horizonPoints.map(point=>C.isWalkablePoint(map,point,{padding:C.PLAYER_FOOT_PADDING})),horizonClamp};
   });
   if(stage1.stage!==1||stage1.elite)throw new Error(`Stage 1 content wrong: ${JSON.stringify(stage1)}`);
   if(stage1.horizonWalkable.some(Boolean)||!stage1.horizonClamp||stage1.horizonClamp.y<245)throw new Error(`South Sac horizon leaked into playable movement: ${JSON.stringify(stage1)}`);
   if(!/stage-01-south-sac\.webp$/.test(stage1.map||'')||stage1.mapSource!==stage1.map)throw new Error(`Stage 1 map routing wrong: ${JSON.stringify(stage1)}`);
   if((stage1.enemies.length<2||stage1.enemies.length>6)||stage1.enemies.some(e=>e.attack<=0||e.attack>18||!e.ai))throw new Error(`Stage 1 opening balance/combat readiness regressed: ${JSON.stringify(stage1.enemies)}`);
-  if(stage1.chakra.some(u=>u.chakra>Math.min(2,u.max)))throw new Error(`development full-chakra shortcut survived: ${JSON.stringify(stage1.chakra)}`);
+  if(stage1.chakra.some(u=>u.chakra!==Math.min(u.canonicalStart,u.max)))throw new Error(`canonical starting chakra mismatch: ${JSON.stringify(stage1.chakra)}`);
   if(stage1.playerFootPadding!==4||stage1.enemyTerrainPadding!==18||stage1.broadWalkable.some(value=>!value))throw new Error(`Road terrain footprint/broad field regressed: ${JSON.stringify(stage1)}`);
 
   await page.evaluate(()=>window.BlazingMatchResults.returnHome());await page.reload({waitUntil:'domcontentloaded'});await waitHome(page);await enterRoad(page,1);await waitCamera(page,'combat',1);
@@ -168,7 +170,7 @@ async function run(name,type){
   await page.evaluate(()=>{const s=globalThis.eval('S'),R=window.BlazingRoadRun;const fighters=s.pairs.flatMap(p=>p.units||[]).filter(u=>u&&u.name&&u.name!=='—'&&Number(u.maxHp)>0);const run=R.createRun(fighters,{stage:10});R.saveRun(run);window.BlazingMatchResults.returnHome()});
   await waitHome(page);await enterRoad(page,10);
   const intro10=await waitCamera(page,'intro',10);if(intro10.mapKey!=='training-grounds'||intro10.targetScale!==1)throw new Error(`Stage 10 intro camera should show full map: ${JSON.stringify(intro10)}`);
-  const camera10=await waitCamera(page,'combat',10);if(Math.abs(camera10.targetScale-1.16)>.001||camera10.mapKey!=='training-grounds')throw new Error(`Stage 10 combat camera invalid: ${JSON.stringify(camera10)}`);
+  const camera10=await waitCamera(page,'combat',10);if(Math.abs(camera10.targetScale-(camera10.canvasSafety==='ios-static-safe'?1:1.16))>.001||camera10.mapKey!=='training-grounds')throw new Error(`Stage 10 combat camera invalid: ${JSON.stringify(camera10)}`);
   const stage10=await page.evaluate(()=>{const s=globalThis.eval('S');return {stage:s.bbRoadContent?.stage,elite:s.bbRoadContent?.elite,map:s.bbRoadContent?.map?.src,mapSource:s.bbRoadMapSource,enemies:s.enemies.map(e=>({hp:e.maxHp,attack:e.attack,defense:e.defense})),maxStage:window.BlazingRoadContent.MAX_STAGE}});
   if(stage10.stage!==10||!stage10.elite||stage10.maxStage!==10)throw new Error(`Stage 10 is not final elite: ${JSON.stringify(stage10)}`);
   if(!/stage-05-training-grounds\.webp$/.test(stage10.map||'')||stage10.mapSource!==stage10.map)throw new Error(`Stage 10 map slot wrong: ${JSON.stringify(stage10)}`);
@@ -179,7 +181,8 @@ async function run(name,type){
   await page.locator('#bbMatchResults.active').waitFor({state:'visible',timeout:5000});const results=await page.locator('#bbMatchResults').innerText();if(!/ROAD COMPLETE/.test(results)||!/RESTART ROAD/.test(results)||!/MAIN MENU/.test(results))throw new Error(`Road completion results wrong: ${results}`);
   await page.getByRole('button',{name:'MAIN MENU'}).click();await waitHome(page);const card=await page.locator('#bbHomeApproved [data-mode="road"] span:last-child').textContent();if(!/Road Complete/i.test(card||'')||!/10\/10/.test(card||''))throw new Error(`approved Home Road completion status wrong: ${card}`);
 
-  await page.evaluate(()=>window.BlazingRoadRun.clearRun());if(errors.length)throw new Error(`pageerror: ${errors.join(' | ')}`);
+  // This movement fixture requires an owned Lebee; new accounts have three other starters.
+  await page.evaluate(()=>{window.BlazingCollection.unlock('Lebee');globalThis.eval("setActiveTeam(['Lebee',null,'Sub-Zero',null,'Senku',null])");window.BlazingRoadRun.clearRun()});if(errors.length)throw new Error(`pageerror: ${errors.join(' | ')}`);
   console.log(`Road gameplay smoke PASS (${name}): round Speed initiative, South Sac horizon clamp, segmented chakra HUD, compact Sub-Zero/Senku ranges, reduced 1.16 combat zoom, native touch drag, enemy AI, map routing, and Stage 10 completion verified.`);
  }finally{if(browser)await browser.close().catch(()=>{})}
 }

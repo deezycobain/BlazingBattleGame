@@ -1,7 +1,15 @@
 {
   "version": 1,
   "road": {
-    "defaults": {"composition":"regular","difficulty":1},
+    "defaults": {
+      "composition": "weighted",
+      "compositionWeights": {
+        "regular": 65,
+        "mixed": 25,
+        "boss": 10
+      },
+      "difficulty": 1
+    },
     "stages": {}
   }
 }

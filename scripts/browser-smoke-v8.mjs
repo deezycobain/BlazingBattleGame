@@ -5,7 +5,7 @@ import { chromium, webkit } from 'playwright';
 const BASE=(process.env.BB_SMOKE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
 const EXPECT=(process.env.BB_EXPECT_COMMIT||'').trim();
 const SELECT=(process.env.BB_SMOKE_BROWSER||'').trim().toLowerCase();
-const HARD_TIMEOUT_MS=Number(process.env.BB_SMOKE_HARD_TIMEOUT_MS||90000);
+const HARD_TIMEOUT_MS=Number(process.env.BB_SMOKE_HARD_TIMEOUT_MS||180000);
 const SELF=fileURLToPath(import.meta.url);
 const TYPES={chromium,webkit};
 

@@ -202,6 +202,10 @@ for(const id of [CONTENT_ID,RUNTIME_ID,BOOT_ID,BASIC_ENEMY_SPRITES_ID]){
  html=html.replace(new RegExp(`<script\\b[^>]*id=["']${id}["'][^>]*>[\\s\\S]*?<\\/script>`,'gi'),'');
  html=html.replace(new RegExp(`<script\\b[^>]*id=["']${id}["'][^>]*/>`,'gi'),'');
 }
+// Road bosses use the existing boss health HUD without changing Castle mode/objectives.
+const bossHudSource="const boss=S.bossBattle?S.enemies.find(e=>e.boss||e.name==='Anubis'):null;";
+if(!html.includes(bossHudSource))throw new Error('Road boss HUD anchor missing');
+html=html.replace(bossHudSource,"const boss=(S.bossBattle||S.bbRunMode==='road')?S.enemies.find(e=>e.boss||e.name==='Anubis'):null;");
 const bodyAt=html.toLowerCase().lastIndexOf('</body>');
 if(bodyAt<0)throw new Error('Blazing Road integration: closing body missing');
 const directorConfig=JSON.parse(await fs.readFile(path.join(process.cwd(),'config/encounter-director.json'),'utf8'));

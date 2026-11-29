@@ -48,6 +48,14 @@ a{color:var(--gold)}
 <main>
 <section class="stack" aria-label="Controls">
 <div>
+<h2>Road Rookie production</h2>
+<button id="openProduction" type="button" class="primary">Open Road Rookie workspace</button>
+<label for="productionMotion">Motion template / Itachi reference</label>
+<select id="productionMotion"><option value="idle">Idle</option><option value="run">Run</option><option value="basic_attack">Basic attack</option><option value="recoil">Recoil (no approved Itachi reference)</option><option value="jutsu">Jutsu / Tsukuyomi</option></select>
+<label for="targetFrames">Draft frame slots</label><select id="targetFrames"><option>6</option><option selected>8</option><option>12</option></select>
+<div id="productionMasterPanel" hidden><h3>Readonly character master</h3><img id="productionMaster" alt="Road Rookie existing gameplay design master" style="width:120px;height:160px;object-fit:contain"><p class="muted">Existing Road Rookie gameplay design. Extracted losslessly; not a certification of new motion.</p><a href="workspaces/road-rookie/master.png" download="road-rookie-master.png">Download design master</a><br><a href="workspaces/road-rookie/manifest.json" download>Source provenance and reference pose manifest</a></div>
+</div>
+<div>
 <h2>Load animations</h2>
 <label for="demo">Animation Lab sample</label>
 <select id="demo">
@@ -91,6 +99,17 @@ a{color:var(--gold)}
 <label><input id="bounds" type="checkbox" checked> Show alpha bounding boxes and baseline</label>
 <label><input id="onion" type="checkbox"> Ghost preceding frame (onion skin)</label>
 </div>
+<div id="productionReview" hidden>
+<h2>Frame review</h2>
+<label for="appendFrames">Add individual frames</label><input id="appendFrames" type="file" accept="image/png" multiple>
+<label for="replaceFrame">Replace current numbered pose</label><input id="replaceFrame" type="file" accept="image/png">
+<div class="controls"><button id="approveFrame" type="button">Approve current</button><button id="rejectFrame" type="button">Reject current</button></div>
+<p id="reviewStatus" role="status">All imported frames start pending.</p>
+<label><input id="legAlternation" type="checkbox">For run: I reviewed genuine left/right support-leg alternation and the loop seam.</label>
+<button id="exportDraft" type="button">Export review bundle ZIP</button>
+<button id="exportApproved" type="button" disabled>Export approved candidate ZIP</button>
+<small>Approval here is a manual review decision. Exports never change gameplay or battle-ready flags. Reloading loses unexported local drafts.</small>
+</div>
 <div>
 <h2>QA checks</h2>
 <div class="status" id="qa" role="status">Load an example or a draft to inspect actual frame dimensions, alpha safety, and motion stability.</div>
@@ -107,7 +126,7 @@ a{color:var(--gold)}
 <div class="stage"><h3>Draft / current</h3><div class="checker"><canvas id="stageA" width="512" height="768"></canvas></div></div>
 <div class="stage" id="referencePane" hidden><h3>Approved reference</h3><div class="checker"><canvas id="stageB" width="512" height="768"></canvas></div></div>
 </div>
-<div class="panel"><h3>Pipeline rules</h3>
+<div id="poseStrip" class="controls" aria-label="Numbered draft poses"></div><div id="referencePoses" class="controls" aria-label="Numbered Itachi reference poses"></div><div class="panel"><h3>Pipeline rules</h3>
 <p style="margin-top:0">One PNG per pose → inspect motion → normalize to 512×768 RGBA with grounded y=700 → run <code>python3 scripts/qa-sprite-frames.py</code> → only then pack or import.</p>
 <p class="muted">The legacy demo uses the existing 543×724 four-frame enemy sheets as references only; they are not automatically approved for collection or gameplay. Drafts are local to your browser and never uploaded by this page.</p>
 </div>
@@ -118,7 +137,7 @@ a{color:var(--gold)}
 (function(){
 var byId=function(id){return document.getElementById(id)};
 var stageA=byId("stageA"),stageB=byId("stageB");
-var state={draft:[],reference:[],index:0,playing:false,stamp:0,accum:0,report:null,urls:{draft:[],reference:[]}};
+var state={production:false,reviews:[],draft:[],reference:[],index:0,playing:false,stamp:0,accum:0,report:null,urls:{draft:[],reference:[]}};
 var fileNames=function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:"base"})};
 function releaseUrls(kind){state.urls[kind].forEach(function(url){URL.revokeObjectURL(url)});state.urls[kind]=[]}
 function decodeUrl(url,name){
@@ -159,6 +178,7 @@ async function loadRoadRookiePilot(){
  return frames;
 }
 async function loadDemo(){
+ state.production=false;byId("productionMasterPanel").hidden=true;byId("productionReview").hidden=true;byId("poseStrip").replaceChildren();byId("referencePoses").replaceChildren();
  stop();releaseUrls("draft");releaseUrls("reference");
  var id=byId("demo").value;
  try{
@@ -181,7 +201,7 @@ async function loadFiles(input,kind){
  try{
   releaseUrls(kind);
   var result=await decodeFiles(input.files,kind);
-  state[kind]=result;
+  state[kind]=result;if(kind==="reference")state.referenceProvenance={origin:"local upload",names:result.map(function(x){return x.name})};if(kind==="draft")state.reviews=result.map(function(){return "pending"});
   if(kind==="draft"){state.index=0;byId("sourceLabel").textContent="Local draft: "+result.length+" PNG frames"}
   byId("referencePane").hidden=!state.reference.length;
   refresh();
@@ -235,7 +255,7 @@ function updateQA(){
 function draw(canvas,frames,reference){
  var ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,768);
  if(!frames.length)return;
- var idx=state.index%frames.length,item=frames[idx];
+ var idx=reference&&state.production&&state.draft.length?Math.floor(state.index/state.draft.length*frames.length):state.index%frames.length,item=frames[idx];
  function paint(frame,alpha){
   var ratio=Math.min(512/frame.width,768/frame.height);
   var w=frame.width*ratio,h=frame.height*ratio;
@@ -251,20 +271,21 @@ function draw(canvas,frames,reference){
   ctx.strokeStyle="#f0c778";ctx.lineWidth=2;ctx.strokeRect(dx+b[0]*ratio,dy+b[1]*ratio,(b[2]-b[0])*ratio,(b[3]-b[1])*ratio);
  }
  ctx.beginPath();ctx.moveTo(0,700);ctx.lineTo(512,700);ctx.strokeStyle="#76dbc0";ctx.lineWidth=1.5;ctx.stroke();
+ if(state.production){ctx.strokeStyle="#85b8ff";ctx.setLineDash([8,6]);ctx.strokeRect(56,100,400,600);ctx.beginPath();ctx.moveTo(256,80);ctx.lineTo(256,720);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#85b8ff";ctx.font="16px system-ui";ctx.fillText("600px body guide · feet y=700",12,746)}
  ctx.font="19px system-ui";ctx.fillStyle="#f0c778";ctx.fillText((reference?"Reference":"Draft")+" "+(idx+1)+"/"+frames.length,12,28);
 }
 function refresh(){
- var count=state.draft.length;state.index=Math.min(state.index,Math.max(0,count-1));
+ var count=state.draft.length||(state.production?state.reference.length:0);state.index=Math.min(state.index,Math.max(0,count-1));
  byId("frame").max=String(Math.max(0,count-1));byId("frame").value=String(state.index);
  byId("position").textContent=(count?state.index+1:0)+" / "+count;
  byId("countLabel").textContent=count+" FRAMES";
- draw(stageA,state.draft,false);draw(stageB,state.reference,true);updateQA();
+ draw(stageA,state.draft,false);draw(stageB,state.reference,true);updateQA();if(state.production)refreshReview();
 }
-function step(by){if(!state.draft.length)return;state.index=(state.index+by+state.draft.length)%state.draft.length;refreshFrame()}
+function step(by){var count=state.draft.length||state.reference.length;if(!count)return;state.index=(state.index+by+count)%count;refreshFrame()}
 function refreshFrame(){
  byId("frame").value=String(state.index);
- byId("position").textContent=(state.index+1)+" / "+state.draft.length;
- draw(stageA,state.draft,false);draw(stageB,state.reference,true);
+ byId("position").textContent=(state.index+1)+" / "+(state.draft.length||state.reference.length);
+ draw(stageA,state.draft,false);draw(stageB,state.reference,true);if(state.production)refreshReview();
 }
 function stop(){state.playing=false;state.stamp=0;state.accum=0;byId("play").textContent="Play"}
 function tick(now){
@@ -281,7 +302,7 @@ byId("reference").addEventListener("change",function(){loadFiles(this,"reference
 byId("prev").addEventListener("click",function(){step(-1)});
 byId("next").addEventListener("click",function(){step(1)});
 byId("play").addEventListener("click",function(){
- if(!state.draft.length)return;
+ if(!state.draft.length&&!state.reference.length)return;
  if(state.playing){stop();return}
  state.playing=true;state.stamp=0;state.accum=0;this.textContent="Pause";requestAnimationFrame(tick);
 });
@@ -295,7 +316,66 @@ byId("export").addEventListener("click",function(){
  var a=document.createElement("a");a.href=url;a.download="animation-lab-qa.json";a.click();
  setTimeout(function(){URL.revokeObjectURL(url)},1000);
 });
-loadDemo();
+// Road Rookie workspace extends this frame viewer; it never writes game state.
+var WORKSPACE={"unit":"road_rookie","master":{"url":"workspaces/road-rookie/master.png","source":"assets/sprites/enemies/road_rookie/road_rookie_idle.png","source_sha256":"187702bb922bf2201bafc201895754e70b4220466b85e742478c5375d09e1198","source_rect":[0,0,543,724],"sha256":"5278ac2422040f9d88b8c46b23a382e8fbf06cedfcee8a1a478bc171879a05f5","status":"existing gameplay design reference; not a new production animation approval"},"reference":{"idle":[{"number":1,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_01.png","sha256":"39b2b7ed63832730d9815508ed83a33eb9f31e9babf6c21f44cbf00ad8f90d08"},{"number":2,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_02.png","sha256":"9b18247fdce750b837a91182b20725675c0a3e7fc8b41c4671ac4906c6b6274b"},{"number":3,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_03.png","sha256":"0507ea4368755687682e71695c39506a0f60faa0ec6f457f21fa5a84150186bb"},{"number":4,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_04.png","sha256":"1194b1e75165142b408b96d3dbd09e22b72d9e9d2ea63f892c5aec3e0b4fdb49"},{"number":5,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_05.png","sha256":"ae21e48ef66aba857d95b58648f67f9befd82846fe38f10151a021362489842b"},{"number":6,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_06.png","sha256":"1bc42a638eb430ccad66894b02534d5d353a995425884c0500fc14fd19a7f292"},{"number":7,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_07.png","sha256":"ea497e154af358f994a978b60daed0d10c21300862c7a5e3d16ad18a1bee0d28"},{"number":8,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_08.png","sha256":"a44a8dcf25ef2a1ad3363cf6ca43fcd84b526eff3b3e1d7237b345a5f5187cfc"},{"number":9,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_09.png","sha256":"ed7982ca69390c279f520dd2fcca86f5eee10a3a8a3477c891ac44b390fbec9e"},{"number":10,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_10.png","sha256":"bbed5d0fe7965a7ce3b96d1fc756a0261e884c262faf2638f1463ef1b6c32c26"},{"number":11,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_11.png","sha256":"3a7a127b0bfdef23e91eebf6a5034c04d35700d60548f4ff2c1a2c73c8695448"},{"number":12,"url":"../assets/characters/itachi/sprites/runtime/idle/frame_12.png","sha256":"88e8af246401cf37510365e6ad5443a075406f1dd12b4fd11f79a862edfcf66d"}],"run":[{"number":1,"url":"../assets/characters/itachi/sprites/runtime/run/frame_01.png","sha256":"492c9554de2a867f586f58949d87e6aa3b52d836b385bf479571778f09aa5d10"},{"number":2,"url":"../assets/characters/itachi/sprites/runtime/run/frame_02.png","sha256":"87bcc8688947daef924be401a198cea2d93248f747cc7400fff6ae31ff7b9598"},{"number":3,"url":"../assets/characters/itachi/sprites/runtime/run/frame_03.png","sha256":"7c16f6af4c6a20d9ea03acb3d567ecfd315059ed71f6d220c5b9c6b28b4be9ff"},{"number":4,"url":"../assets/characters/itachi/sprites/runtime/run/frame_04.png","sha256":"39a7a093b16f21295bdac9b4b50a74ea5af2edb266139f503b54852608bd172f"},{"number":5,"url":"../assets/characters/itachi/sprites/runtime/run/frame_05.png","sha256":"c16075f02d71ce168952649a458c1ef64cafb3f63324d59711bdcb158c154c0f"},{"number":6,"url":"../assets/characters/itachi/sprites/runtime/run/frame_06.png","sha256":"493fdfcae3e3c3df3a7b629dc1c9a179844a9ec1981d39167634436f09fad2e2"},{"number":7,"url":"../assets/characters/itachi/sprites/runtime/run/frame_07.png","sha256":"eb2d5c791d51c8db53d81d5358fbb38918ea283075b5d226c56827957e4aa5df"},{"number":8,"url":"../assets/characters/itachi/sprites/runtime/run/frame_08.png","sha256":"2a677a621b3976e8043c81f38af2e5490bb9cc5a3befa2220e90acf32d887f8b"},{"number":9,"url":"../assets/characters/itachi/sprites/runtime/run/frame_09.png","sha256":"32d57525fa1cbdf0b89665596c082013a7c020667fac185d946e90ba0c005502"},{"number":10,"url":"../assets/characters/itachi/sprites/runtime/run/frame_10.png","sha256":"477146145f6a4b6bcacc6385aaf98c5d3b7f785f90a13aadbd678c79b58b1b13"},{"number":11,"url":"../assets/characters/itachi/sprites/runtime/run/frame_11.png","sha256":"ab7287d20662503f4c10308551f2f1cd37ec8c20370168d642f1244cae02092f"},{"number":12,"url":"../assets/characters/itachi/sprites/runtime/run/frame_12.png","sha256":"c485b6c04f084c08e23b8592905a013efcde059bf1e229986389d131ea7bb652"}],"basic_attack":[{"number":1,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_01.png","sha256":"6888fb821d2c7412905d2aa4b245cc8d8692a9faec475d9890233c5d4f48922c"},{"number":2,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_02.png","sha256":"238f45b4896e42d68896d92ed65240ba1465ce1b21739d64a593220a3a4911b1"},{"number":3,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_03.png","sha256":"79f81c2ad28d65e3a257d5d9dcaad61576b2c6e30b0c49b04678ff8ce6a52256"},{"number":4,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_04.png","sha256":"416bc3e94c5e0c08c9c166b43aac7b8bc4cf755a73802858b0dab0513ae2b692"},{"number":5,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_05.png","sha256":"6bbd3ac783388b356071818ff9f1a8e0b395ee0310078713d0f196eabef6a4ea"},{"number":6,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_06.png","sha256":"b42c47253dc5f8d8d33be5c4dd2c8ff40333403f2e1792aa6305b42041acdc26"},{"number":7,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_07.png","sha256":"dd148ac9e17581000cf8dcf45d4aa976aea5cf6c4e8ef1f663758e2de174b258"},{"number":8,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_08.png","sha256":"0728f07e81fb2d6cd22b0fa541214cbe011938992bd2a3399188f241c2a23d7e"},{"number":9,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_09.png","sha256":"fd6a3d4be5b34c518f734f7fa7f913f9c45e2755454bf1dfb74640bb26a9aa2e"},{"number":10,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_10.png","sha256":"f6623ab8ead0d9ccc33990203b11930d125cbb0b60cc28d18875b93f665964ac"},{"number":11,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_11.png","sha256":"f90df1e7e93f4c218b7b81d707d3d222ba7304a736b8ed682c35d5279961f177"},{"number":12,"url":"../assets/characters/itachi/sprites/runtime/attack/basic/frame_12.png","sha256":"c10f4c937c10a7a6f7b1be0138aae0bedce720c05e1881dc20dee9c88ea596fe"}],"jutsu":[{"number":1,"url":"../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_01.png","sha256":"9b2f2922947188f2ce4cd9391991fd93e226913ca4a6f8c6c3792e594b6c9656"},{"number":2,"url":"../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_02.png","sha256":"fc46144e5b6ae27bb52c032a1ec56357270bc0286447c65bb232620bd5b61fc8"},{"number":3,"url":"../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_03.png","sha256":"ed72cff94886f55a6f9c9c1d96f0a3f3924b047ad16133d4270b059f981449e2"},{"number":4,"url":"../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_04.png","sha256":"0f48e3c5c32d432baa3cda90df287fea3d5b7dfdb7131704cf43f0e3075231df"},{"number":5,"url":"../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_05.png","sha256":"79428978e58ee183ebe0b76e0410d0507386dcfceeafc0a598b42f267cc201d5"},{"number":6,"url":"../assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_06.png","sha256":"92c37c71134d80c02e7df5088b7786c41acba542d675a1aabe46ce1ff2385f62"}]},"contract":{"reference":"approved Itachi runtime motion; preserve all approved legacy frame counts","source":{"width":512,"height":768,"feetBaselineY":700,"anchor":"bottom_center","bodyHeight":600,"bodyTolerance":30,"feetTolerance":8},"layers":["transparent character body","separate world-space VFX"],"templates":{"idle":{"frames":6,"frameMs":150,"poses":["neutral","inhale","peak inhale","neutral","exhale","settle"]},"run":{"frames":8,"frameMs":85,"poses":["left contact / right back","left down / right passing","left push / right knee forward","flight / right reaching","right contact / left back","right down / left passing","right push / left knee forward","flight / left reaching"],"gate":"Frames 1 and 5 must show genuine opposite support legs. Do not mirror or reorder one-legged poses as a substitute. Verify seamless stride, ground contact, fixed costume, facing, baseline and body scale."},"basic":{"frames":8,"frameMs":90,"poses":["guard","anticipation","windup","release","contact","follow through","recovery","guard"],"complexMaximumFrames":12},"recoil":{"frames":6,"frameMs":80,"poses":["guard","contact","compression","recoil peak","recover","guard"]},"jutsu":{"frames":8,"frameMs":110,"poses":["guard","anticipation","seal one","seal two","cast","release","recovery","guard"],"complexMaximumFrames":12}},"approvalGates":["distinct authored poses","transparent gutters","no body/VFX baking","no limb duplication","opposite-leg run alternation","source alpha/baseline review","Animation Lab playback in both facings","final built-game pointer/touch review","manifest and final runtime routing match","do not promote incomplete assets to battle-ready"]}};
+function number(n){return String(n+1).padStart(2,'0')}
+function reviewGate(){
+ return state.draft.length===Number(byId('targetFrames').value)&&state.draft.every(function(item,i){return state.reviews[i]==='approved'&&canonicalFrame(item)})&&(byId('productionMotion').value!=='run'||byId('legAlternation').checked);
+}
+function canonicalFrame(item){var m=analyzeOne(item);return item.width===512&&item.height===768&&!m.error&&!m.errors.length&&Math.abs(m.feetY-700)<=8&&Math.abs(m.bodyHeight-600)<=30}
+function refreshReview(){
+ byId('reviewStatus').textContent='Pose '+number(state.index)+': '+(state.reviews[state.index]||'missing')+' · '+state.reviews.filter(function(x){return x==='approved'}).length+'/'+byId('targetFrames').value+' approved';
+ byId('approveFrame').disabled=!state.draft[state.index];byId('rejectFrame').disabled=!state.draft[state.index];byId('exportApproved').disabled=!reviewGate();
+ var strip=byId('poseStrip');strip.replaceChildren();state.draft.forEach(function(item,i){var btn=document.createElement('button');btn.type='button';btn.textContent='Pose '+number(i)+' · '+(state.reviews[i]||'pending');btn.setAttribute('aria-pressed',String(i===state.index));btn.dataset.pose=String(i);btn.addEventListener('click',function(){stop();state.index=i;refreshFrame()});strip.appendChild(btn)});
+}
+async function loadProductionReference(){
+ stop();state.reference=[];var motion=byId('productionMotion').value,clips=WORKSPACE.reference[motion]||[];
+ byId('referencePoses').replaceChildren();
+ for(var i=0;i<clips.length;i++){
+  state.reference.push(await decodeUrl(clips[i].url,'Itachi '+motion+' pose '+number(i)));
+  var a=document.createElement('a');a.href=clips[i].url;a.download='itachi_'+motion+'_frame_'+number(i)+'.png';a.textContent='Itachi '+number(i);a.dataset.referencePose=String(i+1);byId('referencePoses').appendChild(a);
+ }
+ state.referenceProvenance=clips;byId('referencePane').hidden=!state.reference.length;
+ byId('sourceLabel').textContent='Road Rookie production · '+motion+' · '+clips.length+' approved Itachi reference poses'+(!clips.length?' (no approved reference; do not invent one)':'');
+ byId('targetFrames').value=motion==='recoil'||motion==='idle'?'6':'8';byId('legAlternation').checked=false;state.index=0;refresh();
+}
+byId('openProduction').addEventListener('click',async function(){
+ stop();releaseUrls('draft');releaseUrls('reference');state.production=true;state.draft=[];state.reviews=[];state.index=0;
+ byId('productionMasterPanel').hidden=false;byId('productionReview').hidden=false;byId('productionMaster').src=WORKSPACE.master.url;
+ try{await loadProductionReference()}catch(error){byId('qa').textContent='ERROR: '+error.message}
+});
+byId('productionMotion').addEventListener('change',function(){if(state.production){state.reviews=state.draft.map(function(){return 'pending'});loadProductionReference().catch(function(error){byId('qa').textContent=error.message})}});
+byId('targetFrames').addEventListener('change',refreshReview);byId('legAlternation').addEventListener('change',refreshReview);
+async function importProduction(input,replace){
+ stop();try{var items=await decodeFiles(input.files,'draft');if(!items.length)return;
+ if(replace){state.draft[state.index]=items[0];state.reviews[state.index]='pending'}else{state.index=state.draft.length;state.draft.push.apply(state.draft,items);state.reviews.push.apply(state.reviews,items.map(function(){return 'pending'}))}
+ byId('legAlternation').checked=false;refresh();input.value='';
+ }catch(error){byId('reviewStatus').textContent='IMPORT FAILED: '+error.message}
+}
+byId('appendFrames').addEventListener('change',function(){importProduction(this,false)});byId('replaceFrame').addEventListener('change',function(){importProduction(this,true)});
+byId('approveFrame').addEventListener('click',function(){var item=state.draft[state.index];if(!item)return;if(!canonicalFrame(item)){byId('reviewStatus').textContent='Cannot approve: require transparent 512×768, feet y=700±8, body 600±30 and no structural errors.';return}state.reviews[state.index]='approved';refreshReview()});
+byId('rejectFrame').addEventListener('click',function(){if(state.draft[state.index])state.reviews[state.index]='rejected';byId('legAlternation').checked=false;refreshReview()});
+function pngBytes(item){return new Promise(function(resolve,reject){var c=document.createElement('canvas');c.width=item.width;c.height=item.height;c.getContext('2d').drawImage(item.img,0,0);c.toBlob(async function(blob){if(!blob){reject(new Error('PNG encoding failed'));return}resolve(new Uint8Array(await blob.arrayBuffer()))},'image/png')})}
+// ZIP STORE (no external libraries or network upload); CRC32 preserves standard archive compatibility.
+function zipStore(files){
+ var encoder=new TextEncoder(),parts=[],central=[],offset=0,centralSize=0;
+
+ function crc(data){var n=0xffffffff;for(var i=0;i<data.length;i++){n^=data[i];for(var k=0;k<8;k++)n=(n>>>1)^((n&1)?0xedb88320:0)}return(n^0xffffffff)>>>0}
+ files.forEach(function(file){var name=encoder.encode(file.name),data=file.data,sum=crc(data),h=new Uint8Array(30+name.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,sum,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);h.set(name,30);parts.push(h,data);
+ var c=new Uint8Array(46+name.length),cv=new DataView(c.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,sum,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint32(42,offset,true);c.set(name,46);central.push(c);offset+=h.length+data.length;centralSize+=c.length;
+ });
+ var end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);return new Blob(parts.concat(central,[end]),{type:'application/zip'});
+}
+async function exportProduction(approved){
+ if(approved&&!reviewGate())return;
+ var files=[];for(var i=0;i<state.draft.length;i++)files.push({name:'frames/frame_'+number(i)+'.png',data:await pngBytes(state.draft[i])});
+ var report={unit:'road_rookie',motion:byId('productionMotion').value,manual_review_only:true,battle_ready:false,approved_candidate:approved,target_frames:Number(byId('targetFrames').value),opposite_leg_review:byId('legAlternation').checked,decisions:state.draft.map(function(item,i){return{file:'frames/frame_'+number(i)+'.png',source:item.name,decision:state.reviews[i]||'pending'}}),qa:state.report,master:WORKSPACE.master,reference:state.referenceProvenance||[],contract:WORKSPACE.contract};
+ files.push({name:'review.json',data:new TextEncoder().encode(JSON.stringify(report,null,2))});
+ var url=URL.createObjectURL(zipStore(files)),a=document.createElement('a');a.href=url;a.download='road-rookie-'+byId('productionMotion').value+(approved?'-approved-candidate':'-review')+'.zip';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+byId('exportDraft').addEventListener('click',function(){exportProduction(false).catch(function(e){byId('reviewStatus').textContent=e.message})});byId('exportApproved').addEventListener('click',function(){exportProduction(true).catch(function(e){byId('reviewStatus').textContent=e.message})});
+
+if(new URLSearchParams(location.search).get('workspace')==='road-rookie')byId('openProduction').click();else loadDemo();
 })();
 </script>
 </body>

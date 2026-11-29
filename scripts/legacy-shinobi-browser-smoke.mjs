@@ -102,6 +102,9 @@ for(const [browserName,browserType] of Object.entries({chromium,webkit})){
   });
   if(!/\/kakashi\/cards\/legacy_summon_art\.png$/.test(cleanResult.src)||String(cleanResult.name||'').toUpperCase()!=='KAKASHI'||cleanResult.fit!=='cover'||cleanResult.transform!=='none'||!cleanResult.legacyClass||cleanResult.fallback||cleanResult.presentation!=='clean-fill'||cleanResult.wrapped||cleanResult.mask||cleanResult.namedArt.length)throw new Error('Kakashi results card is not using clean full-fill presentation: '+JSON.stringify(cleanResult));
 
+  // This presentation fixture exercises a paid ten-pull, not insufficient funds.
+  await page.evaluate(()=>{window.BlazingEconomy.save({...window.BlazingEconomy.load(),embers:10})});
+
   // Ten-pull results stay compact: five cards on row one, five below, all using canonical summon art.
   await page.locator('#returnToSummonsBtn').click();
   await page.locator('#summonScreen.active #multiSummonBtn').waitFor({state:'visible',timeout:10000});
@@ -124,6 +127,7 @@ for(const [browserName,browserType] of Object.entries({chromium,webkit})){
   if(!(attackScaleValues.Scorpion>1.1&&attackScaleValues.Scorpion<=1.18))throw new Error('Scorpion attack scale compensation missing: '+JSON.stringify(attackScaleValues));
   if(!(attackScaleValues.Zabuza>1.1&&attackScaleValues.Zabuza<=1.18))throw new Error('Zabuza attack scale compensation missing: '+JSON.stringify(attackScaleValues));
 
+  await page.waitForFunction(()=>window.BlazingAnimationQuality.idle('Scorpion').every(window.BlazingAnimationQuality.ready),null,{timeout:30000});
   const runtime=await page.evaluate(async ({names})=>{
    const get=globalThis.eval;
    const body=get('LEGACY_SHINOBI_BODY_RUNTIME');
@@ -160,7 +164,7 @@ for(const [browserName,browserType] of Object.entries({chromium,webkit})){
   },{names:NAMES});
   const normalized=dims=>Array.isArray(dims)&&dims.length>0&&dims.every(([w,h])=>w===512&&h===768);
   const badRuntime=runtime.filter(x=>{
-   const expectedIdleResolved=(x.name==='Wong Fei-Hung'||x.name==='Scorpion')&&x.idleCount===6?12:x.expectedIdle;
+   const expectedIdleResolved=x.name==='Scorpion'?10:x.name==='Wong Fei-Hung'&&x.idleCount===6?12:x.expectedIdle;
    return x.idleCount!==x.expectedIdle||x.basicCount!==x.expectedBasic||x.idleResolved!==expectedIdleResolved||x.attackResolved!==x.expectedBasic||x.idleBroken||x.basicBroken||x.idleLandscape||x.basicLandscape||!normalized(x.idleDims)||!normalized(x.basicDims)||!/\/sprites\/runtime\/idle\/frame_01\.png\?legacySpriteAudit=v4$/.test(x.idleSrc)||!/\/sprites\/runtime\/attack\/basic\/frame_01\.png\?legacySpriteAudit=v4$/.test(x.basicSrc);
   });
   if(badRuntime.length)throw new Error('Legacy battle animation runtime invalid: '+JSON.stringify(badRuntime));
@@ -212,6 +216,8 @@ for(const [browserName,browserType] of Object.entries({chromium,webkit})){
   const missedAttackRender=attackRenderProbe.filter(result=>!result.usedAttack);
   if(missedAttackRender.length)throw new Error('Legacy attack renderer probe failed: '+JSON.stringify(missedAttackRender));
 
+  // Inventory presentation requires the roster to be owned in this test account.
+  await page.evaluate(names=>names.forEach(name=>window.BlazingCollection.unlock(name)),NAMES);
   await page.goto(BASE+'/?legacyInventory=1',{waitUntil:'domcontentloaded'});
   await page.locator('#bbHomeApproved[data-bb-home-version="approved-v4"]').waitFor({state:'visible',timeout:30000});
   await page.locator('#bbHomeApproved [data-nav="units"]').click();
