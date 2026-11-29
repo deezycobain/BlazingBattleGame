@@ -73,8 +73,15 @@
         "projectile_speed_px_s": 420,
         "impact_duration_ms": 240,
         "hand_socket": {
-          "x": 30,
-          "y": -49
+          "x": 22,
+          "y": -63,
+          "authored_reference_pixel": {
+            "x": 392,
+            "y": 229
+          },
+          "reference_body_height_px": 600,
+          "reference_runtime_body_height_px": 96,
+          "reference_actor_foot_offset_y_px": 12
         },
         "charge_overlay": false,
         "charge_overlay_reason": "Approved character art already contains glow; separate charge frames retained, never double-layered."

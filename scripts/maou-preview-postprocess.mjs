@@ -26,6 +26,13 @@ one(' let spriteRef=sprite?getRenderableSprite(sprite,name):null;',` if(!visual&
  }
  let spriteRef=sprite?getRenderableSprite(sprite,name):null;`);
 one("duration:strong?230:180,dir:dir||1", "duration:name==='Sadao Maou'?600:strong?230:180,dir:dir||1");
+// Authored recoil may outlive the legacy 220ms action cleanup. Keep the existing
+// token boundary, but allow active hit art to finish before clearing S.anim.
+one('const token=ACTIVE_ACTION_TOKEN;\n clearActionWatchdog();\n setTimeout(()=>{',`const token=ACTIVE_ACTION_TOKEN;
+ clearActionWatchdog();
+ const pendingHitMs=Math.max(0,...Object.values(S.anim?.unitFX||{}).filter(fx=>fx?.kind==='hit').map(fx=>fx.start+fx.duration-performance.now()));
+ setTimeout(()=>{`);
+one(',220)\n}\n\nfunction enemiesMutuallyLinked',',Math.max(220,pendingHitMs))\n}\n\nfunction enemiesMutuallyLinked');
 one("   if(f.kind==='screenFlash'){","   if(f.kind==='maouDemonBurst'){MAOU_RUNTIME.draw(ctx,f);\n   }else if(f.kind==='screenFlash'){");
 one(" const runActiveJutsu=u.name==='Sub-Zero'?", " const runActiveJutsu=u.name==='Sadao Maou'?animateMaouDemonBurst:u.name==='Sub-Zero'?");
 one("const activeTarget=(u.name==='Sub-Zero'||", "const activeTarget=(u.name==='Sadao Maou'||u.name==='Sub-Zero'||");

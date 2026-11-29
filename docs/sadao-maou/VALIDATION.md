@@ -27,11 +27,13 @@ Both engines verify normal roster/starter defaults, a test grant of only Maou pl
 
 Explicit deterministic combat scenarios verify one Basic damage event and all eight body poses, one special damage event during actual impact, eight casting poses, frame-6 release, three distances (70/210/340 logical px), left/right projectile mirroring, a single independent projectile, no damage on target death/token interruption, cleanup, all six recoil poses and recovery to idle. They use the existing `resolvePlayer`, configured melee driver and action tokens. Road initiative is excluded from those scenario fixtures, and a controlled browser clock supplies deterministic one-shot sampling. Normal entry, drag and paid summoning run on real browser clocks; sustained device FPS is not certified.
 
+The final Chromium rerun also verifies the authored socket against the manually identified approved frame-6 palm through the actual canvas transform (less than eight logical px in both facings), and runs recoil through real `finishAction` cleanup so its six poses cannot be cut short by the legacy 220 ms delay. The full source validation/build and unchanged final scale authority pass again after these corrections.
+
 The paid summon test selects Maou through the actual pool/paid-pull handler, shows **COMMON**, uses the delivered master, subtracts one Ember and adds one duplicate. The final normal-account check compares the original raw collection, progression, unit progression, team, wallet and Road-save values and confirms Maou is still unowned there. Browser page errors are required to remain empty.
 
 Final screenshot inspection caught a WPE/WebKit back-face compositing problem that label/reward assertions alone did not detect. Maou's settled `done` state now explicitly flattens the front and hides the back. Focused Chromium/WebKit paid-pull checks and screenshot review pass after the fix; the targeted suite now asserts the computed face state as well. No preceding reveal stage or another fighter's CSS was changed.
 
-Example WebKit timing record: frame-6 releases at 500–512 ms, projectile arrival at 624/936/1236 ms for the three distances, exactly one projectile/impact, and zero surviving projectile or casting-pose objects after cleanup. These are runtime measurements under the controlled clock, not the supplied 2.3-second reference video.
+The initial WebKit timing record verifies frame-6 release, arrival times that increase with distance, exactly one projectile/impact, and zero surviving projectile or casting-pose objects after cleanup. Final hand-placement review corrected the release socket to the approved raised palm (+22, −63 logical px), so exact travel times are rechecked on the deployed build. Timing samples use the controlled clock, not the supplied 2.3-second reference video's fixed duration.
 
 ## Limits
 

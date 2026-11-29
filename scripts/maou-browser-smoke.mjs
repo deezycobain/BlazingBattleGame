@@ -45,8 +45,17 @@ async function check(engine,type){
    s.bbRunMode='maouFixture';
    eval('invalidateActions()');s.anim=null;s.phase='player';s.ready={kind:'pair',ref:p,g:100};s.action='normal';s.drag=false;s.readyStarted=performance.now();
    window.__draws=[];eval('updateUI()');
-   if(!window.__maouObserve){window.__maouObserve=true;const draw=CanvasRenderingContext2D.prototype.drawImage;
-    CanvasRenderingContext2D.prototype.drawImage=function(image,...args){if(image?.src?.includes('/sadao_maou_mgronald/'))window.__draws.push({src:image.src,args});return draw.call(this,image,...args)};}
+   if(!window.__maouObserve){window.__maouObserve=true;window.__maouHandErrors=[];const draw=CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+     if(image?.src?.includes('/sadao_maou_mgronald/'))window.__draws.push({src:image.src,args});
+     if(image?.src?.includes('/sprites/runtime/jutsu/minimum_wage_mayhem/frame_06.png')){
+      const data=window.BLAZING_UNIT_DATA.sadao_maou_mgronald,socket=data.abilities.jutsu.presentation.hand_socket,ref=socket.authored_reference_pixel;
+      const x=args[0]+ref.x/image.naturalWidth*args[2],y=args[1]+ref.y/image.naturalHeight*args[3],m=this.getTransform(),s=eval('S');
+      const p=s.pairs.find(p=>p.units.some(u=>u.name==='Sadao Maou')),dir=Math.cos(window.BlazingAttackPresentation.lockedFacing(s.anim,'Sadao Maou')??0)<0?-1:1;
+      window.__maouHandErrors.push(Math.hypot(m.a*x+m.c*y+m.e-(p.x+dir*socket.x),m.b*x+m.d*y+m.f-(p.y+socket.y)));
+     }
+     return draw.call(this,image,...args);
+    };}
   })}
   await selectMaou();
   const point=await page.evaluate(()=>{const p=eval('S.ready.ref'),c=document.getElementById('game'),r=c.getBoundingClientRect();return{x:r.x+p.x*r.width/c.width,y:r.y+p.y*r.height/c.height}});
@@ -113,14 +122,17 @@ async function check(engine,type){
    assert.equal(result.maxProjectiles,1);assert.equal(result.releasePose,6);assert.equal(result.projectileDirection,dir);assert.ok(result.releasedAt>=490);assert.equal(result.remaining,0);assert.equal(result.pose,false);
    assert.equal(result.impacts,cancel?0:1);if(!cancel){assert.equal(result.done,1);assert.ok(result.impactAt>result.releasedAt)}results.push({engine,projectile:result});console.log(engine+': projectile '+distance+'/'+dir+'/'+cancel+' PASS');
   }
+  const handErrors=await page.evaluate(()=>window.__maouHandErrors);
+  assert.ok(handErrors.length>0);assert.ok(Math.max(...handErrors)<8,'authored release socket must overlap approved palm in both facings: '+Math.max(...handErrors));
   await selectMaou();
   const recoilPromise=page.evaluate(async()=>{
-   const s=eval('S');eval('startHitReaction("Sadao Maou",1,false)');window.__draws=[];
+   const s=eval('S');s.phase='resolve';eval('beginActionToken()');eval('startHitReaction("Sadao Maou",1,false)');window.__draws=[];
+   eval('finishAction()');
    await new Promise(resolve=>setTimeout(resolve,740));
-   return {frames:[...new Set(window.__draws.filter(f=>f.src.includes('/recoil/')).map(f=>f.src))],last:window.__draws.at(-1)?.src};
+   return {frames:[...new Set(window.__draws.filter(f=>f.src.includes('/recoil/')).map(f=>f.src))],last:window.__draws.at(-1)?.src,pending:!!s.anim?.unitFX?.['Sadao Maou']};
   });
   const recoil=await advanceScenario(recoilPromise,900);
-  assert.equal(recoil.frames.length,6);assert.match(recoil.last,/\/idle\//);
+  assert.equal(recoil.frames.length,6);assert.match(recoil.last,/\/idle\//);assert.equal(recoil.pending,false);
   console.log(engine+': six-frame recoil and idle recovery PASS');
   // Clock instrumentation persists across navigation. Reopen the SAME saved
   // accounts in a fresh real-clock context for CSS/cinematic and save checks.
