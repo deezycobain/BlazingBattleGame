@@ -365,7 +365,7 @@ function constrainMovementPoint(mapOrKey,destination,from=null,{padding=PLAYER_F
   return nearestWalkable(map,hit.point,{padding,maxRadius:Math.max(24,padding*4)})||hit.point;
 }
 
-function stageConfig(value){
+function stageConfig(value,{encounter=null}={}){
   const stage=stageNumber(value);
   const elite=stage===5||stage===10;
   const map=MAPS[(stage-1)%MAPS.length];
@@ -375,21 +375,21 @@ function stageConfig(value){
   const extraEnemy=secondRoute&&formation.length<5
     ? [{id:extraPool[stage%extraPool.length],x:stage%2?300:178,y:stage%2?292:286}]
     : [];
-  const rawEnemies=[...formation,...extraEnemy];
+  const rawEnemies=encounter?.enemies||[...formation,...extraEnemy];
   const enemies=rawEnemies.map((enemy,index)=>{
-    const authored=map.enemyAnchors?.[index%map.enemyAnchors.length]||null;
+    const authored=encounter?null:map.enemyAnchors?.[index%map.enemyAnchors.length]||null;
     const desired=authored||{x:enemy.x,y:enemy.y};
     const spawn=nearestWalkable(map,desired,{padding:ENEMY_TERRAIN_PADDING,maxRadius:200})||desired;
     const def=BASIC_ENEMIES[enemy.id]||BASIC_ENEMIES.road_rookie;
     const statId=enemy.statId||def.statId||'onre';
     return Object.freeze({
       ...enemy,x:spawn.x,y:spawn.y,
-      name:`${def.displayName} ${index+1}`,
-      spriteId:def.id,
+      name:enemy.boss?enemy.name:`${def.displayName} ${index+1}`,
+      spriteId:enemy.boss?enemy.spriteId:def.id,
       statId,
       attackType:def.attackType,
       mark:String(index+1),
-      stats:statsForEnemy(statId,stage,elite)
+      stats:enemy.stats||statsForEnemy(statId,stage,elite)
     });
   });
   return Object.freeze({
@@ -407,6 +407,7 @@ function stageConfig(value){
       dangerDistance:92,
       evadeDistance:92+stage*3
     }),
+    encounter,
     enemies:Object.freeze(enemies)
   });
 }
@@ -416,6 +417,6 @@ function isFinalStage(stage){return stageNumber(stage)>=MAX_STAGE;}
 
 window.BlazingRoadContent=Object.freeze({
   MAX_STAGE,STAT_MAX,PLAYER_FOOT_PADDING,ENEMY_TERRAIN_PADDING,PLAYABLE_FLOOR,MAPS,BASE_ENEMY_STATS,BASIC_ENEMIES,
-  stageNumber,stageConfig,mapForStage,isFinalStage,visualScaleForY,isWalkablePoint,nearestWalkable,constrainMovementPoint
+  statsForEnemy,stageNumber,stageConfig,mapForStage,isFinalStage,visualScaleForY,isWalkablePoint,nearestWalkable,constrainMovementPoint
 });
 })();

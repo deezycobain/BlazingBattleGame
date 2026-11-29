@@ -16,8 +16,8 @@ function tuneRoadContent(){
   const base=window.BlazingRoadContent;
   if(!base||base[CONTENT_MARK])return;
   const baseStageConfig=base.stageConfig.bind(base);
-  const stageConfig=value=>{
-    const cfg=baseStageConfig(value);
+  const stageConfig=(value,options)=>{
+    const cfg=baseStageConfig(value,options);
     const tune=EARLY_STAGE_TUNING[cfg?.stage];
     if(!tune)return cfg;
     const enemies=(cfg.enemies||[]).map(enemy=>Object.freeze({

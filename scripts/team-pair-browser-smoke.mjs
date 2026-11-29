@@ -103,12 +103,12 @@ for(const [name,type] of Object.entries({chromium,webkit})){
     valid:evalGame('validActiveTeam(getActiveTeam())')
    };
   });
-  if(JSON.stringify(qa.team)!==JSON.stringify(['Itachi',null,'Obito',null,'Scorpion',null])||
-     JSON.stringify(qa.names)!==JSON.stringify(['Itachi','Obito','Scorpion'])||
+  if(JSON.stringify(qa.team)!==JSON.stringify(['Itachi','Obito','Lebee','Zabuza','Sub-Zero','Senku'])||
+     JSON.stringify(qa.names)!==JSON.stringify(['Itachi','Lebee','Sub-Zero'])||
      qa.key!=='blazingBattle.animationTestTeam.v1'||!qa.valid||
-     qa.unlocked!==qa.total||qa.total<15||qa.testTeamSave!==null||!qa.realTeamSave)
+     qa.unlocked!==qa.total||qa.total<15||qa.testTeamSave!==null||qa.realTeamSave!==null)
    throw new Error('animation review roster not isolated or not ready: '+JSON.stringify(qa));
-  console.log('Animation review smoke PASS ('+name+'): Itachi / Obito / Scorpion start, full playable roster, independent team storage.');
+  console.log('Animation review smoke PASS ('+name+'): six-fighter QA start, full playable roster, independent team storage.');
   console.log('Team pair smoke PASS ('+name+'): 6 selected units -> clean card/full art including Legacy fighters, compact 3-pair editor, mobile scrolling, fixed Save, and live portrait swap.');
  }finally{if(browser)await browser.close().catch(()=>{})}
 }

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "road": {
+    "defaults": {"composition":"regular","difficulty":1},
+    "stages": {}
+  }
+}

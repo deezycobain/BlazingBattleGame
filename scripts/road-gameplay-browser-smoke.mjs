@@ -150,7 +150,7 @@ async function run(name,type){
   if(stage1.stage!==1||stage1.elite)throw new Error(`Stage 1 content wrong: ${JSON.stringify(stage1)}`);
   if(stage1.horizonWalkable.some(Boolean)||!stage1.horizonClamp||stage1.horizonClamp.y<245)throw new Error(`South Sac horizon leaked into playable movement: ${JSON.stringify(stage1)}`);
   if(!/stage-01-south-sac\.webp$/.test(stage1.map||'')||stage1.mapSource!==stage1.map)throw new Error(`Stage 1 map routing wrong: ${JSON.stringify(stage1)}`);
-  if(stage1.enemies.length<3||stage1.enemies.some(e=>e.attack<=0||e.attack>18||!e.ai))throw new Error(`Stage 1 opening balance/combat readiness regressed: ${JSON.stringify(stage1.enemies)}`);
+  if((stage1.enemies.length<2||stage1.enemies.length>6)||stage1.enemies.some(e=>e.attack<=0||e.attack>18||!e.ai))throw new Error(`Stage 1 opening balance/combat readiness regressed: ${JSON.stringify(stage1.enemies)}`);
   if(stage1.chakra.some(u=>u.chakra>Math.min(2,u.max)))throw new Error(`development full-chakra shortcut survived: ${JSON.stringify(stage1.chakra)}`);
   if(stage1.playerFootPadding!==4||stage1.enemyTerrainPadding!==18||stage1.broadWalkable.some(value=>!value))throw new Error(`Road terrain footprint/broad field regressed: ${JSON.stringify(stage1)}`);
 
@@ -172,7 +172,7 @@ async function run(name,type){
   const stage10=await page.evaluate(()=>{const s=globalThis.eval('S');return {stage:s.bbRoadContent?.stage,elite:s.bbRoadContent?.elite,map:s.bbRoadContent?.map?.src,mapSource:s.bbRoadMapSource,enemies:s.enemies.map(e=>({hp:e.maxHp,attack:e.attack,defense:e.defense})),maxStage:window.BlazingRoadContent.MAX_STAGE}});
   if(stage10.stage!==10||!stage10.elite||stage10.maxStage!==10)throw new Error(`Stage 10 is not final elite: ${JSON.stringify(stage10)}`);
   if(!/stage-05-training-grounds\.webp$/.test(stage10.map||'')||stage10.mapSource!==stage10.map)throw new Error(`Stage 10 map slot wrong: ${JSON.stringify(stage10)}`);
-  if(stage10.enemies.length<5||Math.min(...stage10.enemies.map(e=>e.attack))<=Math.min(...stage1.enemies.map(e=>e.attack)))throw new Error(`Stage 10 threat did not scale: ${JSON.stringify(stage10.enemies)}`);
+  if((stage10.enemies.length<2||stage10.enemies.length>6)||Math.min(...stage10.enemies.map(e=>e.attack))<=Math.min(...stage1.enemies.map(e=>e.attack)))throw new Error(`Stage 10 threat did not scale: ${JSON.stringify(stage10.enemies)}`);
 
   const victory=await page.evaluate(()=>{const s=globalThis.eval('S'),check=globalThis.eval('checkVictoryKillshot');s.enemies.forEach(e=>{e.hp=0});return {won:check(),run:window.BlazingRoadRun.loadRun()}});if(!victory.won||victory.run?.status!=='complete'||victory.run?.stage!==10)throw new Error(`Stage 10 did not complete Road cleanly: ${JSON.stringify(victory)}`);
   const outro10=await waitCamera(page,'outro',10);if(outro10.targetScale!==1)throw new Error(`Road victory camera did not return to full-map framing: ${JSON.stringify(outro10)}`);

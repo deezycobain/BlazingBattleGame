@@ -47,12 +47,19 @@ function roadSyncCard(run){
 }
 function roadApplyStageContent(stage){
  const C=window.BlazingRoadContent;if(!C)return null;
- const cfg=C.stageConfig(stage),statMax=C.STAT_MAX||100;
+ const run=S.bbRoadRun;let encounter=run?.encounters?.[stage];
+ if(run&&!encounter&&window.BlazingEncounterDirector){
+  const config=window.BLAZING_ENCOUNTER_CONFIG?.road||{};
+  encounter=window.BlazingEncounterDirector.generate({...config.defaults,...config.stages?.[stage],seed:run.run_id+':'+stage,stage,map:C.mapForStage(stage)});
+  run.encounters={...(run.encounters||{}),[stage]:encounter};
+  window.BlazingRoadRun.saveRun(run);
+ }
+ const cfg=C.stageConfig(stage,{encounter}),statMax=C.STAT_MAX||100;
  const stat=value=>Math.max(1,Math.min(statMax,Math.round(Number(value)||1)));
  S.enemies=cfg.enemies.map((spec,index)=>{
   const stats=spec.stats||{};
   const e={name:spec.name,spriteKey:spec.name,bbBasicEnemyId:spec.spriteId||spec.id,mark:spec.mark,x:spec.x,y:spec.y,r:19,hp:1,maxHp:1,speed:1,attack:1,defense:1,gauge:0,shape:{type:'circle',r:43},archetype:'enemy_basic'};
-  window.BlazingBasicEnemySprites?.preload?.(e.bbBasicEnemyId);
+  if(spec.boss){const unit=canonicalUnit(spec.id);e.boss=true;e.spriteKey=unit.display_name;e.bbBasicEnemyId=null;e.r=29;e.shape=unit.combat.basic_shape;e.sizeScale=unit.render?.battle_size_scale||2.0625;}else window.BlazingBasicEnemySprites?.preload?.(e.bbBasicEnemyId);
   e.maxHp=stat(stats.hp);e.hp=e.maxHp;
   e.attack=stat(stats.attack);e.defense=stat(stats.defense);e.speed=stat(stats.speed);
   e.bbRoadStage=cfg.stage;e.bbRoadElite=cfg.elite;e.bbRoadAi={...cfg.ai};e.bbRoadIndex=index;
@@ -69,6 +76,7 @@ function beginRoadBattle(){
   R.clearRun();
   run=R.createRun(fighters,{stage:1});
  }
+ S.bbRoadRun=run;
  const cfg=roadApplyStageContent(run.stage);
  R.applyRunToBattle(run,fighters);
  R.saveRun(run);
@@ -196,7 +204,8 @@ for(const id of [CONTENT_ID,RUNTIME_ID,BOOT_ID,BASIC_ENEMY_SPRITES_ID]){
 }
 const bodyAt=html.toLowerCase().lastIndexOf('</body>');
 if(bodyAt<0)throw new Error('Blazing Road integration: closing body missing');
-const tags=`<script id="${BASIC_ENEMY_SPRITES_ID}" src="runtime/modes/basic-enemy-sprites.js"></script><script id="${CONTENT_ID}" src="runtime/modes/blazing-road-content.js"></script><script id="${RUNTIME_ID}" src="runtime/modes/blazing-road-run.js"></script><script id="${BOOT_ID}">setTimeout(()=>{try{window.roadSyncCard?.(window.BlazingRoadRun?.loadRun?.())}catch(error){console.warn('Blazing Road card sync failed',error)}},0);<\/script>`;
+const directorConfig=JSON.parse(await fs.readFile(path.join(process.cwd(),'config/encounter-director.json'),'utf8'));
+const tags=`<script id="bb-encounter-config">window.BLAZING_ENCOUNTER_CONFIG=${JSON.stringify(directorConfig)};</script><script id="${BASIC_ENEMY_SPRITES_ID}" src="runtime/modes/basic-enemy-sprites.js"></script><script id="${CONTENT_ID}" src="runtime/modes/blazing-road-content.js"></script><script id="bb-encounter-director" src="runtime/modes/encounter-director.js"></script><script id="${RUNTIME_ID}" src="runtime/modes/blazing-road-run.js"></script><script id="${BOOT_ID}">setTimeout(()=>{try{window.roadSyncCard?.(window.BlazingRoadRun?.loadRun?.())}catch(error){console.warn('Blazing Road card sync failed',error)}},0);<\/script>`;
 html=html.slice(0,bodyAt)+tags+html.slice(bodyAt);
 
 for(const marker of [

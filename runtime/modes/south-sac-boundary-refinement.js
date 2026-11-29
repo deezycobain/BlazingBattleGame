@@ -28,8 +28,8 @@ function patch(){
  const isWalkablePoint=(map,point,opts)=>C.isWalkablePoint(resolve(map),point,opts);
  const nearestWalkable=(map,point,opts)=>C.nearestWalkable(resolve(map),point,opts);
  const constrainMovementPoint=(map,to,from,opts)=>C.constrainMovementPoint(resolve(map),to,from,opts);
- const stageConfig=value=>{
-  const cfg=C.stageConfig(value),map=correctedMap(cfg.map);
+ const stageConfig=(value,options)=>{
+  const cfg=C.stageConfig(value,options),map=correctedMap(cfg.map);
   const enemies=Object.freeze((cfg.enemies||[]).map(enemy=>{
    const point=nearestWalkable(map,{x:enemy.x,y:enemy.y},{padding:ENEMY_PADDING,maxRadius:320})||{x:enemy.x,y:enemy.y};
    return Object.freeze({...enemy,x:point.x,y:point.y});

@@ -1,0 +1,2545 @@
+{
+  "reference": "approved Itachi motion",
+  "sourceContract": "config/fighter-visual-standard.json",
+  "units": [
+    {
+      "id": "senku",
+      "name": "Senku",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 4,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 4,
+              "frameMs": 180
+            }
+          ],
+          "diskFrames": 4,
+          "found": 4,
+          "distinct": 4,
+          "missing": [],
+          "frameMs": 180,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": "retreat_run",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 90
+            }
+          ],
+          "diskFrames": 0,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 90,
+          "sourceSizes": [],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 4,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 4,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 4,
+          "found": 4,
+          "distinct": 4,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": "recoil",
+          "manifestFrames": 4,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 4,
+              "frameMs": 92
+            }
+          ],
+          "diskFrames": 4,
+          "found": 4,
+          "distinct": 4,
+          "missing": [],
+          "frameMs": 92,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "jutsu": {
+          "manifestKey": "jutsu",
+          "manifestFrames": 2,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 2,
+              "frameMs": 190
+            }
+          ],
+          "diskFrames": 0,
+          "found": 2,
+          "distinct": 2,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        }
+      },
+      "notes": "v0.7 Pass 4.1 candidate: Senku Basic uses a short, thin directional pear range (24 rear / 82 reach / 58 width), targets the nearest enemy in shape, throws Explosive Bomb while running a randomized bounded 64-144 px away, and keeps the new position. The Asset Inbox melee sheet is registered as a dedicated six-frame melee body animation for lunge/combo/helper presentation; bomb throwing remains separate from melee art. Ally Heal remains 30% max HP to living allies only, no revive; Senku starts 8/8 chakra. Historical chemical_reaction directory names are storage aliases only."
+    },
+    {
+      "id": "crimson",
+      "name": "Crimson",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 2,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 2,
+              "frameMs": 180
+            }
+          ],
+          "diskFrames": 2,
+          "found": 2,
+          "distinct": 2,
+          "missing": [],
+          "frameMs": 180,
+          "sourceSizes": [
+            "320×360"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 1,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 1,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 1,
+          "found": 1,
+          "distinct": 1,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "320×360"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": "jutsu",
+          "manifestFrames": 1,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 1,
+              "frameMs": 150
+            }
+          ],
+          "diskFrames": 1,
+          "found": 1,
+          "distinct": 1,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [
+            "320×360"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        }
+      },
+      "notes": "v0.7 baseline: chakra_start is canonical unit data. Strict per-character animation routing retained."
+    },
+    {
+      "id": "subzero",
+      "name": "Sub-Zero",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 1,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 1,
+              "frameMs": 180
+            }
+          ],
+          "diskFrames": 1,
+          "found": 1,
+          "distinct": 1,
+          "missing": [],
+          "frameMs": 180,
+          "sourceSizes": [
+            "381×640"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 2,
+          "sourceSheet": {
+            "path": "sprites/runtime/attack/basic/43297C1D-6DB2-4EE0-88FA-29F9452906C2.png",
+            "columns": 3,
+            "rows": 2,
+            "frame_width": 512,
+            "frame_height": 512,
+            "frame_count": 6,
+            "background_cleanup": "light_checkerboard_to_alpha"
+          },
+          "clips": [
+            {
+              "frames": 2,
+              "frameMs": 110
+            }
+          ],
+          "diskFrames": 3,
+          "found": 2,
+          "distinct": 1,
+          "missing": [],
+          "frameMs": 110,
+          "sourceSizes": [
+            "1191×926"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Stable baseline retained. Battlefield presentation scale is now 1.10 so Sub-Zero reads consistently beside Tyler before per-map depth scaling. Basic keeps its compact close melee bubble. Freeze Blast keeps the medium-range horizontal lane and existing gameplay timing, cost, damage, and freeze behavior."
+    },
+    {
+      "id": "lebee",
+      "name": "Lebee",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 4,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 4,
+              "frameMs": 180
+            }
+          ],
+          "diskFrames": 4,
+          "found": 4,
+          "distinct": 4,
+          "missing": [],
+          "frameMs": 180,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 7,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 7,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 7,
+          "found": 7,
+          "distinct": 7,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": "recoil",
+          "manifestFrames": 4,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 4,
+              "frameMs": 100
+            }
+          ],
+          "diskFrames": 4,
+          "found": 4,
+          "distinct": 4,
+          "missing": [],
+          "frameMs": 100,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "jutsu": {
+          "manifestKey": "jutsu",
+          "manifestFrames": 12,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 4,
+              "frameMs": 150
+            },
+            {
+              "frames": 2,
+              "frameMs": 150
+            },
+            {
+              "frames": 6,
+              "frameMs": 150
+            }
+          ],
+          "diskFrames": 0,
+          "found": 12,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        }
+      },
+      "notes": "v0.7: Star Blast uses the same strict horizontal targeting rule as Freeze Blast: it selects the nearest living enemy aligned with the lane and fires only left or right while preserving multi-target hits inside that lane; existing meteor presentation retained."
+    },
+    {
+      "id": "tyler",
+      "name": "Tyler",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 0,
+          "sourceSheet": {
+            "path": "sprites/source/20AAB6CC-D064-4F8A-A155-BC2A55A831C5.png",
+            "columns": 5,
+            "rows": 1,
+            "frame_count": 5,
+            "content_top_px": 0,
+            "background_cleanup": "edge_flood_plus_enclosed_white_and_component_prune"
+          },
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": 230,
+          "sourceSizes": [],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "source sheet; runtime slicing, not separate frames"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 0,
+          "sourceSheet": {
+            "path": "sprites/source/basic_attack_sheet.png",
+            "columns": 4,
+            "rows": 2,
+            "frame_count": 8,
+            "content_top_px": 100,
+            "background_cleanup": "edge_flood_plus_enclosed_white_and_component_prune"
+          },
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": 80,
+          "sourceSizes": [],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "source sheet; runtime slicing, not separate frames"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Tyler uses the supplied collection artwork. The five-pose single-row source is the authored idle animation and the eight-pose 4x2 source is the authored Basic Attack animation. Browser preprocessing removes edge-connected sheet background, enclosed paper-white holes, and tiny disconnected source-sheet marks before battlefield rendering. Playback adds held beats without inventing new artwork. Jutsu remains intentionally locked until authored."
+    },
+    {
+      "id": "itachi",
+      "name": "Itachi",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 12,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 12,
+              "frameMs": 100
+            }
+          ],
+          "diskFrames": 12,
+          "found": 12,
+          "distinct": 12,
+          "missing": [],
+          "frameMs": 100,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": "run",
+          "manifestFrames": 12,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 12,
+              "frameMs": 85
+            }
+          ],
+          "diskFrames": 12,
+          "found": 12,
+          "distinct": 12,
+          "missing": [],
+          "frameMs": 85,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 12,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 12,
+              "frameMs": 85
+            }
+          ],
+          "diskFrames": 12,
+          "found": 12,
+          "distinct": 12,
+          "missing": [],
+          "frameMs": 85,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": "jutsu",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 110
+            }
+          ],
+          "diskFrames": 0,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [
+            "420×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        }
+      },
+      "notes": "September 27 test presentation: Chakra/Jutsu is Amaterasu, using the uploaded fire sequence tinted black-violet at runtime. The earlier Tsukuyomi files remain archived and are not deleted."
+    },
+    {
+      "id": "kakashi",
+      "name": "Kakashi",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "obito",
+      "name": "Obito",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": "run",
+          "manifestFrames": 12,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 12,
+              "frameMs": 85
+            }
+          ],
+          "diskFrames": 12,
+          "found": 12,
+          "distinct": 12,
+          "missing": [],
+          "frameMs": 85,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; Obito now uses his authored body frames with a dedicated Great Fireball Basic presentation. Dedicated jutsu remains deferred."
+    },
+    {
+      "id": "jiraiya",
+      "name": "Jiraiya",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "sasuke",
+      "name": "Sasuke",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "pain",
+      "name": "Pain",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "scorpion",
+      "name": "Scorpion",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": "run",
+          "manifestFrames": 12,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 12,
+              "frameMs": 41.666666666666664
+            }
+          ],
+          "diskFrames": 12,
+          "found": 12,
+          "distinct": 12,
+          "missing": [],
+          "frameMs": 41.666666666666664,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Scorpion's run state uses an authored twelve-frame full-body direct-frame cycle at 24 FPS. Jutsu remains deferred."
+    },
+    {
+      "id": "rock_lee",
+      "name": "Rock Lee",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "mashle",
+      "name": "Mashle",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "jackie_chan",
+      "name": "Wong Fei-Hung",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 250
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 250,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 190
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 190,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Wong Fei-Hung refresh pack active. Six-frame Drunken Master idle/basic preserve a fixed source scale on bottom-center runtime canvases; playback uses slow sway, hesitation, readable contact and loose recovery."
+    },
+    {
+      "id": "killua",
+      "name": "Killua",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "zabuza",
+      "name": "Zabuza",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "gabimaru",
+      "name": "Gabimaru",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 120
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 120,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Legacy of the Shinobi audited sprite pass. Six-frame idle/basic sheets are content-isolated and normalized to a shared bottom-center runtime canvas; dedicated VFX and jutsu remain deferred."
+    },
+    {
+      "id": "madara",
+      "name": "Madara",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 145
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 5,
+          "missing": [],
+          "frameMs": 145,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": "run",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 100
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 5,
+          "missing": [],
+          "frameMs": 100,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 130
+            }
+          ],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 5,
+          "missing": [],
+          "frameMs": 130,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Archive-import pilot. Six Paths body poses are normalized from supplied Blazing PNGs; the archive did not include a native six-frame run or attack sheet, so this first pass reuses adjacent archival poses. Replace with reconstructed/authored motion after visual review."
+    },
+    {
+      "id": "gaara",
+      "name": "Egyptian Gaara",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 270
+            }
+          ],
+          "diskFrames": 0,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 270,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": "run",
+          "manifestFrames": 10,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 10,
+              "frameMs": 74
+            }
+          ],
+          "diskFrames": 0,
+          "found": 10,
+          "distinct": 10,
+          "missing": [],
+          "frameMs": 74,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 12,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 12,
+              "frameMs": 105
+            }
+          ],
+          "diskFrames": 0,
+          "found": 12,
+          "distinct": 12,
+          "missing": [],
+          "frameMs": 105,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": "recoil",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 90
+            }
+          ],
+          "diskFrames": 0,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 90,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "September 27 approved Egyptian pack. Source sheets are retained at repository root; V1 runtime frames are normalized to a 512x768 bottom-center canvas. Run cadence tightened for smoother battlefield motion; expand to 12 authored run frames if visible pose stepping remains."
+    },
+    {
+      "id": "naruto_solar",
+      "name": "Solar Pharaoh Naruto",
+      "role": "playable",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 8,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 8,
+              "frameMs": 270
+            }
+          ],
+          "diskFrames": 0,
+          "found": 8,
+          "distinct": 8,
+          "missing": [],
+          "frameMs": 270,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": "run",
+          "manifestFrames": 8,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 8,
+              "frameMs": 95
+            }
+          ],
+          "diskFrames": 0,
+          "found": 8,
+          "distinct": 8,
+          "missing": [],
+          "frameMs": 95,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "basic": {
+          "manifestKey": "basic_attack",
+          "manifestFrames": 12,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 12,
+              "frameMs": 105
+            }
+          ],
+          "diskFrames": 0,
+          "found": 12,
+          "distinct": 12,
+          "missing": [],
+          "frameMs": 105,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "recoil": {
+          "manifestKey": "recoil",
+          "manifestFrames": 6,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 6,
+              "frameMs": 90
+            }
+          ],
+          "diskFrames": 0,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": 90,
+          "sourceSizes": [
+            "512×768"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "September 27 approved Solar Pharaoh pack. The supplied blue Rasengan frames are presentation-tinted gold at runtime without modifying the source PNGs."
+    },
+    {
+      "id": "anubis",
+      "name": "Anubis",
+      "role": "boss",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": "idle",
+          "manifestFrames": 1,
+          "sourceSheet": null,
+          "clips": [
+            {
+              "frames": 1,
+              "frameMs": 180
+            }
+          ],
+          "diskFrames": 1,
+          "found": 1,
+          "distinct": 1,
+          "missing": [],
+          "frameMs": 180,
+          "sourceSizes": [
+            "261×420"
+          ],
+          "integration": "manifested; final build overrides must be reviewed",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "v0.7 baseline: boss chakra start is explicit unit data. Boss speed remains canonical unless a dev-only override is active."
+    },
+    {
+      "id": "onre",
+      "name": "Onre",
+      "role": "enemy",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 6,
+          "found": 6,
+          "distinct": 6,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [
+            "72×96"
+          ],
+          "integration": "disk assets only; not proof of integration",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Existing ghost enemy; stats remain in current runtime during migration."
+    },
+    {
+      "id": "gotoku",
+      "name": "Gotoku",
+      "role": "enemy",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 5,
+          "found": 5,
+          "distinct": 5,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [
+            "72×96"
+          ],
+          "integration": "disk assets only; not proof of integration",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Existing ghost enemy; stats remain in current runtime during migration."
+    },
+    {
+      "id": "yurei",
+      "name": "Yurei",
+      "role": "enemy",
+      "battleReady": true,
+      "states": {
+        "idle": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 5,
+          "found": 5,
+          "distinct": 5,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [
+            "72×96"
+          ],
+          "integration": "disk assets only; not proof of integration",
+          "quality": "visual review required; file presence does not establish approved motion"
+        },
+        "run": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "basic": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "recoil": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        },
+        "jutsu": {
+          "manifestKey": null,
+          "manifestFrames": 0,
+          "sourceSheet": null,
+          "clips": [],
+          "diskFrames": 0,
+          "found": 0,
+          "distinct": 0,
+          "missing": [],
+          "frameMs": null,
+          "sourceSizes": [],
+          "integration": "missing dedicated body frames",
+          "quality": "missing dedicated body frames"
+        }
+      },
+      "notes": "Existing ghost enemy; stats remain in current runtime during migration."
+    },
+    {
+      "id": "road_rookie",
+      "role": "enemy",
+      "battleReady": "existing sheet renderer",
+      "states": {
+        "idle": {
+          "sheet": "assets/sprites/enemies/road_rookie/road_rookie_idle.png"
+        },
+        "basic": {
+          "sheet": "assets/sprites/enemies/road_rookie/road_rookie_attack.png"
+        },
+        "run": {
+          "quality": "missing dedicated frames"
+        },
+        "recoil": {
+          "quality": "missing dedicated frames"
+        },
+        "jutsu": {
+          "quality": "not authored"
+        }
+      },
+      "notes": "Legacy sheet renderer, not canonical separate-frame production. Do not infer complete motion coverage."
+    },
+    {
+      "id": "rogue_kunoichi",
+      "role": "enemy",
+      "battleReady": "existing sheet renderer",
+      "states": {
+        "idle": {
+          "sheet": "assets/sprites/enemies/rogue_kunoichi/rogue_kunoichi_idle.png"
+        },
+        "basic": {
+          "sheet": "assets/sprites/enemies/rogue_kunoichi/rogue_kunoichi_attack.png"
+        },
+        "run": {
+          "quality": "missing dedicated frames"
+        },
+        "recoil": {
+          "quality": "missing dedicated frames"
+        },
+        "jutsu": {
+          "quality": "not authored"
+        }
+      },
+      "notes": "Legacy sheet renderer, not canonical separate-frame production. Do not infer complete motion coverage."
+    },
+    {
+      "id": "masked_scout",
+      "role": "enemy",
+      "battleReady": "existing sheet renderer",
+      "states": {
+        "idle": {
+          "sheet": "assets/sprites/enemies/masked_scout/masked_scout_idle.png"
+        },
+        "basic": {
+          "sheet": "assets/sprites/enemies/masked_scout/masked_scout_attack.png"
+        },
+        "run": {
+          "quality": "missing dedicated frames"
+        },
+        "recoil": {
+          "quality": "missing dedicated frames"
+        },
+        "jutsu": {
+          "quality": "not authored"
+        }
+      },
+      "notes": "Legacy sheet renderer, not canonical separate-frame production. Do not infer complete motion coverage."
+    },
+    {
+      "id": "blond_rookie",
+      "role": "enemy",
+      "battleReady": "existing sheet renderer",
+      "states": {
+        "idle": {
+          "sheet": "assets/sprites/enemies/blond_rookie/blond_rookie_idle.png"
+        },
+        "basic": {
+          "sheet": "assets/sprites/enemies/blond_rookie/blond_rookie_attack.png"
+        },
+        "run": {
+          "quality": "missing dedicated frames"
+        },
+        "recoil": {
+          "quality": "missing dedicated frames"
+        },
+        "jutsu": {
+          "quality": "not authored"
+        }
+      },
+      "notes": "Legacy sheet renderer, not canonical separate-frame production. Do not infer complete motion coverage."
+    },
+    {
+      "id": "purple_scarf_kunoichi",
+      "role": "enemy",
+      "battleReady": "existing sheet renderer",
+      "states": {
+        "idle": {
+          "sheet": "assets/sprites/enemies/purple_scarf_kunoichi/purple_scarf_kunoichi_idle.png"
+        },
+        "basic": {
+          "sheet": "assets/sprites/enemies/purple_scarf_kunoichi/purple_scarf_kunoichi_attack.png"
+        },
+        "run": {
+          "quality": "missing dedicated frames"
+        },
+        "recoil": {
+          "quality": "missing dedicated frames"
+        },
+        "jutsu": {
+          "quality": "not authored"
+        }
+      },
+      "notes": "Legacy sheet renderer, not canonical separate-frame production. Do not infer complete motion coverage."
+    },
+    {
+      "id": "mist_rogue",
+      "role": "enemy",
+      "battleReady": "existing sheet renderer",
+      "states": {
+        "idle": {
+          "sheet": "assets/sprites/enemies/mist_rogue/mist_rogue_idle.png"
+        },
+        "basic": {
+          "sheet": "assets/sprites/enemies/mist_rogue/mist_rogue_attack.png"
+        },
+        "run": {
+          "quality": "missing dedicated frames"
+        },
+        "recoil": {
+          "quality": "missing dedicated frames"
+        },
+        "jutsu": {
+          "quality": "not authored"
+        }
+      },
+      "notes": "Legacy sheet renderer, not canonical separate-frame production. Do not infer complete motion coverage."
+    }
+  ]
+}

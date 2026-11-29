@@ -1,0 +1,13 @@
+{
+  "reference": "approved Itachi runtime motion; preserve all approved legacy frame counts",
+  "source": {"width":512,"height":768,"feetBaselineY":700,"anchor":"bottom_center","bodyHeight":600,"bodyTolerance":30,"feetTolerance":8},
+  "layers": ["transparent character body", "separate world-space VFX"],
+  "templates": {
+    "idle": {"frames":6,"frameMs":150,"poses":["neutral","inhale","peak inhale","neutral","exhale","settle"]},
+    "run": {"frames":8,"frameMs":85,"poses":["left contact / right back","left down / right passing","left push / right knee forward","flight / right reaching","right contact / left back","right down / left passing","right push / left knee forward","flight / left reaching"],"gate":"Frames 1 and 5 must show genuine opposite support legs. Do not mirror or reorder one-legged poses as a substitute. Verify seamless stride, ground contact, fixed costume, facing, baseline and body scale."},
+    "basic": {"frames":8,"frameMs":90,"poses":["guard","anticipation","windup","release","contact","follow through","recovery","guard"],"complexMaximumFrames":12},
+    "recoil": {"frames":6,"frameMs":80,"poses":["guard","contact","compression","recoil peak","recover","guard"]},
+    "jutsu": {"frames":8,"frameMs":110,"poses":["guard","anticipation","seal one","seal two","cast","release","recovery","guard"],"complexMaximumFrames":12}
+  },
+  "approvalGates":["distinct authored poses","transparent gutters","no body/VFX baking","no limb duplication","opposite-leg run alternation","source alpha/baseline review","Animation Lab playback in both facings","final built-game pointer/touch review","manifest and final runtime routing match","do not promote incomplete assets to battle-ready"]
+}

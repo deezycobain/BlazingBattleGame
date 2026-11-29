@@ -43,7 +43,9 @@ for(const [i,cfg] of stages.entries()){
  if(cfg.stage!==stage)throw new Error(`Stage ${stage} normalized incorrectly`);
  if(cfg.statMax!==100)throw new Error(`Stage ${stage} did not publish the 100-point stat ceiling`);
  if(!cfg.name||!cfg.map?.src)throw new Error(`Stage ${stage} missing name/map`);
- if(!Array.isArray(cfg.enemies)||cfg.enemies.length<3)throw new Error(`Stage ${stage} needs at least 3 enemies`);
+ if(!Array.isArray(cfg.enemies))throw new Error('Missing encounter enemies');
+ const bosses=cfg.enemies.filter(enemy=>enemy.boss).length,regular=cfg.enemies.length-bosses;
+ if(bosses>1||(!bosses&&regular<2)||(regular!==0&&(regular<2||regular>6)))throw new Error(`Stage ${stage} needs a valid encounter composition`);
  for(const enemy of cfg.enemies){
   for(const stat of ['hp','attack','defense','speed']){
    const value=Number(enemy.stats?.[stat]);
@@ -56,12 +58,10 @@ for(const [i,cfg] of stages.entries()){
 const seenBasicEnemyIds=new Set(stages.flatMap(stage=>stage.enemies.map(enemy=>enemy.id)));
 for(const id of expectedBasicEnemyIds)if(!seenBasicEnemyIds.has(id))throw new Error(`Basic enemy ${id} never appears in the 10-stage Road route`);
 
-const first=stages[0],final=stages[9];
+// Random rolls need not contain every archetype; test the scaling function directly.
 for(const id of Object.keys(C.BASE_ENEMY_STATS)){
- const a=first.enemies.find(enemy=>enemy.statId===id)?.stats;
- const b=final.enemies.find(enemy=>enemy.statId===id)?.stats;
- if(!a||!b)throw new Error(`Stage 1 and Stage 10 must both expose ${id} for curve validation`);
- for(const stat of ['hp','attack','defense','speed'])if(b[stat]<=a[stat])throw new Error(`${id}.${stat} must rise from Stage 1 to Stage 10`);
+ const a=C.statsForEnemy(id,1,false),b=C.statsForEnemy(id,10,true);
+ for(const stat of ['hp','attack','defense','speed'])if(b[stat]<=a[stat])throw new Error(id+'.'+stat+' must rise through Road');
 }
 if(!stages[4].elite||!stages[9].elite)throw new Error('Stages 5 and 10 must be elite encounters');
 if(stages.filter(s=>s.elite).length!==2)throw new Error('Only Stages 5 and 10 should be elite in Road v1');

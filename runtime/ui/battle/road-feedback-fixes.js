@@ -35,13 +35,13 @@ function mapForStage(value){
   const map=base.mapForStage(value);
   return map?.key===LANTERN_KEY?Object.freeze({...lantern,slot:map.slot}):map;
 }
-function stageConfig(value){
-  const config=base.stageConfig(value);
+function stageConfig(value,options){
+  const config=base.stageConfig(value,options);
   if(config.map?.key!==LANTERN_KEY)return config;
   const map=Object.freeze({...lantern,slot:config.map.slot});
   const enemies=Object.freeze(config.enemies.map((enemy,index)=>{
-    const desired=enemyAnchors[index%enemyAnchors.length];
-    const spawn=nearestWalkable(map,desired,{padding:22,maxRadius:200})||desired;
+    const desired=config.encounter?{x:enemy.x,y:enemy.y}:enemyAnchors[index%enemyAnchors.length];
+    const spawn=nearestWalkable(map,desired,{padding:config.encounter?28:22,maxRadius:200})||desired;
     return Object.freeze({...enemy,x:spawn.x,y:spawn.y});
   }));
   return Object.freeze({...config,map,enemies});

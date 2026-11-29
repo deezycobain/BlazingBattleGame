@@ -108,7 +108,7 @@ function patchRoadContent(){
  const C=window.BlazingRoadContent;if(!C||C.__bbBattleRefined)return;
  const maps=Object.freeze((C.MAPS||[]).map(correctedMap)),resolve=input=>typeof input==='string'?(maps.find(m=>m.key===input)||input):correctedMap(input);
  const isWalkablePoint=(map,p,opts)=>C.isWalkablePoint(resolve(map),p,opts),nearestWalkable=(map,p,opts)=>C.nearestWalkable(resolve(map),p,opts),constrainMovementPoint=(map,to,from,opts)=>C.constrainMovementPoint(resolve(map),to,from,opts);
- const stageConfig=value=>{const cfg=C.stageConfig(value),map=correctedMap(cfg.map);const enemies=Object.freeze((cfg.enemies||[]).map(enemy=>{const point=nearestWalkable(map,{x:enemy.x,y:enemy.y},{padding:ROAD_ENEMY_PADDING,maxRadius:300})||{x:enemy.x,y:enemy.y};return Object.freeze({...enemy,x:point.x,y:point.y})}));return Object.freeze({...cfg,map,enemies})};
+ const stageConfig=(value,options)=>{const cfg=C.stageConfig(value,options),map=correctedMap(cfg.map);const enemies=Object.freeze((cfg.enemies||[]).map(enemy=>{const point=nearestWalkable(map,{x:enemy.x,y:enemy.y},{padding:ROAD_ENEMY_PADDING,maxRadius:300})||{x:enemy.x,y:enemy.y};return Object.freeze({...enemy,x:point.x,y:point.y})}));return Object.freeze({...cfg,map,enemies})};
  window.BlazingRoadContent=Object.freeze({...C,__bbBattleRefined:true,MAPS:maps,stageConfig,mapForStage:value=>stageConfig(value).map,isWalkablePoint,nearestWalkable,constrainMovementPoint});
 }
 function syncEnemyTerrain(state=liveState()){

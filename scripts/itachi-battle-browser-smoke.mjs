@@ -77,7 +77,7 @@ async function run(name,type){
 
   const jutsuPromise=page.evaluate(async()=>{
    const s=globalThis.eval('S'),front=globalThis.eval('front'),begin=globalThis.eval('beginActionToken'),animate=globalThis.eval('animateItachiTsukuyomi');
-   const pair=s.pairs.find(p=>front(p)?.name==='Itachi'),targets=s.enemies.filter(e=>e.hp>0).slice(0,3),enemy=targets[0];if(!pair||!enemy||targets.length<2)return {error:'missing pair/enemies'};
+   const pair=s.pairs.find(p=>front(p)?.name==='Itachi'),targets=s.enemies.filter(e=>e.hp>0),enemy=targets[0];if(!pair||!enemy||targets.length<2)return {error:'missing pair/enemies'};
    for(const target of targets){target.maxHp=Math.max(Number(target.maxHp)||0,200);target.hp=200;target.gauge=-1000;target.statusEffects={}}
    s.phase='resolve';s.floaters=[];begin();const before=targets.map(t=>t.hp),start=performance.now();let sawImpact=false,sawStun=false,maxStunPulses=0,impactStatusSnapshot=null;
    const outcome=await new Promise(resolve=>{const sample=setInterval(()=>{sawImpact||=s.floaters.some(f=>f?.kind==='itachiTsukuyomiImpact');sawStun||=s.floaters.some(f=>f?.kind==='itachiStunPulse');maxStunPulses=Math.max(maxStunPulses,s.floaters.filter(f=>f?.kind==='itachiStunPulse').length);if(sawImpact&&!impactStatusSnapshot)impactStatusSnapshot=targets.map(t=>window.BlazingCombatRuntime.getStatus(t,'stun')?.turns||0)},16);animate('Itachi',{x:pair.x,y:pair.y},enemy,()=>window.BlazingCombatRuntime.execute('damage_target',{target:enemy,damage:1}),()=>{clearInterval(sample);resolve({elapsed:performance.now()-start})});setTimeout(()=>{clearInterval(sample);resolve({timeout:true,elapsed:performance.now()-start})},7000)});

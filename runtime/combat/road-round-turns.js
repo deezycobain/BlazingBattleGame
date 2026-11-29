@@ -121,7 +121,7 @@ function patchRoadScale(){
  const C=window.BlazingRoadContent;if(!C||C.__bbRoundScale)return;
  const tune=map=>{if(!map)return map;const p=map.presentation||{},presentation=Object.freeze({...p,combatScale:ROAD_COMBAT_SCALE,scale:ROAD_COMBAT_SCALE});return Object.freeze({...map,presentation})};
  const maps=Object.freeze((C.MAPS||[]).map(tune));
- const stageConfig=value=>{const cfg=C.stageConfig(value),map=tune(cfg.map);return Object.freeze({...cfg,map})};
+ const stageConfig=(value,options)=>{const cfg=C.stageConfig(value,options),map=tune(cfg.map);return Object.freeze({...cfg,map})};
  window.BlazingRoadContent=Object.freeze({...C,__bbRoundScale:true,MAPS:maps,stageConfig,mapForStage:value=>stageConfig(value).map});
 }
 function syncState(state=liveState()){

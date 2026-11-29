@@ -15,4 +15,4 @@ const server=http.createServer(async(req,res)=>{
     res.writeHead(200,{'content-type':types[path.extname(full).toLowerCase()]||'application/octet-stream','cache-control':'no-store'});res.end(data);
   }catch{res.writeHead(404,{'content-type':'text/plain'});res.end('Not found');}
 });
-server.listen(PORT,'127.0.0.1',()=>console.log(`Blazing Battle dist server listening on http://127.0.0.1:${PORT}`));
+server.listen(PORT,process.env.HOST||'0.0.0.0',()=>console.log(`Blazing Battle dist server listening on http://127.0.0.1:${PORT}`));

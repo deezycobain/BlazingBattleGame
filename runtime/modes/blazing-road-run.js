@@ -58,6 +58,7 @@ function cloneRun(run){
     stage:run.stage,
     status:run.status,
     fighters:run.fighters.map(f=>({...f})),
+    ...(run.encounters?{encounters:JSON.parse(JSON.stringify(run.encounters))}:{}),
     started_at:run.started_at,
     updated_at:run.updated_at
   };

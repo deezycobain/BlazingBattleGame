@@ -1,0 +1,13 @@
+#teamScreen .bb-team-pairs .bb-team-pair .teamSlot.selected,#teamScreen .bb-team-pairs .bb-team-pair .teamSlot[aria-selected="true"]{outline:4px solid #ffd35a!important;outline-offset:2px!important;border-color:#ffd35a!important;animation:bb-slot-pulse 1.4s ease-in-out infinite;box-shadow:0 0 18px #eab534!important}
+#teamScreen .bb-team-pairs .bb-team-pair .teamSlot.selected:before{content:""!important;position:absolute!important;inset:5px!important;z-index:10!important;pointer-events:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:linear-gradient(#ffe69b,#ffe69b) top left/16px 4px,linear-gradient(#ffe69b,#ffe69b) top left/4px 16px,linear-gradient(#ffe69b,#ffe69b) top right/16px 4px,linear-gradient(#ffe69b,#ffe69b) top right/4px 16px,linear-gradient(#ffe69b,#ffe69b) bottom left/16px 4px,linear-gradient(#ffe69b,#ffe69b) bottom left/4px 16px,linear-gradient(#ffe69b,#ffe69b) bottom right/16px 4px,linear-gradient(#ffe69b,#ffe69b) bottom right/4px 16px!important;background-repeat:no-repeat!important}
+
+#teamScreen .teamCandidate{position:relative;touch-action:manipulation;min-height:48px}
+#teamScreen .teamCandidate small{display:block;padding:4px;font-size:9px;font-weight:900}
+#teamScreen .teamCandidate.inTeam{border:2px solid #368257!important;background:#e2f0db!important}
+#teamScreen .teamCandidate[data-bb-locked="true"]{opacity:.48;filter:grayscale(1);cursor:not-allowed}
+#teamScreen #saveTeamBtn[data-dirty="true"]{border:3px solid #e6af24!important}
+#teamScreen #teamSaved{min-height:16px!important;font-size:11px!important}
+#teamScreen .bb-assigned{animation:bb-slot-confirm .28s ease-out}
+@keyframes bb-slot-pulse{50%{outline-color:#fff0b0;filter:brightness(1.09)}}
+@keyframes bb-slot-confirm{50%{filter:brightness(1.5)}}
+@media(prefers-reduced-motion:reduce){#teamScreen .teamSlot{animation:none!important;transition:none!important}}
