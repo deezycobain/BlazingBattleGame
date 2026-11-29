@@ -26,6 +26,9 @@ for(const [name,value] of Object.entries(compensation)){
   }
 }
 
+for(const [name,value] of Object.entries(contract.approved_body_scale||{})){
+ if(!Number.isFinite(value)||value<runtime.minimum_unapproved_compensation||value>runtime.maximum_unapproved_compensation)fail('invalid approved body scale: '+name);
+}
 const publicContract={
   version:contract.version,
   sourceFrame:{
@@ -38,6 +41,7 @@ const publicContract={
   defaultSizeClass:runtime.default_size_class,
   baseRendererScale:runtime.base_renderer_scale,
   sizeClasses:classes,
+  approvedBodyScale:contract.approved_body_scale||{},
   legacySourceCompensation:compensation
 };
 const contractScript=`<script id="blazing-fighter-visual-standard">window.BLAZING_FIGHTER_VISUAL_STANDARD=Object.freeze(${JSON.stringify(publicContract)});</script>`;
@@ -55,6 +59,15 @@ const legacyScaleBlock="const bbUnitPresentationScale=name==='Itachi'?1.28:name=
 const canonicalScaleBlock="const bbVisualContract=window.BLAZING_FIGHTER_VISUAL_STANDARD;let bbSizeClass=bbVisualContract.defaultSizeClass;try{bbSizeClass=canonicalUnit(name)?.render?.size_class||bbSizeClass}catch(_){}const bbSizeClassScale=bbVisualContract.sizeClasses[bbSizeClass]??bbVisualContract.sizeClasses.standard;const bbSourceCompensation=bbVisualContract.legacySourceCompensation[name]??1;const bbFighterVisualScale=bbVisualContract.baseRendererScale*bbSizeClassScale*bbSourceCompensation;ctx.scale(directionalFlip*scale*activePulse*bbRoadDepthScale*bbRoadCameraCompensation*bbFighterVisualScale,scale*activePulse*bbRoadDepthScale*bbRoadCameraCompensation*bbFighterVisualScale);ctx.translate(0,5);";
 if(html.includes(legacyScaleBlock))html=html.replace(legacyScaleBlock,canonicalScaleBlock);
 else if(!html.includes('const bbFighterVisualScale=bbVisualContract.baseRendererScale'))fail('legacy fighter scale block changed before contract enforcement');
+
+const bodyAnchor='   // Normalized action frames keep the exact same battlefield footprint as idle.';
+if(html.split(bodyAnchor).length!==2)fail('body placement anchor missing or ambiguous');
+html=html.replace(bodyAnchor,`   const bbApprovedBody=window.BlazingCombatPresentation.approvedBodyPlacement(name,spriteRef,{height:h,width:w,y:spriteY});
+   h=bbApprovedBody.height;w=bbApprovedBody.width;spriteY=bbApprovedBody.y;
+${bodyAnchor}`);
+const ghost='ctx.drawImage(ghostFrame,-ghostW/2,12-ghostH,ghostW,ghostH);';
+if(!html.includes(ghost))fail('pickup ghost anchor missing');
+html=html.replace(ghost,`const bbGhostBody=window.BlazingCombatPresentation.approvedBodyPlacement(name,ghostFrame,{height:ghostH,width:ghostW,y:12-ghostH});ctx.drawImage(ghostFrame,-bbGhostBody.width/2,bbGhostBody.y,bbGhostBody.width,bbGhostBody.height);`);
 
 for(const forbidden of ["name==='Mashle'?0.92","name==='Scorpion'?1.38","bbSeptember27Scale","bbRosterFootprintNormalization"]){
   const scaleRegion=html.includes(canonicalScaleBlock)?canonicalScaleBlock:'';

@@ -38,5 +38,9 @@
     "hitbox_never_derived_from_sprite_bounds": true,
     "attack_origin_never_derived_from_frame_edge": true,
     "per_unit_scale_hacks_outside_this_contract": false
+  },
+  "approved_body_scale": {
+    "Sadao Maou": 1.08,
+    "Sub-Zero": 0.9
   }
 }

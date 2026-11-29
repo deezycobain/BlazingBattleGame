@@ -40,6 +40,15 @@ function spritePlacement(name,sprite,idle,{baseHeight,footY=12}={}){
  const y=referenceFoot-(normalizedHeight*(current.bottom/current.height));
  return Object.freeze({height:normalizedHeight,y,scale:normalizedHeight/height});
 }
+// Approved presentation size only: keep the existing foot pivot and world logic.
+function approvedBodyPlacement(name,sprite,{height,width,y}){
+ const factor=window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1;
+ if(factor===1)return {height,width,y};
+ const unit=Object.values(window.BLAZING_UNIT_DATA||{}).find(u=>u?.display_name===name);
+ const bounds=unit?.render?.frame_registration==='fixed_canvas'?null:measureFrame(sprite);
+ const footRatio=unit?.render?.frame_registration==='fixed_canvas'?700/768:bounds?bounds.bottom/bounds.height:1;
+ return {height:height*factor,width:width*factor,y:y+height*footRatio*(1-factor)};
+}
 function isConfiguredMeleeBasic(unitData,attackKind){
  const kind=String(attackKind||'').toLowerCase();
  return unitData?.abilities?.basic?.delivery==='melee'&&['punch','kick','basic','basic_attack','attack','melee_lunge','melee_clean'].includes(kind)&&!!configuredBasic(unitData);
@@ -91,5 +100,5 @@ function runConfiguredAttack({unitData,unitName,from,target,frames,attackKind='b
 }
 function constrainPoint({state,point,from,bounds,padding=4}){if(state?.bbRunMode==='road'&&window.BlazingRoadContent?.constrainMovementPoint)return window.BlazingRoadContent.constrainMovementPoint(state.bbRoadContent?.map,point,from||point,{padding});return{x:Math.max(bounds.left,Math.min(bounds.right,point.x)),y:Math.max(bounds.top,Math.min(bounds.bottom,point.y))}}
 const allowFallbackToken=()=>encounter.status!=='ready';const snapshot=()=>Object.freeze({...encounter});
-window.BlazingCombatPresentation=Object.freeze({decodeImage,prepareEncounter,measureFrame,spritePlacement,configuredBasic,isConfiguredMeleeBasic,contactPoint,timelineFor,runConfiguredAttack,constrainPoint,allowFallbackToken,snapshot,validImage});
+window.BlazingCombatPresentation=Object.freeze({approvedBodyPlacement,decodeImage,prepareEncounter,measureFrame,spritePlacement,configuredBasic,isConfiguredMeleeBasic,contactPoint,timelineFor,runConfiguredAttack,constrainPoint,allowFallbackToken,snapshot,validImage});
 })();
