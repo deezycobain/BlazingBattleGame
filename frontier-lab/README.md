@@ -17,3 +17,21 @@ Use this branch (base 7bacf184b3631c6d0f82775e6fe8ad49745b9454, Chakra V2). Do n
 - Verify normal game and existing animation lab unchanged.
 - Run existing build and regression tests; publish a separate Frontier-only preview (never replace active gameplay deployment); report exact URL and commit.
 - Current pure logic checks passed for all portal targets and spawns, direct route (21 steps), obstacle detour (12 steps), blocked target rejection. Browser behavior and full build still unverified.
+
+## Validated continuation (2026-11-30)
+The approved design contract above is unchanged. The lab now loads `world.js`
+(reusable map definitions, circle collision, tile-center BFS, camera bounds and
+foot-depth ordering) and `lab.js` (isolated input, persistence and Canvas adapter).
+No production runtime is imported. The independent deployment contains only
+`index.html`, `world.js` and `lab.js`; its root opens directly into the lab.
+
+Fixes: circle/rectangle corner collision; center the starting tile before routing
+from an off-center joystick position; stop the old route on pointer down; clear
+movement/capture on blur, background and reset; validate saved coordinates and
+character index; support shifted WASD; resize the backing canvas with its element;
+phone safe-area spacing, larger button labels and a viewport-aware world height.
+
+Checks: `node scripts/test-frontier.mjs`,
+`node scripts/frontier-browser-smoke.mjs` (after `npm run build` and starting
+`scripts/serve-dist.mjs`). See [QA-2026-11-30.md](QA-2026-11-30.md) for results,
+known baseline failures, deployment and integration boundaries.
