@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 const branch=process.env.WORKERS_CI_BRANCH||process.env.BB_BRANCH||'local';
-if(['main','dev','playtest/friend-full-game'].includes(branch))throw Error('Maou candidate is blocked on protected builds until strict artwork QA passes.');
+// Dev is authorized for isolated URL testing only; keep public/friend builds blocked.
+if(['main','playtest/friend-full-game'].includes(branch))throw Error('Maou candidate is blocked on release builds until strict artwork QA passes.');
 let html=await fs.readFile('dist/index.html','utf8');
 const one=(from,to)=>{if(html.split(from).length!==2)throw Error('Maou build anchor mismatch: '+from.slice(0,100));html=html.replace(from,to)};
 one('<head>','<head><script src="runtime/core/maou-test-storage.js"></script>');
