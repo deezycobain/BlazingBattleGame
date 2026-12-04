@@ -59,6 +59,8 @@
     "jutsu": {
       "id": "freeze_blast",
       "name": "Freeze Blast",
+      "target_mode": "single",
+      "single_target_selector": "nearest_in_shape",
       "cost": 4,
       "damage_multiplier": 2.1,
       "delivery": "projectile",

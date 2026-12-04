@@ -68,3 +68,23 @@ if(!polish.includes('const y=from.y;'))fail('Freeze Blast projectile y-position 
 if(!polish.includes('const angle=dir<0?Math.PI:0;'))fail('Freeze Blast projectile art must face only left/right');
 
 console.log('Sub-Zero facing PASS: nearest lane-aligned enemy chooses the side; preview, committed cast, body facing, range geometry, and projectile travel remain strictly horizontal left/right while gameplay values and compact VFX tuning remain unchanged.');
+
+// Validate the actual emitted selection statement, not a separately implemented replica.
+// This runs before the existing Jutsu queue, so a one-target list cannot launch a second cast.
+if(subzero.abilities.jutsu.target_mode!=='single'||subzero.abilities.jutsu.single_target_selector!=='nearest_in_shape')fail('Freeze Blast must declare a single nearest in-range target');
+const singleTargetPass=await read('scripts/maou-preview-postprocess.mjs');
+const selection=singleTargetPass.match(/if\(useJutsu&&[^;]*targets=targets\.sort[^;]*;/)?.[0];
+if(!selection)fail('single-target queue cap missing from build integration');
+const near={x:50,y:0,hp:40},far={x:100,y:0,hp:40};
+function selected(name,useJutsu,candidates){
+  const context={u:{name},useJutsu,targets:[...candidates],p:{x:0,y:0},d:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)};
+  vm.runInNewContext(selection,context);
+  return context.targets;
+}
+const single=selected('Sub-Zero',true,[far,near]);
+if(single.length!==1||single[0]!==near)fail('Freeze Blast queued multiple targets or selected the wrong enemy');
+if(selected('Sub-Zero',true,[]).length!==0)fail('Freeze Blast must not invent a target on a miss');
+if(selected('Sub-Zero',false,[far,near]).length!==2)fail('Freeze Blast restriction altered the normal attack path');
+if(selected('Lebee',true,[far,near]).length!==2)fail('Freeze Blast restriction altered area Jutsu');
+if(selected('Sadao Maou',true,[far,near]).length!==1)fail('Maou single-target behavior regressed');
+console.log('Freeze Blast single-target queue PASS: nearest eligible enemy only, misses, normal attacks and area Jutsu preserved.');

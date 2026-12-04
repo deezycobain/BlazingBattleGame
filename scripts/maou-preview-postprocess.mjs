@@ -37,7 +37,7 @@ one(',220)\n}\n\nfunction enemiesMutuallyLinked',',Math.max(220,pendingHitMs))\n
 one("   if(f.kind==='screenFlash'){","   if(f.kind==='maouDemonBurst'){MAOU_RUNTIME.draw(ctx,f);\n   }else if(f.kind==='screenFlash'){");
 one(" const runActiveJutsu=u.name==='Sub-Zero'?", " const runActiveJutsu=u.name==='Sadao Maou'?animateMaouDemonBurst:u.name==='Sub-Zero'?");
 one("const activeTarget=(u.name==='Sub-Zero'||", "const activeTarget=(u.name==='Sadao Maou'||u.name==='Sub-Zero'||");
-one(" let targets=supportJutsu?[]:aliveEnemies().filter(e=>hits(p,proxy,e));", " let targets=supportJutsu?[]:aliveEnemies().filter(e=>hits(p,proxy,e));\n if(useJutsu&&u.name==='Sadao Maou')targets=targets.sort((a,b)=>d(p,a)-d(p,b)).slice(0,1);");
+one(" let targets=supportJutsu?[]:aliveEnemies().filter(e=>hits(p,proxy,e));", " let targets=supportJutsu?[]:aliveEnemies().filter(e=>hits(p,proxy,e));\n if(useJutsu&&(u.name==='Sadao Maou'||u.name==='Sub-Zero'))targets=targets.sort((a,b)=>d(p,a)-d(p,b)).slice(0,1);");
 one("attack:unitAttackFrames(unit.name,'basic_attack')", "attack:[...unitAttackFrames(unit.name,'basic_attack'),...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[])]");
 one("const CORE_FIGHTERS=['Crimson','Sub-Zero','Lebee','Senku','Tyler','Itachi'];", "const CORE_FIGHTERS=['Crimson','Sub-Zero','Lebee','Senku','Tyler','Itachi'].concat(window.BB_MAOU_TEST?['Sadao Maou']:[]);");
 one('SUMMON_FIGHTERS=LEGACY_FIGHTERS;', "SUMMON_FIGHTERS=LEGACY_FIGHTERS.concat(window.BB_MAOU_TEST?['Sadao Maou']:[]);");
