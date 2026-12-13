@@ -3,7 +3,7 @@
   "name": "blazing-battle-game",
   "compatibility_date": "2026-07-27",
   "build": {
-    "command": "node scripts/landscape-experiment-postprocess.mjs"
+    "command": "node scripts/landscape-experiment-postprocess.mjs && node scripts/widescreen-preview-postprocess.mjs"
   },
   "assets": {
     "directory": "./dist"

@@ -1,0 +1,246 @@
+html[data-bb-widescreen] {
+  --wide-safe-top: max(6px, env(safe-area-inset-top));
+  --wide-safe-right: max(8px, env(safe-area-inset-right));
+  --wide-safe-bottom: max(6px, env(safe-area-inset-bottom));
+  --wide-safe-left: max(8px, env(safe-area-inset-left));
+}
+#bbHomeDisplay {
+  position: absolute;
+  z-index: 18;
+  left: var(--wide-safe-left);
+  bottom: var(--wide-safe-bottom);
+}
+#bbHomeDisplayStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#bbWidescreenSettings {
+  width: min(460px, 82vw);
+  max-height: calc(var(--bb-wide-height, 100dvh) - 32px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 16px 20px;
+  border: 1px solid #b59554;
+  border-radius: 16px 5px;
+  background: #22191d;
+  color: #f5e3c4;
+}
+#bbWidescreenSettings::backdrop { background: #100c12bd }
+#bbWidescreenSettings form { display: flex; align-items: center; gap: 12px }
+#bbWidescreenSettings h2 { margin: 0 0 10px }
+#bbWidescreenSettings a { color: inherit }
+#bbWidescreenSettings p { font-size: 14px; line-height: 1.45 }
+[data-bb-widescreen] [data-display-toggle] {
+  min-height: 44px;
+  padding: 6px 12px;
+  color: #f5e3c4;
+  background: #22191d;
+  border: 1px solid #a88454;
+  border-radius: 8px 3px;
+  font: inherit;
+  font-size: 12px;
+}
+@media (orientation: landscape) {
+  [data-bb-widescreen] body { margin: 0 }
+  [data-bb-widescreen] :is(#menuScreen, #bbHomeApproved, #battleScreen) {
+    width: 100% !important;
+    max-width: none !important;
+    height: var(--bb-wide-height, 100dvh) !important;
+    min-height: 0 !important;
+  }
+  [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v4-dock {
+    position: absolute !important;
+    inset: max(72px, calc(var(--wide-safe-top) + 56px)) max(36px, var(--wide-safe-right)) var(--wide-safe-bottom) auto !important;
+    width: min(52%, 535px) !important;
+    height: auto !important;
+    padding: 4px !important;
+    margin: 0 !important;
+  }
+  [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v5-leader {
+    left: 29% !important;
+    bottom: var(--wide-safe-bottom) !important;
+    height: min(66dvh, 640px) !important;
+    width: min(34vw, 430px) !important;
+  }
+  [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v9-legacy-banner {
+    left: max(75px, calc(var(--wide-safe-left) + 62px));
+    right: auto;
+    bottom: max(50px, calc(var(--wide-safe-bottom) + 44px));
+    width: clamp(86px, 13vw, 155px);
+  }
+  [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v5-currencies { flex-direction: row !important }
+  [data-bb-widescreen] #bbHomeApproved .bb-home-v4-battle {
+    overflow: auto;
+    padding: var(--wide-safe-top) var(--wide-safe-right) var(--wide-safe-bottom) var(--wide-safe-left);
+  }
+  [data-bb-widescreen] #bbHomeApproved .bb-home-v4-modes { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  [data-bb-widescreen] #bbHomeProfileGate .bb-profile-card { width: min(80vw, 560px); max-height: 90dvh; overflow: auto }
+  [data-bb-widescreen] #bbHomeProfileGate .bb-profile-card form { display: flex; gap: 8px; align-items: stretch }
+  [data-bb-widescreen] #bbHomeProfileGate input { min-width: 0; flex: 1 }
+
+  [data-bb-widescreen] #teamScreen .teamBody {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(110px, 1fr);
+    gap: 8px 12px;
+    width: 100% !important;
+    max-width: 1280px !important;
+    min-height: calc(var(--bb-wide-height, 100dvh) - 74px);
+    box-sizing: border-box;
+    padding: 8px var(--wide-safe-right) var(--wide-safe-bottom) var(--wide-safe-left) !important;
+    margin: auto !important;
+  }
+  [data-bb-widescreen] #teamScreen .teamIntro {
+    grid-area: 1 / 1;
+    margin: 0 !important;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  [data-bb-widescreen] #teamScreen .teamIntro b { color: inherit }
+  [data-bb-widescreen] #teamScreen .collectionHeader {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+  }
+  [data-bb-widescreen] #teamScreen #teamSlots { grid-area: 2 / 1; align-self: start; margin: 0 !important }
+  [data-bb-widescreen] #teamScreen .teamRosterTitle { grid-area: 1 / 2; align-self: end; margin: 0 !important }
+  [data-bb-widescreen] #teamScreen #teamCandidates {
+    grid-area: 2 / 2 / 4;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-content: start;
+    max-height: calc(var(--bb-wide-height, 100dvh) - 108px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  [data-bb-widescreen] #teamScreen .teamActions {
+    grid-area: 3 / 1;
+    align-self: start;
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    margin: 0 !important;
+  }
+  [data-bb-widescreen] #teamScreen .teamSlot { min-height: 54px !important; height: clamp(54px, 15dvh, 94px) !important }
+
+  [data-bb-widescreen] #bbInventory .bb-inventory-shell { width: min(100%, 1240px); box-sizing: border-box; padding-inline: var(--wide-safe-left) var(--wide-safe-right) }
+  [data-bb-widescreen] #bbInventory .bb-inventory-grid { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)) !important }
+  [data-bb-widescreen] .bbud .bbud-shell {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 1.25fr);
+    column-gap: 16px;
+    width: min(100%, 1080px);
+    box-sizing: border-box;
+  }
+  [data-bb-widescreen] .bbud .bbud-head { grid-column: 1 / -1 }
+  [data-bb-widescreen] .bbud .bbud-hero { grid-column: 1; grid-row: 2 / 5; min-height: 215px; align-self: start }
+  [data-bb-widescreen] .bbud :is(.bbud-identity-strip, .bbud-tabs, .bbud-panels) { grid-column: 2 }
+  [data-bb-widescreen] .forgeShell { width: min(100%, 1100px); max-width: none; box-sizing: border-box }
+  [data-bb-widescreen] .forgeBody { grid-template-columns: minmax(220px, 1fr) minmax(0, 1.4fr) !important }
+
+  [data-bb-widescreen] :is(#summonScreen, #summonPullScreen) .summonShopShell {
+    width: 100% !important;
+    max-width: none !important;
+    padding-inline: var(--wide-safe-left) var(--wide-safe-right) !important;
+    box-sizing: border-box;
+  }
+  [data-bb-widescreen] #summonScreen .bb-legacy-lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) !important;
+    align-items: start;
+    gap: 10px;
+    width: min(100%, 1180px);
+    max-width: none;
+  }
+  [data-bb-widescreen] #summonScreen .bb-legacy-banner { grid-area: 1 / 1 / 4; min-height: clamp(210px, 59dvh, 480px) !important }
+  [data-bb-widescreen] #summonScreen #bbSummonActions { grid-area: 2 / 2 }
+  [data-bb-widescreen] #summonScreen .bb-banner-switcher { grid-area: 1 / 2 }
+  [data-bb-widescreen] #summonScreen .bb-summon-secondary { grid-area: 3 / 2 }
+  [data-bb-widescreen] #summonScreen :is(.bb-treasury-banner, .bb-resonance-path) { grid-column: 1 / -1 }
+  [data-bb-widescreen] #summonPullScreen .pullResultsPanel { width: min(100%, 1120px) !important; max-width: none !important }
+  [data-bb-widescreen] #summonPullScreen #pullResultsGrid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important }
+  [data-bb-widescreen] #summonPullScreen .pullHeroArea { min-height: calc(var(--bb-wide-height, 100dvh) - 65px) !important }
+  [data-bb-widescreen] #summonPullScreen .pullCardWrap { max-height: 59dvh }
+
+  [data-bb-widescreen] #battleScreen .wrap {
+    height: var(--bb-wide-height, 100dvh) !important;
+    min-height: 0 !important;
+    padding: var(--wide-safe-top) var(--wide-safe-right) var(--wide-safe-bottom) var(--wide-safe-left) !important;
+    flex-direction: row !important;
+    box-sizing: border-box;
+  }
+  [data-bb-widescreen] #bbBattleField { min-width: 0; container-type: size }
+  [data-bb-widescreen] #bbBattleField::before {
+    background-image: var(--bb-wide-battle-backdrop, var(--bb-road-backdrop, none));
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleField canvas#game {
+    width: min(100cqw, calc(100cqh * 2 / 3)) !important;
+    height: min(100cqh, calc(100cqw * 3 / 2)) !important;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock {
+    flex: 0 0 clamp(116px, 20vw, 200px);
+    width: auto;
+    min-height: 0;
+    display: flex !important;
+    flex-direction: column;
+    padding: 4px 6px 16px !important;
+    border-top: 0;
+    border-left: 2px solid #b59554;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-turns { height: auto; flex-direction: column; align-items: stretch; padding-top: 33px }
+  [data-bb-widescreen] #bbBattleDock .bb-turn-label { flex: 0 0 auto; min-height: 10px }
+  [data-bb-widescreen] #bbBattleDock .bb-turn-queue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-team { flex-direction: column; align-items: center; justify-content: space-evenly; flex: 1; gap: 2px; padding: 0; margin: 0 auto }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit { height: clamp(48px, 15dvh, 74px) }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-portrait { height: clamp(37px, 12dvh, 62px); width: clamp(37px, 12dvh, 62px) }
+  [data-bb-widescreen] #battleScreen #bbBattleDock #bbBattlePauseButton { top: 3px !important; right: 3px !important; left: auto !important; bottom: auto !important; transform: none !important }
+  [data-bb-widescreen] #bbMatchResults .bb-results-card { width: min(680px, 92vw); max-height: 90dvh }
+  [data-bb-immersive] #battleScreen .wrap { --wide-safe-top: env(safe-area-inset-top); --wide-safe-bottom: env(safe-area-inset-bottom) }
+}
+
+@media (orientation: landscape) {
+  html[data-bb-widescreen] #bbHomeApproved .bb-main-logo-slot {
+    left: 34% !important;
+    top: max(75px, 20dvh) !important;
+    width: min(29vw, 320px) !important;
+    height: min(30dvh, 160px) !important;
+  }
+  html[data-bb-widescreen] #bbHomeApproved .bb-home-v9-legacy-banner {
+    width: min(18vw, 155px) !important;
+    bottom: calc(var(--wide-safe-bottom) + 52px) !important;
+    top: auto !important;
+  }
+  [data-bb-widescreen] #teamScreen .bb-team-pairs .bb-team-pair .teamSlot {
+    min-height: 56px !important;
+    height: clamp(56px, 16dvh, 95px) !important;
+  }
+  [data-bb-widescreen] #teamScreen #teamCandidates .teamCandidate {
+    height: auto !important;
+    aspect-ratio: 4 / 5 !important;
+    min-height: 76px !important;
+  }
+  [data-bb-widescreen] #summonScreen .bb-summon-lobby.bb-legacy-lobby {
+    display: grid !important;
+    grid-template-rows: auto auto 1fr;
+    padding-top: 8px !important;
+  }
+  [data-bb-widescreen] #summonScreen .bb-legacy-lobby .bb-treasury-banner {
+    grid-area: 4 / 1 / auto / -1;
+  }
+  [data-bb-widescreen] #summonPullScreen #pullResultsPanel.active {
+    padding-top: 4px !important;
+  }
+  [data-bb-widescreen] #summonPullScreen #pullResultsGrid .pullCard {
+    min-height: 0 !important;
+    height: auto !important;
+    max-width: min(125px, 23dvh);
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleField #game {
+    scale: 1 !important;
+    transform: none !important;
+    touch-action: none;
+  }
+}

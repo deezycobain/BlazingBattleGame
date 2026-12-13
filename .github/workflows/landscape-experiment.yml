@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat]
+    branches: [experiment/landscape-combat, experiment/widescreen-full-game]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,9 +28,12 @@ jobs:
             sleep 1
           done
           npm run smoke:landscape
+          node scripts/widescreen-browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: landscape-browser-screenshots
-          path: test-artifacts/landscape-*.png
+          path: |
+            test-artifacts/landscape-*.png
+            test-artifacts/widescreen-*.png
           if-no-files-found: ignore
