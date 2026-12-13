@@ -34,6 +34,7 @@ The experimental Actions workflow uses `build:landscape`. Existing Cloudflare Wo
 - Both browsers: live-turn pause/resume, reserve swap, synthetic touch-pointer drag and cancellation: passed.
 - Deterministic fixtures using retained engine and real mouse drag/release: Sub-Zero basic damage, completed-turn chakra gain, authored jutsu arming/damage/chakra spend, enemy AI movement/action completion, victory/defeat results and replay: passed. These are fixture checks, not claims of complete unmodified matches or physical touch hardware testing.
 - Additional 667 × 375 and 932 × 430 viewport aspect/pause checks: passed.
+- Existing portrait battle-pause smoke: passed in Chromium and WebKit (reset, pause/resume, exit and retained Road state).
 - Existing portrait paired-team smoke reported a team-editor save bar above the viewport (`saveTop=-31.38`); no portrait source/runtime was changed in this recovery. Broader portrait/mobile regression remains a separate limitation.
 - Screenshots: ignored `test-artifacts/landscape-{chromium,webkit}.png`; CI uploads them.
 

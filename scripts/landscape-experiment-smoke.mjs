@@ -12,7 +12,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   if(process.env.BB_EXPECT_COMMIT)assert.equal(await page.evaluate(()=>window.BB_BUILD_META.commit),process.env.BB_EXPECT_COMMIT);
   await page.locator('#bbLandscapeStart').click({timeout:45000});
   await page.waitForFunction(()=>document.querySelector('#battleScreen')?.classList.contains('active')&&window.BB_LANDSCAPE_TEST?.snapshot().mapReady,{},{timeout:45000});
-  await page.waitForTimeout(500);
+  await page.waitForFunction(()=>{const c=document.querySelector('#game'),b=document.querySelector('#battleScreen'),r=c.getBoundingClientRect();return b.classList.contains('visible')&&Number(getComputedStyle(b).opacity)>.99&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===c});
   const result=await page.evaluate(()=>{
    const s=window.BB_LANDSCAPE_TEST.snapshot(),r=document.querySelector('#game').getBoundingClientRect(),d=document.querySelector('#bbBattleDock').getBoundingClientRect(),f=document.querySelector('#bbBattleField').getBoundingClientRect();
    return {...s,canvas:{w:r.width,h:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom},dock:{left:d.left,width:d.width},field:{left:f.left,right:f.right,top:f.top,bottom:f.bottom},viewport:{w:innerWidth,h:innerHeight}};
