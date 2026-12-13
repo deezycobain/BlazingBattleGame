@@ -19,7 +19,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm run build
+      - run: npm run build:landscape
       - name: Start game and verify landscape entry
         run: |
           node scripts/serve-dist.mjs >/tmp/landscape-server.log 2>&1 &

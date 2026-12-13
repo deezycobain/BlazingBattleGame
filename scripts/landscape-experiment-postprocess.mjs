@@ -20,7 +20,7 @@ replaceRegex(/const LOGICAL_W\s*=\s*480\s*,\s*LOGICAL_H\s*=\s*720\s*;/,'const LO
 replaceRegex(/const BATTLE_BOUNDS\s*=\s*\{[^}\n]+\};/,'const BATTLE_BOUNDS={left:30,right:W-30,top:275,bottom:H-28};','battlefield floor bounds');
 replaceRegex(/const MAP_ZOOM\s*=\s*[\d.]+;/,'const MAP_ZOOM=1;','map zoom');
 
-replaceOne('function fresh(){',[
+replaceOne('function fresh(){\n',[
  'function fresh(){',
  ' const state=bbLandscapeOriginalFresh();',
  ' const players=[[260,350],[340,430],[235,490]];',
@@ -31,7 +31,7 @@ replaceOne('function fresh(){',[
  " state.log='IRONVEIL BRIDGE — Widescreen combat experiment';",
  ' return state;',
  '}',
- 'function bbLandscapeOriginalFresh(){'
+ 'function bbLandscapeOriginalFresh(){\n'
 ].join('\n'),'fresh battle formation');
 
 replaceRegex(/function setBattleMap\(kind,\s*stage\s*=\s*1\)\s*\{/,[
@@ -50,6 +50,14 @@ replaceRegex(/function setBattleMap\(kind,\s*stage\s*=\s*1\)\s*\{/,[
 replaceOne('function startBattle(kind){',"function startBattle(kind){\n kind='level';",'regular battle entry');
 replaceRegex(/S\.bbRunMode\s*=\s*boss\?'castle':'road';\s*if\(!boss\)\{/,
  "S.bbRunMode='landscape';\n   if(S.bbRunMode==='road'&&!boss){",'disable Road persistence for isolated experiment');
+
+// Keep the shared results module unchanged; generate a sibling with experiment replay.
+const resultsPath='runtime/ui/battle/match-results.js';
+const results=await fs.readFile(path.join(dist,resultsPath),'utf8');
+const resultsAnchor="else add('RETURN TO MENU','primary',returnHome);";
+if(results.split(resultsAnchor).length!==2)throw Error('Landscape experiment: results replay anchor changed');
+await fs.writeFile(path.join(dist,'runtime/ui/battle/match-results-landscape.js'),results.replace(resultsAnchor,"else if(mode==='landscape'){actions.classList.add('two');add('REPLAY','primary',()=>launch('road'));add('RETURN TO MENU','',returnHome)}else add('RETURN TO MENU','primary',returnHome);"));
+replaceOne('src="'+resultsPath+'"','src="runtime/ui/battle/match-results-landscape.js"','isolated results module');
 
 const head='<script id="bb-landscape-storage">'+[
  "document.documentElement.dataset.bbLandscape='v1';",
@@ -111,7 +119,7 @@ const launcher=[
  "sync();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});})();",
  '</script>'
 ].join('\n');
-replaceOne('</body>',launcher+'</body>','test launcher');
+replaceRegex(/<\/body>\s*<\/html>\s*$/,launcher+'</body></html>','test launcher');
 for(const code of [...html.matchAll(/<script(?:[^>]*)>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(s=>s.trim()))new vm.Script(code);
 await fs.access(path.join(dist,'assets/maps/experiments/ironveil-bridge-preview.webp'));
 await fs.writeFile(path.join(dist,'landscape.html'),html);

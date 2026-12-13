@@ -9,6 +9,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
+  if(process.env.BB_EXPECT_COMMIT)assert.equal(await page.evaluate(()=>window.BB_BUILD_META.commit),process.env.BB_EXPECT_COMMIT);
   await page.locator('#bbLandscapeStart').click({timeout:45000});
   await page.waitForFunction(()=>document.querySelector('#battleScreen')?.classList.contains('active')&&window.BB_LANDSCAPE_TEST?.snapshot().mapReady,{},{timeout:45000});
   await page.waitForTimeout(500);
