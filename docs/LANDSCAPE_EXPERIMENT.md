@@ -42,4 +42,16 @@ The experimental Actions workflow uses `build:landscape`. Existing Cloudflare Wo
 
 Play complete matches on actual iPhone Safari: sustained performance, real touch drags, safe areas/browser bars, all fighters and jutsu VFX, range feel, body/feet alignment, HUD readability and replay. Current checks cover Sub-Zero combat and the existing QA team, not every character. Low-resolution map art, compact HUD and rectangular floor remain prototype limitations. Do not convert remaining maps until approved.
 
-For an actual deployed run, use `BB_LANDSCAPE_URL=<verified-origin>/landscape.html BB_EXPECT_COMMIT=<full-sha> npm run smoke:landscape`; both tests reject a mismatched embedded commit. Deployment evidence is recorded below once verified.
+For an actual deployed run, use `BB_LANDSCAPE_URL=<verified-origin>/landscape.html BB_EXPECT_COMMIT=<full-sha> npm run smoke:landscape`; both tests reject a mismatched embedded commit. 
+
+## Verified Cloudflare deployment
+
+The established Workers Builds integration successfully uploaded experiment versions without a production deployment. The isolated branch entry is:
+
+https://experiment-landscape-combat-blazing-battle-game.blazingbattle.workers.dev/landscape.html
+
+Version `ff981246-1188-4fcb-9906-b4135d524a3c` deployed `64c12da29a4975a8e2e62d261f2bc0fd0e322b04`; both Chromium and WebKit passed the hosted geometry and combat suites with exact embedded SHA checks. Immutable entry:
+
+https://ff981246-blazing-battle-game.blazingbattle.workers.dev/landscape.html
+
+The subsequent visibility-gate commit `bd5c587593a876664a8f32f1a1f78a5c7d228916` passed GitHub Actions run `49157885364` and Cloudflare built version `4ae99a64-745d-428d-9553-09d761e61cf4`. Later documentation commits may advance the branch alias; verify metadata when comparing versions. No local Cloudflare credential was required.
