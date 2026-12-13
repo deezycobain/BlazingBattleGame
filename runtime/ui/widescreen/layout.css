@@ -10,13 +10,6 @@ html[data-bb-widescreen] {
   left: var(--wide-safe-left);
   bottom: var(--wide-safe-bottom);
 }
-#bbHomeDisplayStatus {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 #bbWidescreenSettings {
   width: min(460px, 82vw);
   max-height: calc(var(--bb-wide-height, 100dvh) - 32px);
@@ -53,9 +46,12 @@ html[data-bb-widescreen] {
   }
   [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v4-dock {
     position: absolute !important;
-    inset: max(72px, calc(var(--wide-safe-top) + 56px)) max(36px, var(--wide-safe-right)) var(--wide-safe-bottom) auto !important;
+    top: auto !important;
+    right: max(36px, var(--wide-safe-right)) !important;
+    bottom: var(--wide-safe-bottom) !important;
+    left: auto !important;
     width: min(52%, 535px) !important;
-    height: auto !important;
+    height: min(65dvh, calc(var(--bb-wide-height, 100dvh) - 80px)) !important;
     padding: 4px !important;
     margin: 0 !important;
   }
@@ -96,8 +92,8 @@ html[data-bb-widescreen] {
   [data-bb-widescreen] #teamScreen .teamIntro {
     grid-area: 1 / 1;
     margin: 0 !important;
-    font-size: 11px;
-    line-height: 1.35;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
   }
   [data-bb-widescreen] #teamScreen .teamIntro b { color: inherit }
   [data-bb-widescreen] #teamScreen .collectionHeader {
@@ -163,7 +159,12 @@ html[data-bb-widescreen] {
   [data-bb-widescreen] #summonPullScreen .pullResultsPanel { width: min(100%, 1120px) !important; max-width: none !important }
   [data-bb-widescreen] #summonPullScreen #pullResultsGrid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important }
   [data-bb-widescreen] #summonPullScreen .pullHeroArea { min-height: calc(var(--bb-wide-height, 100dvh) - 65px) !important }
-  [data-bb-widescreen] #summonPullScreen .pullCardWrap { max-height: 59dvh }
+  [data-bb-widescreen] #summonPullScreen #pullCardWrap {
+    width: min(44dvh, 330px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 5 / 7;
+  }
 
   [data-bb-widescreen] #battleScreen .wrap {
     height: var(--bb-wide-height, 100dvh) !important;
@@ -198,7 +199,10 @@ html[data-bb-widescreen] {
   [data-bb-widescreen] #bbBattleDock .bb-dock-portrait { height: clamp(37px, 12dvh, 62px); width: clamp(37px, 12dvh, 62px) }
   [data-bb-widescreen] #battleScreen #bbBattleDock #bbBattlePauseButton { top: 3px !important; right: 3px !important; left: auto !important; bottom: auto !important; transform: none !important }
   [data-bb-widescreen] #bbMatchResults .bb-results-card { width: min(680px, 92vw); max-height: 90dvh }
-  [data-bb-immersive] #battleScreen .wrap { --wide-safe-top: env(safe-area-inset-top); --wide-safe-bottom: env(safe-area-inset-bottom) }
+  [data-bb-widescreen][data-bb-immersive] {
+    --wide-safe-top: env(safe-area-inset-top);
+    --wide-safe-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 @media (orientation: landscape) {

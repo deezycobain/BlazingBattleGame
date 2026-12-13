@@ -57,7 +57,7 @@
     }
     syncDisplay();
     if (immersive && !settings.open && !document.fullscreenElement) {
-      document.querySelector('#bbHomeDisplayStatus').textContent = status.textContent;
+      settings.showModal();
     }
   }
 
@@ -69,7 +69,7 @@
     if (!home || home.querySelector('#bbHomeDisplay')) return;
     const controls = document.createElement('div');
     controls.id = 'bbHomeDisplay';
-    controls.innerHTML = '<button type="button" data-display-toggle></button><span id="bbHomeDisplayStatus" role="status"></span>';
+    controls.innerHTML = '<button type="button" data-display-toggle></button>';
     const button = controls.querySelector('button');
     button.addEventListener('click', toggleDisplay);
     home.append(controls);
