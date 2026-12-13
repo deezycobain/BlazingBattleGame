@@ -48,3 +48,21 @@ if(itachi.abilities?.jutsu?.id!=='amaterasu'||itachi.abilities?.jutsu?.presentat
 const post=await fs.readFile(path.join(root,'scripts/september27-asset-integration-postprocess.mjs'),'utf8');
 for(const marker of ['SEPTEMBER27_BODY_RUNTIME','frames.slice(1,-1).reverse()','bbSeptember27Scale','SEPTEMBER27_VFX','animateItachiAmaterasu','animateGaaraSandBlast','animateSolarNarutoRasengan',"au.name==='Egyptian Gaara'","au.name==='Solar Pharaoh Naruto'","kind:'uploadedFireball'","f.kind==='gaaraSandBlast'","f.kind==='solarNarutoRasengan",'lazy VFX decoding'])if(!post.includes(marker))fail('postprocess marker missing: '+marker);
 console.log('September 27 asset validation PASS: smooth Egyptian idle sequences, balanced Gaara scale, Basic-owned Sand Blast/Sun Rasengan VFX, and neutral placeholder Jutsu contracts are intact.');
+
+// Solar idle candidate: all eight physical originals are retained; six reviewed
+// source poses skip the two abrupt head-dip poses. Run and Gaara stay unchanged.
+const solar=await readJson('assets/characters/naruto_solar/data/unit.json');
+const solarIdle=solar.animation_standard.animations.idle;
+const solarRun=solar.animation_standard.animations.run;
+const expectedIdle=[1,2,4,5,6,8].map(i=>'sprites/runtime/v1/idle/frame_'+String(i).padStart(2,'0')+'.png');
+if(JSON.stringify(solarIdle.frames)!==JSON.stringify(expectedIdle)||solarIdle.frame_ms!==130||solarIdle.loop!==true)fail('Solar idle candidate sequence/cadence mismatch');
+const expectedRun=Array.from({length:8},(_,i)=>'sprites/runtime/v1/run/frame_'+String(i+1).padStart(2,'0')+'.png');
+if(JSON.stringify(solarRun.frames)!==JSON.stringify(expectedRun)||solarRun.frame_ms!==95)fail('Solar approved run source was changed');
+const quality=await fs.readFile(path.join(root,'scripts/animation-quality-postprocess.mjs'),'utf8');
+const cadence=quality.match(/const idleMs=(bbQualityRunning[^;]+?SEPTEMBER27_BODY_RUNTIME\.has\(name\)\?270:)/)?.[1];
+if(!cadence)fail('Solar final cadence expression missing');
+// Evaluate the actual emitted conditional, with a sentinel for unrelated units.
+const {runInNewContext}=await import('node:vm');
+const sample=(name,running)=>runInNewContext(cadence+'999',{name,bbQualityRunning:false,obitoRunning:false,itachiRunning:false,uploadedRunning:false,septemberRunning:running,canonicalUnit:()=>solar,SEPTEMBER27_BODY_RUNTIME:{has:n=>['Solar Pharaoh Naruto','Egyptian Gaara'].includes(n)}});
+if(sample('Solar Pharaoh Naruto',false)!==130||sample('Solar Pharaoh Naruto',true)!==85||sample('Egyptian Gaara',false)!==270||sample('Egyptian Gaara',true)!==72||sample('Other',false)!==999)fail('Solar idle cadence leaked to another state');
+console.log('Solar idle candidate PASS: selected source poses, canonical cadence, unchanged run and Gaara timing.');
