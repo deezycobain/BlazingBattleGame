@@ -125,7 +125,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await capture('battle-select');
     await tap('#bbHomeApproved [data-mode="road"]');
     await page.waitForFunction(() => eval('S.bbRunMode==="road"') && !window.BlazingRoadCamera?.isCombatLocked?.() && eval('S.phase==="player"'), null, {timeout: 45000}).catch(async error => {
-      console.error(await page.evaluate(() => ({mode: eval('S.bbRunMode'), phase: eval('S.phase'), camera: window.BlazingRoadCamera?.snapshot?.(), view: document.querySelector('#battleScreen')?.className})));
+      console.error(await page.evaluate(() => ({mode: eval('S.bbRunMode'), phase: eval('S.phase'), camera: window.BlazingRoadCamera?.snapshot?.(), view: document.querySelector('#battleScreen')?.className, rect: document.querySelector('#game')?.getBoundingClientRect().toJSON(), height: document.documentElement.style.getPropertyValue('--bb-wide-height')})));
       throw error;
     });
     await capture('road');

@@ -173,16 +173,25 @@ html[data-bb-widescreen] {
     flex-direction: row !important;
     box-sizing: border-box;
   }
-  [data-bb-widescreen] #bbBattleField { min-width: 0; container-type: size }
+  [data-bb-widescreen] #battleScreen {
+    --wide-dock-width: clamp(116px, 20vw, 200px);
+    --wide-battle-height: calc(var(--bb-wide-height, 100dvh) - var(--wide-safe-top) - var(--wide-safe-bottom));
+    --wide-field-width: calc(100vw - var(--wide-dock-width) - var(--wide-safe-left) - var(--wide-safe-right));
+  }
+  [data-bb-widescreen] #bbBattleField {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+  }
   [data-bb-widescreen] #bbBattleField::before {
     background-image: var(--bb-wide-battle-backdrop, var(--bb-road-backdrop, none));
   }
   [data-bb-widescreen] #battleScreen #bbBattleField canvas#game {
-    width: min(100cqw, calc(100cqh * 2 / 3)) !important;
-    height: min(100cqh, calc(100cqw * 3 / 2)) !important;
+    width: min(var(--wide-field-width), calc(var(--wide-battle-height) * 2 / 3)) !important;
+    height: min(var(--wide-battle-height), calc(var(--wide-field-width) * 3 / 2)) !important;
   }
   [data-bb-widescreen] #battleScreen #bbBattleDock {
-    flex: 0 0 clamp(116px, 20vw, 200px);
+    flex: 0 0 var(--wide-dock-width);
     width: auto;
     min-height: 0;
     display: flex !important;
