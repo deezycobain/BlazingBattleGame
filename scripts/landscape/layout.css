@@ -4,21 +4,165 @@ html[data-bb-landscape] {
   --bb-safe-bottom: env(safe-area-inset-bottom, 0px);
   --bb-safe-left: env(safe-area-inset-left, 0px);
   --bb-safe-padding: var(--bb-safe-top) var(--bb-safe-right) var(--bb-safe-bottom) var(--bb-safe-left);
-  --bb-dock-width: clamp(114px, 16vw, 175px);
+  --bb-dock-width: clamp(150px, 24vw, 208px);
 }
 html[data-bb-landscape],html[data-bb-landscape] body{margin:0!important;width:var(--bb-view-width,100vw)!important;height:var(--bb-view-height,100dvh)!important;overflow:hidden!important;background:#08090a!important}
 html[data-bb-landscape] #battleScreen{width:var(--bb-view-width,100vw)!important;max-width:none!important;height:var(--bb-view-height,100dvh)!important;min-height:0!important;overflow:hidden!important}
 html[data-bb-landscape] #battleScreen .wrap{width:var(--bb-view-width,100vw)!important;max-width:none!important;height:var(--bb-view-height,100dvh)!important;min-height:0!important;box-sizing:border-box;flex-direction:row!important;padding:var(--bb-safe-padding)!important;gap:0!important}
 html[data-bb-landscape] #bbBattleField{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:100%!important;min-height:0!important}
 html[data-bb-landscape] #battleScreen #bbBattleField canvas#game{left:50%!important;top:50%!important;width:var(--bb-landscape-w,100%)!important;height:var(--bb-landscape-h,auto)!important;aspect-ratio:16/9!important;max-width:none!important;max-height:none!important;translate:-50% -50%!important;transform:none!important;scale:1!important;object-fit:contain!important}
-html[data-bb-landscape] #bbBattleDock{flex:0 0 var(--bb-dock-width)!important;width:var(--bb-dock-width)!important;height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:8px 6px 16px!important;border-top:0!important;border-left:2px solid #b9954b!important;overflow:hidden}
-html[data-bb-landscape] #bbBattleDock .bb-dock-turns{height:auto!important;flex-direction:column;align-items:stretch;gap:3px;flex:0 0 auto;padding-top:22px}
-html[data-bb-landscape] #bbBattleDock .bb-turn-label{flex:0 0 auto;min-height:10px}
-html[data-bb-landscape] #bbBattleDock .bb-turn-queue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden}
-html[data-bb-landscape] #bbBattleDock .bb-dock-team{flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0 auto!important;padding:0!important;min-height:0}
-html[data-bb-landscape] #bbBattleDock .bb-dock-unit{width:78px;height:clamp(48px,17vh,72px)}
-html[data-bb-landscape] #bbBattleDock .bb-dock-portrait{height:clamp(37px,13vh,58px);width:clamp(37px,13vh,58px)}
-html[data-bb-landscape] #bbBattleDock #bbBattlePauseButton{position:absolute!important;top:3px!important;right:5px!important;left:auto!important;bottom:auto!important;transform:none!important}
+html[data-bb-landscape] #bbBattleDock {
+  flex: 0 0 var(--bb-dock-width) !important;
+  width: var(--bb-dock-width) !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column;
+  padding: 6px !important;
+  border-top: 0 !important;
+  border-left: 1px solid #8e7551 !important;
+  background: linear-gradient(155deg, #222527, #111519 65%) !important;
+  overflow: auto;
+}
+
+html[data-bb-landscape] #bbBattleDock .bb-dock-turns {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-rows: 44px auto;
+  align-items: center;
+  height: auto;
+  margin: 0 0 6px;
+}
+html[data-bb-landscape] #bbBattleDock .bb-turn-label {
+  justify-content: flex-start;
+  padding: 0 46px 0 4px;
+  font: 800 12px/1.15 system-ui;
+  letter-spacing: .055em;
+}
+html[data-bb-landscape] #bbBattleDock .bb-turn-queue {
+  display: grid;
+  gap: 2px;
+}
+html[data-bb-landscape] #bbBattleDock .bb-turn-chip {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  max-width: none;
+  height: 17px;
+  padding: 0 4px;
+  background-color: #ffffff08;
+}
+html[data-bb-landscape] #bbBattleDock .bb-turn-chip b,
+html[data-bb-landscape] #bbBattleDock .bb-turn-chip em {
+  display: block;
+  position: static;
+  color: #f2e7d1;
+  font: 650 10px/1.1 system-ui;
+}
+html[data-bb-landscape] #bbBattleDock .bb-turn-chip.current::before { content: none; }
+html[data-bb-landscape] #bbBattleDock .bb-turn-chip.current em { padding-right: 0; }
+html[data-bb-landscape] #bbBattleDock .bb-turn-chip b { color: #e4c28b; }
+html[data-bb-landscape] #bbBattleDock .bb-turn-chip.enemy em { color: #ffb4a7; }
+html[data-bb-landscape] #bbBattleDock .bb-turn-chip em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-bb-landscape] #battleScreen #bbBattleDock #bbBattlePauseButton {
+  top: 6px !important;
+  right: 6px !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+
+html[data-bb-landscape] #bbBattleDock .bb-dock-team {
+  display: grid;
+  justify-content: stretch;
+  gap: 3px;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html[data-bb-landscape] #bbBattleDock .bb-hud-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 3px;
+  align-items: center;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid #625744;
+  border-radius: 5px;
+  background: #24292c;
+}
+html[data-bb-landscape] #bbBattleDock .bb-hud-slot.active {
+  border-color: #e9be72;
+  background: #3a3124;
+}
+html[data-bb-landscape] #bbBattleDock .bb-dock-unit {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-rows: 16px 12px 12px;
+  align-content: center;
+  align-items: center;
+  column-gap: 4px;
+  width: 100%;
+  height: 44px;
+  text-align: left;
+  border-radius: 3px;
+}
+html[data-bb-landscape] #bbBattleDock .bb-dock-portrait {
+  grid-row: 1 / 4;
+  width: 36px;
+  height: 36px;
+  border-width: 1px;
+  padding: 2px;
+}
+html[data-bb-landscape] #bbBattleDock .bb-dock-portrait::after { display: none; }
+html[data-bb-landscape] #bbBattleDock .bb-dock-unit small {
+  grid-area: 1 / 2;
+  font: 700 11px/1 system-ui;
+  color: #fff4e2;
+}
+html[data-bb-landscape] #bbBattleDock .bb-dock-unit .bb-chakra-count {
+  position: static;
+  grid-area: 2 / 2;
+  transform: none;
+  justify-self: start;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #a9e5f2;
+  font: 650 10px/1 system-ui;
+}
+html[data-bb-landscape] #bbBattleDock .bb-hud-action {
+  grid-area: 3 / 2;
+  color: #ffdc9b;
+  font: 650 10px/1 system-ui;
+  white-space: nowrap;
+}
+html[data-bb-landscape] #bbBattleDock .armed .bb-hud-action { color: #95eeff; }
+html[data-bb-landscape] #bbBattleDock .bb-reserve-portrait {
+  position: relative;
+  inset: auto;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  border: 1px solid #a98847;
+  border-radius: 5px;
+}
+html[data-bb-landscape] #bbBattleDock .bb-reserve-portrait:disabled {
+  filter: saturate(.6);
+}
+html[data-bb-landscape] #bbBattleDock .bb-reserve-chakra {
+  font: 750 9px/1 system-ui;
+}
+html[data-bb-landscape] #bbBattleDock .bb-dock-statuses { top: 34px; right: auto; left: 0; }
+html[data-bb-landscape] #bbBattleDock button:focus-visible { outline: 2px solid #9de9ff; outline-offset: -2px; }
+html[data-bb-landscape] #battleScreen #bbBattleDock #phase { display: none !important; }
+
 #bbLandscapeLauncher{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;box-sizing:border-box;padding:var(--bb-safe-padding);background:linear-gradient(90deg,#050709e8,#05070970),url("assets/maps/experiments/ironveil-bridge-preview.webp") center/cover;color:#fff;font:16px system-ui;text-align:center;overflow:auto}
 #bbLandscapeLauncher[hidden]{display:none!important}
 #bbLandscapeLauncher .bb-landscape-panel{max-width:520px;padding:20px;background:#101317e8;border:1px solid #777;border-radius:12px}
@@ -29,4 +173,3 @@ html[data-bb-landscape] #bbBattleDock #bbBattlePauseButton{position:absolute!imp
 #bbLandscapeLauncher input{position:absolute;width:1px;height:1px;opacity:0}
 #bbLandscapeLauncher .bb-rotate{display:none}
 @media(orientation:portrait){#bbLandscapeLauncher .bb-rotate{display:block;color:#ffdca0}}
-@media(max-height:350px){html[data-bb-landscape] #bbBattleDock .bb-dock-turns{padding-top:12px}html[data-bb-landscape] #bbBattleDock .bb-dock-unit{height:48px}html[data-bb-landscape] #bbBattleDock .bb-dock-portrait{width:37px;height:37px}}

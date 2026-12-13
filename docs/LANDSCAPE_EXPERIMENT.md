@@ -71,3 +71,11 @@ Version `ff981246-1188-4fcb-9906-b4135d524a3c` deployed `64c12da29a4975a8e2e62d2
 https://ff981246-blazing-battle-game.blazingbattle.workers.dev/landscape.html
 
 The subsequent visibility-gate commit `bd5c587593a876664a8f32f1a1f78a5c7d228916` passed GitHub Actions run `49157885364` and Cloudflare built version `4ae99a64-745d-428d-9553-09d761e61cf4`. Later documentation commits may advance the branch alias; verify metadata when comparing versions. No local Cloudflare credential was required.
+
+## Combat HUD V2
+
+The isolated `feature/combat-hud-v2` preview builds on Foundation V1. The right-side dock shows the current phase and the first three turn entries. Each team row shows the lead fighter's portrait, chakra and action state. The lead button arms or cancels jutsu when the existing combat rules permit it. A separate reserve button swaps fighters. Basic attacks still use drag and release on the field.
+
+The landscape CSS reserves at least 44 × 44 CSS pixels for the pause button, lead action and reserve swap. The dock and safe-area padding determine the available canvas rectangle. Combat coordinates remain 960 × 540. The shared dock keeps the portrait markup and interaction path for portrait routes.
+
+The combat smoke verifies target dimensions, dock fit, reserve swap and armed jutsu on a 667 × 375 viewport with simulated side and bottom insets. It saves the compact layout in the landscape screenshot artifact. Physical iPhone Safari playtesting is still needed.

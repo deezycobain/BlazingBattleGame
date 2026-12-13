@@ -19,8 +19,24 @@ await Promise.all(Object.entries({chromium,webkit}).map(async([name,engine])=>{
  assert.deepEqual(await page.evaluate(()=>eval('S.pairs.map(p=>p.gauge)')),gauges);
  await page.locator('[data-pause-action="resume"]').tap();
  assert.equal(await page.evaluate(()=>window.BlazingBattlePause.isPaused()),false);
+ await page.setViewportSize({width:667,height:375});
+ await page.addStyleTag({content:'html[data-bb-landscape]{--bb-safe-left:47px;--bb-safe-right:47px;--bb-safe-bottom:21px}'});
+ const controls=await page.evaluate(()=>{
+  const dock=document.querySelector('#bbBattleDock'), bounds=dock.getBoundingClientRect();
+  const buttons=[...dock.querySelectorAll('#bbBattlePauseButton, .bb-hud-slot.active button:not([hidden])')];
+  return {
+   targets:buttons.map(button=>{
+    const rect=button.getBoundingClientRect();
+    return rect.width>=44&&rect.height>=44&&rect.left>=bounds.left&&rect.right<=bounds.right&&rect.top>=bounds.top&&rect.bottom<=bounds.bottom;
+   }),
+   queue:[...dock.querySelectorAll('.bb-turn-chip b')].filter(tag=>tag.getBoundingClientRect().width>0).length,
+   scrolls:dock.scrollHeight>dock.clientHeight
+  };
+ });
+ assert.deepEqual(controls,{targets:[true,true,true],queue:3,scrolls:false});
+ await page.screenshot({path:'test-artifacts/landscape-hud-'+name+'.png'});
  const before=await page.evaluate(()=>eval('front(S.ready.ref).name'));
- await page.locator('.bb-dock-unit.active .bb-reserve-portrait').tap();
+ await page.locator('.bb-hud-slot.active .bb-reserve-portrait').tap();
  assert.notEqual(await page.evaluate(()=>eval('front(S.ready.ref).name')),before);
  // Touch pointer path uses the same browser events as the game's touch-first input.
  const moved=await page.evaluate(()=>{
@@ -48,6 +64,7 @@ await Promise.all(Object.entries({chromium,webkit}).map(async([name,engine])=>{
  assert.ok(await page.evaluate(()=>window.__qaUnit.chakra>0),'completed attack earns chakra');
  const jutsu=await prepare('jutsu');
  await page.locator('.bb-dock-unit.active').tap();
+ await page.locator('.bb-dock-unit.active .bb-hud-action').filter({hasText:'Jutsu armed'}).waitFor();
  assert.equal(await page.evaluate(()=>eval('S.action')),'jutsu');
  await drag();await page.waitForFunction(()=>window.__qaUnit.chakra<window.__qaUnit.maxChakra,null,{timeout:20000});
  await page.waitForFunction(()=>window.__qaEnemy.hp<100000,null,{timeout:20000});

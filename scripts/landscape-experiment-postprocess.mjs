@@ -77,7 +77,7 @@ replaceOne('</head>','<style id="bb-landscape-style">'+css+'</style></head>','la
 
 const launcher=[
  '<section id="bbLandscapeLauncher" aria-label="Landscape combat experiment">',
- '<div class="bb-landscape-panel"><h1>IRONVEIL BRIDGE</h1><p>Landscape Foundation V1 · Existing Blazing Battle combat</p>',
+ '<div class="bb-landscape-panel"><h1>IRONVEIL BRIDGE</h1><p>Combat HUD V2</p>',
  '<p class="bb-rotate">Rotate your device to landscape to begin.</p>',
  '<button id="bbLandscapeStart" type="button">START TEST BATTLE</button>',
  '<label for="bbLandscapeMapFile">LOAD FULL-RES MAP</label><input id="bbLandscapeMapFile" type="file" accept="image/png,image/webp,image/jpeg">',
