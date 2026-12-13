@@ -1,7 +1,23 @@
 # Project Widescreen: Ironveil Bridge
 
-Status: playable experimental prototype; not approved for migration. No main/dev changes or merges.
-Base: dev at `31650c9a250f93d22bc050ec5558cb087ab336ff`. Branch: `experiment/landscape-combat`.
+Landscape-first is the owner-approved direction for the original tactical collection RPG. Production migration remains pending. Foundation V1 lives on `feature/landscape-foundation` from the playable fallback `experiment/landscape-combat` at `1d3c8fc0840e6afe60404c47e18a7eb647f2171a`.
+
+## Foundation V1
+
+The existing sibling generator embeds two source files. No additional build stage is needed. Keep the canonical portrait shell and results module intact until the remaining routes are ready.
+
+- `scripts/landscape/viewport.js` owns the logical combat reference and floor, observes the available field after dock layout and scales both axes uniformly. The existing inputPoint inverse uses the live canvas rectangle. The renderer center-crops map images. Neither the camera zoom nor combat distances depend on screen width.
+- `scripts/landscape/layout.css` provides visual viewport dimensions, safe padding and dock width. Future screens should consume these CSS variables once at the outer shell and keep scrolling local to their content. The launcher gates portrait starts. A running battle refits on rotation.
+- Foundation uses `bbFoundationV1:` for storage methods. The original experiment keeps `bbLandscapeV1:`. Use separate preview origins as direct property access is outside the shim. Do not import test progress. Portrait storage keys and save schema are unchanged.
+- Run the geometry suite for simulated inset, short viewport, rotation, input and storage regression coverage. Run the combat suite for live controls and fixture outcomes. Physical Safari and existing owner accounts require separate acceptance checks.
+
+## Migration order
+
+1. Combat HUD V2 should make pause, queue, reserve swap and chakra readable at 667 × 375 with safe insets. Test hit targets and compact layouts before changing field space.
+2. Convert results and team editing with safe scrolling and persistent actions, then home, collection and navigation. Verify account round trips before routing normal sessions into landscape.
+3. Give Road its own terrain, camera and persistence tests before expanding maps or changing the default entry.
+
+**Separate portrait issue.** The experiment already recorded the team editor save bar above the viewport. Track it independently of landscape work. See recovery QA below.
 
 ## Build and test
 
@@ -25,7 +41,7 @@ The experimental Actions workflow uses `build:landscape`. Existing Cloudflare Wo
 - Ironveil Bridge monochrome dieselpunk arena; bundled WebP is a 384 × 216 compressed derivative, visibly low resolution. Optional original image loads locally.
 - Flat foot bounds: x 30–930, y 275–512; three-player/four-enemy formations. Existing collision, fighter visual scale/feet pivots, combat, AI, VFX and chakra systems remain authoritative.
 - Right-side dock retains portraits, chakra, turn order and pause with safe-area padding.
-- Regular test battle only. Road persistence/initialization is bypassed. Storage method calls use `bbLandscapeV1:`; use the separate preview origin for full origin isolation. No other maps converted.
+- Regular test battle only. Road persistence/initialization is bypassed. Foundation storage method calls use `bbFoundationV1:`; use the separate preview origin for full origin isolation. No other maps converted.
 
 ## Recovery QA (2026-12-13)
 
@@ -38,7 +54,7 @@ The experimental Actions workflow uses `build:landscape`. Existing Cloudflare Wo
 - Existing portrait paired-team smoke reported a team-editor save bar above the viewport (`saveTop=-31.38`); no portrait source/runtime was changed in this recovery. Broader portrait/mobile regression remains a separate limitation.
 - Screenshots: ignored `test-artifacts/landscape-{chromium,webkit}.png`; CI uploads them.
 
-## Before approval
+## Before production migration
 
 Play complete matches on actual iPhone Safari: sustained performance, real touch drags, safe areas/browser bars, all fighters and jutsu VFX, range feel, body/feet alignment, HUD readability and replay. Current checks cover Sub-Zero combat and the existing QA team, not every character. Low-resolution map art, compact HUD and rectangular floor remain prototype limitations. Do not convert remaining maps until approved.
 

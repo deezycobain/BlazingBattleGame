@@ -8,6 +8,9 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  try{
   const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(() => {
+    localStorage.setItem('blazing.progression.v1', '{"coins":12345}');
+  });
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
   if(process.env.BB_EXPECT_COMMIT)assert.equal(await page.evaluate(()=>window.BB_BUILD_META.commit),process.env.BB_EXPECT_COMMIT);
   await page.locator('#bbLandscapeStart').click({timeout:45000});
@@ -24,6 +27,32 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   assert.ok(result.dock.width>=100&&result.dock.left>=result.field.right-2,'Side dock must not cover battlefield');
   assert.ok([...result.players,...result.enemies].every(p=>p.x>=result.bounds.left&&p.x<=result.bounds.right&&p.y>=result.bounds.top&&p.y<=result.bounds.bottom),'Spawns must be on bridge floor');
   await page.screenshot({path:'test-artifacts/landscape-'+name+'.png'});
+  await page.evaluate(() => {
+    const style = document.documentElement.style;
+    style.setProperty('--bb-safe-left','47px');
+    style.setProperty('--bb-safe-right','47px');
+    style.setProperty('--bb-safe-bottom','21px');
+  });
+  for (const [width,height] of [[390,844],[844,320],[932,430],[667,375]]) {
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(([w,h]) => {
+      const rect = id => document.getElementById(id).getBoundingClientRect();
+      const c = rect('game'), dock = rect('bbBattleDock');
+      return Math.abs(visualViewport.width-w)<1 && Math.abs(visualViewport.height-h)<1 &&
+        c.width>100 && Math.abs(c.width/c.height-16/9)<.01 &&
+        c.left>=46 && c.bottom<=h-20 && c.right<=dock.left+1 && dock.right<=w-46;
+    },[width,height]);
+    const point = await page.evaluate(() => {
+      const r = document.getElementById('game').getBoundingClientRect();
+      return inputPoint({clientX:r.left+r.width*.75,clientY:r.top+r.height*.8});
+    });
+    assert.ok(Math.hypot(point.x-720,point.y-432)<.01);
+  }
+  assert.equal(await page.evaluate(() => {
+    localStorage.setItem('blazing.progression.v1','preview');
+    localStorage.clear();
+    return localStorage['blazing.progression.v1'];
+  }), '{"coins":12345}');
   assert.deepEqual(errors,[],'Unexpected browser runtime errors');
   console.log(name+' landscape geometry and battle entry PASS');
  }finally{await browser.close()}

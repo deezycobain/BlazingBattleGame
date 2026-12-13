@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat]
+    branches: [experiment/landscape-combat, feature/landscape-foundation]
   workflow_dispatch:
 permissions:
   contents: read
