@@ -1,0 +1,29 @@
+import {chromium,webkit} from 'playwright';
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const url=process.env.BB_LANDSCAPE_URL||'http://127.0.0.1:4173/landscape.html';
+await fs.mkdir('test-artifacts',{recursive:true});
+for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+ const browser=await engine.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
+  await page.locator('#bbLandscapeStart').click({timeout:45000});
+  await page.waitForFunction(()=>document.querySelector('#battleScreen')?.classList.contains('active')&&window.BB_LANDSCAPE_TEST?.snapshot().mapReady,{},{timeout:45000});
+  await page.waitForTimeout(500);
+  const result=await page.evaluate(()=>{
+   const s=window.BB_LANDSCAPE_TEST.snapshot(),r=document.querySelector('#game').getBoundingClientRect(),d=document.querySelector('#bbBattleDock').getBoundingClientRect(),f=document.querySelector('#bbBattleField').getBoundingClientRect();
+   return {...s,canvas:{w:r.width,h:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom},dock:{left:d.left,width:d.width},field:{left:f.left,right:f.right,top:f.top,bottom:f.bottom},viewport:{w:innerWidth,h:innerHeight}};
+  });
+  assert.equal(result.width,960);assert.equal(result.height,540);assert.equal(result.mode,'landscape');
+  assert.ok(result.players.length>=3&&result.enemies.length>=1);
+  assert.ok(Math.abs(result.canvas.w/result.canvas.h-16/9)<0.02,'Canvas must remain undistorted');
+  assert.ok(result.canvas.left>=result.field.left-2&&result.canvas.right<=result.field.right+2&&result.canvas.top>=result.field.top-2&&result.canvas.bottom<=result.field.bottom+2,'Canvas must fit battlefield');
+  assert.ok(result.dock.width>=100&&result.dock.left>=result.field.right-2,'Side dock must not cover battlefield');
+  assert.ok([...result.players,...result.enemies].every(p=>p.x>=result.bounds.left&&p.x<=result.bounds.right&&p.y>=result.bounds.top&&p.y<=result.bounds.bottom),'Spawns must be on bridge floor');
+  await page.screenshot({path:'test-artifacts/landscape-'+name+'.png'});
+  assert.deepEqual(errors,[],'Unexpected browser runtime errors');
+  console.log(name+' landscape geometry and battle entry PASS');
+ }finally{await browser.close()}
+}

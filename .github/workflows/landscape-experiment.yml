@@ -1,0 +1,36 @@
+name: Landscape experiment check
+on:
+  push:
+    branches: [experiment/landscape-combat]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: landscape-experiment-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  landscape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      - name: Start game and verify landscape entry
+        run: |
+          node scripts/serve-dist.mjs >/tmp/landscape-server.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/landscape.html >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run smoke:landscape
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: landscape-browser-screenshots
+          path: test-artifacts/landscape-*.png
+          if-no-files-found: ignore
