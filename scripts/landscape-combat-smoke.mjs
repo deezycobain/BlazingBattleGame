@@ -81,7 +81,14 @@ await Promise.all(Object.entries({chromium,webkit}).map(async([name,engine])=>{
   await page.getByRole('button',{name:'REPLAY',exact:true}).tap();
   await page.waitForFunction(()=>eval('S.bbRunMode==="landscape"')&&!document.querySelector('#bbMatchResults.active')&&eval('S.enemies.some(e=>e.hp>0)&&S.pairs.some(p=>p.units.some(u=>u.hp>0))'));
  }
- for(const viewport of [{width:667,height:375},{width:932,height:430}]){await page.setViewportSize(viewport);await page.waitForFunction(()=>{const r=document.querySelector('#game').getBoundingClientRect();return Math.abs(r.width/r.height-16/9)<.02});assert.ok(await page.locator('#bbBattlePauseButton').isVisible())}
+ for(const viewport of [{width:667,height:375},{width:932,height:430}]){
+  await page.setViewportSize(viewport);
+  await page.waitForFunction(()=>{
+   const r=document.querySelector('#game').getBoundingClientRect();
+   return Math.abs(r.width/r.height-16/9)<.02;
+  });
+  await page.locator('#bbBattlePauseButton').waitFor({state:'visible'});
+ }
  assert.deepEqual(errors,[]);
  console.log(name+' landscape combat PASS: live pause/swap, touch drag/cancel; fixture basic/jutsu/chakra/AI/results/replay; mobile viewport sweep.');
  }finally{await browser.close()}
