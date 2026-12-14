@@ -2,6 +2,8 @@
   'use strict';
 
   const root = document.documentElement;
+  const { qa, arena } = window.BlazingPreview;
+  const qaSuffix = qa ? '?qa=1' : '';
   const viewport = window.visualViewport;
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const hasFullscreen = () => document.fullscreenEnabled === true && typeof root.requestFullscreen === 'function';
@@ -17,7 +19,10 @@
     <button type="button" data-display-toggle>Enter fullscreen</button>
     <p id="bbDisplayStatus" role="status"></p>
     <p class="bb-standalone-help">On iPhone, you can also use Safari’s Share → Add to Home Screen and launch from there to play without Safari’s toolbar.</p>
-    <a href="landscape.html">Ironveil Bridge combat preview</a>`;
+    <p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. All playable units are unlocked and summons are unlimited.</p>
+    <a id="bbPreviewQaToggle" href="widescreen.html${qa ? '' : '?qa=1'}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
+    <a href="${arena ? 'widescreen.html' : 'ironveil-layered.html'}${qaSuffix}">${arena ? 'Widescreen preview' : 'Ironveil layered battlefield'}</a>
+    <a href="landscape.html">Original Ironveil test</a>`;
   document.body.append(settings);
 
   const status = settings.querySelector('#bbDisplayStatus');
@@ -33,7 +38,7 @@
       button.textContent = label;
       button.setAttribute('aria-pressed', String(fullscreen || immersive));
     }
-    root.toggleAttribute('data-bb-immersive', immersive);
+    root.toggleAttribute('data-bb-immersive', immersive || isStandalone());
     status.textContent = fullscreen ? 'Browser fullscreen is active.'
       : isStandalone() ? 'Running from the Home Screen.'
       : fallbackMessage || (hasFullscreen() ? 'Use fullscreen to hide browser controls.'
@@ -61,7 +66,9 @@
     }
   }
 
-  settings.querySelector('[data-display-toggle]').addEventListener('click', toggleDisplay);
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-display-toggle]')) toggleDisplay();
+  });
   document.addEventListener('fullscreenchange', syncDisplay);
 
   function attachHomeControls() {
@@ -70,8 +77,13 @@
     const controls = document.createElement('div');
     controls.id = 'bbHomeDisplay';
     controls.innerHTML = '<button type="button" data-display-toggle></button>';
-    const button = controls.querySelector('button');
-    button.addEventListener('click', toggleDisplay);
+    if (qa) {
+      const link = document.createElement('a');
+      link.href = 'widescreen.html';
+      link.textContent = 'Exit QA mode';
+      link.className = 'bb-qa-exit';
+      controls.append(link);
+    }
     home.append(controls);
     syncDisplay();
   }
@@ -96,7 +108,7 @@
   let lastBattleArt;
   function syncBattleBackdrop() {
     const field = document.getElementById('bbBattleField');
-    const art = canvas?.style.backgroundImage;
+    const art = !arena && canvas?.style.backgroundImage;
     if (!field || !art || art === lastBattleArt) return;
     field.style.setProperty('--bb-wide-battle-backdrop', art);
     lastBattleArt = art;

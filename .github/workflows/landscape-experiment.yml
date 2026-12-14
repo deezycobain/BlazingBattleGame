@@ -29,6 +29,7 @@ jobs:
           done
           npm run smoke:landscape
           node scripts/widescreen-browser-smoke.mjs
+          node scripts/ironveil-layered-browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -36,4 +37,5 @@ jobs:
           path: |
             test-artifacts/landscape-*.png
             test-artifacts/widescreen-*.png
+            test-artifacts/ironveil-*.png
           if-no-files-found: ignore

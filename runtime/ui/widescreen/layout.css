@@ -520,3 +520,74 @@ html[data-bb-widescreen] {
   [data-bb-widescreen] #bbBattleDock .bb-dock-unit::before { transition: none }
   [data-bb-widescreen] #bbBattleDock .bb-chakra-float { display: none }
 }
+
+[data-bb-widescreen] :is(#bbWidescreenSettings, #bbIronveilLauncher) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+}
+[data-bb-widescreen] #bbPreviewQaStatus {
+  color: #f8d686;
+}
+[data-bb-ironveil] #battleScreen #bbBattleField canvas#game {
+  width: var(--bb-ironveil-width, 100%) !important;
+  height: var(--bb-ironveil-height, auto) !important;
+  aspect-ratio: 16 / 9 !important;
+  transform: none !important;
+  scale: 1 !important;
+}
+[data-bb-ironveil] #bbBattleField::before { content: none }
+#bbIronveilLauncher {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  color: #fff3d4;
+  background: linear-gradient(#14151945, #0f0d11b5),
+    url('../../../assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp') center / cover, #151316;
+  text-align: center;
+  font-family: 'BlazingMatisse', system-ui, sans-serif;
+}
+#bbIronveilLauncher[hidden] { display: none }
+#bbIronveilLauncher .bb-ironveil-panel {
+  max-width: 560px;
+  padding: clamp(8px, 3dvh, 24px) 20px;
+  background: #181319f2;
+  border: 1px solid #a98545;
+  border-radius: 10px 4px;
+}
+#bbIronveilLauncher h1 { margin: 0; font-size: clamp(24px, 5dvh, 48px) }
+#bbIronveilLauncher p { margin: 4px 0; font-size: 14px }
+#bbIronveilLauncher p:empty { display: none }
+#bbIronveilLauncher :is(button, label) {
+  min-height: 44px;
+  padding: 4px 12px;
+  margin: 6px 2px 2px;
+  color: inherit;
+  font: inherit;
+}
+#bbIronveilLauncher button {
+  border: 1px solid #a98545;
+  border-radius: 6px 3px;
+  background: #312018;
+}
+#bbIronveilLauncher button:disabled { opacity: .55 }
+#bbIronveilLauncher .bb-ironveil-steam { display: inline-flex; align-items: center; gap: 6px }
+#bbIronveilLauncher a { color: #f1d8ab }
+@media (orientation: landscape) {
+  #bbIronveilLauncher .bb-ironveil-rotate { display: none }
+}
+[data-bb-widescreen] #bbHomeDisplay .bb-qa-exit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: #fff1bc;
+  font-size: 12px;
+}

@@ -1,0 +1,54 @@
+{
+  "id": "ironveil-layered-v1",
+  "status": "prototype assets; no engine integration",
+  "logicalSize": [
+    960,
+    540
+  ],
+  "base": {
+    "file": "ironveil_base.webp",
+    "width": 1920,
+    "height": 1080,
+    "sourceSize": [
+      1672,
+      941
+    ],
+    "upscaled": true
+  },
+  "walkBounds": {
+    "left": 30,
+    "right": 930,
+    "top": 275,
+    "bottom": 512
+  },
+  "foreground": [
+    {
+      "file": "pipe_left.png",
+      "x": 0,
+      "y": 386,
+      "width": 90,
+      "height": 154,
+      "layer": "foreground",
+      "anchorY": 540
+    },
+    {
+      "file": "pipe_right.png",
+      "x": 870,
+      "y": 386,
+      "width": 90,
+      "height": 154,
+      "layer": "foreground",
+      "anchorY": 540
+    }
+  ],
+  "effects": {
+    "steam": "optional procedural particles; no collision",
+    "fadeOccluders": true
+  },
+  "notes": [
+    "Keep skyline and ground as one base for this iteration.",
+    "Edge pipes are clipped at outer/bottom frame by design.",
+    "Do not use a different crop or independent aspect-fit for overlays.",
+    "No collision, damage, or gameplay rule changes."
+  ]
+}

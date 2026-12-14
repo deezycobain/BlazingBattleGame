@@ -1,17 +1,9 @@
 import fs from 'node:fs/promises';
+import { buildPreviewAccountModules, withPreviewShell } from './widescreen-preview-entry.mjs';
 
 const portrait = await fs.readFile('dist/index.html', 'utf8');
-const head = '<head>';
-if (portrait.split(head).length !== 2) throw Error('Widescreen preview needs one document head');
-
-const previewHead = `<head>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#100c12">
-<link rel="manifest" href="widescreen.webmanifest">
-<link rel="stylesheet" href="runtime/ui/widescreen/layout.css">
-<script defer src="runtime/ui/widescreen/display.js"></script>`;
-const preview = portrait.replace(head, previewHead).replace('<html', '<html data-bb-widescreen');
+await buildPreviewAccountModules();
+const preview = withPreviewShell(portrait);
 await fs.writeFile('dist/widescreen.html', preview);
 await fs.writeFile('dist/widescreen.webmanifest', JSON.stringify({
   name: 'Blazing Battle Widescreen',

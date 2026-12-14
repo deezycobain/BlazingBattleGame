@@ -1,0 +1,37 @@
+import fs from 'node:fs/promises';
+
+export function replaceOne(html, from, to) {
+  if (html.split(from).length !== 2) throw Error('Preview anchor needs to occur once: ' + from);
+  return html.replace(from, () => to);
+}
+
+export function withPreviewShell(html, arena = false) {
+  const attributes = arena ? ' data-bb-widescreen data-bb-ironveil' : ' data-bb-widescreen';
+  const head = `<head>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#100c12">
+<link rel="manifest" href="widescreen.webmanifest">
+<link rel="stylesheet" href="runtime/ui/widescreen/layout.css">
+<script src="runtime/ui/widescreen/preview-session.js"></script>
+<script defer src="runtime/ui/widescreen/display.js"></script>`;
+  html = replaceOne(html, '<head>', head);
+  html = html.replace('<html', '<html' + attributes);
+  html = html.replace(',user-scalable=no,viewport-fit=cover', ',viewport-fit=cover');
+  html = replaceOne(html, 'src="runtime/core/starter-collection.js"', 'src="runtime/core/starter-collection-preview.js"');
+  html = replaceOne(html, 'src="runtime/modes/battle-economy.js"', 'src="runtime/modes/battle-economy-preview.js"');
+  return replaceOne(html, 'el.textContent=String(summonEmbers);', "el.textContent=window.BlazingPreview.qa?'∞':String(summonEmbers);");
+}
+
+export async function buildPreviewAccountModules() {
+  const collection = 'dist/runtime/core/starter-collection';
+  const originalCollection = await fs.readFile(collection + '.js', 'utf8');
+  await fs.writeFile(collection + '-preview.js', replaceOne(originalCollection, ' if(!TEST_MODE)return state;', ` if(window.BlazingPreview?.qa){
+  const available=Object.values(window.BLAZING_UNIT_DATA||{}).filter(unit=>unit?.id&&unit.role==='playable');
+  return {...state,owned:clean([...(state?.owned||[]),...available.map(unit=>unit.id)])};
+ }
+ if(!TEST_MODE)return state;`));
+  const economy = 'dist/runtime/modes/battle-economy';
+  const originalEconomy = await fs.readFile(economy + '.js', 'utf8');
+  await fs.writeFile(economy + '-preview.js', replaceOne(originalEconomy, 'function spendEmbers(amount){', 'function spendEmbers(amount){\n  if(window.BlazingPreview?.qa)return true;'));
+}

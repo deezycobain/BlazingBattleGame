@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createIronveilEntry } from './ironveil-layered-entry.mjs';
 
 // Only create an experimental sibling of the fully built game.
 // Never rewrite the canonical portrait index or existing runtime modules.
@@ -58,6 +59,8 @@ const resultsAnchor="else add('RETURN TO MENU','primary',returnHome);";
 if(results.split(resultsAnchor).length!==2)throw Error('Landscape experiment: results replay anchor changed');
 await fs.writeFile(path.join(dist,'runtime/ui/battle/match-results-landscape.js'),results.replace(resultsAnchor,"else if(mode==='landscape'){actions.classList.add('two');add('REPLAY','primary',()=>launch('road'));add('RETURN TO MENU','',returnHome)}else add('RETURN TO MENU','primary',returnHome);"));
 replaceOne('src="'+resultsPath+'"','src="runtime/ui/battle/match-results-landscape.js"','isolated results module');
+
+const layered = await createIronveilEntry(html);
 
 const head='<script id="bb-landscape-storage">'+[
  "document.documentElement.dataset.bbLandscape='v1';",
@@ -122,5 +125,7 @@ const launcher=[
 replaceRegex(/<\/body>\s*<\/html>\s*$/,launcher+'</body></html>','test launcher');
 for(const code of [...html.matchAll(/<script(?:[^>]*)>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(s=>s.trim()))new vm.Script(code);
 await fs.access(path.join(dist,'assets/maps/experiments/ironveil-bridge-preview.webp'));
+for(const code of [...layered.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(s=>s.trim()))new vm.Script(code);
 await fs.writeFile(path.join(dist,'landscape.html'),html);
+await fs.writeFile(path.join(dist,'ironveil-layered.html'),layered);
 console.log('Landscape experiment generated landscape.html; portrait index unchanged.');

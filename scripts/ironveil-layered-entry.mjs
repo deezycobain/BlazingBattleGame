@@ -1,0 +1,78 @@
+import fs from 'node:fs/promises';
+import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
+
+export async function createIronveilEntry(landscape) {
+  const manifest = await fs.readFile('dist/assets/maps/experiments/ironveil-layered-v1/manifest.json', 'utf8');
+  const config = JSON.parse(manifest);
+  if (config.logicalSize.join('x') !== '960x540'
+    || ['left', 'right', 'top', 'bottom'].some((key, index) => config.walkBounds[key] !== [30, 930, 275, 512][index])) {
+    throw Error('Ironveil art coordinates must match the native landscape arena');
+  }
+  let html = withPreviewShell(landscape, true);
+  const patch = (before, after) => { html = replaceOne(html, before, after); };
+  patch('</head>', `<script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
+<script src="runtime/rendering/experiments/ironveil-layered.js"></script>
+<script defer src="runtime/ui/widescreen/ironveil-launcher.js"></script>
+</head>`);
+  patch("window.BB_LANDSCAPE_MAP||fallback", 'fallback');
+  patch('IRONVEIL BRIDGE — Widescreen combat experiment', 'IRONVEIL BRIDGE — Layered battlefield');
+  patch('function drawField(){', 'function drawField(){\n if(window.BlazingIronveil.drawBackground(ctx))return true;');
+  patch(' return window.BlazingBattlefieldRenderer.drawShape(ctx,{origin:p,shape:visualShape,rotation:u.rotation||0,color,glow,visualOffsetY,bounds:BATTLE_BOUNDS});', ` const options={origin:p,shape:visualShape,rotation:u.rotation||0,color,glow,visualOffsetY,bounds:BATTLE_BOUNDS};
+ if(!visualShape)return;
+ const aimOrigin={x:p.x,y:p.y+visualOffsetY};
+ const aimProxy={shape:visualShape,rotation:options.rotation};
+ const draw=window.BlazingBattlefieldRenderer.drawShape;
+ window.BlazingIronveil.trackAim(options,point=>hits(aimOrigin,aimProxy,point),draw);
+ return draw(ctx,options);`);
+  patch('   if(targetLock)window.BlazingBattlefieldRenderer.drawTargetLock?.(ctx,{x:pos.x,y:pos.y,radius:e.r||19,...targetLock});', `   if(targetLock){
+     window.BlazingIronveil.protectActor(pos,pos.y-100,Math.max(30,e.r||19));
+     window.BlazingIronveil.trackTargetLock({x:pos.x,y:pos.y,radius:e.r||19,...targetLock},window.BlazingBattlefieldRenderer.drawTargetLock);
+   }`);
+  const shadowStart = '  // VISIBLE WORLD-SPACE CONTACT SHADOW\n';
+  const start = html.indexOf(shadowStart);
+  const end = html.indexOf('\n  ctx.save();\n  ctx.translate(x,y-lift);', start);
+  if (start < 0 || end < 0) throw Error('Ironveil world shadow anchor missing');
+  const shadow = html.slice(start, end);
+  patch(shadow, '');
+  patch('function drawUnit(x,y,', `function drawIronveilShadow(x,y,lift,isEnemy){
+${shadow}
+}
+function drawUnit(x,y,`);
+  patch(' // BODY PASS — depth sorted.', ` // Ground contact precedes depth-sorted bodies.
+ for(const item of scene){
+   const {pos}=item;
+   const enemy=item.kind==='enemy';
+   const lift=!enemy&&item.lifted?S.dragVisual?.lift||0:0;
+   drawIronveilShadow(pos.x,pos.y,lift,enemy);
+   if(enemy&&S.ready?.ref===item.enemy){
+     window.BlazingIronveil.protectActor(pos,pos.y-100,Math.max(30,item.enemy.r||19),true);
+   }else if(!enemy&&item.selected){
+     const top=playerSpriteTopY(item.pair,true)+pos.y-item.pair.y;
+     window.BlazingIronveil.protectActor(pos,top,Math.max(28,(pos.y-top)*.37),true);
+   }
+ }
+ // BODY PASS — depth sorted.`);
+  patch(' // HUD PASS — stays readable above the depth-sorted bodies.', ` const atmosphereDelta=window.BlazingIronveil.drawForeground(ctx,performance.now());
+ window.BlazingIronveil.drawAtmosphere(ctx,atmosphereDelta);
+ window.BlazingIronveil.drawIndicators(ctx);
+
+ // HUD PASS — stays readable above the depth-sorted bodies.`);
+  const launcher = `
+<section id="bbIronveilLauncher" aria-labelledby="bbIronveilTitle">
+  <div class="bb-ironveil-panel">
+    <h1 id="bbIronveilTitle">Ironveil Bridge</h1>
+    <p>Layered battlefield test</p>
+    <p class="bb-ironveil-rotate">Rotate your device to landscape to start.</p>
+    <button type="button" id="bbIronveilStart" disabled>Start test battle</button>
+    <button type="button" data-ironveil-team hidden>Edit test team</button>
+    <button type="button" data-display-toggle></button>
+    <label class="bb-ironveil-steam"><input type="checkbox" checked> Steam effects</label>
+    <p id="bbIronveilStatus" role="status">Loading battlefield art…</p>
+    <a data-ironveil-qa href="ironveil-layered.html?qa=1">Enter QA mode</a>
+    <a data-ironveil-return href="widescreen.html">Return to widescreen preview</a>
+    <a href="landscape.html">Original Ironveil test</a>
+  </div>
+</section>
+`;
+  return html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>');
+}
