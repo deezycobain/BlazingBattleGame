@@ -119,6 +119,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.deepEqual(await page.evaluate(() => window.BlazingCollection.load().owned), owned);
     assert.match(await home.locator('.bb-home-v5-profile-copy').innerText(), /Widescreen QA/i);
     assert.equal(await page.evaluate(() => window.BlazingEconomy.emberBalance()), 0);
+    // Exercise all six portrait slots after verifying the original save round-trips.
+    await page.evaluate(() => {
+      const pairedTeam = ['Sub-Zero', 'Itachi', 'Lebee', 'Senku', 'Tyler', 'Crimson'];
+      pairedTeam.forEach(unit => window.BlazingCollection.unlock(unit));
+      localStorage.setItem(eval('TEAM_STORAGE_KEY'), JSON.stringify(pairedTeam));
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitHome();
     await page.setViewportSize({ width: 932, height: 430 });
 
     await tap('#bbHomeApproved [data-nav="battle"]');
@@ -128,6 +136,92 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       console.error(await page.evaluate(() => ({mode: eval('S.bbRunMode'), phase: eval('S.phase'), camera: window.BlazingRoadCamera?.snapshot?.(), view: document.querySelector('#battleScreen')?.className, rect: document.querySelector('#game')?.getBoundingClientRect().toJSON(), height: document.documentElement.style.getPropertyValue('--bb-wide-height')})));
       throw error;
     });
+    const dock = page.locator('#bbBattleDock');
+    const jutsu = dock.getByRole('button', { name: 'Jutsu', exact: true });
+    await dock.locator('.bb-dock-unit.active').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => {
+      const reserveArt = document.querySelectorAll('.bb-reserve-portrait:not([hidden]) img');
+      return reserveArt.length === 3 && [...reserveArt].every(img => img.complete && img.naturalWidth);
+    });
+    for (const viewport of [{ width: 667, height: 320 }, { width: 844, height: 390 }, { width: 932, height: 430 }]) {
+      await page.setViewportSize(viewport);
+      // Emulated mobile viewports have no hardware notch. Exercise the safe-area layout with insets.
+      await page.evaluate(() => {
+        for (const [edge, value] of [['left', '47px'], ['right', '47px'], ['bottom', '21px']]) {
+          document.documentElement.style.setProperty('--wide-safe-' + edge, value);
+        }
+      });
+      await page.waitForFunction(height => parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height')) === height, viewport.height);
+      const layout = await dock.evaluate(el => {
+        const rect = node => node.getBoundingClientRect().toJSON();
+        return {
+          viewport: [innerWidth, visualViewport.height],
+          scroll: [document.scrollingElement.scrollWidth, document.scrollingElement.scrollHeight],
+          dock: rect(el), field: rect(document.querySelector('#bbBattleField')),
+          arena: rect(document.querySelector('#game')),
+          pairs: [...el.querySelectorAll('.bb-dock-unit')].map(rect),
+          reserves: [...el.querySelectorAll('.bb-reserve-portrait:not([hidden]) img')].filter(img => img.complete && img.naturalWidth).length,
+          jutsu: rect(el.querySelector('.bb-worn-jutsu')),
+          pause: rect(el.querySelector('#bbBattlePauseButton')),
+        };
+      });
+      assert.equal(layout.pairs.length, 3);
+      assert.equal(layout.reserves, 3, 'each team pair displays its reserve portrait');
+      assert.ok(layout.pairs.every((pair, i) => pair.height >= 44 && pair.y === layout.pairs[0].y
+        && pair.bottom <= layout.dock.bottom && pair.x >= (layout.pairs[i - 1]?.right ?? 0)));
+      assert.ok(layout.jutsu.x >= layout.pairs[2].right && layout.jutsu.width >= 44 && layout.jutsu.height >= 44);
+      assert.ok(layout.jutsu.right <= layout.viewport[0] && layout.jutsu.bottom <= layout.viewport[1]);
+      assert.ok(layout.pause.y >= 0 && layout.pause.bottom <= layout.dock.y);
+      assert.ok(layout.dock.left >= 47 && layout.dock.right <= layout.viewport[0] - 47);
+      assert.ok(layout.dock.bottom <= layout.viewport[1] - 21);
+      assert.ok(layout.field.bottom <= layout.dock.top + 1 && layout.dock.bottom <= layout.viewport[1]);
+      assert.ok(layout.dock.height / layout.viewport[1] >= .18 && layout.dock.height / layout.viewport[1] <= .25);
+      assert.ok(Math.abs(layout.arena.width / layout.arena.height - 2 / 3) < .01);
+      assert.ok(layout.scroll[0] <= layout.viewport[0] && layout.scroll[1] <= layout.viewport[1]);
+    }
+    await page.evaluate(() => {
+      for (const edge of ['left', 'right', 'bottom']) document.documentElement.style.removeProperty('--wide-safe-' + edge);
+    });
+    const live = await dock.evaluate(el => {
+      const s = eval('S');
+      const counts = s.pairs.map(pair => pair.units.find(unit => unit !== eval('front')(pair)));
+      const snapshot = window.BlazingRoadTurns.snapshot({ limit: 5 });
+      const queue = [...el.querySelectorAll('.bb-turn-chip')];
+      return {
+        fronts: [...el.querySelectorAll('.bb-chakra-count')].map(node => node.textContent),
+        liveFronts: s.pairs.map(pair => { const unit = eval('front')(pair); return unit.chakra + '/' + unit.maxChakra; }),
+        reserves: [...el.querySelectorAll('.bb-reserve-chakra')].map(node => node.textContent),
+        liveReserves: counts.map(unit => unit.chakra + '/' + unit.maxChakra),
+        phase: el.querySelector('.bb-turn-label').textContent, livePhase: snapshot.phase.label,
+        order: queue.map(node => node.dataset.bbTurnId), liveOrder: snapshot.queue.map(item => String(item.id)),
+      };
+    });
+    assert.deepEqual(live.fronts, live.liveFronts);
+    assert.deepEqual(live.reserves, live.liveReserves);
+    assert.deepEqual(live.order, live.liveOrder);
+    assert.equal(live.phase, live.livePhase);
+    const active = dock.locator('.bb-dock-unit.active');
+    const startingChakra = await page.evaluate(() => {
+      const unit = eval('front(S.ready.ref)');
+      const starting = unit.chakra;
+      unit.chakra = 0;
+      return starting;
+    });
+    await page.waitForFunction(() => document.querySelector('.bb-worn-jutsu').disabled && document.querySelector('.bb-dock-unit.active .bb-chakra-count').textContent.startsWith('0/'));
+    await page.evaluate(() => { const unit = eval('front(S.ready.ref)'); unit.chakra = unit.maxChakra; });
+    await page.waitForFunction(() => !document.querySelector('.bb-worn-jutsu').disabled && document.querySelector('.bb-dock-unit.active').dataset.chakraChange === 'gain');
+    await jutsu.tap();
+    await page.waitForFunction(() => eval('S.action') === 'jutsu' && document.querySelector('.bb-worn-jutsu').getAttribute('aria-pressed') === 'true');
+    await capture('road-jutsu');
+    await jutsu.tap();
+    await page.waitForFunction(() => eval('S.action') === 'normal');
+    await page.evaluate(value => { eval('front(S.ready.ref)').chakra = value; }, startingChakra);
+    const reserveName = await page.evaluate(() => {
+      const pair = eval('S.ready.ref');
+      return pair.units.find(unit => unit !== eval('front')(pair)).name;
+    });
+    await active.locator('.bb-reserve-portrait img').tap();
+    await page.waitForFunction(name => eval('front(S.ready.ref).name') === name && document.querySelector('.bb-dock-unit.active small').textContent === name, reserveName);
     await capture('road');
     await tap('#bbBattlePauseButton');
     await tap('[data-pause-action="resume"]');
