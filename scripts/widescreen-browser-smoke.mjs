@@ -157,6 +157,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         return {
           viewport: [innerWidth, visualViewport.height],
           scroll: [document.scrollingElement.scrollWidth, document.scrollingElement.scrollHeight],
+          hp: rect(el.querySelector('.bb-team-health')),
           dock: rect(el), field: rect(document.querySelector('#bbBattleField')),
           arena: rect(document.querySelector('#game')),
           pairs: [...el.querySelectorAll('.bb-dock-unit')].map(rect),
@@ -175,7 +176,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.ok(layout.dock.left >= 47 && layout.dock.right <= layout.viewport[0] - 47);
       assert.ok(layout.dock.bottom <= layout.viewport[1] - 21);
       assert.ok(layout.field.bottom <= layout.dock.top + 1 && layout.dock.bottom <= layout.viewport[1]);
-      assert.ok(layout.dock.height / layout.viewport[1] >= .18 && layout.dock.height / layout.viewport[1] <= .25);
+      const v2Height = Math.max(76, Math.min(142, (viewport.height - 6 - 21) / 5));
+      const v2Gutter = Math.max(15, Math.min(35, viewport.width * .03));
+      const v2Jutsu = Math.max(48, Math.min(91, v2Height - 14));
+      const v2Hp = (layout.dock.width - 2 * v2Gutter - 14 - v2Jutsu) / 4;
+      assert.ok(layout.dock.height / v2Height >= .85 && layout.dock.height / v2Height <= .90);
+      assert.ok(layout.hp.width / v2Hp >= 1.20 && layout.hp.width / v2Hp <= 1.26);
       assert.ok(Math.abs(layout.arena.width / layout.arena.height - 2 / 3) < .01);
       assert.ok(layout.scroll[0] <= layout.viewport[0] && layout.scroll[1] <= layout.viewport[1]);
     }
@@ -194,12 +200,38 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         liveReserves: counts.map(unit => unit.chakra + '/' + unit.maxChakra),
         phase: el.querySelector('.bb-turn-label').textContent, livePhase: snapshot.phase.label,
         order: queue.map(node => node.dataset.bbTurnId), liveOrder: snapshot.queue.map(item => String(item.id)),
+        enemyMarkers: queue.map(node => getComputedStyle(node, '::before').content !== 'none'),
+        enemyStates: snapshot.queue.map(item => item.kind === 'enemy'),
+        friendlySubZero: [...el.querySelectorAll('.bb-turn-chip.pair em')].some(node => node.textContent === 'Sub-Zero'),
       };
     });
     assert.deepEqual(live.fronts, live.liveFronts);
     assert.deepEqual(live.reserves, live.liveReserves);
     assert.deepEqual(live.order, live.liveOrder);
     assert.equal(live.phase, live.livePhase);
+    assert.ok(live.friendlySubZero);
+    assert.ok(live.enemyStates.includes(true));
+    assert.deepEqual(live.enemyMarkers, live.enemyStates);
+    const health = await page.evaluate(() => {
+      const unit = eval('front(S.ready.ref)');
+      const before = window.BlazingRoadSharedHp.snapshot();
+      window.BlazingCombatRuntime.applyDamage(unit, 60);
+      const after = window.BlazingRoadSharedHp.snapshot();
+      window.BlazingBattleDock.sync();
+      return {
+        before: before.hp, after: after.hp, max: after.maxHp,
+        width: document.querySelector('#bbTeamHealthFill').getBoundingClientRect().width,
+      };
+    });
+    assert.ok(health.after < health.before, 'shared road HP dropped');
+    const hpFill = dock.locator('#bbTeamHealthFill');
+    await hpFill.evaluate(fill => Promise.all(fill.getAnimations().map(animation => animation.finished)));
+    assert.equal(await hpFill.evaluate(fill => fill.getBoundingClientRect().width), health.width);
+    assert.ok(await hpFill.evaluate((fill, expected) => {
+      const inset = parseFloat(getComputedStyle(fill).clipPath.match(/[\d.]+%/)?.[0]);
+      return Math.abs(inset - expected) < .01;
+    }, 100 * (1 - health.after / health.max)));
+    assert.equal(Number(await dock.getByRole('progressbar', { name: 'Team health' }).getAttribute('aria-valuenow')), health.after);
     const active = dock.locator('.bb-dock-unit.active');
     const startingChakra = await page.evaluate(() => {
       const unit = eval('front(S.ready.ref)');
@@ -222,6 +254,17 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     });
     await active.locator('.bb-reserve-portrait img').tap();
     await page.waitForFunction(name => eval('front(S.ready.ref).name') === name && document.querySelector('.bb-dock-unit.active small').textContent === name, reserveName);
+    const swapped = await dock.evaluate(el => {
+      const snapshot = window.BlazingRoadTurns.snapshot({ limit: 5 });
+      return {
+        order: snapshot.queue.map(item => String(item.id)),
+        queueName: snapshot.current.name,
+        chipName: el.querySelector('.bb-turn-chip.current em').textContent,
+      };
+    });
+    assert.deepEqual(swapped.order, live.order);
+    assert.equal(swapped.queueName, reserveName);
+    assert.equal(swapped.chipName, reserveName);
     await capture('road');
     await tap('#bbBattlePauseButton');
     await tap('[data-pause-action="resume"]');
@@ -242,6 +285,32 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       return moved;
     });
     assert.ok(moved, 'touch coordinates move the ready fighter');
+    // Advance the live Road order past any remaining player turns to exercise a hostile turn.
+    await page.evaluate(() => {
+      const state = eval('S');
+      for (let i = 0; i < state.pairs.length; i++) {
+        const actor = window.BlazingRoadTurns.sync();
+        if (actor?.kind !== 'pair') break;
+        state.ready = { kind: 'pair', ref: actor.ref, g: 100 };
+        state.phase = 'player';
+        window.BlazingRoadTurns.sync();
+        state.ready = null;
+        state.phase = 'charge';
+        window.BlazingRoadTurns.sync();
+      }
+      window.BlazingBattleDock.sync();
+    });
+    const hostile = dock.locator('.bb-turn-chip.enemy.current');
+    await hostile.waitFor({ state: 'visible' });
+    assert.equal(await dock.locator('.bb-turn-label').innerText(), 'ENEMY TURN');
+    assert.match(await hostile.getAttribute('aria-label'), /^Current turn: Enemy,/);
+    assert.ok(await hostile.evaluate(node => getComputedStyle(node).backgroundImage.includes('turn_chip_enemy.png')));
+    assert.equal(await hostile.evaluate(node => getComputedStyle(node).outlineStyle), 'solid');
+    assert.equal(await jutsu.isDisabled(), true);
+    await capture('road-enemy');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await hpFill.evaluate(fill => getComputedStyle(fill).transitionDuration), '0s');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     const coins = await page.evaluate(() => window.BlazingEconomy.balance());
     // Finish the encounter with a deterministic fixture and exercise the actual reward path.
     await page.evaluate(() => {

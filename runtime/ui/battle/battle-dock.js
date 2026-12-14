@@ -59,7 +59,36 @@ function syncChakra(el,unit,sub){
  [...ring.children].forEach((seg,i)=>seg.classList.toggle('filled',i<value));
  let count=el.querySelector('.bb-chakra-count');if(!count){count=document.createElement('span');count.className='bb-chakra-count';el.appendChild(count)}count.textContent=value+'/'+max;
  const previous=el._bbChakra;
- if(previous?.unit===unit&&previous.value!==value){const delta=value-previous.value;el.dataset.chakraChange=delta>0?'gain':'spend';el._bbChakraUntil=performance.now()+850;let float=el.querySelector('.bb-chakra-float');if(!float){float=document.createElement('span');float.className='bb-chakra-float';el.appendChild(float)}float.textContent=(delta>0?'+':'')+delta;float.getAnimations().forEach(a=>a.cancel());float.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-16px)'}],{duration:850,fill:'forwards'});}
+ if(landscape?.matches&&previous&&previous.unit!==unit){
+  el._bbChakraPulse?.cancel();
+  el.querySelector('.bb-chakra-float')?.getAnimations().forEach(animation=>animation.cancel());
+  delete el.dataset.chakraChange;
+ }
+ if(previous?.unit===unit&&previous.value!==value){
+  const delta=value-previous.value;
+  el.dataset.chakraChange=delta>0?'gain':'spend';
+  el._bbChakraUntil=performance.now()+850;
+  const worn=landscape?.matches;
+  if(!worn||!reducedMotion.matches){
+   if(worn&&delta>0){
+    el._bbChakraPulse?.cancel();
+    el._bbChakraPulse=ring.animate([
+     {opacity:1,transform:'scale(1)'},
+     {opacity:.7,transform:'scale(1.09)'},
+     {opacity:1,transform:'scale(1)'}
+    ],{duration:205,easing:'ease-out'});
+   }
+   let float=el.querySelector('.bb-chakra-float');
+   if(!float){
+    float=document.createElement('span');
+    float.className='bb-chakra-float';
+    el.appendChild(float);
+   }
+   float.textContent=(delta>0?'+':'')+delta;
+   float.getAnimations().forEach(animation=>animation.cancel());
+   float.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-16px)'}],{duration:worn?420:850,fill:'forwards'});
+  }
+ }
  if(performance.now()>el._bbChakraUntil)delete el.dataset.chakraChange;
  el._bbChakra={unit,value};el.classList.toggle('jutsu-ready',!!window.BlazingChakra?.available(unit));
  const reserveEl=el.querySelector('.bb-reserve-portrait');let reserveCount=reserveEl.querySelector('.bb-reserve-chakra');if(!reserveCount){reserveCount=document.createElement('span');reserveCount.className='bb-reserve-chakra';reserveEl.appendChild(reserveCount)}reserveCount.textContent=sub?`${sub.chakra}/${sub.maxChakra}`:'';reserveEl.style.backgroundImage=sub?chakraGradient(sub.chakra,sub.maxChakra):'';reserveEl.setAttribute('aria-label',sub?`Swap to ${sub.name}, chakra ${sub.chakra} of ${sub.maxChakra}`:'No reserve unit');
@@ -81,7 +110,8 @@ function syncTurnStrip(dock,s){
  const snap=roadSnap?.active?roadSnap:(window.BlazingCombatLoop?.snapshot?.(s,{limit:5})||null),phase=snap?.phase||phaseFallback(s),roundMode=snap?.mode==='round';
  label.textContent=phase.label;label.dataset.tone=phase.tone||phase.key||'charge';strip.dataset.mode=roundMode?'round':'meter';
  const items=snap?.queue||[];
- queue.innerHTML=items.map((item,index)=>{const cls=['bb-turn-chip',item.kind,item.current?'current':'',index===1?'next':''].filter(Boolean).join(' '),pct=Math.max(0,Math.min(100,Number(item.gauge)||0)),tag=item.current?'NOW':index===1?'NEXT':`${index+1}`;return `<span class="${cls}" data-bb-turn-id="${item.id}" aria-label="${item.current?'Current turn':'Turn order'}: ${item.name}${roundMode?`, speed ${Math.round(item.speed||0)}`:` gauge ${Math.round(pct)} percent`}"><b>${tag}</b><em>${item.name}</em>${roundMode?'':`<i style="--bb-turn-gauge:${pct}%"></i>`}</span>`}).join('');
+ const markup=items.map((item,index)=>{const cls=['bb-turn-chip',item.kind,item.current?'current':'',index===1?'next':''].filter(Boolean).join(' '),pct=Math.max(0,Math.min(100,Number(item.gauge)||0)),tag=item.current?'NOW':index===1?'NEXT':`${index+1}`;return `<span class="${cls}" data-bb-turn-id="${item.id}" aria-label="${item.current?'Current turn':'Turn order'}: ${item.kind==='enemy'?'Enemy, ':''}${item.name}${roundMode?`, speed ${Math.round(item.speed||0)}`:` gauge ${Math.round(pct)} percent`}"><b>${tag}</b><em>${item.name}</em>${roundMode?'':`<i style="--bb-turn-gauge:${pct}%"></i>`}</span>`}).join('');
+ if(queue._bbMarkup!==markup){queue.innerHTML=markup;queue._bbMarkup=markup}
  strip.dataset.phase=phase.key||phase.tone||'charge';strip.hidden=!items.length&&snap?.outcome==='ongoing';
 }
 const widescreen = document.documentElement.hasAttribute('data-bb-widescreen');
@@ -110,7 +140,10 @@ function sync(){
  const s=read('S');if(!s||!root.classList.contains('active'))return;const field=document.getElementById('bbBattleField');setBackdrop(field);sizeField(field);syncTurnStrip(dock,s);const eligibility=syncRoadJutsuControl(s);
  if(widescreen)syncWornJutsu(dock,s,eligibility);
  const health=dock.querySelector('.bb-team-health');health.hidden=s.bbRunMode!=='road';const shared=window.BlazingRoadSharedHp?.snapshot?.();const units=(s.pairs||[]).map(pair=>read('front')?.(pair)).filter(unit=>unit&&unit.name&&unit.name!=='—'&&unit.maxHp>0);const fallbackHp=units.reduce((sum,u)=>sum+Math.max(0,u.hp),0),fallbackMax=units.reduce((sum,u)=>sum+u.maxHp,0);const hp=s.bbRunMode==='road'&&shared?.active?shared.hp:fallbackHp,max=s.bbRunMode==='road'&&shared?.active?shared.maxHp:fallbackMax;
- health.setAttribute('aria-valuenow',hp);health.setAttribute('aria-valuemax',max);health.setAttribute('aria-valuemin','0');document.getElementById('bbTeamHealthFill').style.width=`${max?hp/max*100:0}%`;document.getElementById('bbTeamHealthText').textContent=`TEAM HP  ${Math.ceil(hp)} / ${Math.ceil(max)}`;
+ health.setAttribute('aria-valuenow',hp);health.setAttribute('aria-valuemax',max);health.setAttribute('aria-valuemin','0');const fill=document.getElementById('bbTeamHealthFill'),fillPercent=max?hp/max*100:0;
+ fill.style.width=`${fillPercent}%`;
+ if(widescreen)fill.style.setProperty('--bb-hp-missing',`${100-fillPercent}%`);
+ document.getElementById('bbTeamHealthText').textContent=`TEAM HP  ${Math.ceil(hp)} / ${Math.ceil(max)}`;
  const team=dock.querySelector('.bb-dock-team'),armed=isJutsuArmed();(s.pairs||[]).forEach((pair,i)=>{const unit=read('front')?.(pair);if(!unit)return;let el=team.children[i];if(!el){el=document.createElement('button');el.type='button';el.className='bb-dock-unit';el.innerHTML='<span class="bb-dock-portrait"><img class="bb-active-art" alt=""><span class="bb-reserve-portrait"><img alt=""></span><span class="bb-dock-element" hidden></span></span><span class="bb-dock-statuses" aria-live="polite"></span><small></small><em></em>';el.addEventListener('click',event=>{if(event.target.closest('.bb-reserve-portrait'))swapPair(el._bbPair);else toggleJutsu(el._bbPair)});if(widescreen)el.addEventListener('keydown',event=>{
    if(landscape.matches&&event.key==='ArrowRight'&&!el.querySelector('.bb-reserve-portrait').hidden){
     event.preventDefault();

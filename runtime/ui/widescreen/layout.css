@@ -175,7 +175,7 @@ html[data-bb-widescreen] {
   }
   [data-bb-widescreen] #battleScreen {
     --wide-battle-height: calc(var(--bb-wide-height, 100dvh) - var(--wide-safe-top) - var(--wide-safe-bottom));
-    --wide-hud-height: clamp(76px, calc(var(--wide-battle-height) / 5), 142px);
+    --wide-hud-height: clamp(66.5px, calc(var(--wide-battle-height) * .175), 124.25px);
     --wide-field-height: calc(var(--wide-battle-height) - var(--wide-hud-height));
     --wide-field-width: calc(100vw - var(--wide-safe-left) - var(--wide-safe-right));
   }
@@ -191,40 +191,124 @@ html[data-bb-widescreen] {
     height: min(var(--wide-field-height), calc(var(--wide-field-width) * 3 / 2)) !important;
   }
   [data-bb-widescreen] #battleScreen #bbBattleDock {
-    --worn-scroll: url('../../../assets/ui/combat/worn-scroll-v2/scroll_cloth.png');
+    --worn-scroll: url('../../../assets/ui/combat/worn-scroll-v3/scroll_cloth.png');
     --scroll-gutter: clamp(15px, 3vw, 35px);
-    --portrait-size: clamp(33px, calc(var(--wide-hud-height) - 37px), 61px);
+    --portrait-size: clamp(32px, calc(var(--wide-hud-height) - 32px), 56px);
     flex: 0 0 var(--wide-hud-height);
     width: min(100%, 1060px);
     margin-inline: auto;
     min-height: 0;
     display: grid !important;
-    grid-template: 18px minmax(0, 1fr) / minmax(54px, 1fr) minmax(0, 3fr) clamp(48px, calc(var(--wide-hud-height) - 14px), 91px);
+    grid-template: 16px minmax(0, 1fr) / minmax(54px, 1fr) minmax(0, 2.25fr) clamp(44px, calc(var(--wide-hud-height) - 14px), 84px);
     grid-template-areas: "health turns jutsu" "team team jutsu";
     gap: 1px 7px;
-    padding: 5px var(--scroll-gutter) 5px !important;
+    padding: 2px var(--scroll-gutter) !important;
     border: 0;
     background:
-      url('../../../assets/ui/combat/worn-scroll-v2/scroll_endcap_left.png') left center / auto 100% no-repeat,
-      url('../../../assets/ui/combat/worn-scroll-v2/scroll_endcap_right.png') right center / auto 100% no-repeat,
+      url('../../../assets/ui/combat/worn-scroll-v3/scroll_endcap_left.png') left center / auto 100% no-repeat,
+      url('../../../assets/ui/combat/worn-scroll-v3/scroll_endcap_right.png') right center / auto 100% no-repeat,
       var(--worn-scroll) center / calc(100% - var(--scroll-gutter)) 100% no-repeat;
     box-shadow: none;
   }
   [data-bb-widescreen] #bbBattleDock::before { content: none }
-  [data-bb-widescreen] #bbBattleDock .bb-team-health { grid-area: health; align-self: center; margin: 0 }
-  [data-bb-widescreen] #bbBattleDock .bb-dock-turns { grid-area: turns; height: 18px; margin: 0 }
+  [data-bb-widescreen] #bbBattleDock .bb-team-health {
+    grid-area: health;
+    align-self: center;
+    isolation: isolate;
+    height: 16px;
+    margin: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-team-health::before {
+    content: '';
+    position: absolute;
+    inset: 4px 6%;
+    border-radius: 5px;
+    background: #231711;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-team-health::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/hp_frame.png') center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  [data-bb-widescreen] #bbBattleDock #bbTeamHealthFill {
+    position: absolute;
+    inset: 4px 6%;
+    width: auto !important;
+    height: auto;
+    border-radius: 5px;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/hp_fill.png') center / 100% 100% no-repeat;
+    clip-path: inset(0 var(--bb-hp-missing, 100%) 0 0);
+    transition: clip-path 250ms ease-out;
+  }
+  [data-bb-widescreen] #bbBattleDock #bbTeamHealthText {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    color: #fff8df;
+    font-size: 9px;
+    text-shadow: 0 1px 2px #160d09, 0 0 2px #160d09;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-turns { grid-area: turns; height: 16px; margin: 0 }
   [data-bb-widescreen] #bbBattleDock:has(.bb-team-health[hidden]) .bb-dock-turns { grid-column-start: health }
   [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-label {
-    flex-basis: 75px;
-    min-height: 18px;
+    flex-basis: clamp(57px, 8.5vw, 75px);
+    min-height: 16px;
     color: #25180e;
     font-size: 9px;
-    background: url('../../../assets/ui/combat/worn-scroll-v2/parchment_tab.png') center / 100% 100% no-repeat;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/parchment_tab.png') center / 100% 100% no-repeat;
+    transition: color 180ms, background-color 180ms;
   }
-  [data-bb-widescreen] #bbBattleDock .bb-turn-chip { max-width: none }
-  [data-bb-widescreen] #bbBattleDock .bb-turn-chip em { font-size: 9px }
-  [data-bb-widescreen] #bbBattleDock .bb-turn-chip.current::before { content: none }
-  [data-bb-widescreen] #bbBattleDock .bb-turn-chip.current em { padding-right: 0 }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-label[data-tone="enemy"] {
+    background: #711a26;
+    color: #ffe4e3;
+    border-radius: 3px;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip {
+    display: flex;
+    align-items: center;
+    max-width: none;
+    height: 16px;
+    min-width: 0;
+    padding: 0 4px;
+    gap: 2px;
+    border: 0;
+    border-radius: 3px;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/turn_chip_ally.png') center / 100% 100% no-repeat;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) {
+    background-image: url('../../../assets/ui/combat/worn-scroll-v3/turn_chip_active.png');
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.enemy {
+    background-image: url('../../../assets/ui/combat/worn-scroll-v3/turn_chip_enemy.png');
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.enemy.current {
+    outline: 1px solid #ffc4b8;
+    outline-offset: -2px;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip::before { content: none }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.enemy::before {
+    content: '';
+    position: static;
+    flex: 0 0 5px;
+    height: 5px;
+    background: #ffe0d5;
+    transform: rotate(45deg);
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip em {
+    min-width: 0;
+    padding: 0;
+    color: #fff1d9;
+    font-size: 9px;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) :is(b,em) {
+    color: #211407;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.enemy:not(.current) b { display: none }
   [data-bb-widescreen] #bbBattleDock .bb-dock-team {
     grid-area: team;
     display: grid;
@@ -236,7 +320,7 @@ html[data-bb-widescreen] {
     margin: 0;
   }
   [data-bb-widescreen] #bbBattleDock .bb-dock-unit {
-    --panel: url('../../../assets/ui/combat/worn-scroll-v2/team_panel_normal.png');
+    isolation: isolate;
     display: grid;
     grid-template-columns: calc(var(--portrait-size) + 25px) minmax(0, 1fr);
     grid-template-rows: 1fr 1fr;
@@ -245,12 +329,20 @@ html[data-bb-widescreen] {
     height: 100%;
     min-height: 44px;
     padding-inline: clamp(6px, 1.35vw, 16px);
-    background: var(--panel) center / 100% 100% no-repeat;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/team_panel_normal.png') center / 100% 100% no-repeat;
     text-align: left;
   }
-  [data-bb-widescreen] #bbBattleDock .bb-dock-unit.active {
-    --panel: url('../../../assets/ui/combat/worn-scroll-v2/team_panel_active.png');
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/team_panel_active.png') center / 100% 100% no-repeat;
+    transition: opacity 180ms ease-out;
+    pointer-events: none;
   }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit.active::before { opacity: 1 }
   [data-bb-widescreen] #bbBattleDock .bb-dock-unit:disabled small { color: #c9bda5 }
   [data-bb-widescreen] #bbBattleDock .bb-dock-portrait {
     grid-area: 1 / 1 / 3 / 2;
@@ -261,10 +353,15 @@ html[data-bb-widescreen] {
     padding: 2px;
     border-width: 1px;
   }
-  [data-bb-widescreen] #bbBattleDock .bb-dock-portrait::after,
+  [data-bb-widescreen] #bbBattleDock .bb-dock-portrait::after {
+    inset: 0;
+    filter: none;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/portrait_frame.png') center / contain no-repeat;
+  }
   [data-bb-widescreen] #bbBattleDock .bb-dock-unit.armed .bb-dock-portrait::before { content: none }
   [data-bb-widescreen] #bbBattleDock .bb-reserve-portrait {
-    inset: auto auto 0 calc(100% - 4px);
+    inset: 50% auto auto calc(100% - 4px);
+    translate: 0 -50%;
     width: 25px;
     height: 25px;
   }
@@ -298,13 +395,12 @@ html[data-bb-widescreen] {
     content: '';
     width: 14px;
     height: 14px;
-    background: url('../../../assets/ui/combat/worn-scroll-v2/chakra_orb_empty.png') center / contain no-repeat;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/chakra_orb_empty.png') center / contain no-repeat;
   }
   [data-bb-widescreen] #bbBattleDock [data-has-chakra] .bb-chakra-count::before {
-    background-image: url('../../../assets/ui/combat/worn-scroll-v2/chakra_orb_filled.png');
+    background-image: url('../../../assets/ui/combat/worn-scroll-v3/chakra_orb_filled.png');
   }
   [data-bb-widescreen] #bbBattleDock .bb-chakra-ring { animation: none }
-  [data-bb-widescreen] #bbBattleDock [data-chakra-change="gain"] .bb-chakra-ring { animation: bbWornChakraPulse 400ms ease-out }
   [data-bb-widescreen] #bbBattleDock .bb-dock-statuses { inset: auto 8px 3px auto }
   [data-bb-widescreen] #battleScreen #bbBattleDock #phase {
     width: 1px;
@@ -335,10 +431,11 @@ html[data-bb-widescreen] {
     border-radius: 50%;
     padding: 0;
     color: #ffe8ad;
-    background: url('../../../assets/ui/combat/worn-scroll-v2/jutsu_button_normal.png') center / contain no-repeat;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/jutsu_button_normal.png') center / contain no-repeat;
     font: 900 clamp(11px, 1.8vw, 18px)/1 'BlazingReggae', system-ui;
     text-shadow: 0 2px 3px #000;
     touch-action: manipulation;
+    transition: opacity 180ms ease-out;
   }
   [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:disabled { opacity: .62 }
   [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu::before {
@@ -347,17 +444,21 @@ html[data-bb-widescreen] {
     inset: 0;
     z-index: -1;
     opacity: 0;
-    background: url('../../../assets/ui/combat/worn-scroll-v2/jutsu_button_active.png') center / contain no-repeat;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/jutsu_button_active.png') center / contain no-repeat;
   }
-  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)::before { animation: bbWornJutsuGlow 2.8s ease-in-out infinite alternate }
-  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu[aria-pressed="true"]::before { animation: none; opacity: 1 }
-  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu::after {
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)::before {
+    opacity: .78;
+    animation: bbWornJutsuGlow 3.2s ease-in-out infinite alternate;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)[aria-pressed="true"]::before { animation: none; opacity: 1 }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu[aria-pressed="true"] { color: #bceeff }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu[aria-pressed="true"]::after {
     content: '';
     position: absolute;
-    width: 24%;
-    height: 12%;
-    bottom: 22%;
-    background: url('../../../assets/ui/combat/worn-scroll-v2/wave_flourish.png') center / contain no-repeat;
+    inset: 12%;
+    border: 1px solid #80d8ef;
+    border-radius: 50%;
+    pointer-events: none;
   }
   [data-bb-widescreen] #bbBattleDock button:focus-visible { outline: 2px solid #ffe098; outline-offset: -2px }
   [data-bb-widescreen] #bbMatchResults .bb-results-card { width: min(680px, 92vw); max-height: 90dvh }
@@ -412,10 +513,10 @@ html[data-bb-widescreen] {
 }
 
 
-@keyframes bbWornJutsuGlow { from { opacity: .45 } to { opacity: 1 } }
-@keyframes bbWornChakraPulse { 50% { opacity: .55; transform: scale(1.12) } }
+@keyframes bbWornJutsuGlow { from { opacity: .48 } to { opacity: .84 } }
 @media (orientation: landscape) and (prefers-reduced-motion: reduce) {
-  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)::before { animation: none; opacity: 1 }
-  [data-bb-widescreen] #bbBattleDock [data-chakra-change="gain"] .bb-chakra-ring { animation: none }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)::before { animation: none; opacity: .78 }
+  [data-bb-widescreen] #battleScreen #bbBattleDock :is(.bb-worn-jutsu, .bb-turn-label, #bbTeamHealthFill),
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit::before { transition: none }
   [data-bb-widescreen] #bbBattleDock .bb-chakra-float { display: none }
 }
