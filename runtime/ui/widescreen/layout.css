@@ -537,6 +537,21 @@ html[data-bb-widescreen] {
   transform: none !important;
   scale: 1 !important;
 }
+@media (orientation: landscape) {
+  [data-bb-ironveil] {
+    --bb-ironveil-viewport: min(var(--bb-wide-height, 100dvh), 100dvh);
+  }
+  [data-bb-ironveil] :is(#battleScreen, #battleScreen .wrap) {
+    height: var(--bb-ironveil-viewport) !important;
+  }
+  [data-bb-ironveil] #battleScreen {
+    --wide-battle-height: calc(var(--bb-ironveil-viewport) - var(--wide-safe-top) - var(--wide-safe-bottom));
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleField canvas#game {
+    width: min(var(--wide-field-width), calc(var(--wide-field-height) * 16 / 9)) !important;
+    height: min(var(--wide-field-height), calc(var(--wide-field-width) * 9 / 16)) !important;
+  }
+}
 [data-bb-ironveil] #bbBattleField::before { content: none }
 #bbIronveilLauncher {
   position: fixed;

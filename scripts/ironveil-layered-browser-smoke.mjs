@@ -107,10 +107,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
           document.documentElement.style.setProperty('--wide-safe-' + edge, inset + 'px');
         }
       });
-      await page.waitForFunction(() => {
-        const rect = document.getElementById('game').getBoundingClientRect();
-        return rect.width > 0 && Math.abs(rect.width / rect.height - 16 / 9) < .01;
+      await page.waitForFunction(height => parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height')) === height, size.height);
+      const arenaRatio = await game.evaluate(canvas => {
+        const rect = canvas.getBoundingClientRect();
+        return rect.width / rect.height;
       });
+      assert.ok(Math.abs(arenaRatio - 16 / 9) < .01);
       const layout = await page.evaluate(() => {
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
         const dock = rect('#bbBattleDock');

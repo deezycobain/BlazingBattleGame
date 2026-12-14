@@ -31,7 +31,8 @@
 
   function fit() {
     if (!field) return;
-    const w = Math.min(field.clientWidth, field.clientHeight * 16 / 9);
+    const { width, height } = field.getBoundingClientRect();
+    const w = Math.min(width, height * 16 / 9);
     if (!w) return;
     field.style.setProperty('--bb-ironveil-width', w + 'px');
     field.style.setProperty('--bb-ironveil-height', w * 9 / 16 + 'px');
