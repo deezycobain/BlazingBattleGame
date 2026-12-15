@@ -542,17 +542,45 @@ html[data-bb-widescreen] {
     --bb-ironveil-viewport: min(var(--bb-wide-height, 100dvh), 100dvh);
   }
   [data-bb-ironveil] :is(#battleScreen, #battleScreen .wrap) {
+    width: var(--bb-ironveil-viewport-width, 100%) !important;
     height: var(--bb-ironveil-viewport) !important;
   }
   [data-bb-ironveil] #battleScreen {
     --wide-battle-height: calc(var(--bb-ironveil-viewport) - var(--wide-safe-top) - var(--wide-safe-bottom));
   }
-  [data-bb-ironveil] #battleScreen #bbBattleField canvas#game {
-    width: min(var(--wide-field-width), calc(var(--wide-field-height) * 16 / 9)) !important;
-    height: min(var(--wide-field-height), calc(var(--wide-field-width) * 9 / 16)) !important;
-  }
 }
-[data-bb-ironveil] #bbBattleField::before { content: none }
+[data-bb-ironveil] #bbBattleField {
+  --bb-ironveil-plate: url('../../../assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp');
+  background: linear-gradient(#22252a, #13171a 40%, #211c18);
+}
+[data-bb-ironveil] #battleScreen[data-ironveil-fallback] #bbBattleField {
+  --bb-ironveil-plate: url('../../../assets/maps/experiments/ironveil-bridge-preview.webp');
+}
+/* Temporary reflected scenery. Edges meet the plate at the same uniform scale. */
+[data-bb-ironveil] #bbBattleField::before,
+[data-bb-ironveil] #bbBattleField::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: auto;
+  top: 50%;
+  width: var(--bb-ironveil-wing, 0px);
+  height: var(--bb-ironveil-height, 0px);
+  background: var(--bb-ironveil-plate) no-repeat;
+  background-size: var(--bb-ironveil-width) var(--bb-ironveil-height);
+  filter: none;
+  opacity: 1;
+  transform: translateY(-50%) scaleX(-1);
+  pointer-events: none;
+}
+[data-bb-ironveil] #bbBattleField::before {
+  right: calc(50% + var(--bb-ironveil-width) / 2);
+  background-position: left center;
+}
+[data-bb-ironveil] #bbBattleField::after {
+  left: calc(50% + var(--bb-ironveil-width) / 2);
+  background-position: right center;
+}
 #bbIronveilLauncher {
   position: fixed;
   inset: 0;
