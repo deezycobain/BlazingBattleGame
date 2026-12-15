@@ -111,7 +111,15 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const root = document.documentElement.style;
         return parseFloat(root.getPropertyValue('--bb-wide-height')) === height
           && parseFloat(root.getPropertyValue('--bb-ironveil-viewport-width')) === width;
-      }, size);
+      }, size, { polling: 100, timeout: 10000 }).catch(async error => {
+        const measured = await targetPage.evaluate(() => ({
+          layout: [innerWidth, innerHeight],
+          viewport: [visualViewport.width, visualViewport.height, visualViewport.scale],
+          width: document.documentElement.style.getPropertyValue('--bb-ironveil-viewport-width'),
+          height: document.documentElement.style.getPropertyValue('--bb-wide-height'),
+        }));
+        throw Error('Viewport sizing did not settle: ' + JSON.stringify({ size, measured }), { cause: error });
+      });
       const layout = await targetPage.evaluate(insets => {
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
         const dock = rect('#bbBattleDock');
@@ -249,7 +257,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.waitForFunction(() => eval('S.phase==="player"'));
     assert.ok(await page.evaluate(() => eval('S.pairs[0].units.some(unit=>unit.name==="Itachi")')));
     assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().steamTime), 0);
-    await verifyFit(page, { width: 844, height: 390 }, { left: 47, right: 47, bottom: 21 });
+    await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
 
     for (const [file, mode] of [['pipe_right.png', 'partial'], ['ironveil_base.webp', 'fallback']]) {
       const pattern = '**/ironveil-layered-v1/' + file;
