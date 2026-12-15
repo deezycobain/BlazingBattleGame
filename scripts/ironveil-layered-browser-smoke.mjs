@@ -113,8 +113,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       }, insets);
       await targetPage.waitForFunction(({ width, height }) => {
         const root = document.documentElement.style;
+        const field = document.getElementById('bbBattleField');
+        const bounds = field.getBoundingClientRect();
+        const scale = Math.min(bounds.width / 960, bounds.height / 540);
+        // The field observer can run a frame after the visual viewport listeners.
         return parseFloat(root.getPropertyValue('--bb-wide-height')) === height
-          && parseFloat(root.getPropertyValue('--bb-ironveil-viewport-width')) === width;
+          && parseFloat(root.getPropertyValue('--bb-ironveil-viewport-width')) === width
+          && Math.abs(parseFloat(field.style.getPropertyValue('--bb-ironveil-width')) - 960 * scale) < 1
+          && Math.abs(parseFloat(field.style.getPropertyValue('--bb-ironveil-height')) - 540 * scale) < 1;
       }, size, { polling: 100, timeout: 10000 }).catch(async error => {
         const measured = await targetPage.evaluate(() => ({
           layout: [innerWidth, innerHeight],
