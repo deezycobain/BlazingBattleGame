@@ -71,10 +71,16 @@
   fitViewport();
   window.addEventListener('load', sync, { once: true });
   window.BlazingIronveil.ready.then(mode => {
+    const { masterURL } = window.BlazingIronveil;
+    if (masterURL) {
+      battle.style.setProperty('--bb-ironveil-master', `url("${masterURL}")`);
+      battle.setAttribute('data-ironveil-master', '');
+    }
     artReady = true;
     battle.toggleAttribute('data-ironveil-fallback', mode === 'fallback');
     status.textContent = mode === 'fallback' ? 'Layered art unavailable. The original map will load.'
-      : mode === 'partial' ? 'Some foreground art is unavailable.' : '';
+      : mode === 'partial' ? 'Some foreground art is unavailable.'
+      : !masterURL ? 'Master artwork unavailable. Using the previous layered artwork.' : '';
     sync();
   });
   sync();

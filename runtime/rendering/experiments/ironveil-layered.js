@@ -1,11 +1,13 @@
 (() => {
   'use strict';
 
-  const path = 'assets/maps/experiments/ironveil-layered-v1/';
+  const artRoot = 'assets/maps/experiments/';
+  const legacyPath = artRoot + 'ironveil-layered-v1/';
   const config = JSON.parse(document.getElementById('bbIronveilManifest').textContent);
   const [width, height] = config.logicalSize;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const base = new Image();
+  let masterURL = '';
   const pipes = config.foreground.map(prop => ({ ...prop, image: new Image(), mask: [], opacity: 1 }));
   let loadState = 'loading';
   let atmosphere = true;
@@ -15,11 +17,13 @@
   const aims = [];
   const locks = [];
 
-  async function load(image, file) {
-    image.src = path + file;
+  async function load(image, url, dimensions) {
+    image.src = url;
     try {
       await image.decode();
-      return image.naturalWidth > 0;
+      return dimensions
+        ? image.naturalWidth === dimensions.width && image.naturalHeight === dimensions.height
+        : image.naturalWidth > 0;
     } catch {
       return false;
     }
@@ -48,24 +52,37 @@
     }
   }
 
-  const ready = Promise.all([
-    load(base, config.base.file),
-    ...pipes.map(async pipe => {
-      if (!await load(pipe.image, pipe.file)) return false;
+  async function loadArtwork() {
+    const master = config.master;
+    const masterPath = master && artRoot + master.directory + '/';
+    const hasMaster = master && await load(base, masterPath + master.file, master);
+    if (hasMaster) masterURL = base.src;
+    else if (!await load(base, legacyPath + config.base.file, config.base)) {
+      loadState = 'fallback';
+      return loadState;
+    }
+
+    const hasPipes = await Promise.all(pipes.map(async pipe => {
+      const dimensions = { width: pipe.width * 2, height: pipe.height * 2 };
+      const supplied = hasMaster && await load(pipe.image, masterPath + pipe.file, dimensions);
+      if (!supplied && !await load(pipe.image, legacyPath + pipe.file)) return false;
       sampleMask(pipe);
-      return true;
-    }),
-  ]).then(([hasBase, ...hasPipes]) => {
-    loadState = !hasBase ? 'fallback' : hasPipes.every(Boolean) ? 'layered' : 'partial';
+      return pipe.mask.length > 0;
+    }));
+    loadState = hasPipes.every(Boolean) ? 'layered' : 'partial';
     return loadState;
-  });
+  }
+
+  const ready = loadArtwork();
 
   function drawBackground(ctx) {
     actors.length = 0;
     aims.length = 0;
     locks.length = 0;
     if (loadState !== 'layered' && loadState !== 'partial') return false;
-    ctx.drawImage(base, 0, 0, width, height);
+    // The master is painted once behind the canvas, continuous across both joins.
+    if (masterURL) ctx.clearRect(0, 0, width, height);
+    else ctx.drawImage(base, 0, 0, width, height);
     return true;
   }
 
@@ -161,11 +178,12 @@
   document.addEventListener('visibilitychange', () => { previousFrame = null; });
   window.BlazingIronveil = Object.freeze({
     ready, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
+    get masterURL() { return masterURL; },
     setAtmosphere(enabled) { atmosphere = Boolean(enabled); },
     snapshot() {
       return {
         loadState, steamTime, atmosphere: Boolean(atmosphereActive()),
-        props: pipes.map(pipe => ({ file: pipe.file, ready: pipe.mask.length > 0, opacity: pipe.opacity })),
+        props: pipes.map(pipe => ({ file: pipe.file, src: pipe.image.src, ready: pipe.mask.length > 0, opacity: pipe.opacity })),
       };
     },
   });

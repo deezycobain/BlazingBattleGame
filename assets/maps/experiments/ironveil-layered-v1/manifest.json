@@ -1,6 +1,6 @@
 {
   "id": "ironveil-layered-v1",
-  "status": "prototype assets; no engine integration",
+  "status": "layered fallback with optional adaptive master",
   "logicalSize": [
     960,
     540
@@ -14,6 +14,13 @@
       941
     ],
     "upscaled": true
+  },
+  "master": {
+    "directory": "ironveil-master-v4",
+    "file": "ironveil_master.webp",
+    "width": 5400,
+    "height": 1080,
+    "combatPlate": { "x": 1740, "y": 0, "width": 1920, "height": 1080 }
   },
   "walkBounds": {
     "left": 30,

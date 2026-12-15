@@ -83,13 +83,17 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     const initial = await page.evaluate(() => ({
       geometry: eval('({width:W,height:H,bounds:{...BATTLE_BOUNDS},mode:S.bbRunMode})'),
       props: window.BlazingIronveil.snapshot().props,
+      master: window.BlazingIronveil.masterURL,
     }));
     assert.deepEqual(initial.geometry, {
       width: 960, height: 540, bounds: { left: 30, right: 930, top: 275, bottom: 512 }, mode: 'landscape',
     });
-    assert.ok(initial.props.every(prop => prop.ready && prop.opacity > .95));
+    assert.match(initial.master, /ironveil-master-v4\/ironveil_master\.webp$/);
+    assert.ok(initial.props.every(prop => prop.ready && prop.opacity > .95 && prop.src.includes('/ironveil-master-v4/')));
     const game = page.locator('#game');
-    const screenshot = label => page.screenshot({ path: `test-artifacts/ironveil-${name}-${label}.png` });
+    const screenshot = label => page.screenshot({ path: `test-artifacts/ironveil-${name}-v4-${label}.png` });
+    assert.equal(await game.evaluate(canvas => canvas.getContext('2d').getImageData(480, 20, 1, 1).data[3]), 0,
+      'untouched sky stays transparent over the single master layer');
     await screenshot('layered');
     const start = await page.evaluate(() => window.BlazingIronveil.snapshot().steamTime);
     await page.waitForFunction(start => window.BlazingIronveil.snapshot().steamTime > start, start);
@@ -126,7 +130,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const canvas = rect('#game');
         const field = document.querySelector('#bbBattleField');
         const bounds = field.getBoundingClientRect();
-        const wing = getComputedStyle(field, '::before');
+        const master = getComputedStyle(field, '::before');
         const expectedScale = Math.min(bounds.width / 960, bounds.height / 540);
         const expectedWing = Math.min((bounds.width - canvas.width) / 2, 870 * expectedScale);
         const near = (a, b) => Math.abs(a - b) < 1;
@@ -137,9 +141,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
           field: near(bounds.bottom, dock.top) && canvas.bottom <= bounds.bottom + 1,
           scale: near(canvas.width, 960 * expectedScale) && near(canvas.height, 540 * expectedScale),
           centered: near(canvas.left - bounds.left, bounds.right - canvas.right),
-          wings: near(parseFloat(wing.width), Math.max(0, expectedWing))
-            && near(parseFloat(wing.height), canvas.height) && wing.pointerEvents === 'none',
-          alignment: getComputedStyle(field, '::after').backgroundSize === wing.backgroundSize,
+          master: near(parseFloat(master.width), canvas.width + Math.max(0, expectedWing) * 2)
+            && near(parseFloat(master.height), canvas.height)
+            && master.backgroundImage.includes('/ironveil-master-v4/ironveil_master.webp')
+            && master.pointerEvents === 'none',
+          alignment: master.backgroundSize === 'auto 100%' && master.backgroundPosition === '50% 50%'
+            && getComputedStyle(field, '::after').content === 'none',
           scroll: document.scrollingElement.scrollWidth <= innerWidth && document.scrollingElement.scrollHeight <= innerHeight,
         };
       }, insets);
@@ -162,7 +169,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await desktop.waitForFunction(() => eval('S.phase==="player"'));
       for (const size of [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1600, height: 300 }]) {
         await verifyFit(desktop, size, { left: 8, right: 8, bottom: 6 });
-        await desktop.screenshot({ path: `test-artifacts/ironveil-${name}-desktop-${size.width}x${size.height}.png` });
+        await desktop.screenshot({ path: `test-artifacts/ironveil-${name}-v4-desktop-${size.width}x${size.height}.png` });
       }
     } finally {
       await desktop.close();
@@ -259,25 +266,43 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().steamTime), 0);
     await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
 
-    for (const [file, mode] of [['pipe_right.png', 'partial'], ['ironveil_base.webp', 'fallback']]) {
-      const pattern = '**/ironveil-layered-v1/' + file;
-      await page.route(pattern, route => route.abort());
+    const masterDir = '**/ironveil-master-v4/';
+    const legacyDir = '**/ironveil-layered-v1/';
+    for (const { paths, mode, master, rightPipe } of [
+      { paths: [masterDir + 'pipe_right.png'], mode: 'layered', master: true, rightPipe: 'ironveil-layered-v1' },
+      { paths: [masterDir + 'pipe_right.png', legacyDir + 'pipe_right.png'], mode: 'partial', master: true },
+      { paths: [masterDir + 'ironveil_master.webp'], mode: 'layered', master: false, rightPipe: 'ironveil-layered-v1' },
+      { paths: [masterDir + 'ironveil_master.webp', legacyDir + 'ironveil_base.webp'], mode: 'fallback', master: false },
+    ]) {
+      for (const pattern of paths) await page.route(pattern, route => route.abort());
       await page.goto(arena, { waitUntil: 'domcontentloaded' });
       await tap('#bbIronveilStart');
       await page.waitForFunction(mode => window.BlazingIronveil.snapshot().loadState === mode && eval('S.phase==="player"'), mode);
+      assert.equal(await page.evaluate(() => Boolean(window.BlazingIronveil.masterURL)), master);
+      const right = await page.evaluate(() => window.BlazingIronveil.snapshot().props[1]);
+      if (rightPipe) {
+        assert.ok(right.ready && right.src.includes('/' + rightPipe + '/'));
+      } else {
+        assert.equal(right.ready, false);
+      }
+      const backdrop = await page.locator('#bbBattleField').evaluate(el => getComputedStyle(el, '::before').backgroundImage);
       if (mode === 'fallback') {
         assert.ok(await page.evaluate(() => eval('LEVEL1_PORTRAIT_MAP.complete && LEVEL1_PORTRAIT_MAP.naturalWidth > 0')));
         assert.match(await game.evaluate(el => el.style.backgroundImage), /ironveil-bridge-preview/);
-        assert.match(await page.locator('#bbBattleField').evaluate(el =>
-          getComputedStyle(el, '::before').backgroundImage), /ironveil-bridge-preview/);
+        assert.match(backdrop, /ironveil-bridge-preview/);
+      } else if (!master) {
+        assert.match(backdrop, /ironveil_base/);
+        await screenshot('missing-master-fallback');
+      } else {
+        assert.match(backdrop, /ironveil_master/);
       }
-      await page.unroute(pattern);
+      for (const pattern of paths) await page.unroute(pattern);
     }
     await page.goto(preview, { waitUntil: 'domcontentloaded' });
     await home();
     assert.deepEqual(await normalSave(), before);
     assert.deepEqual(errors, []);
-    console.log(`${name} Ironveil layered PASS: ${roster.count} QA unlocks, unlimited pulls, save isolation, bounds, fades, Jutsu, adaptive field, fallback and emulated standalone layout.`);
+    console.log(`${name} Ironveil layered PASS: ${roster.count} QA unlocks, unlimited pulls, save isolation, bounds, fades, Jutsu, authored master, layered fallbacks and emulated standalone layout.`);
   } finally {
     await browser.close();
   }

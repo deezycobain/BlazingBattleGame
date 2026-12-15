@@ -556,7 +556,7 @@ html[data-bb-widescreen] {
 [data-bb-ironveil] #battleScreen[data-ironveil-fallback] #bbBattleField {
   --bb-ironveil-plate: url('../../../assets/maps/experiments/ironveil-bridge-preview.webp');
 }
-/* Temporary reflected scenery. Edges meet the plate at the same uniform scale. */
+/* Reflected edges for the previous artwork fallback. */
 [data-bb-ironveil] #bbBattleField::before,
 [data-bb-ironveil] #bbBattleField::after {
   content: '';
@@ -580,6 +580,19 @@ html[data-bb-widescreen] {
 [data-bb-ironveil] #bbBattleField::after {
   left: calc(50% + var(--bb-ironveil-width) / 2);
   background-position: right center;
+}
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::before {
+  left: 50%;
+  right: auto;
+  width: calc(var(--bb-ironveil-width) + 2 * var(--bb-ironveil-wing));
+  background-image: var(--bb-ironveil-master);
+  background-size: auto 100%;
+  background-position: center;
+  transform: translate(-50%, -50%);
+}
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::after { content: none }
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField canvas#game {
+  background: transparent !important;
 }
 #bbIronveilLauncher {
   position: fixed;

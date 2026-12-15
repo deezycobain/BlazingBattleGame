@@ -31,4 +31,4 @@ Keep visible pipe silhouettes inside their specified rectangles. The alpha chann
 
 Bake distant haze, sky glow, window lights and their deck reflections into the opaque master. Keep static reflections consistent across the two seams. Character contact shadows are drawn in world space below the fighter bodies. Leave pipe vent origins at world x 24 and 936, y 403 (master x 1788 and 3612, y 806) for the existing procedural steam. Steam runs above foreground props, respects their opacity and can be disabled. Keep gameplay indicators legible above it. Deliver the master without baked contact shadows, moving steam or gameplay effects.
 
-For this experimental build, existing Ironveil artwork fills the central plate and reflected edge scenery fills the wings. The reflected wings are placeholders for the two authored extension regions.
+The experimental renderer paints the supplied WebP as one centered layer behind the combat canvas. The previous layered artwork and reflected wings load if the master is unavailable. Each supplied pipe can fall back to its previous sprite at the same world coordinates.

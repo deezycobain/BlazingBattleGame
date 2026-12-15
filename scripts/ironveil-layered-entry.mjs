@@ -8,6 +8,13 @@ export async function createIronveilEntry(landscape) {
     || ['left', 'right', 'top', 'bottom'].some((key, index) => config.walkBounds[key] !== [30, 930, 275, 512][index])) {
     throw Error('Ironveil art coordinates must match the native landscape arena');
   }
+  if (config.master) {
+    const { width, height, combatPlate } = config.master;
+    if (width !== 5400 || height !== 1080 || combatPlate.x !== 1740 || combatPlate.y !== 0
+      || combatPlate.width !== config.logicalSize[0] * 2 || combatPlate.height !== config.logicalSize[1] * 2) {
+      throw Error('Ironveil master must contain the centered 2× combat plate');
+    }
+  }
   let html = withPreviewShell(landscape, true);
   const patch = (before, after) => { html = replaceOne(html, before, after); };
   patch('</head>', `<script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
