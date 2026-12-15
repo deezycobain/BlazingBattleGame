@@ -581,7 +581,8 @@ html[data-bb-widescreen] {
   left: calc(50% + var(--bb-ironveil-width) / 2);
   background-position: right center;
 }
-[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::before {
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::before,
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::after {
   left: 50%;
   right: auto;
   width: calc(var(--bb-ironveil-width) + 2 * var(--bb-ironveil-wing));
@@ -590,7 +591,17 @@ html[data-bb-widescreen] {
   background-position: center;
   transform: translate(-50%, -50%);
 }
-[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::after { content: none }
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::after {
+  --plate-half-width: calc(var(--bb-ironveil-width) / 2);
+  --grade-feather: min(var(--bb-ironveil-wing), calc(var(--bb-ironveil-width) * .03125));
+  filter: saturate(.56);
+  /* Feather 30 world units inside each join, clear of the playable floor. */
+  mask-image: linear-gradient(to right,
+    #000 calc(50% - var(--plate-half-width)),
+    transparent calc(50% - var(--plate-half-width) + var(--grade-feather)),
+    transparent calc(50% + var(--plate-half-width) - var(--grade-feather)),
+    #000 calc(50% + var(--plate-half-width)));
+}
 [data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField canvas#game {
   background: transparent !important;
 }

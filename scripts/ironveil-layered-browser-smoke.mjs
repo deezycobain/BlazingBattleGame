@@ -137,6 +137,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const field = document.querySelector('#bbBattleField');
         const bounds = field.getBoundingClientRect();
         const master = getComputedStyle(field, '::before');
+        const grade = getComputedStyle(field, '::after');
         const expectedScale = Math.min(bounds.width / 960, bounds.height / 540);
         const expectedWing = Math.min((bounds.width - canvas.width) / 2, 870 * expectedScale);
         const near = (a, b) => Math.abs(a - b) < 1;
@@ -152,7 +153,10 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
             && master.backgroundImage.includes('/ironveil-master-v4/ironveil_master.webp')
             && master.pointerEvents === 'none',
           alignment: master.backgroundSize === 'auto 100%' && master.backgroundPosition === '50% 50%'
-            && getComputedStyle(field, '::after').content === 'none',
+            && grade.backgroundImage === master.backgroundImage
+            && grade.width === master.width && grade.height === master.height
+            && grade.transform === master.transform && grade.pointerEvents === 'none'
+            && grade.filter.startsWith('saturate(') && grade.maskImage.startsWith('linear-gradient('),
           scroll: document.scrollingElement.scrollWidth <= innerWidth && document.scrollingElement.scrollHeight <= innerHeight,
         };
       }, insets);
