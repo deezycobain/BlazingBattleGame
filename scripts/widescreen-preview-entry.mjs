@@ -26,11 +26,12 @@ export function withPreviewShell(html, arena = false) {
 export async function buildPreviewAccountModules() {
   const collection = 'dist/runtime/core/starter-collection';
   const originalCollection = await fs.readFile(collection + '.js', 'utf8');
-  await fs.writeFile(collection + '-preview.js', replaceOne(originalCollection, ' if(!TEST_MODE)return state;', ` if(window.BlazingPreview?.qa){
+  await fs.writeFile(collection + '-preview.js', replaceOne(originalCollection, 'function testOwnership(state){', `function testOwnership(state){
+ // Preview QA ownership also applies when a character-specific test is enabled.
+ if(window.BlazingPreview?.qa){
   const available=Object.values(window.BLAZING_UNIT_DATA||{}).filter(unit=>unit?.id&&unit.role==='playable');
   return {...state,owned:clean([...(state?.owned||[]),...available.map(unit=>unit.id)])};
- }
- if(!TEST_MODE)return state;`));
+ }`));
   const economy = 'dist/runtime/modes/battle-economy';
   const originalEconomy = await fs.readFile(economy + '.js', 'utf8');
   await fs.writeFile(economy + '-preview.js', replaceOne(originalEconomy, 'function spendEmbers(amount){', 'function spendEmbers(amount){\n  if(window.BlazingPreview?.qa)return true;'));

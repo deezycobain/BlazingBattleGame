@@ -333,7 +333,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.waitForFunction(() => eval('S.enemies.some(enemy=>enemy.hp>0)') && !document.querySelector('#bbMatchResults.active'));
 
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
-    await page.goto(arena + '?qa=1', { waitUntil: 'domcontentloaded' });
+    await page.goto(arena + '?qa=1&bbMaouTest=1', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-bb-immersive'));
     assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), 'ironveil-qa.webmanifest');
     const qaManifest = await (await context.request.get(base + '/ironveil-qa.webmanifest')).json();
@@ -347,7 +347,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.getByRole('checkbox', { name: 'Steam effects' }).uncheck();
     await tap('#bbIronveilStart');
     await page.waitForFunction(() => eval('S.phase==="player"'));
-    assert.ok(await page.evaluate(() => eval('S.pairs[0].units.some(unit=>unit.name==="Itachi")')));
+    assert.deepEqual(await page.evaluate(() => eval('S.pairs[0].units.map(unit=>unit.name)')), ['Sadao Maou', 'Itachi']);
     assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().steamTime), 0);
     await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
 
