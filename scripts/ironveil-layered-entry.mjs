@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
+import { addNioQa } from './nio-ironveil-qa.mjs';
 
 export async function createIronveilEntry(landscape) {
   const manifest = await fs.readFile('dist/assets/maps/experiments/ironveil-layered-v1/manifest.json', 'utf8');
@@ -15,7 +16,7 @@ export async function createIronveilEntry(landscape) {
       throw Error('Ironveil master must contain the centered 2× combat plate');
     }
   }
-  let html = withPreviewShell(landscape, true);
+  let html = await addNioQa(withPreviewShell(landscape, true));
   const patch = (before, after) => { html = replaceOne(html, before, after); };
   patch('href="widescreen.webmanifest"', 'href="ironveil.webmanifest"');
   patch('</head>', `<script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>

@@ -214,12 +214,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }
 
     // Keep real input and action resolution. Only stage the actors and resources for deterministic edge tests.
-    async function prepare(right, jutsu) {
-      return page.evaluate(({ right, jutsu }) => {
+    async function prepare(right, jutsu, fighter = 'Sub-Zero') {
+      return page.evaluate(({ right, jutsu, fighter }) => {
         eval('invalidateActions()');
         const state = eval('S');
-        const pair = state.pairs.find(p => p.units.some(unit => unit.name === 'Sub-Zero'));
-        pair.active = pair.units.findIndex(unit => unit.name === 'Sub-Zero');
+        const pair = state.pairs.find(p => p.units.some(unit => unit.name === fighter));
+        pair.active = pair.units.findIndex(unit => unit.name === fighter);
         const unit = pair.units[pair.active];
         const target = state.enemies[0];
         const bounds = eval('BATTLE_BOUNDS');
@@ -239,7 +239,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         window.BlazingBattleDock.sync();
         window.__ironveilSmoke = { unit, target };
         return { origin: pair.x, edge, outside: edge - direction * 18, targetX: target.x };
-      }, { right, jutsu });
+      }, { right, jutsu, fighter });
     }
 
     async function touch(type, x, y) {
@@ -333,23 +333,37 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.waitForFunction(() => eval('S.enemies.some(enemy=>enemy.hp>0)') && !document.querySelector('#bbMatchResults.active'));
 
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
-    await page.goto(arena + '?qa=1&bbMaouTest=1', { waitUntil: 'domcontentloaded' });
+    await page.goto(arena + '?qa=1', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-bb-immersive'));
     assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), 'ironveil-qa.webmanifest');
     const qaManifest = await (await context.request.get(base + '/ironveil-qa.webmanifest')).json();
     assert.equal(qaManifest.start_url, './ironveil-layered.html?qa=1');
     await page.getByRole('button', { name: 'Edit test team' }).tap();
     await tap('[data-team-slot="1"]');
-    await tap('[data-team-fighter="Itachi"]');
+    await tap('[data-team-fighter="Crimson"]');
     await tap('#saveTeamBtn');
-    assert.equal(await page.evaluate(() => eval('getActiveTeam()')[1]), 'Itachi');
+    assert.equal(await page.evaluate(() => eval('getActiveTeam()')[1]), 'Crimson');
     await tap('#teamHomeBtn');
     await page.getByRole('checkbox', { name: 'Steam effects' }).uncheck();
     await tap('#bbIronveilStart');
     await page.waitForFunction(() => eval('S.phase==="player"'));
-    assert.deepEqual(await page.evaluate(() => eval('S.pairs[0].units.map(unit=>unit.name)')), ['Sadao Maou', 'Itachi']);
+    assert.deepEqual(await page.evaluate(() => eval('S.pairs.map(pair=>front(pair).name)')), ['Nio', 'Itachi', 'Sadao Maou']);
+    assert.deepEqual(await page.evaluate(() => eval('unitIdleFrames("Nio").map(frame=>[frame.naturalWidth,frame.naturalHeight])')),
+      Array.from({ length: 8 }, () => [512, 768]));
+    assert.deepEqual(await page.evaluate(() => eval('[0,249,250,400,550,730,880,1030,1230,1599,1600].map(nioIdleFrameIndex)')),
+      [0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 0]);
     assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().steamTime), 0);
     await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
+    await screenshot('nio-qa-lineup');
+
+    for (const jutsu of [false, true]) {
+      const nio = await prepare(false, jutsu, 'Nio');
+      if (jutsu) await tap('.bb-worn-jutsu');
+      await touch('pointerdown', nio.origin, 475);
+      await touch('pointermove', nio.edge + 120, 500);
+      await touch('pointerup', nio.edge + 120, 500);
+      await page.waitForFunction(() => window.__ironveilSmoke.target.hp < 100000 && !eval('S.anim'));
+    }
 
     const masterDir = '**/ironveil-master-v4/';
     const legacyDir = '**/ironveil-layered-v1/';
@@ -361,6 +375,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     ]) {
       for (const pattern of paths) await page.route(pattern, route => route.abort());
       await page.goto(arena, { waitUntil: 'domcontentloaded' });
+      assert.equal(await page.evaluate(() => Boolean(eval('BATTLE_ROSTER.Nio'))), false);
       await tap('#bbIronveilStart');
       await page.waitForFunction(mode => window.BlazingIronveil.snapshot().loadState === mode && eval('S.phase==="player"'), mode);
       assert.equal(await page.evaluate(() => Boolean(window.BlazingIronveil.masterURL)), master);
