@@ -36,23 +36,25 @@
       Math.floor(visible.width ?? visible.innerWidth) + 'px');
   }
 
-  function fit() {
-    if (!field) return;
-    // The field is the flex space remaining after the dock and safe-area padding.
-    const { width, height } = field.getBoundingClientRect();
-    if (!width || !height) return;
-    const scale = Math.min(width / 960, height / 540);
-    const combatWidth = 960 * scale;
-    const wingWidth = Math.min((width - combatWidth) / 2, 870 * scale);
-    field.style.setProperty('--bb-ironveil-width', combatWidth + 'px');
-    field.style.setProperty('--bb-ironveil-height', 540 * scale + 'px');
-    field.style.setProperty('--bb-ironveil-wing', Math.max(0, wingWidth) + 'px');
-  }
+  const resize = new ResizeObserver(([{ contentRect }]) => {
+    window.BlazingIronveil.measure(field, contentRect);
+    battle.style.setProperty('--bb-ironveil-field-height', contentRect.height + 'px');
+  });
+  const fullscreen = document.createElement('button');
+  fullscreen.type = 'button';
+  fullscreen.id = 'bbIronveilFullscreen';
+  fullscreen.className = 'bb-battle-pause-button';
+  fullscreen.dataset.displayToggle = '';
+  fullscreen.setAttribute('aria-label', 'Fullscreen options');
 
-  const resize = new ResizeObserver(fit);
   function sync() {
     launcher.hidden = battle.classList.contains('active') || team.style.display === 'block';
     start.disabled = !artReady || !landscape.matches || !window.BlazingBattleEntry?.startRoad;
+    const pause = document.getElementById('bbBattlePauseButton');
+    if (pause?.parentNode && fullscreen.parentNode !== pause.parentNode) {
+      pause.before(fullscreen);
+      document.dispatchEvent(new Event('bb:display-controls-ready'));
+    }
     if (!field) {
       field = document.getElementById('bbBattleField');
       if (field) resize.observe(field);
@@ -68,6 +70,7 @@
   landscape.addEventListener('change', sync);
   window.addEventListener('resize', fitViewport, { passive: true });
   viewport?.addEventListener('resize', fitViewport, { passive: true });
+  document.addEventListener('fullscreenchange', fitViewport);
   fitViewport();
   window.addEventListener('load', sync, { once: true });
   window.BlazingIronveil.ready.then(mode => {

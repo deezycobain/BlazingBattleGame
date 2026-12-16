@@ -17,12 +17,35 @@ export async function createIronveilEntry(landscape) {
   }
   let html = withPreviewShell(landscape, true);
   const patch = (before, after) => { html = replaceOne(html, before, after); };
+  patch('href="widescreen.webmanifest"', 'href="ironveil.webmanifest"');
   patch('</head>', `<script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
 <script defer src="runtime/ui/widescreen/ironveil-launcher.js"></script>
 </head>`);
   patch("window.BB_LANDSCAPE_MAP||fallback", 'fallback');
   patch('IRONVEIL BRIDGE — Widescreen combat experiment', 'IRONVEIL BRIDGE — Layered battlefield');
+  patch('function render(){\n try{', `function render(){
+ try{
+ window.BlazingIronveil.fit(ctx,S,BATTLE_BOUNDS,RENDER_DPR);`);
+  patch(' let r=cvs.getBoundingClientRect();\n return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};',
+    ' return window.BlazingIronveil.inputPoint(cvs,ev,S);');
+  patch('ctx.fillRect(0,0,W,H);ctx.restore()}',
+    'ctx.fillRect(window.BlazingIronveil.left,0,window.BlazingIronveil.width,H);ctx.restore()}');
+  patch('     ctx.fillRect(0,0,W,H);', '     ctx.fillRect(0,0,cvs.width,cvs.height);');
+  patch(' return window.BlazingBattlefieldRenderer.drawVictoryOverlay(ctx,{victoryFX:S.victoryFX,victoryImage:VICTORY_IMAGE,W,H});',
+    ` const {left,width}=window.BlazingIronveil;
+ ctx.save();
+ ctx.translate(left,0);
+ window.BlazingBattlefieldRenderer.drawVictoryOverlay(ctx,{victoryFX:S.victoryFX,victoryImage:VICTORY_IMAGE,W:width,H});
+ ctx.restore();`);
+  patch('const entryCenterX=casterOnLeft ? W*.78 : W*.22;',
+    'const entryCenterX=window.BlazingIronveil.left+window.BlazingIronveil.width*(casterOnLeft ? .78 : .22);');
+  patch('clamp(entryCenterX+entryOffset+(i%2?14:-14),28,W-28)',
+    'clamp(entryCenterX+entryOffset+(i%2?14:-14),BATTLE_BOUNDS.left,BATTLE_BOUNDS.right)');
+  patch(' let from={x:e.x,y:e.y},start=performance.now(),dur=520;',
+    ` let from={x:e.x,y:e.y},start=performance.now();
+ const formerTravelLimit=Math.hypot(W-60,BATTLE_BOUNDS.bottom-BATTLE_BOUNDS.top);
+ const dur=520*Math.max(1,d(from,desired)/formerTravelLimit);`);
   patch('function drawField(){', 'function drawField(){\n if(window.BlazingIronveil.drawBackground(ctx))return true;');
   patch(' return window.BlazingBattlefieldRenderer.drawShape(ctx,{origin:p,shape:visualShape,rotation:u.rotation||0,color,glow,visualOffsetY,bounds:BATTLE_BOUNDS});', ` const options={origin:p,shape:visualShape,rotation:u.rotation||0,color,glow,visualOffsetY,bounds:BATTLE_BOUNDS};
  if(!visualShape)return;
@@ -68,7 +91,7 @@ function drawUnit(x,y,`);
 <section id="bbIronveilLauncher" aria-labelledby="bbIronveilTitle">
   <div class="bb-ironveil-panel">
     <h1 id="bbIronveilTitle">Ironveil Bridge</h1>
-    <p>Layered battlefield test</p>
+    <p>Adaptive battlefield test</p>
     <p class="bb-ironveil-rotate">Rotate your device to landscape to start.</p>
     <button type="button" id="bbIronveilStart" disabled>Start test battle</button>
     <button type="button" data-ironveil-team hidden>Edit test team</button>

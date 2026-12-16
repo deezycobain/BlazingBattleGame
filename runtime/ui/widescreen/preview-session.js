@@ -5,6 +5,7 @@
   const arena = document.documentElement.hasAttribute('data-bb-ironveil');
   const qa = params.get('qa') === '1';
   window.BlazingPreview = Object.freeze({ arena, qa });
+  if (arena && qa) document.querySelector('link[rel="manifest"]').href = 'ironveil-qa.webmanifest';
   if (!arena && !qa) return;
 
   const prefix = arena ? (qa ? 'bbIronveilLayeredQaV1:' : 'bbIronveilLayeredV1:') : 'bbWidescreenQaV1:';

@@ -71,10 +71,11 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     if (process.env.BB_EXPECT_COMMIT) {
       assert.equal(await page.evaluate(() => window.BB_BUILD_META.commit), process.env.BB_EXPECT_COMMIT);
     }
-    assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), 'widescreen.webmanifest');
-    const manifest = await (await context.request.get(base + '/widescreen.webmanifest')).json();
+    assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), 'ironveil.webmanifest');
+    const manifest = await (await context.request.get(base + '/ironveil.webmanifest')).json();
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.orientation, 'landscape');
+    assert.equal(manifest.start_url, './ironveil-layered.html');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => document.getElementById('bbIronveilStart').disabled);
     await page.setViewportSize(viewport);
@@ -85,13 +86,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       props: window.BlazingIronveil.snapshot().props,
       master: window.BlazingIronveil.masterURL,
     }));
-    assert.deepEqual(initial.geometry, {
-      width: 960, height: 540, bounds: { left: 30, right: 930, top: 275, bottom: 512 }, mode: 'landscape',
-    });
+    const { bounds, ...logical } = initial.geometry;
+    assert.deepEqual(logical, { width: 960, height: 540, mode: 'landscape' });
+    assert.ok(bounds.left < 0 && bounds.right > 960);
+    assert.deepEqual([bounds.top, bounds.bottom], [275, 512]);
     assert.match(initial.master, /ironveil-master-v4\/ironveil_master\.webp$/);
     assert.ok(initial.props.every(prop => prop.ready && prop.opacity > .95 && prop.src.includes('/ironveil-master-v4/')));
     const game = page.locator('#game');
-    const screenshot = label => page.screenshot({ path: `test-artifacts/ironveil-${name}-v4-${label}.png` });
+    const screenshot = label => page.screenshot({ path: `test-artifacts/ironveil-${name}-v5-${label}.png` });
     assert.equal(await game.evaluate(canvas => canvas.getContext('2d').getImageData(480, 20, 1, 1).data[3]), 0,
       'untouched sky stays transparent over the single master layer');
     await screenshot('layered');
@@ -115,12 +117,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const root = document.documentElement.style;
         const field = document.getElementById('bbBattleField');
         const bounds = field.getBoundingClientRect();
-        const scale = Math.min(bounds.width / 960, bounds.height / 540);
+        const span = Math.min(2700, Math.max(960, Math.floor(bounds.width / Math.min(bounds.width / 960, bounds.height / 540))));
+        const scale = Math.min(bounds.width / span, bounds.height / 540);
         // The field observer can run a frame after the visual viewport listeners.
         return parseFloat(root.getPropertyValue('--bb-wide-height')) === height
           && parseFloat(root.getPropertyValue('--bb-ironveil-viewport-width')) === width
           && Math.abs(parseFloat(field.style.getPropertyValue('--bb-ironveil-width')) - 960 * scale) < 1
-          && Math.abs(parseFloat(field.style.getPropertyValue('--bb-ironveil-height')) - 540 * scale) < 1;
+          && Math.abs(parseFloat(field.style.getPropertyValue('--bb-ironveil-height')) - 540 * scale) < 1
+          && window.BlazingIronveil.snapshot().view.width === span;
       }, size, { polling: 100, timeout: 10000 }).catch(async error => {
         const measured = await targetPage.evaluate(() => ({
           layout: [innerWidth, innerHeight],
@@ -138,17 +142,23 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const bounds = field.getBoundingClientRect();
         const master = getComputedStyle(field, '::before');
         const grade = getComputedStyle(field, '::after');
-        const expectedScale = Math.min(bounds.width / 960, bounds.height / 540);
-        const expectedWing = Math.min((bounds.width - canvas.width) / 2, 870 * expectedScale);
+        const { view, props } = window.BlazingIronveil.snapshot();
+        const combat = eval('BATTLE_BOUNDS');
+        const expectedScale = Math.min(bounds.width / view.width, bounds.height / 540);
+        const pause = rect('#bbBattlePauseButton');
+        const fullscreen = rect('#bbIronveilFullscreen');
         const near = (a, b) => Math.abs(a - b) < 1;
         return {
           insets: bounds.left >= insets.left && bounds.right <= innerWidth - insets.right + 1
             && dock.bottom <= innerHeight - insets.bottom + 1,
-          controls: rect('.bb-worn-jutsu').width >= 44 && rect('.bb-worn-jutsu').height >= 44,
+          controls: rect('.bb-worn-jutsu').width >= 44 && rect('.bb-worn-jutsu').height >= 44
+            && fullscreen.width === 44 && fullscreen.height === 44 && near(fullscreen.top, pause.top)
+            && fullscreen.right <= pause.left
+            && fullscreen.top >= bounds.top && pause.bottom <= canvas.top + 275 * expectedScale,
           field: near(bounds.bottom, dock.top) && canvas.bottom <= bounds.bottom + 1,
-          scale: near(canvas.width, 960 * expectedScale) && near(canvas.height, 540 * expectedScale),
+          scale: near(canvas.width, view.width * expectedScale) && near(canvas.height, 540 * expectedScale),
           centered: near(canvas.left - bounds.left, bounds.right - canvas.right),
-          master: near(parseFloat(master.width), canvas.width + Math.max(0, expectedWing) * 2)
+          master: near(parseFloat(master.width), canvas.width)
             && near(parseFloat(master.height), canvas.height)
             && master.backgroundImage.includes('/ironveil-master-v4/ironveil_master.webp')
             && master.pointerEvents === 'none',
@@ -157,6 +167,10 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
             && grade.width === master.width && grade.height === master.height
             && grade.transform === master.transform && grade.pointerEvents === 'none'
             && grade.filter.startsWith('saturate(') && grade.maskImage.startsWith('linear-gradient('),
+          pipes: props[0].x === view.left && props[1].x + props[1].width === view.right
+            && props.every(prop => prop.y + prop.height === 540 && prop.width === 90),
+          combat: combat.left === view.left + 30 && combat.right === view.right - 30
+            && combat.top === 275 && combat.bottom === 512,
           scroll: document.scrollingElement.scrollWidth <= innerWidth && document.scrollingElement.scrollHeight <= innerHeight,
         };
       }, insets);
@@ -170,16 +184,30 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
-    assert.deepEqual(await page.evaluate(() => eval('({...BATTLE_BOUNDS})')), initial.geometry.bounds);
+    await page.evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false }));
+    await tap('#bbIronveilFullscreen');
+    await page.locator('#bbWidescreenSettings[open]').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#bbDisplayStatus').textContent(), /Home Screen/);
+    assert.equal(await page.evaluate(() => document.fullscreenElement), null);
+    await tap('#bbWidescreenSettings form button');
+    await page.evaluate(() => delete document.fullscreenEnabled);
 
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     try {
       await desktop.goto(arena);
       await desktop.locator('#bbIronveilStart').click();
       await desktop.waitForFunction(() => eval('S.phase==="player"'));
+      if (name === 'chromium' && await desktop.evaluate(() => document.fullscreenEnabled)) {
+        const fullscreen = desktop.locator('#bbIronveilFullscreen');
+        await fullscreen.click();
+        await desktop.waitForFunction(() => document.fullscreenElement === document.documentElement);
+        assert.equal(await fullscreen.getAttribute('aria-pressed'), 'true');
+        await fullscreen.click();
+        await desktop.waitForFunction(() => document.fullscreenElement === null);
+        await desktop.waitForFunction(() => eval('S.phase==="player"'));
+      }
       for (const size of [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1600, height: 300 }]) {
         await verifyFit(desktop, size, { left: 8, right: 8, bottom: 6 });
-        await desktop.screenshot({ path: `test-artifacts/ironveil-${name}-v4-desktop-${size.width}x${size.height}.png` });
       }
     } finally {
       await desktop.close();
@@ -187,16 +215,19 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
 
     // Keep real input and action resolution. Only stage the actors and resources for deterministic edge tests.
     async function prepare(right, jutsu) {
-      await page.evaluate(({ right, jutsu }) => {
+      return page.evaluate(({ right, jutsu }) => {
         eval('invalidateActions()');
         const state = eval('S');
         const pair = state.pairs.find(p => p.units.some(unit => unit.name === 'Sub-Zero'));
         pair.active = pair.units.findIndex(unit => unit.name === 'Sub-Zero');
         const unit = pair.units[pair.active];
         const target = state.enemies[0];
-        pair.x = right ? 755 : 205;
+        const bounds = eval('BATTLE_BOUNDS');
+        const edge = right ? bounds.right : bounds.left;
+        const direction = right ? -1 : 1;
+        pair.x = edge + direction * 175;
         pair.y = 475;
-        target.x = right ? 875 : 85;
+        target.x = edge + direction * 55;
         target.y = 500;
         target.hp = target.maxHp = 100000;
         state.enemies.slice(1).forEach((enemy, i) => { enemy.x = 450 + i * 35; enemy.y = 310; });
@@ -207,48 +238,89 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         unit.chakra = jutsu ? unit.maxChakra : 0;
         window.BlazingBattleDock.sync();
         window.__ironveilSmoke = { unit, target };
+        return { origin: pair.x, edge, outside: edge - direction * 18, targetX: target.x };
       }, { right, jutsu });
     }
 
     async function touch(type, x, y) {
       await game.evaluate((canvas, { type, x, y }) => {
         const rect = canvas.getBoundingClientRect();
+        const {left, width} = window.BlazingIronveil;
         canvas.dispatchEvent(new PointerEvent(type, {
           bubbles: true, cancelable: true, pointerId: 43, isPrimary: true, pointerType: 'touch',
-          clientX: rect.left + x * rect.width / 960, clientY: rect.top + y * rect.height / 540,
+          clientX: rect.left + (x - left) * rect.width / width, clientY: rect.top + y * rect.height / 540,
         }));
       }, { type, x, y });
     }
 
-    await prepare(false, false);
-    await touch('pointerdown', 205, 475);
-    await touch('pointermove', 12, 230);
+    const left = await prepare(false, false);
+    assert.ok(left.targetX < 0, 'left target is outside the original plate');
+    await touch('pointerdown', left.origin, 475);
+    await touch('pointermove', left.outside, 230);
     assert.equal(await page.evaluate(() => eval('S.ready.ref.y')), 275, 'top edge clamp');
-    await touch('pointermove', 12, 538);
-    assert.deepEqual(await page.evaluate(() => eval('[S.ready.ref.x,S.ready.ref.y]')), [30, 512]);
+    await touch('pointermove', left.outside, 538);
+    assert.deepEqual(await page.evaluate(() => eval('[S.ready.ref.x,S.ready.ref.y]')), [left.edge, 512]);
     await page.waitForFunction(() => window.BlazingIronveil.snapshot().props[0].opacity < .3);
     assert.ok(await page.evaluate(() => window.BlazingIronveil.snapshot().props[1].opacity > .95));
     await screenshot('left-fade');
-    await touch('pointercancel', 12, 538);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => document.getElementById('game').getBoundingClientRect().width <= 390);
+    await touch('pointermove', left.outside + 25, 510);
+    assert.deepEqual(await page.evaluate(() => eval('[S.ready.ref.x,S.ready.ref.y]')), [left.edge, 512]);
+    await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
+    await touch('pointercancel', left.outside, 538);
     await page.waitForFunction(() => window.BlazingIronveil.snapshot().props.every(prop => prop.opacity > .95));
-    assert.deepEqual(await page.evaluate(() => eval('[S.ready.ref.x,S.ready.ref.y]')), [205, 475]);
-    await touch('pointerdown', 205, 475);
-    await touch('pointermove', 12, 538);
-    await touch('pointerup', 12, 538);
+    assert.deepEqual(await page.evaluate(() => eval('[S.ready.ref.x,S.ready.ref.y]')), [left.origin, 475]);
+    await touch('pointerdown', left.origin, 475);
+    await touch('pointermove', left.outside, 538);
+    await touch('pointerup', left.outside, 538);
     await page.waitForFunction(() => window.__ironveilSmoke.target.hp < 100000);
     await page.waitForFunction(() => window.__ironveilSmoke.unit.chakra > 0 && !eval('S.anim'));
 
-    await prepare(true, true);
+    const right = await prepare(true, true);
+    assert.ok(right.targetX > 960, 'right target is outside the original plate');
     await tap('.bb-worn-jutsu');
     await page.waitForFunction(() => eval('S.action') === 'jutsu');
-    await touch('pointerdown', 755, 475);
-    await touch('pointermove', 948, 538);
-    assert.deepEqual(await page.evaluate(() => eval('[S.ready.ref.x,S.ready.ref.y]')), [930, 512]);
+    await touch('pointerdown', right.origin, 475);
+    await touch('pointermove', right.outside, 538);
+    assert.deepEqual(await page.evaluate(() => eval('[S.ready.ref.x,S.ready.ref.y]')), [right.edge, 512]);
     await page.waitForFunction(() => window.BlazingIronveil.snapshot().props[1].opacity < .3);
     await screenshot('right-jutsu');
-    await touch('pointerup', 948, 538);
+    await touch('pointerup', right.outside, 538);
     await page.waitForFunction(() => window.__ironveilSmoke.target.hp < 100000);
     await page.waitForFunction(() => window.__ironveilSmoke.unit.chakra < window.__ironveilSmoke.unit.maxChakra && !eval('S.anim'));
+
+    const fighters = () => page.evaluate(() => eval('S.pairs.map(p=>[p.x,p.y]).concat(S.enemies.map(e=>[e.x,e.y]))'));
+    const beforeRotation = await fighters();
+    const priorWidth = await page.evaluate(() => window.BlazingIronveil.width);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(prior => {
+      const canvas = document.getElementById('game').getBoundingClientRect();
+      return canvas.width <= 390 && window.BlazingIronveil.width === prior;
+    }, priorWidth);
+    assert.deepEqual(await fighters(), beforeRotation);
+    await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
+    assert.deepEqual(await fighters(), beforeRotation);
+
+    const hp = await page.evaluate(() => {
+      const state = eval('S');
+      eval('invalidateActions()');
+      const pair = state.pairs.find(candidate => candidate.units.some(unit => unit.name === 'Sub-Zero'));
+      state.pairs.filter(candidate => candidate !== pair).forEach(candidate => candidate.units.forEach(unit => { unit.hp = 0; }));
+      const enemy = state.enemies[0];
+      pair.x = eval('BATTLE_BOUNDS.right') - 8;
+      pair.y = 420;
+      enemy.x = 925;
+      enemy.y = 420;
+      state.phase = 'cpu';
+      state.ready = { kind: 'enemy', ref: enemy };
+      const unit = eval('front')(pair);
+      window.__ironveilCpu = { enemy, unit };
+      eval('cpuTurn()');
+      return unit.hp;
+    });
+    await page.waitForFunction(hp => window.__ironveilCpu.enemy.x > 960 && window.__ironveilCpu.unit.hp < hp, hp);
+    await page.waitForFunction(() => !eval('S.anim'));
 
     const economy = await page.evaluate(() => window.BlazingEconomy.load());
     await page.evaluate(() => {
@@ -263,6 +335,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
     await page.goto(arena + '?qa=1', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-bb-immersive'));
+    assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), 'ironveil-qa.webmanifest');
+    const qaManifest = await (await context.request.get(base + '/ironveil-qa.webmanifest')).json();
+    assert.equal(qaManifest.start_url, './ironveil-layered.html?qa=1');
     await page.getByRole('button', { name: 'Edit test team' }).tap();
     await tap('[data-team-slot="1"]');
     await tap('[data-team-fighter="Itachi"]');
@@ -312,7 +387,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await home();
     assert.deepEqual(await normalSave(), before);
     assert.deepEqual(errors, []);
-    console.log(`${name} Ironveil layered PASS: ${roster.count} QA unlocks, unlimited pulls, save isolation, bounds, fades, Jutsu, authored master, layered fallbacks and emulated standalone layout.`);
+    console.log(`${name} Ironveil layered PASS: ${roster.count} QA unlocks, unlimited pulls, save isolation, fullscreen controls, adaptive bounds, wing attacks and enemy movement, rotation, edge pipes, and artwork fallbacks.`);
   } finally {
     await browser.close();
   }

@@ -32,21 +32,41 @@
   function syncDisplay() {
     const fullscreen = Boolean(document.fullscreenElement);
     const label = fullscreen ? 'Exit fullscreen'
+      : arena && !hasFullscreen() ? 'Home Screen options'
       : immersive ? 'Exit Immersive View'
       : hasFullscreen() ? 'Enter fullscreen' : 'Immersive View';
     for (const button of document.querySelectorAll('[data-display-toggle]')) {
-      button.textContent = label;
+      if (button.id === 'bbIronveilFullscreen') {
+        button.setAttribute('aria-label', label);
+        button.title = label;
+      } else {
+        button.textContent = label;
+      }
       button.setAttribute('aria-pressed', String(fullscreen || immersive));
     }
     root.toggleAttribute('data-bb-immersive', immersive || isStandalone());
     status.textContent = fullscreen ? 'Browser fullscreen is active.'
       : isStandalone() ? 'Running from the Home Screen.'
-      : fallbackMessage || (hasFullscreen() ? 'Use fullscreen to hide browser controls.'
+      : fallbackMessage || (arena && !hasFullscreen()
+        ? 'Page fullscreen is unavailable here. Open Ironveil from your Home Screen for standalone play.'
+        : hasFullscreen() ? 'Use fullscreen to hide browser controls.'
         : 'This browser does not offer page fullscreen. Immersive View expands the game layout. Browser controls may remain visible.');
   }
 
   async function toggleDisplay() {
     fallbackMessage = '';
+    if (arena) {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (hasFullscreen()) await root.requestFullscreen();
+        else if (!settings.open) settings.showModal();
+      } catch {
+        fallbackMessage = 'Browser fullscreen is unavailable. On iPhone, launch Ironveil from your Home Screen for standalone play.';
+        if (!settings.open) settings.showModal();
+      }
+      syncDisplay();
+      return;
+    }
     if (immersive) {
       immersive = false;
     } else {
@@ -69,7 +89,11 @@
   document.addEventListener('click', event => {
     if (event.target.closest('[data-display-toggle]')) toggleDisplay();
   });
-  document.addEventListener('fullscreenchange', syncDisplay);
+  document.addEventListener('fullscreenchange', () => {
+    syncDisplay();
+    fitViewport();
+  });
+  document.addEventListener('bb:display-controls-ready', syncDisplay);
 
   function attachHomeControls() {
     const home = document.getElementById('bbHomeApproved');

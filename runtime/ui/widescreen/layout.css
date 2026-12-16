@@ -531,9 +531,9 @@ html[data-bb-widescreen] {
   color: #f8d686;
 }
 [data-bb-ironveil] #battleScreen #bbBattleField canvas#game {
-  width: var(--bb-ironveil-width, 100%) !important;
+  width: var(--bb-ironveil-canvas-width, 100%) !important;
   height: var(--bb-ironveil-height, auto) !important;
-  aspect-ratio: 16 / 9 !important;
+  aspect-ratio: auto !important;
   transform: none !important;
   scale: 1 !important;
 }
@@ -544,11 +544,33 @@ html[data-bb-widescreen] {
   [data-bb-ironveil] :is(#battleScreen, #battleScreen .wrap) {
     width: var(--bb-ironveil-viewport-width, 100%) !important;
     height: var(--bb-ironveil-viewport) !important;
+    min-height: 0 !important;
   }
   [data-bb-ironveil] #battleScreen {
     --wide-battle-height: calc(var(--bb-ironveil-viewport) - var(--wide-safe-top) - var(--wide-safe-bottom));
   }
 }
+[data-bb-ironveil] #bbIronveilFullscreen {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  pointer-events: auto;
+}
+[data-bb-ironveil] #bbIronveilFullscreen::before {
+  content: '⛶';
+  font: 22px/1 system-ui, sans-serif;
+}
+[data-bb-ironveil] #bbIronveilFullscreen[aria-pressed="true"]::before { content: '×' }
+[data-bb-ironveil] #bbIronveilFullscreen:has(+ #bbBattlePauseButton.visible) { display: flex }
+[data-bb-ironveil] #battleScreen #bbBattleDock :is(#bbBattlePauseButton, #bbIronveilFullscreen) {
+  top: calc(8px - var(--bb-ironveil-field-height, 0px)) !important;
+  bottom: auto !important;
+  min-width: 44px;
+  min-height: 44px;
+}
+[data-bb-ironveil] #battleScreen #bbBattleDock #bbIronveilFullscreen { right: 53px }
 [data-bb-ironveil] #bbBattleField {
   --bb-ironveil-plate: url('../../../assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp');
   background: linear-gradient(#22252a, #13171a 40%, #211c18);
