@@ -15,3 +15,8 @@ Live desktop preview check (Dec 22): dedicated QA route opened without query; Ni
 ## Touch and scale follow-up
 - iOS standalone report: the native map dropdown did not open. Replaced it with large individual battlefield buttons with a selected state; selection retains the existing isolated save and reload mechanism. Browser smoke now taps actual buttons rather than programmatically setting a native select. Physical iPhone verification remains necessary.
 - Nio alone gains an additional 15% body size over the previous arena test, retaining the fixed-canvas feet pivot. All other units retain the earlier 12% arena increase. No hitboxes, action range or character stats modified.
+
+## Nio action art follow-up
+- User approved idle appearance during device testing. The idle assets remain unchanged.
+- Replaced the provisional arms-crossed card with a dynamic Nio splash illustration at the same QA WebP path (1024 × 1536); original previous art is retained in Git history.
+- Candidate transparent eight-frame run (60ms/frame) and single punch (90ms/frame) GIFs recorded in `_not_for_runtime/nio-qa/candidates/`, separate from runtime assets. Run was generated from the actual approved pose guide, but opposite-leg alternation is unclear; not approved. Attack is visually promising but needs consistent runtime canvas registration, frame-by-frame playback QA, impact timing and approval. Neither replaces current combat fallback yet.
