@@ -1,0 +1,10 @@
+# Nio landscape QA — second pass
+
+Branch: `experiment/nio-combat-qa`. These changes are experimental only; neither dev nor production is promoted.
+
+- Install the standalone QA page `/ironveil-qa.html` from its stable branch preview origin. The static QA manifest uses a unique, query-free start URL and app ID. Legacy `/ironveil-layered.html?qa=1` links redirect to that page. `/widescreen-qa.html` also has a separate static manifest; Nio remains exclusive to Arena QA.
+- The existing QA save namespaces and normal release guard are unchanged. Old Home Screen shortcuts may need removal/recreation to adopt the new launch path; actual iOS Home Screen verification is required.
+- The generated arena presentation controller increases existing body dimensions by 12%, using the existing approved feet-pivot placement. The portrait controller and attack/target ranges, coordinates, combat stats and engine are unchanged. Check everyone visually and verify hand/VFX offsets on actual device before accepting.
+- Nio's provisional splash card art is in `_not_for_runtime/nio-qa/runtime/card-art.webp` (1024 × 1536 WebP). His supplied master and eight idle frames are unchanged. QA card, summon metadata and team-editor art reference the new illustration; the supplied master remains unchanged in the asset pack. Still uses placeholder combat and needs authored action frames.
+- Arena selector offers Ironveil Bridge, Moonveil Shrine and Ashline Foundry. New plates are 1600 × 900 WebP and use reflected scenery wings while allowing movement across the full visible flat floor. They have no collision obstacles, foreground props, or independent campaign encounters; the Ironveil master remains the authored wide reference. Selection is isolated by mode and retained on reload. Art is candidate pending user review.
+- Browser smoke exercises static manifest launch, QA roster, sprite foot pivot, card decode, selection persistence, expanded bounds, Nio combat and existing art fallbacks in Chromium and WebKit. CI is configured to run on this branch.

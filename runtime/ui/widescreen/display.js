@@ -3,7 +3,8 @@
 
   const root = document.documentElement;
   const { qa, arena } = window.BlazingPreview;
-  const qaSuffix = qa ? '?qa=1' : '';
+  const wideRoute = qa ? 'widescreen-qa.html' : 'widescreen.html';
+  const arenaRoute = qa ? 'ironveil-qa.html' : 'ironveil-layered.html';
   const viewport = window.visualViewport;
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const hasFullscreen = () => document.fullscreenEnabled === true && typeof root.requestFullscreen === 'function';
@@ -19,9 +20,9 @@
     <button type="button" data-display-toggle>Enter fullscreen</button>
     <p id="bbDisplayStatus" role="status"></p>
     <p class="bb-standalone-help">On iPhone, you can also use Safari’s Share → Add to Home Screen and launch from there to play without Safari’s toolbar.</p>
-    <p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. All playable units are unlocked and summons are unlimited.</p>
-    <a id="bbPreviewQaToggle" href="widescreen.html${qa ? '' : '?qa=1'}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
-    <a href="${arena ? 'widescreen.html' : 'ironveil-layered.html'}${qaSuffix}">${arena ? 'Widescreen preview' : 'Ironveil layered battlefield'}</a>
+    <p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. All playable units are unlocked and summons are unlimited. Nio is available in the Arena QA test.</p>
+    <a id="bbPreviewQaToggle" href="${qa ? 'widescreen.html' : 'widescreen-qa.html'}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
+    <a href="${arena ? wideRoute : arenaRoute}">${arena ? 'Widescreen preview' : 'Ironveil layered battlefield'}</a>
     <a href="landscape.html">Original Ironveil test</a>`;
   document.body.append(settings);
 

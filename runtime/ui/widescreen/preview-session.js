@@ -3,9 +3,17 @@
 
   const params = new URLSearchParams(location.search);
   const arena = document.documentElement.hasAttribute('data-bb-ironveil');
-  const qa = params.get('qa') === '1';
+  const dedicatedQa = document.documentElement.hasAttribute('data-bb-preview-qa');
+  const qa = dedicatedQa || params.get('qa') === '1';
   window.BlazingPreview = Object.freeze({ arena, qa });
-  if (arena && qa) document.querySelector('link[rel="manifest"]').href = 'ironveil-qa.webmanifest';
+  // Keep old shared QA URLs valid, but install from a static, query-free page.
+  if (qa && !dedicatedQa) {
+    document.querySelector('link[rel="manifest"]').href = arena ? 'ironveil-qa.webmanifest' : 'widescreen-qa.webmanifest';
+    const canonical = new URL(arena ? 'ironveil-qa.html' : 'widescreen-qa.html', location.href);
+    params.delete('qa');
+    canonical.search = params.toString();
+    location.replace(canonical.href);
+  }
   if (!arena && !qa) return;
 
   const prefix = arena ? (qa ? 'bbIronveilLayeredQaV1:' : 'bbIronveilLayeredV1:') : 'bbWidescreenQaV1:';

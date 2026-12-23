@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
+import { asQaPreview } from './widescreen-preview-entry.mjs';
+import { withArenaBodyScale } from './ironveil-layered-entry.mjs';
+
+const shared = new Map();
+const sessionSource = await fs.readFile('runtime/ui/widescreen/preview-session.js','utf8');
+const renderer = await fs.readFile('runtime/rendering/experiments/ironveil-layered.js','utf8');
+function browser({arena = true, dedicated = false, search = '', map} = {}) {
+  class Storage {
+    constructor(data = new Map()) {this.data=data;}
+    getItem(k){return this.data.get(String(k))??null;}
+    setItem(k,v){this.data.set(String(k),String(v));}
+    removeItem(k){this.data.delete(String(k));}
+    key(i){return [...this.data.keys()][i]??null;}
+    clear(){this.data.clear();}
+  }
+  const localStorage = new Storage(shared);
+  const sessionStorage = new Storage();
+  const manifest={href:arena?'ironveil.webmanifest':'widescreen.webmanifest'};
+  const config={logicalSize:[960,540],walkBounds:{left:30,right:930,top:275,bottom:512},foreground:[],base:{file:'base.webp'},master:{width:5400,height:1080,file:'master.webp',directory:'master'},alternatives:[
+    {id:'moonveil',title:'Moonveil Shrine',file:'moonveil-shrine.webp',width:1600,height:900},
+    {id:'ashline',title:'Ashline Foundry',file:'ashline-foundry.webp',width:1600,height:900}
+  ]};
+  const location={search,href:'https://test.example/'+(arena?'ironveil-layered.html':'widescreen.html')+search,replaced:null,reloaded:false,replace(url){this.replaced=url},reload(){this.reloaded=true}};
+  const attrs=new Set([...(arena?['data-bb-ironveil']:[]),...(dedicated?['data-bb-preview-qa']:[])]);
+  const document={documentElement:{hasAttribute:key=>attrs.has(key)},querySelector:()=>manifest,getElementById:id=>id==='bbIronveilManifest'?{textContent:JSON.stringify(config)}:null,addEventListener(){}};
+  class Image { set src(value){this._src=value;this.naturalWidth=1600;this.naturalHeight=900;if(value.includes('master.webp')){this.naturalWidth=5400;this.naturalHeight=1080}} get src(){return this._src} async decode(){}}
+  const sandbox={window:{},URL,URLSearchParams,Storage,localStorage,sessionStorage,location,document,Image,matchMedia:()=>({matches:false})};
+  vm.createContext(sandbox);
+  vm.runInContext(sessionSource,sandbox);
+  if(map) localStorage.setItem('bbArenaMap',map);
+  return {sandbox,manifest,location,localStorage};
+}
+
+for (const arena of [false,true]) {
+  const name=arena?'ironveil':'widescreen';
+  const html=asQaPreview('<html data-bb-widescreen><head><link rel="manifest" href="'+name+'.webmanifest"></head></html>',arena);
+  assert.ok(html.includes('data-bb-preview-qa'));
+  assert.ok(html.includes(name+'-qa.webmanifest'));
+  const normal=browser({arena});
+  normal.localStorage.setItem('mode-test','normal');
+  const legacy=browser({arena,search:'?qa=1'});
+  assert.equal(legacy.sandbox.window.BlazingPreview.qa,true);
+  assert.equal(new URL(legacy.location.replaced).pathname,arena?'/ironveil-qa.html':'/widescreen-qa.html');
+  assert.equal(new URL(legacy.location.replaced).search,'');
+  const qa=browser({arena,dedicated:true});
+  assert.equal(qa.sandbox.window.BlazingPreview.qa,true);
+  assert.equal(qa.location.replaced,null);
+  assert.equal(qa.localStorage.getItem('mode-test'),null);
+  qa.localStorage.setItem('mode-test','qa');
+  assert.equal(normal.localStorage.getItem('mode-test'),'normal');
+}
+
+const qa=browser({dedicated:true,map:'moonveil'});
+vm.runInContext(renderer,qa.sandbox);
+const arena=qa.sandbox.window.BlazingIronveil;
+assert.equal(await arena.ready,'flat');
+assert.equal(arena.selectedMap.id,'moonveil');
+assert.equal(arena.snapshot().props.length,0);
+const field={style:{setProperty(){}}};
+const ctx={canvas:{},setTransform(){},clearRect(){}};
+arena.measure(field,{width:900,height:320});
+const bounds={};
+arena.fit(ctx,{pairs:[],enemies:[]},bounds,2);
+assert.ok(bounds.left<0 && bounds.right>960);
+assert.ok(arena.width>960);
+assert.equal(arena.drawBackground(ctx),true);
+const p=arena.inputPoint({getBoundingClientRect:()=>({left:0,top:0,width:900,height:320})},{clientX:0,clientY:160},{});
+assert.equal(p.x,arena.left);
+assert.equal(p.y,270);
+// A subsequent character-specific wrapper must not change the map accessor.
+const old=qa.sandbox.Storage.prototype.setItem;
+qa.sandbox.Storage.prototype.setItem=function(k,v){return old.call(this,'maou:'+k,v)};
+arena.chooseMap('ashline');
+assert.equal(qa.location.reloaded,true);
+const relaunch=browser({dedicated:true});
+vm.runInContext(renderer,relaunch.sandbox);
+assert.equal(relaunch.sandbox.window.BlazingIronveil.selectedMap.id,'ashline');
+console.log('Nio Arena QA targeted validation PASS: dedicated launch, legacy canonicalization, QA storage isolation, adaptive map floor and persistent map selection.');
+
+const controller = await fs.readFile('runtime/combat/combat-presentation-controller.js','utf8');
+function bodyPlacement(source, name) {
+  const window={BLAZING_UNIT_DATA:{nio:{display_name:'Nio',render:{frame_registration:'fixed_canvas'}},maou:{display_name:'Sadao Maou',render:{frame_registration:'fixed_canvas'}}},BLAZING_FIGHTER_VISUAL_STANDARD:{approvedBodyScale:{'Sadao Maou':1.08}}};
+  vm.runInNewContext(source,{window,console});
+  return window.BlazingCombatPresentation.approvedBodyPlacement(name,null,{height:100,width:60,y:-88});
+}
+for(const name of ['Nio','Sadao Maou']) {
+  const normal=bodyPlacement(controller,name);
+  const enlarged=bodyPlacement(withArenaBodyScale(controller),name);
+  assert.ok(Math.abs(enlarged.height-normal.height*1.12)<.001);
+  assert.ok(Math.abs(enlarged.width-normal.width*1.12)<.001);
+  assert.ok(Math.abs(enlarged.y+enlarged.height*700/768-(normal.y+normal.height*700/768))<.001);
+}
+console.log('Arena presentation PASS: 12% larger body dimensions preserve fixed-frame feet, including existing approved unit-specific scale.');

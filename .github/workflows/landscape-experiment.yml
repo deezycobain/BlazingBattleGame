@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat, experiment/widescreen-full-game]
+    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/validate-nio-arena-qa.mjs
       - run: npm run build:landscape
       - name: Start game and verify landscape entry
         run: |

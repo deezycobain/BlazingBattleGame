@@ -5,7 +5,7 @@ const source = '_not_for_runtime/nio-qa/runtime';
 const assets = 'assets/characters/nio';
 const frameEnds = [250, 400, 550, 730, 880, 1030, 1230, 1600];
 const idlePaths = frameEnds.map((_, i) => `${assets}/idle/frame_${String(i + 1).padStart(2, '0')}.png`);
-const master = `${assets}/master.png`;
+const card = `${assets}/card-art.webp`;
 
 export async function addNioQa(entry) {
   await fs.cp(source, 'dist/' + assets, { recursive: true });
@@ -23,7 +23,7 @@ if(BB_NIO_QA){
   collection:{owned:true,inventory_visible:true,battle_ready:true},
   render:{size_class:'standard',frame_registration:'fixed_canvas'},
   abilities:{basic:abilities.basic,jutsu:{...abilities.jutsu,name:'QA Jutsu'}},
-  assets:{art:'master.png',team_art_clean:${JSON.stringify(master)}}
+  assets:{art:'card-art.webp',card:'card-art.webp',summon_art:'card-art.webp',team_art_clean:${JSON.stringify(card)}}
  };
 }`);
   patch('function unitIdleFrames(name){', `const NIO_IDLE_FRAMES=window.BlazingPreview.qa

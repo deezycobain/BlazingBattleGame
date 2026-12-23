@@ -23,6 +23,14 @@ export function withPreviewShell(html, arena = false) {
   return replaceOne(html, 'el.textContent=String(summonEmbers);', "el.textContent=window.BlazingPreview.qa?'∞':String(summonEmbers);");
 }
 
+// Dedicated install pages let Safari retain the explicit QA identity without a query string.
+export function asQaPreview(html, arena = false) {
+  const manifest = arena ? 'ironveil' : 'widescreen';
+  html = replaceOne(html, '<html data-bb-widescreen', '<html data-bb-preview-qa data-bb-widescreen');
+  html = replaceOne(html, 'href="' + manifest + '.webmanifest"', 'href="' + manifest + '-qa.webmanifest"');
+  return replaceOne(html, '<head>', '<head>\n<meta name="apple-mobile-web-app-title" content="Blazing Battle QA">');
+}
+
 export async function buildPreviewAccountModules() {
   const collection = 'dist/runtime/core/starter-collection';
   const originalCollection = await fs.readFile(collection + '.js', 'utf8');

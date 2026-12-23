@@ -35,7 +35,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.equal(before.economy.embers, 3);
     await tap('#bbHomeApproved [data-util="settings"]');
     await page.getByRole('link', { name: 'Enter QA mode' }).tap();
-    await page.waitForURL(/\/widescreen(?:\.html)?\?qa=1$/);
+    await page.waitForURL(/\/widescreen-qa\.html$/);
     await home();
     await page.locator('#bbHomeProfileGate input').fill('Ironveil QA');
     await tap('#bbHomeProfileGate button');
@@ -333,12 +333,33 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.waitForFunction(() => eval('S.enemies.some(enemy=>enemy.hp>0)') && !document.querySelector('#bbMatchResults.active'));
 
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+    // Legacy QA URLs canonicalize to a static install target. Simulate an
+    // installed relaunch directly from the manifest path, WITHOUT search params.
     await page.goto(arena + '?qa=1', { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(/\/ironveil-qa\.html$/);
+    const qaManifest = await (await context.request.get(base + '/ironveil-qa.webmanifest')).json();
+    assert.equal(qaManifest.start_url, './ironveil-qa.html');
+    assert.equal(qaManifest.id, './ironveil-qa.html');
+    const qaArena = new URL(qaManifest.start_url, base + '/').href;
+    await page.goto(qaArena, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-bb-immersive'));
     assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), 'ironveil-qa.webmanifest');
-    const qaManifest = await (await context.request.get(base + '/ironveil-qa.webmanifest')).json();
-    assert.equal(qaManifest.start_url, './ironveil-layered.html?qa=1');
+    assert.equal(await page.evaluate(() => location.search), '');
+    assert.equal(await page.evaluate(() => Boolean(window.BLAZING_UNIT_DATA.nio) && window.BlazingPreview.qa), true);
+    const card = await page.evaluate(async () => {
+      const asset = window.BLAZING_UNIT_DATA.nio.assets.card;
+      const image = new Image();
+      image.src = 'assets/characters/nio/' + asset;
+      await image.decode();
+      return [asset, image.naturalWidth, image.naturalHeight];
+    });
+    assert.deepEqual(card, ['card-art.webp', 1024, 1536]);
+    const body = await page.evaluate(() => window.BlazingCombatPresentation.approvedBodyPlacement('Nio', null, {height:100,width:60,y:-88}));
+    assert.ok(Math.abs(body.height - 112) < .001 && Math.abs(body.width - 67.2) < .001);
+    assert.ok(Math.abs(body.y + body.height * 700 / 768 - (-88 + 100 * 700 / 768)) < .001, 'sprite feet pivot is unchanged');
     await page.getByRole('button', { name: 'Edit test team' }).tap();
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('#teamScreen img')).some(img =>
+      img.getAttribute('src')?.includes('/nio/card-art.webp') && img.complete && img.naturalWidth > 0));
     await tap('[data-team-slot="1"]');
     await tap('[data-team-fighter="Crimson"]');
     await tap('#saveTeamBtn');
@@ -364,6 +385,26 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await touch('pointerup', nio.edge + 120, 500);
       await page.waitForFunction(() => window.__ironveilSmoke.target.hp < 100000 && !eval('S.anim'));
     }
+
+    // Each flat plate is available from the same installed QA entry and retains
+    // Nio, selection, expanded field bounds and query-free launch.
+    for (const map of ['moonveil', 'ashline']) {
+      await page.goto(qaArena, { waitUntil: 'domcontentloaded' });
+      await page.locator('#bbArenaSelect').selectOption(map);
+      await page.waitForFunction(id => window.BlazingIronveil?.selectedMap.id === id, map);
+      await page.locator('#bbIronveilStart').waitFor({ state: 'visible' });
+      await tap('#bbIronveilStart');
+      await page.waitForFunction(() => eval('S.phase === "player"') && window.BlazingIronveil.snapshot().loadState === 'flat');
+      assert.equal(await page.evaluate(() => location.search), '');
+      assert.equal(await page.evaluate(() => Boolean(eval('BATTLE_ROSTER.Nio'))), true);
+      assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().props.length), 0);
+      assert.ok(await page.evaluate(() => eval('BATTLE_BOUNDS.left < 0 && BATTLE_BOUNDS.right > 960')));
+      await screenshot(map);
+    }
+    await page.goto(qaArena, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('#bbArenaSelect').inputValue(), 'ashline');
+    await page.locator('#bbArenaSelect').selectOption('ironveil');
+    await page.waitForFunction(() => window.BlazingIronveil?.selectedMap.id === 'ironveil');
 
     const masterDir = '**/ironveil-master-v4/';
     const legacyDir = '**/ironveil-layered-v1/';

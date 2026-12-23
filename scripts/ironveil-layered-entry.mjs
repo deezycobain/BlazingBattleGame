@@ -2,9 +2,21 @@ import fs from 'node:fs/promises';
 import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
 import { addNioQa } from './nio-ironveil-qa.mjs';
 
+export function withArenaBodyScale(controller) {
+  const scaleAnchor = 'const factor=window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1;';
+  return replaceOne(controller, scaleAnchor,
+    'const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12;');
+}
+
 export async function createIronveilEntry(landscape) {
   const manifest = await fs.readFile('dist/assets/maps/experiments/ironveil-layered-v1/manifest.json', 'utf8');
   const config = JSON.parse(manifest);
+  // Flat authored 16:9 plates use reflected scenery wings until bespoke wide masters are approved.
+  config.alternatives = [
+    { id: 'moonveil', title: 'Moonveil Shrine', file: 'moonveil-shrine.webp', width: 1600, height: 900 },
+    { id: 'ashline', title: 'Ashline Foundry', file: 'ashline-foundry.webp', width: 1600, height: 900 },
+  ];
+  for (const map of config.alternatives) await fs.access('dist/assets/maps/experiments/' + map.file);
   if (config.logicalSize.join('x') !== '960x540'
     || ['left', 'right', 'top', 'bottom'].some((key, index) => config.walkBounds[key] !== [30, 930, 275, 512][index])) {
     throw Error('Ironveil art coordinates must match the native landscape arena');
@@ -19,12 +31,19 @@ export async function createIronveilEntry(landscape) {
   let html = await addNioQa(withPreviewShell(landscape, true));
   const patch = (before, after) => { html = replaceOne(html, before, after); };
   patch('href="widescreen.webmanifest"', 'href="ironveil.webmanifest"');
+  // Arena-only presentation sibling: preserve the existing body/feet registration
+  // and leave the canonical portrait game, action range and world coordinates unchanged.
+  const controllerPath = 'runtime/combat/combat-presentation-controller.js';
+  const arenaController = 'runtime/combat/combat-presentation-controller-ironveil.js';
+  const controller = await fs.readFile('dist/' + controllerPath, 'utf8');
+  await fs.writeFile('dist/' + arenaController, withArenaBodyScale(controller));
+  patch('src="' + controllerPath + '"', 'src="' + arenaController + '"');
   patch('</head>', `<script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
 <script defer src="runtime/ui/widescreen/ironveil-launcher.js"></script>
 </head>`);
   patch("window.BB_LANDSCAPE_MAP||fallback", 'fallback');
-  patch('IRONVEIL BRIDGE — Widescreen combat experiment', 'IRONVEIL BRIDGE — Layered battlefield');
+  patch("state.log='IRONVEIL BRIDGE — Widescreen combat experiment';", "state.log=window.BlazingIronveil.selectedMap.title+' — Landscape battlefield';");
   patch('function render(){\n try{', `function render(){
  try{
  window.BlazingIronveil.fit(ctx,S,BATTLE_BOUNDS,RENDER_DPR);`);
@@ -92,14 +111,17 @@ function drawUnit(x,y,`);
 <section id="bbIronveilLauncher" aria-labelledby="bbIronveilTitle">
   <div class="bb-ironveil-panel">
     <h1 id="bbIronveilTitle">Ironveil Bridge</h1>
-    <p>Adaptive battlefield test</p>
+    <p>Landscape battlefield test</p>
+    <label class="bb-arena-picker">Battlefield
+      <select id="bbArenaSelect" aria-label="Battlefield"></select>
+    </label>
     <p class="bb-ironveil-rotate">Rotate your device to landscape to start.</p>
     <button type="button" id="bbIronveilStart" disabled>Start test battle</button>
     <button type="button" data-ironveil-team hidden>Edit test team</button>
     <button type="button" data-display-toggle></button>
     <label class="bb-ironveil-steam"><input type="checkbox" checked> Steam effects</label>
     <p id="bbIronveilStatus" role="status">Loading battlefield art…</p>
-    <a data-ironveil-qa href="ironveil-layered.html?qa=1">Enter QA mode</a>
+    <a data-ironveil-qa href="ironveil-qa.html">Enter QA mode</a>
     <a data-ironveil-return href="widescreen.html">Return to widescreen preview</a>
     <a href="landscape.html">Original Ironveil test</a>
   </div>

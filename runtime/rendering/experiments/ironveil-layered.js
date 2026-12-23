@@ -5,15 +5,25 @@
   const legacyPath = artRoot + 'ironveil-layered-v1/';
   const config = JSON.parse(document.getElementById('bbIronveilManifest').textContent);
   const [width, height] = config.logicalSize;
+  const maps = Object.freeze([{ id: 'ironveil', title: 'Ironveil Bridge' }, ...(config.alternatives || [])].map(Object.freeze));
+  // Capture the same storage accessors for reading and writing before any
+  // character-specific QA save wrapper runs. QA and normal remain isolated.
+  const readMap = localStorage.getItem.bind(localStorage);
+  const writeMap = localStorage.setItem.bind(localStorage);
+  let savedMap;
+  try { savedMap = readMap('bbArenaMap'); } catch {}
+  const selectedMap = maps.find(map => map.id === savedMap) || maps[0];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const base = new Image();
   let masterURL = '';
+  let flatURL = '';
+  const wideArt = () => Boolean(masterURL || flatURL);
   const view = { left: 0, right: width, width };
   let field, fieldWidth, fieldHeight;
   let previousScale = 0;
   let previousMaster = false;
   let pointerFrame;
-  const pipes = config.foreground.map(prop => ({ ...prop, image: new Image(), mask: [], opacity: 1 }));
+  const pipes = (selectedMap.id === 'ironveil' ? config.foreground : []).map(prop => ({ ...prop, image: new Image(), mask: [], opacity: 1 }));
   let loadState = 'loading';
   let atmosphere = true;
   let previousFrame = null;
@@ -58,6 +68,15 @@
   }
 
   async function loadArtwork() {
+    if (selectedMap.id !== 'ironveil') {
+      if (await load(base, artRoot + selectedMap.file, selectedMap)) {
+        flatURL = base.src;
+        loadState = 'flat';
+      } else {
+        loadState = 'fallback';
+      }
+      return loadState;
+    }
     const master = config.master;
     const masterPath = master && artRoot + master.directory + '/';
     const hasMaster = master && await load(base, masterPath + master.file, master);
@@ -93,7 +112,7 @@
 
     // Keep the wider framing while a preview, animation or fighter still uses it.
     // A narrower viewport changes the camera scale, never the actors' coordinates.
-    if (masterURL && span < view.width) {
+    if (wideArt() && span < view.width) {
       const inset = config.walkBounds.left;
       const limit = span / 2 - inset;
       const outside = actor => Math.abs(actor.x - width / 2) > limit;
@@ -103,23 +122,23 @@
     }
 
     const scale = Math.min(fieldWidth / span, fieldHeight / height);
-    const authored = Boolean(masterURL);
+    const authored = wideArt();
     if (span === view.width && scale === previousScale && authored === previousMaster) return;
     previousScale = scale;
     previousMaster = authored;
     view.width = span;
     view.left = (width - span) / 2;
     view.right = view.left + span;
-    bounds.left = config.walkBounds.left + (masterURL ? view.left : 0);
-    bounds.right = config.walkBounds.right + (masterURL ? view.right - width : 0);
+    bounds.left = config.walkBounds.left + (wideArt() ? view.left : 0);
+    bounds.right = config.walkBounds.right + (wideArt() ? view.right - width : 0);
 
     field.style.setProperty('--bb-ironveil-width', width * scale + 'px');
     field.style.setProperty('--bb-ironveil-height', height * scale + 'px');
     field.style.setProperty('--bb-ironveil-wing', (span - width) * scale / 2 + 'px');
-    field.style.setProperty('--bb-ironveil-canvas-width', (masterURL ? span : width) * scale + 'px');
+    field.style.setProperty('--bb-ironveil-canvas-width', (wideArt() ? span : width) * scale + 'px');
 
     // Keep the backing surface within Safari's canvas dimension limit.
-    const drawingWidth = masterURL ? span : width;
+    const drawingWidth = wideArt() ? span : width;
     const density = Math.min(dpr, 4096 / drawingWidth);
     const canvas = ctx.canvas;
     const pixelsWide = Math.round(drawingWidth * density);
@@ -127,7 +146,7 @@
     if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
     if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
     const scaleX = pixelsWide / drawingWidth;
-    ctx.setTransform(scaleX, 0, 0, pixelsHigh / height, masterURL ? -view.left * scaleX : 0, 0);
+    ctx.setTransform(scaleX, 0, 0, pixelsHigh / height, wideArt() ? -view.left * scaleX : 0, 0);
     pipes.forEach((pipe, index) => {
       const x = index === 0 ? (authored ? view.left : 0) : (authored ? view.right : width) - pipe.width;
       const shift = x - pipe.x;
@@ -138,8 +157,8 @@
 
   function inputPoint(canvas, event, state) {
     const rect = canvas.getBoundingClientRect();
-    const left = masterURL ? view.left : 0;
-    const span = masterURL ? view.width : width;
+    const left = wideArt() ? view.left : 0;
+    const span = wideArt() ? view.width : width;
     const point = {
       x: left + (event.clientX - rect.left) * span / rect.width,
       y: (event.clientY - rect.top) * height / rect.height,
@@ -159,9 +178,9 @@
     actors.length = 0;
     aims.length = 0;
     locks.length = 0;
-    if (loadState !== 'layered' && loadState !== 'partial') return false;
-    // The master is painted once behind the canvas, continuous across both joins.
-    if (masterURL) ctx.clearRect(view.left, 0, view.width, height);
+    if (loadState !== 'layered' && loadState !== 'partial' && loadState !== 'flat') return false;
+    // Static scenery is painted behind the canvas; the active world spans the visible floor.
+    if (wideArt()) ctx.clearRect(view.left, 0, view.width, height);
     else ctx.drawImage(base, 0, 0, width, height);
     return true;
   }
@@ -259,12 +278,23 @@
   window.BlazingIronveil = Object.freeze({
     ready, measure, fit, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
     get masterURL() { return masterURL; },
-    get left() { return masterURL ? view.left : 0; },
-    get width() { return masterURL ? view.width : width; },
+    get flatURL() { return flatURL; },
+    maps, selectedMap,
+    chooseMap(id) {
+      if (!maps.some(map => map.id === id) || id === selectedMap.id) return;
+      try {
+        writeMap('bbArenaMap', id);
+        location.reload();
+      } catch {
+        document.getElementById('bbIronveilStatus').textContent = 'Map choice could not be saved. Check browser storage permissions.';
+      }
+    },
+    get left() { return wideArt() ? view.left : 0; },
+    get width() { return wideArt() ? view.width : width; },
     setAtmosphere(enabled) { atmosphere = Boolean(enabled); },
     snapshot() {
       return {
-        loadState, view: { ...view }, steamTime, atmosphere: Boolean(atmosphereActive()),
+        loadState, map: selectedMap.id, view: { ...view }, steamTime, atmosphere: Boolean(atmosphereActive()),
         props: pipes.map(pipe => ({ file: pipe.file, src: pipe.image.src, x: pipe.x, y: pipe.y, width: pipe.width, height: pipe.height, ready: pipe.mask.length > 0, opacity: pipe.opacity })),
       };
     },

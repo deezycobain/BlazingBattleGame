@@ -9,12 +9,27 @@
   const viewport = window.visualViewport;
   const landscape = matchMedia('(orientation: landscape)');
   const steam = launcher.querySelector('input');
+  const picker = document.getElementById('bbArenaSelect');
+  const arena = window.BlazingIronveil;
+  document.getElementById('bbIronveilTitle').textContent = arena.selectedMap.title;
+  for (const map of arena.maps) {
+    const option = document.createElement('option');
+    option.value = map.id;
+    option.textContent = map.title;
+    picker.append(option);
+  }
+  picker.value = arena.selectedMap.id;
+  picker.addEventListener('change', () => arena.chooseMap(picker.value));
+  if (arena.selectedMap.id !== 'ironveil') {
+    steam.closest('label').hidden = true;
+    launcher.style.setProperty('--bb-arena-launcher-art', 'url("assets/maps/experiments/' + arena.selectedMap.file + '")');
+  }
   const steamKey = 'steam';
   let artReady = false;
   let field;
 
   if (window.BlazingPreview.qa) {
-    launcher.querySelector('[data-ironveil-return]').href = 'widescreen.html?qa=1';
+    launcher.querySelector('[data-ironveil-return]').href = 'widescreen-qa.html';
     const qaLink = launcher.querySelector('[data-ironveil-qa]');
     qaLink.href = 'ironveil-layered.html';
     qaLink.textContent = 'Exit QA mode';
@@ -74,14 +89,18 @@
   fitViewport();
   window.addEventListener('load', sync, { once: true });
   window.BlazingIronveil.ready.then(mode => {
-    const { masterURL } = window.BlazingIronveil;
+    const { masterURL, flatURL } = window.BlazingIronveil;
+    if (flatURL) {
+      battle.style.setProperty('--bb-flat-arena-plate', `url("${flatURL}")`);
+      battle.setAttribute('data-ironveil-flat', '');
+    }
     if (masterURL) {
       battle.style.setProperty('--bb-ironveil-master', `url("${masterURL}")`);
       battle.setAttribute('data-ironveil-master', '');
     }
     artReady = true;
     battle.toggleAttribute('data-ironveil-fallback', mode === 'fallback');
-    status.textContent = mode === 'fallback' ? 'Layered art unavailable. The original map will load.'
+    status.textContent = mode === 'flat' ? '' : mode === 'fallback' ? 'Battlefield art unavailable. The original map will load.'
       : mode === 'partial' ? 'Some foreground art is unavailable.'
       : !masterURL ? 'Master artwork unavailable. Using the previous layered artwork.' : '';
     sync();

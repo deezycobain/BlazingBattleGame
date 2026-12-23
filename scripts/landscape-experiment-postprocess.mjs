@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createIronveilEntry } from './ironveil-layered-entry.mjs';
+import { asQaPreview } from './widescreen-preview-entry.mjs';
 
 // Only create an experimental sibling of the fully built game.
 // Never rewrite the canonical portrait index or existing runtime modules.
@@ -128,4 +129,5 @@ await fs.access(path.join(dist,'assets/maps/experiments/ironveil-bridge-preview.
 for(const code of [...layered.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(s=>s.trim()))new vm.Script(code);
 await fs.writeFile(path.join(dist,'landscape.html'),html);
 await fs.writeFile(path.join(dist,'ironveil-layered.html'),layered);
+await fs.writeFile(path.join(dist,'ironveil-qa.html'),asQaPreview(layered, true));
 console.log('Landscape experiment generated landscape.html; portrait index unchanged.');
