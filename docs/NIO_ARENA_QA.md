@@ -10,3 +10,8 @@ Branch: `experiment/nio-combat-qa`. These changes are experimental only; neither
 - Browser smoke exercises static manifest launch, QA roster, sprite foot pivot, card decode, selection persistence, expanded bounds, Nio combat and existing art fallbacks in Chromium and WebKit. CI is configured to run on this branch.
 
 Live desktop preview check (Dec 22): dedicated QA route opened without query; Nio appeared in the test team with his new card art and started battles on both new arenas. The flat map selector persisted across navigation. The launcher background URL and shallow Nio card crop were refined after this check. Physical iPhone installation and full mobile action/VFX verification are still required.
+
+
+## Touch and scale follow-up
+- iOS standalone report: the native map dropdown did not open. Replaced it with large individual battlefield buttons with a selected state; selection retains the existing isolated save and reload mechanism. Browser smoke now taps actual buttons rather than programmatically setting a native select. Physical iPhone verification remains necessary.
+- Nio alone gains an additional 15% body size over the previous arena test, retaining the fixed-canvas feet pivot. All other units retain the earlier 12% arena increase. No hitboxes, action range or character stats modified.

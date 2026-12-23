@@ -355,7 +355,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     });
     assert.deepEqual(card, ['card-art.webp', 1024, 1536]);
     const body = await page.evaluate(() => window.BlazingCombatPresentation.approvedBodyPlacement('Nio', null, {height:100,width:60,y:-88}));
-    assert.ok(Math.abs(body.height - 112) < .001 && Math.abs(body.width - 67.2) < .001);
+    assert.ok(Math.abs(body.height - 128.8) < .001 && Math.abs(body.width - 77.28) < .001);
     assert.ok(Math.abs(body.y + body.height * 700 / 768 - (-88 + 100 * 700 / 768)) < .001, 'sprite feet pivot is unchanged');
     await page.getByRole('button', { name: 'Edit test team' }).tap();
     await page.waitForFunction(() => Array.from(document.querySelectorAll('#teamScreen img')).some(img =>
@@ -390,8 +390,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     // Nio, selection, expanded field bounds and query-free launch.
     for (const map of ['moonveil', 'ashline']) {
       await page.goto(qaArena, { waitUntil: 'domcontentloaded' });
-      await page.locator('#bbArenaSelect').selectOption(map);
+      await tap('[data-arena-map="' + map + '"]');
       await page.waitForFunction(id => window.BlazingIronveil?.selectedMap.id === id, map);
+      await page.locator('[data-arena-map="' + map + '"][aria-pressed="true"]').waitFor({ state: 'visible' });
       await page.locator('#bbIronveilStart').waitFor({ state: 'visible' });
       await tap('#bbIronveilStart');
       await page.waitForFunction(() => eval('S.phase === "player"') && window.BlazingIronveil.snapshot().loadState === 'flat');
@@ -402,8 +403,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await screenshot(map);
     }
     await page.goto(qaArena, { waitUntil: 'domcontentloaded' });
-    assert.equal(await page.locator('#bbArenaSelect').inputValue(), 'ashline');
-    await page.locator('#bbArenaSelect').selectOption('ironveil');
+    await page.locator('[data-arena-map="ashline"][aria-pressed="true"]').waitFor({ state: 'visible' });
+    await tap('[data-arena-map="ironveil"]');
     await page.waitForFunction(() => window.BlazingIronveil?.selectedMap.id === 'ironveil');
 
     const masterDir = '**/ironveil-master-v4/';
@@ -448,3 +449,4 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await browser.close();
   }
 }
+

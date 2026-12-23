@@ -5,7 +5,7 @@ import { addNioQa } from './nio-ironveil-qa.mjs';
 export function withArenaBodyScale(controller) {
   const scaleAnchor = 'const factor=window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1;';
   return replaceOne(controller, scaleAnchor,
-    'const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12;');
+    'const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12*(name===\'Nio\'?1.15:1);');
 }
 
 export async function createIronveilEntry(landscape) {
@@ -112,9 +112,7 @@ function drawUnit(x,y,`);
   <div class="bb-ironveil-panel">
     <h1 id="bbIronveilTitle">Ironveil Bridge</h1>
     <p>Landscape battlefield test</p>
-    <label class="bb-arena-picker">Battlefield
-      <select id="bbArenaSelect" aria-label="Battlefield"></select>
-    </label>
+    <div id="bbArenaSelect" class="bb-arena-picker" role="group" aria-label="Select battlefield"></div>
     <p class="bb-ironveil-rotate">Rotate your device to landscape to start.</p>
     <button type="button" id="bbIronveilStart" disabled>Start test battle</button>
     <button type="button" data-ironveil-team hidden>Edit test team</button>
@@ -129,3 +127,4 @@ function drawUnit(x,y,`);
 `;
   return html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>');
 }
+

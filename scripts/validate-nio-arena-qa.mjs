@@ -89,8 +89,10 @@ function bodyPlacement(source, name) {
 for(const name of ['Nio','Sadao Maou']) {
   const normal=bodyPlacement(controller,name);
   const enlarged=bodyPlacement(withArenaBodyScale(controller),name);
-  assert.ok(Math.abs(enlarged.height-normal.height*1.12)<.001);
-  assert.ok(Math.abs(enlarged.width-normal.width*1.12)<.001);
+  const factor=1.12*(name==='Nio'?1.15:1);
+  assert.ok(Math.abs(enlarged.height-normal.height*factor)<.001);
+  assert.ok(Math.abs(enlarged.width-normal.width*factor)<.001);
   assert.ok(Math.abs(enlarged.y+enlarged.height*700/768-(normal.y+normal.height*700/768))<.001);
 }
-console.log('Arena presentation PASS: 12% larger body dimensions preserve fixed-frame feet, including existing approved unit-specific scale.');
+console.log('Arena presentation PASS: Nio additionally 15% larger; other units still 12% larger; body dimensions preserve fixed-frame feet, including existing approved unit-specific scale.');
+

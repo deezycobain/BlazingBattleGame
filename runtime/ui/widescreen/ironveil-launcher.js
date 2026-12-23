@@ -13,13 +13,20 @@
   const arena = window.BlazingIronveil;
   document.getElementById('bbIronveilTitle').textContent = arena.selectedMap.title;
   for (const map of arena.maps) {
-    const option = document.createElement('option');
-    option.value = map.id;
+    // A real touch button avoids native select popovers, which may not open
+    // reliably in iOS standalone landscape mode.
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.dataset.arenaMap = map.id;
     option.textContent = map.title;
+    option.setAttribute('aria-pressed', String(map.id === arena.selectedMap.id));
+    option.addEventListener('click', () => {
+      if (map.id === arena.selectedMap.id) return;
+      status.textContent = 'Loading ' + map.title + '…';
+      arena.chooseMap(map.id);
+    });
     picker.append(option);
   }
-  picker.value = arena.selectedMap.id;
-  picker.addEventListener('change', () => arena.chooseMap(picker.value));
   if (arena.selectedMap.id !== 'ironveil') {
     steam.closest('label').hidden = true;
   }
@@ -107,3 +114,4 @@
   });
   sync();
 })();
+

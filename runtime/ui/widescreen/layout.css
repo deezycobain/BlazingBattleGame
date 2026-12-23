@@ -678,10 +678,20 @@ html[data-bb-widescreen] {
 #bbIronveilLauncher button:disabled { opacity: .55 }
 #bbIronveilLauncher .bb-ironveil-steam { display: inline-flex; align-items: center; gap: 6px }
 #bbIronveilLauncher .bb-ironveil-steam[hidden] { display: none }
-#bbIronveilLauncher .bb-arena-picker { display: inline-flex; align-items: center; gap: 8px }
-#bbIronveilLauncher select {
-  max-width: 190px; min-height: 40px; padding: 4px 8px; font: inherit;
-  color: #fff3d4; background: #312018; border: 1px solid #a98545; border-radius: 4px;
+#bbIronveilLauncher .bb-arena-picker {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 6px; margin: 8px 0; position: relative; pointer-events: auto;
+}
+#bbIronveilLauncher .bb-arena-picker button {
+  flex: 1 1 116px; min-height: 44px; margin: 0; padding: 4px 9px;
+  touch-action: manipulation; pointer-events: auto; font-size: 13px;
+}
+#bbIronveilLauncher .bb-arena-picker button[aria-pressed="true"] {
+  color: #171219; background: #e0bb77; font-weight: 700;
+  border: 2px solid #ffe5a8;
+}
+#bbIronveilLauncher .bb-arena-picker button:focus-visible {
+  outline: 2px solid #fff3d4; outline-offset: 2px;
 }
 #bbIronveilLauncher a { color: #f1d8ab }
 @media (orientation: landscape) {
@@ -700,3 +710,4 @@ html[data-bb-widescreen] {
 [data-bb-ironveil] #teamScreen .teamSlot img[data-bb-team-unit="nio"] {
   object-position: center 8% !important;
 }
+
