@@ -22,7 +22,6 @@
   picker.addEventListener('change', () => arena.chooseMap(picker.value));
   if (arena.selectedMap.id !== 'ironveil') {
     steam.closest('label').hidden = true;
-    launcher.style.setProperty('--bb-arena-launcher-art', 'url("assets/maps/experiments/' + arena.selectedMap.file + '")');
   }
   const steamKey = 'steam';
   let artReady = false;
@@ -92,6 +91,7 @@
     const { masterURL, flatURL } = window.BlazingIronveil;
     if (flatURL) {
       battle.style.setProperty('--bb-flat-arena-plate', `url("${flatURL}")`);
+      launcher.style.setProperty('--bb-arena-launcher-art', `url("${flatURL}")`);
       battle.setAttribute('data-ironveil-flat', '');
     }
     if (masterURL) {

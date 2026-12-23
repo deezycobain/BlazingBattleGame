@@ -695,3 +695,8 @@ html[data-bb-widescreen] {
   color: #fff1bc;
   font-size: 12px;
 }
+
+/* Nio's vertical splash art needs a face-first crop in the shallow landscape slots. */
+[data-bb-ironveil] #teamScreen .teamSlot img[data-bb-team-unit="nio"] {
+  object-position: center 8% !important;
+}

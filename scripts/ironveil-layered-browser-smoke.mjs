@@ -35,7 +35,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.equal(before.economy.embers, 3);
     await tap('#bbHomeApproved [data-util="settings"]');
     await page.getByRole('link', { name: 'Enter QA mode' }).tap();
-    await page.waitForURL(/\/widescreen-qa\.html$/);
+    await page.waitForURL(/\/widescreen-qa(?:\.html)?$/);
     await home();
     await page.locator('#bbHomeProfileGate input').fill('Ironveil QA');
     await tap('#bbHomeProfileGate button');
@@ -336,7 +336,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     // Legacy QA URLs canonicalize to a static install target. Simulate an
     // installed relaunch directly from the manifest path, WITHOUT search params.
     await page.goto(arena + '?qa=1', { waitUntil: 'domcontentloaded' });
-    await page.waitForURL(/\/ironveil-qa\.html$/);
+    await page.waitForURL(/\/ironveil-qa(?:\.html)?$/);
     const qaManifest = await (await context.request.get(base + '/ironveil-qa.webmanifest')).json();
     assert.equal(qaManifest.start_url, './ironveil-qa.html');
     assert.equal(qaManifest.id, './ironveil-qa.html');
