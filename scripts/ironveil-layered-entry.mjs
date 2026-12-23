@@ -8,6 +8,9 @@ export function withArenaBodyScale(controller) {
     'const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12*(name===\'Nio\'?1.15:1);');
   // Nio's running frames must face where he actually travels, including the
   // normal configured melee return; the other fighters keep their old behavior.
+  // The controller owns encounter readiness; include both sequences only for Nio.
+  controller = replaceOne(controller, 'flattenImages(actor?.attack,images)}',
+    "flattenImages(actor?.attack,images);if(actor?.name==='Nio')flattenImages(window.BB_NIO_QA_ACTION_FRAMES,images)}");
   controller = replaceOne(controller, "if(phase==='approach'){const t=", "if(phase==='approach'){if(unitName==='Nio')lockFacing(live,unitName,from,contact);const t=");
   return replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if(unitName==='Nio')lockFacing(live,unitName,contact,from);if(live.attackPose)");
 }

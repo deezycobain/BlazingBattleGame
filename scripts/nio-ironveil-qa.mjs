@@ -37,6 +37,7 @@ if(BB_NIO_QA){
  ? window.BlazingFrameRuntime.loadFrames(${JSON.stringify(idlePaths)}) : [];
 const NIO_RUN_FRAMES=BB_NIO_QA?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(runPaths.map(p=>assets+'/'+p))}):[];
 const NIO_ATTACK_FRAMES=BB_NIO_QA?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(attackPaths.map(p=>assets+'/'+p))}):[];
+window.BB_NIO_QA_ACTION_FRAMES=BB_NIO_QA?[NIO_RUN_FRAMES,NIO_ATTACK_FRAMES]:[];
 const NIO_IDLE_FRAME_ENDS=${JSON.stringify(frameEnds)};
 function nioRunning(){
  return !!((S?.drag&&S.dragUnitName==='Nio')||(S?.anim?.positions?.Nio&&!S.anim.attackPose?.Nio));
@@ -52,9 +53,6 @@ function unitIdleFrames(name){
  if(name==='Nio')return nioRunning()&&nioFramesReady(NIO_RUN_FRAMES)?NIO_RUN_FRAMES:NIO_IDLE_FRAMES;`);
   patch('function unitAttackFrames(name,kind){', `function unitAttackFrames(name,kind){
  if(name==='Nio'&&['punch','kick','basic','basic_attack','normal','attack','melee_lunge','melee_clean'].includes(kind||'punch'))return NIO_ATTACK_FRAMES;`);
-  // Warm movement assets during the existing encounter gate without changing any
-  // other actor's readiness contract or requiring a second animation system.
-  patch("attack:unitAttackFrames(unit.name,'basic_attack')", "attack:unit.name==='Nio'?[unitAttackFrames(unit.name,'basic_attack'),NIO_RUN_FRAMES]:unitAttackFrames(unit.name,'basic_attack')");
   patch("   .concat(window.BB_MAOU_TEST?['sadao_maou_mgronald']:[])",
     "   .concat(window.BB_MAOU_TEST?['sadao_maou_mgronald']:[],BB_NIO_QA?['nio']:[])");
   patch(".concat(window.BB_MAOU_TEST?['Sadao Maou']:[]));\nconst DEFAULT_ACTIVE_TEAM",
