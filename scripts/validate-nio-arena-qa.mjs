@@ -96,3 +96,27 @@ for(const name of ['Nio','Sadao Maou']) {
 }
 console.log('Arena presentation PASS: Nio additionally 15% larger; other units still 12% larger; body dimensions preserve fixed-frame feet, including existing approved unit-specific scale.');
 
+
+// Verify actual runtime files and the shared combat impact timeline.
+for (const action of ['run','attack']) {
+  for(let i=1;i<=8;i++) {
+    const path='_not_for_runtime/nio-qa/runtime/'+action+'/frame_'+String(i).padStart(2,'0')+'.png';
+    const bytes=await fs.readFile(path);
+    assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    assert.equal(bytes.readUInt32BE(16),512);
+    assert.equal(bytes.readUInt32BE(20),768);
+    assert.equal(bytes[25],6,'RGBA transparent canvas');
+  }
+}
+const presentationWindow={};
+vm.runInNewContext(withArenaBodyScale(controller),{window:presentationWindow,console});
+const nio={display_name:'Nio',abilities:{basic:{delivery:'melee'}},animation_standard:{animations:{
+  basic_attack:{frames:Array.from({length:8},(_,i)=>String(i)),frame_ms:90,events:[{frame:5,event:'apply_melee'}]}
+}}};
+const presentation=presentationWindow.BlazingCombatPresentation;
+assert.equal(presentation.isConfiguredMeleeBasic(nio,'basic_attack'),true);
+const timing=presentation.timelineFor(nio,8);
+assert.equal(timing.impactMs,360);
+assert.equal(timing.animationMs,720);
+assert.equal(timing.totalMs,810);
+console.log('Nio run/attack candidate assets PASS: 16 RGBA PNGs at 512x768 and shared melee impact on punch frame 5.');

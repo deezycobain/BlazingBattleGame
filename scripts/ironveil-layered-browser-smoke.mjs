@@ -377,12 +377,36 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
     await screenshot('nio-qa-lineup');
 
+    assert.deepEqual(await page.evaluate(() => eval('NIO_RUN_FRAMES.map(f=>[f.naturalWidth,f.naturalHeight])')),
+      Array.from({length:8}, () => [512,768]));
+    assert.deepEqual(await page.evaluate(() => eval('unitAttackFrames("Nio","basic_attack").map(f=>[f.naturalWidth,f.naturalHeight])')),
+      Array.from({length:8}, () => [512,768]));
+    assert.equal(await page.evaluate(() => window.BlazingCombatPresentation.isConfiguredMeleeBasic(window.BLAZING_UNIT_DATA.nio,'basic_attack')), true);
+    assert.deepEqual(await page.evaluate(() => window.BlazingCombatPresentation.timelineFor(window.BLAZING_UNIT_DATA.nio,8)),
+      { frameMs:90, impactMs:360, animationMs:720, recoveryMs:90, totalMs:810 });
+    // Instrument the actual gameplay canvas, not just the frame resolver.
+    await page.evaluate(() => {
+      window.__nioDraw = {run:new Set(), attack:new Set()};
+      const original = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function(source,...args) {
+        if (this.canvas.id === 'game') {
+          const match = /nio\/(run|attack)\/(frame_\d+\.png)/.exec(source?.src || '');
+          if (match) window.__nioDraw[match[1]].add(match[2]);
+        }
+        return original.call(this,source,...args);
+      };
+    });
     for (const jutsu of [false, true]) {
       const nio = await prepare(false, jutsu, 'Nio');
       if (jutsu) await tap('.bb-worn-jutsu');
       await touch('pointerdown', nio.origin, 475);
       await touch('pointermove', nio.edge + 120, 500);
+      if (!jutsu) {
+        await page.waitForFunction(() => window.__nioDraw.run.size >= 3);
+        assert.equal(await page.evaluate(() => eval('unitIdleFrames("Nio")===NIO_RUN_FRAMES')), true);
+      }
       await touch('pointerup', nio.edge + 120, 500);
+      if (!jutsu) await page.waitForFunction(() => window.__nioDraw.attack.has('frame_05.png'));
       await page.waitForFunction(() => window.__ironveilSmoke.target.hp < 100000 && !eval('S.anim'));
     }
 

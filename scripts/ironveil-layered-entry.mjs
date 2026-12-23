@@ -4,8 +4,12 @@ import { addNioQa } from './nio-ironveil-qa.mjs';
 
 export function withArenaBodyScale(controller) {
   const scaleAnchor = 'const factor=window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1;';
-  return replaceOne(controller, scaleAnchor,
+  controller = replaceOne(controller, scaleAnchor,
     'const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12*(name===\'Nio\'?1.15:1);');
+  // Nio's running frames must face where he actually travels, including the
+  // normal configured melee return; the other fighters keep their old behavior.
+  controller = replaceOne(controller, "if(phase==='approach'){const t=", "if(phase==='approach'){if(unitName==='Nio')lockFacing(live,unitName,from,contact);const t=");
+  return replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if(unitName==='Nio')lockFacing(live,unitName,contact,from);if(live.attackPose)");
 }
 
 export async function createIronveilEntry(landscape) {
