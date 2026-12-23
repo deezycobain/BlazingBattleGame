@@ -35,9 +35,9 @@ if(BB_NIO_QA){
 }`);
   patch('function unitIdleFrames(name){', `const NIO_IDLE_FRAMES=window.BlazingPreview.qa
  ? window.BlazingFrameRuntime.loadFrames(${JSON.stringify(idlePaths)}) : [];
-const NIO_RUN_FRAMES=BB_NIO_QA?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(runPaths.map(p=>assets+'/'+p))}):[];
-const NIO_ATTACK_FRAMES=BB_NIO_QA?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(attackPaths.map(p=>assets+'/'+p))}):[];
-window.BB_NIO_QA_ACTION_FRAMES=BB_NIO_QA?[NIO_RUN_FRAMES,NIO_ATTACK_FRAMES]:[];
+const NIO_RUN_FRAMES=window.BlazingPreview.qa?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(runPaths.map(p=>assets+'/'+p))}):[];
+const NIO_ATTACK_FRAMES=window.BlazingPreview.qa?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(attackPaths.map(p=>assets+'/'+p))}):[];
+window.BB_NIO_QA_ACTION_FRAMES=window.BlazingPreview.qa?[NIO_RUN_FRAMES,NIO_ATTACK_FRAMES]:[];
 const NIO_IDLE_FRAME_ENDS=${JSON.stringify(frameEnds)};
 function nioRunning(){
  return !!((S?.drag&&S.dragUnitName==='Nio')||(S?.anim?.positions?.Nio&&!S.anim.attackPose?.Nio));
