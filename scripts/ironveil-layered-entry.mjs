@@ -52,6 +52,12 @@ cvs.addEventListener('pointerdown',ev=>{
   cancel = cancel.slice(0,close)+`}
 cvs.addEventListener('pointercancel',bbArenaCancelDrag);
 cvs.addEventListener('lostpointercapture',bbArenaCancelDrag);
+// The desktop context menu must not swallow the next left-button battle gesture.
+document.addEventListener('contextmenu',ev=>{
+ if(!document.getElementById('battleScreen')?.classList.contains('active')||ev.target?.closest?.('button,a,input,select,textarea,[role="button"]'))return;
+ const r=cvs.getBoundingClientRect();
+ if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)ev.preventDefault();
+},true);
 window.addEventListener('blur',()=>bbArenaCancelDrag());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bbArenaCancelDrag()});
 

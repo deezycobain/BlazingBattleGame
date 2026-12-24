@@ -56,7 +56,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
             canvas.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',isPrimary:primary,clientX:point.x,clientY:point.y}));
           },{type,point,id,primary});
         };
-        const start={x:650,y:140},end={x:475,y:177};
+        const start={x:650,y:140},end={x:595,y:165};
         const move=async(x,y)=>{const p=await coords(x,y);await page.mouse.move(p.x,p.y)};
         const down=async()=>mobile?touch('pointerdown',start.x,start.y):(await move(start.x,start.y),await page.mouse.down());
         const drag=async(x,y)=>mobile?touch('pointermove',x,y):move(x,y);
@@ -86,9 +86,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           await page.mouse.click(p.x,p.y,{button:'right'});
           await check(origin.x,origin.y,false);
         }
-        // Relative drag reaches the existing movement boundary and resolves the normal attack.
-        await down();await drag(end.x,end.y);
-        await check(origin.edge,512,true);
+        // Relative drag puts the fighter in range and resolves the normal attack.
+        await down();await check(origin.x,origin.y,true);await drag(end.x,end.y);
+        await check(origin.edge+120,500,true);
         await up(end.x,end.y);
         await page.waitForFunction(()=>window.__relativeInput.target.hp<100000&&!eval('S.anim'),undefined,{timeout:20000});
         assert.deepEqual(errors,[]);
