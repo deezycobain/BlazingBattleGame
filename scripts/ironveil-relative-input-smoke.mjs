@@ -75,10 +75,15 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           // Losing focus must restore the fighter, not commit the turn.
           await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
           await page.mouse.up();
+          // The real window-blur handler intentionally auto-pauses. Resume
+          // before exercising the next gesture; otherwise every later mouse
+          // press is correctly blocked by the battle pause overlay.
+          await page.locator('[data-pause-action="resume"]').click();
+          await page.waitForFunction(()=>!window.BlazingBattlePause.isPaused());
         }
         await check(origin.x,origin.y,false);
         // Tap/click without movement still cancels without spending the turn.
-        await down();await up(start.x,start.y);
+        await down();await check(origin.x,origin.y,true);await up(start.x,start.y);
         await page.waitForFunction(()=>!eval('S.drag')&&!eval('S.anim?.settle'));
         await check(origin.x,origin.y,false);
         // Verify a forgiving snap, visible cancellation label, hysteresis and
