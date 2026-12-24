@@ -34,6 +34,10 @@ if(BB_NIO_QA){
   }},
   assets:{art:'card-art.webp',card:'card-art.webp',summon_art:'card-art.webp',team_art_clean:${JSON.stringify(card)}}
  };
+ // QA only: all playable roster members, including reserves, start at half chakra.
+ for(const [id,unit] of Object.entries(UNIT_DATA))if(unit?.role==='playable'&&unit.combat){
+   UNIT_DATA[id]={...unit,combat:{...unit.combat,chakra_start:4,chakra_max:8}};
+ }
 }`);
   patch('function unitIdleFrames(name){', `const NIO_IDLE_FRAMES=window.BlazingPreview.qa
  ? window.BlazingFrameRuntime.loadFrames(${JSON.stringify(idlePaths)}) : [];

@@ -6,8 +6,9 @@ import { withMagneticMoveCancel, withArenaBasicChain, withDeferredConfiguredRetu
 
 export function withArenaBodyScale(controller) {
   const scaleAnchor = 'const factor=window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1;';
+  controller = replaceOne(controller,'function approvedBodyPlacement(name,sprite,{height,width,y})','function approvedBodyPlacement(name,sprite,{height,width,y,depthScale=1})');
   controller = replaceOne(controller, scaleAnchor,
-    'const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12*(name===\'Nio\'?1.15:1);');
+    "const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12*(name==='Nio'?1.15:name==='Itachi'?.95:name==='Sadao Maou'?1.04:1)*depthScale;");
   // Nio's running frames must face where he actually travels, including the
   // normal configured melee return; the other fighters keep their old behavior.
   // The controller owns encounter readiness; include both sequences only for Nio.
@@ -211,7 +212,10 @@ export async function createIronveilEntry(landscape) {
   const originalBody=html.slice(bodyStart,bodyEnd);
   let body=originalBody;
   const bodyPatch=(from,to)=>{body=replaceOne(body,from,to)};
-  bodyPatch('sizeScale=1){',`sizeScale=1,bbShadowPass=false){\n sizeScale*=window.BlazingIronveil.actorScale(y);\n if(name==='Nio'&&S.anim?.attackPose?.Nio?.kind==='nio_kamehameha')visual=null;`);
+  bodyPatch('sizeScale=1){',`sizeScale=1,bbShadowPass=false){\n if(isEnemy)sizeScale*=window.BlazingIronveil.actorScale(y);\n if(name==='Nio'&&S.anim?.attackPose?.Nio?.kind==='nio_kamehameha')visual=null;`);
+  // Canonical actors use the same approved foot-pivot correction for perspective.
+  bodyPatch('approvedBodyPlacement(name,spriteRef,{height:h,width:w,y:spriteY})','approvedBodyPlacement(name,spriteRef,{height:h,width:w,y:spriteY,depthScale:isEnemy?1:window.BlazingIronveil.actorScale(y)})');
+  bodyPatch('approvedBodyPlacement(name,ghostFrame,{height:ghostH,width:ghostW,y:12-ghostH})','approvedBodyPlacement(name,ghostFrame,{height:ghostH,width:ghostW,y:12-ghostH,depthScale:window.BlazingIronveil.actorScale(S.dragOrigin?.y??y)})');
   body=body.replaceAll('performance.now()', 'window.BlazingArenaShadows.frameTime');
   bodyPatch('if(!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){',
     'if(!bbShadowPass&&!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){');

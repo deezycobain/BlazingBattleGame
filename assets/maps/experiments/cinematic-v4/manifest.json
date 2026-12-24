@@ -250,7 +250,7 @@
       ]
     }
   ],
-  "atmosphereRevision": "depth-planes-v3",
+  "atmosphereRevision": "depth-planes-v4",
   "edgeAtlas": {
     "file": "edge-props.webp",
     "width": 1536,

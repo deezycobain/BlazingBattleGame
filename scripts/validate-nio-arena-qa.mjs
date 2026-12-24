@@ -92,20 +92,24 @@ assert.equal(relaunch.sandbox.window.BlazingIronveil.selectedMap.id,'ashline');
 console.log('Nio Arena QA targeted validation PASS: dedicated launch, legacy canonicalization, QA storage isolation, adaptive map floor and persistent map selection.');
 
 const controller = await fs.readFile('runtime/combat/combat-presentation-controller.js','utf8');
-function bodyPlacement(source, name) {
-  const window={BLAZING_UNIT_DATA:{nio:{display_name:'Nio',render:{frame_registration:'fixed_canvas'}},maou:{display_name:'Sadao Maou',render:{frame_registration:'fixed_canvas'}}},BLAZING_FIGHTER_VISUAL_STANDARD:{approvedBodyScale:{'Sadao Maou':1.08}}};
+function bodyPlacement(source, name,depthScale=1) {
+  const window={BLAZING_UNIT_DATA:{nio:{display_name:'Nio',render:{frame_registration:'fixed_canvas'}},maou:{display_name:'Sadao Maou',render:{frame_registration:'fixed_canvas'}},itachi:{display_name:'Itachi',render:{}}},BLAZING_FIGHTER_VISUAL_STANDARD:{approvedBodyScale:{'Sadao Maou':1.08}}};
   vm.runInNewContext(source,{window,console});
-  return window.BlazingCombatPresentation.approvedBodyPlacement(name,null,{height:100,width:60,y:-88});
+  return window.BlazingCombatPresentation.approvedBodyPlacement(name,null,{height:100,width:60,y:-88,depthScale});
 }
-for(const name of ['Nio','Sadao Maou']) {
+for(const name of ['Nio','Sadao Maou','Itachi']) {
   const normal=bodyPlacement(controller,name);
   const enlarged=bodyPlacement(withArenaBodyScale(controller),name);
-  const factor=1.12*(name==='Nio'?1.15:1);
+  const factor=1.12*(name==='Nio'?1.15:name==='Itachi'?.95:1.04);
   assert.ok(Math.abs(enlarged.height-normal.height*factor)<.001);
   assert.ok(Math.abs(enlarged.width-normal.width*factor)<.001);
-  assert.ok(Math.abs(enlarged.y+enlarged.height*700/768-(normal.y+normal.height*700/768))<.001);
+  const foot=name==='Itachi'?1:700/768;
+  assert.ok(Math.abs(enlarged.y+enlarged.height*foot-(normal.y+normal.height*foot))<.001);
+  const near=bodyPlacement(withArenaBodyScale(controller),name,1.12),far=bodyPlacement(withArenaBodyScale(controller),name,.88);
+  assert.ok(Math.abs(near.height/far.height-1.12/.88)<.001);
+  assert.ok(Math.abs(near.y+near.height*foot-(far.y+far.height*foot))<.001,'depth preserves the same foot pivot');
 }
-console.log('Arena presentation PASS: Nio additionally 15% larger; other units still 12% larger; body dimensions preserve fixed-frame feet, including existing approved unit-specific scale.');
+console.log('Arena presentation PASS: measured Itachi/Sadao correction, Nio retained, 88–112% perspective with stable visual foot pivot.');
 
 
 // Verify actual runtime files and the shared combat impact timeline.

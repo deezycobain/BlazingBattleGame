@@ -113,12 +113,14 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
             nio:!!eval('BATTLE_ROSTER.Nio'),
             itachiRadius:eval("canonicalUnit('Itachi')?.combat?.basic_shape?.r"),
             perspective:[window.BlazingIronveil.actorScale(275),window.BlazingIronveil.actorScale(512)],
+            startingChakra:eval('S.pairs.flatMap(p=>p.units).filter(u=>u.name&&u.name!=="—").map(u=>[u.name,u.chakra,u.maxChakra])'),
             layers:window.BlazingIronveil.snapshot().scenicLayers,
             shadows:window.BlazingArenaShadows.snapshot()
           }));
           assert.ok(geometry.nio);
           assert.equal(geometry.itachiRadius,150,'QA Itachi range expanded');
-          assert.deepEqual(geometry.perspective,[.94,1.06]);
+          assert.deepEqual(geometry.perspective,[.88,1.12]);
+          assert.ok(geometry.startingChakra.length>=3&&geometry.startingChakra.every(([,value,max])=>value===4&&max===8),'all playable QA units start half-charged: '+JSON.stringify(geometry.startingChakra));
           assert.ok(geometry.shadows.projected>=actorCount,'live player and enemy sprite silhouettes must cast shadows');
           assert.ok(geometry.shadows.contacts>=geometry.shadows.projected,'visible silhouettes must also have foot contact');
           assert.ok(geometry.shadows.cached>0&&geometry.shadows.cached<=128);

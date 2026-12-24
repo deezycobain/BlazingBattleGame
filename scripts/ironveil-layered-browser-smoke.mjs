@@ -385,12 +385,13 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       const nio = await prepare(false, jutsu, 'Nio');
       if (jutsu) await tap('.bb-worn-jutsu');
       await touch('pointerdown', nio.origin, 475);
-      await touch('pointermove', nio.edge + 120, 500);
+      // Nio uses a 43-unit basic circle; the old endpoint was 65 units from the target.
+      await touch('pointermove', nio.edge + 88, 500);
       if (!jutsu) {
         await page.waitForFunction(() => window.__nioDraw.run.size >= 3);
         assert.equal(await page.evaluate(() => eval('unitIdleFrames("Nio")===NIO_RUN_FRAMES')), true);
       }
-      await touch('pointerup', nio.edge + 120, 500);
+      await touch('pointerup', nio.edge + 88, 500);
       if (!jutsu) await page.waitForFunction(() => window.__nioDraw.attack.has('frame_05.png'));
       await page.waitForFunction(() => window.__ironveilSmoke.target.hp < 100000 && !eval('S.anim'));
     }

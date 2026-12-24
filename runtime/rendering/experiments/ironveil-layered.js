@@ -22,13 +22,11 @@
   function actorScale(y) {
     const top=config.walkBounds.top,bottom=config.walkBounds.bottom;
     const depth=Math.max(0,Math.min(1,(y-top)/(bottom-top)));
-    return .94+.12*depth;
+    return .88+.24*depth;
   }
   const scenicLayers = cinematic ? ['atmosphere', 'foreground'].map(key => ({
     key, ...cinematic.layers[key], ready: false, x: 0, y: 0,
   })) : [];
-  let focusTarget = 0;
-  let focus = 0;
   let masterURL = '';
   let flatURL = '';
   // Only a decoded authored panoramic master can extend the playable span.
@@ -140,7 +138,9 @@
     const span = flatWorldWidth(), left = (width-span)/2;
     const speed = (front ? 74 : 25)*weather.speed;
     const kind=weather.kind;
-    const offset = motion.matches ? 0 : -focus*layer.cameraFactor*(front?65:30);
+    // Only actual camera translation creates parallax. The atmospheric drift
+    // remains independent of the selected unit's position.
+    const offset = motion.matches ? 0 : cameraDisplacementX()*(front?-.32:.20);
     layer.x = motion.matches ? 0 : time*speed+offset;
     layer.y = motion.matches ? 0 : Math.sin(time*.68)*(front?8:3);
     const horizon = cinematic.worldGroundY;
@@ -185,21 +185,29 @@
     ctx.restore();
   }
 
+  function cameraDisplacementX() {
+    return cinematicCamera ? cinematicCamera.x-(view.left+view.width/2) : 0;
+  }
+
   function drawEdgeProps(ctx) {
-    if (!edgeReady || cinematicCamera) return;
+    if (!edgeReady) return;
     const edge=cinematic.edges;
     const span=view.width, left=view.left, right=view.right;
-    const shift=motion.matches||!atmosphere ? 0 : -focus*55;
-    const w=Math.min(245,span*.16);
+    // Props remain fixed against the authored battlefield during ordinary play.
+    // A real camera translation pushes nearby scenery faster than the background.
+    // In a close-up, fade the edge objects out rather than obscure a cast.
+    const shift=motion.matches?0:-cameraDisplacementX()*.40;
+    const cameraFade=cinematicCamera?Math.max(0,1-(cinematicCamera.zoom-1)*2.5):1;
+    if(cameraFade<=0)return;
+    const w=Math.min(370,span*.24);
     for(let i=0;i<2;i++){
       const [sx,sy,sw,sh]=edge.rects[i];
       const h=w*sh/sw;
-      const x=i===0?Math.min(left-5,left-w*.28+shift):Math.max(right-w+5,right-w*.72+shift);
-      const y=height-h*.83;
+      const x=(i===0?left-6:right-w+6)+shift;
+      const y=height-h; // show the complete prop silhouette above the dock
       const nearby=actors.some(a=>a.x+a.radius>x && a.x-a.radius<x+w && a.bottom>y && a.top<height);
       ctx.save();
-      ctx.globalAlpha=nearby?.20:.76;
-      // Artwork is already optically softened; no per-frame expensive canvas blur.
+      ctx.globalAlpha=(nearby?.25:.90)*cameraFade;
       ctx.drawImage(edgeArt,sx,sy,sw,sh,x,y,w,h);
       ctx.restore();
     }
@@ -250,10 +258,6 @@
 
   function fit(ctx, state, bounds, dpr) {
     if (!fieldWidth || !fieldHeight) return;
-    if (cinematic) {
-      const actor = state.dragUnitRef || state.ready?.ref;
-      focusTarget = actor && Number.isFinite(actor.x) ? Math.max(-1, Math.min(1, (actor.x-(view.left+view.width/2))/(view.width/2))) : 0;
-    }
     const naturalScale = Math.min(fieldWidth / width, fieldHeight / height);
     const maxWidth = masterURL ? config.master.width / 2 : flatWorldWidth();
     // Display one centered image across the available authored world; on wider
@@ -398,7 +402,6 @@
     const dt = previousFrame === null ? 0 : Math.min(48, Math.max(0, now - previousFrame));
     previousFrame = now;
     if (cinematic) {
-      if (atmosphereActive()) focus += (focusTarget-focus) * (1-Math.exp(-dt/240));
       drawScenicLayer(ctx, 'foreground');
       drawEdgeProps(ctx);
       return dt;
@@ -500,7 +503,7 @@
       return {
         loadState, map: selectedMap.id, view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
         flatMaster: flatMaster?{...flatMaster,worldWidth:flatWorldWidth()}:null,
-        edgeReady, edgeFocus:focus, profile:weather?.kind??null,
+        edgeReady, edgeCameraOffset:motion.matches?0:-cameraDisplacementX()*.40, profile:weather?.kind??null,
         scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),
         props: pipes.map(pipe => ({ file: pipe.file, src: pipe.image.src, x: pipe.x, y: pipe.y, width: pipe.width, height: pipe.height, ready: pipe.mask.length > 0, opacity: pipe.opacity })),
       };
