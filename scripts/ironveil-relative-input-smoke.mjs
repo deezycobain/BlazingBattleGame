@@ -134,8 +134,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           for(const enemy of s.enemies.slice(2)){enemy.x=860;enemy.y=305;enemy.hp=enemy.maxHp=100000;}
           s.ready={kind:'pair',ref:pair};s.phase='player';s.action='normal';s.anim=null;
           unit.chakra=0;window.BlazingBattleDock.sync();
-          const proxy=eval('attackProxy')(unit),hits=eval('hits');
-          const targets=s.enemies.filter(e=>hits(pair,proxy,e));
+          const proxy=eval('attackProxy')(unit),hitTest=eval('hits');
+          const targets=s.enemies.filter(e=>hitTest(pair,proxy,e));
           window.__chainTest={pair,unit,a,b,home,samples:[]};
           return {count:targets.length,first:targets[0]===a,second:targets[1]===b};
         });

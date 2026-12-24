@@ -15,6 +15,12 @@
   const selectedMap = maps.find(map => map.id === savedMap) || maps[0];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const base = new Image();
+  const cinematic = selectedMap.layers ? selectedMap : null;
+  const scenicLayers = cinematic ? ['atmosphere', 'foreground'].map(key => ({
+    key, ...cinematic.layers[key], image: new Image(), ready: false, x: 0, y: 0,
+  })) : [];
+  let focusTarget = 0;
+  let focus = 0;
   let masterURL = '';
   let flatURL = '';
   const wideArt = () => Boolean(masterURL || flatURL);
@@ -67,11 +73,60 @@
     }
   }
 
+  // The imported artwork has an authored horizon between 52% and 59%.
+  // Fit sky and floor separately so the entire combat plane remains playable
+  // without cropping the statues/landmarks or changing actor coordinates.
+  function drawFramedPlate(ctx, image, w, h) {
+    const sourceSplit = Math.round(image.naturalHeight * cinematic.visualGroundStartY);
+    const split = Math.round(h * cinematic.worldGroundY / height);
+    ctx.drawImage(image, 0, 0, image.naturalWidth, sourceSplit, 0, 0, w, split);
+    ctx.drawImage(image, 0, sourceSplit, image.naturalWidth, image.naturalHeight-sourceSplit, 0, split, w, h-split);
+  }
+
+  async function frameCinematicBase() {
+    const plate = document.createElement('canvas');
+    plate.width = base.naturalWidth;
+    plate.height = base.naturalHeight;
+    drawFramedPlate(plate.getContext('2d'), base, plate.width, plate.height);
+    const blob = await new Promise(resolve => plate.toBlob(resolve, 'image/webp', .94));
+    plate.width = plate.height = 1;
+    return blob ? URL.createObjectURL(blob) : base.src;
+  }
+
+  function drawScenicLayer(ctx, key) {
+    const layer = scenicLayers.find(layer => layer.key === key);
+    if (!layer?.ready || !atmosphere) return;
+    const time = motion.matches ? 0 : steamTime / 1000;
+    const angle = time * 2 * Math.PI / layer.periodSeconds;
+    // Only decorative imagery drifts. The battlefield, actors and hit tests
+    // keep the exact same world transform and remain aligned.
+    const x = motion.matches ? 0 : Math.sin(angle) * layer.driftPx * .45 - focus * layer.cameraFactor * 22;
+    const y = motion.matches ? 0 : Math.sin(angle * .5) * layer.driftPx * .12;
+    layer.x = x; layer.y = y;
+    ctx.save();
+    ctx.globalAlpha = layer.opacity;
+    ctx.translate(x, y);
+    // Match the reflected scenery wings on ultrawide phones/desktops.
+    drawFramedPlate(ctx, layer.image, width, height);
+    if (view.left < 0) {
+      ctx.save(); ctx.scale(-1, 1); drawFramedPlate(ctx, layer.image, width, height); ctx.restore();
+    }
+    if (view.right > width) {
+      ctx.save(); ctx.translate(width*2, 0); ctx.scale(-1, 1); drawFramedPlate(ctx, layer.image, width, height); ctx.restore();
+    }
+    ctx.restore();
+  }
+
   async function loadArtwork() {
     if (selectedMap.id !== 'ironveil') {
       if (await load(base, artRoot + selectedMap.file, selectedMap)) {
-        flatURL = base.src;
-        loadState = 'flat';
+        flatURL = cinematic ? await frameCinematicBase() : base.src;
+        if (cinematic) {
+          await Promise.all(scenicLayers.map(async layer => {
+            layer.ready = await load(layer.image, artRoot + layer.file, selectedMap);
+          }));
+          loadState = scenicLayers.every(layer => layer.ready) ? 'cinematic' : 'partial';
+        } else loadState = 'flat';
       } else {
         loadState = 'fallback';
       }
@@ -106,6 +161,10 @@
 
   function fit(ctx, state, bounds, dpr) {
     if (!fieldWidth || !fieldHeight) return;
+    if (cinematic) {
+      const actor = state.dragUnitRef || state.ready?.ref;
+      focusTarget = actor && Number.isFinite(actor.x) ? Math.max(-1, Math.min(1, (actor.x-width/2)/(width/2))) : 0;
+    }
     const naturalScale = Math.min(fieldWidth / width, fieldHeight / height);
     const maxWidth = config.master.width / 2;
     let span = Math.min(maxWidth, Math.max(width, Math.floor(fieldWidth / naturalScale)));
@@ -178,10 +237,11 @@
     actors.length = 0;
     aims.length = 0;
     locks.length = 0;
-    if (loadState !== 'layered' && loadState !== 'partial' && loadState !== 'flat') return false;
+    if (!['layered', 'partial', 'flat', 'cinematic'].includes(loadState)) return false;
     // Static scenery is painted behind the canvas; the active world spans the visible floor.
     if (wideArt()) ctx.clearRect(view.left, 0, view.width, height);
     else ctx.drawImage(base, 0, 0, width, height);
+    if (cinematic) drawScenicLayer(ctx, 'atmosphere');
     return true;
   }
 
@@ -200,6 +260,11 @@
   function drawForeground(ctx, now) {
     const dt = previousFrame === null ? 0 : Math.min(48, Math.max(0, now - previousFrame));
     previousFrame = now;
+    if (cinematic) {
+      if (atmosphereActive()) focus += (focusTarget-focus) * (1-Math.exp(-dt/240));
+      drawScenicLayer(ctx, 'foreground');
+      return dt;
+    }
     if (loadState !== 'layered' && loadState !== 'partial') return dt;
 
     for (const pipe of pipes) {
@@ -226,12 +291,13 @@
     return atmosphere && !motion.matches && !document.hidden
       && document.getElementById('battleScreen')?.classList.contains('active')
       && !window.BlazingBattlePause?.isPaused?.()
-      && (loadState === 'layered' || loadState === 'partial');
+      && (loadState === 'layered' || loadState === 'partial' || loadState === 'cinematic');
   }
 
   function drawAtmosphere(ctx, dt) {
     if (!atmosphereActive()) return;
     steamTime += dt;
+    if (cinematic) return;
     ctx.save();
     ctx.fillStyle = '#d4e1d5';
     for (const pipe of pipes) {
@@ -295,8 +361,10 @@
     snapshot() {
       return {
         loadState, map: selectedMap.id, view: { ...view }, steamTime, atmosphere: Boolean(atmosphereActive()),
+        scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),
         props: pipes.map(pipe => ({ file: pipe.file, src: pipe.image.src, x: pipe.x, y: pipe.y, width: pipe.width, height: pipe.height, ready: pipe.mask.length > 0, opacity: pipe.opacity })),
       };
     },
   });
 })();
+

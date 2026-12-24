@@ -28,6 +28,7 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/landscape.html >/dev/null; then break; fi
             sleep 1
           done
+          node scripts/cinematic-arena-smoke.mjs
           node scripts/ironveil-relative-input-smoke.mjs
           npm run smoke:landscape
           node scripts/widescreen-browser-smoke.mjs

@@ -27,7 +27,9 @@
     });
     picker.append(option);
   }
-  if (arena.selectedMap.id !== 'ironveil') {
+  if (arena.selectedMap.layers) {
+    document.getElementById('bbArenaEffectsLabel').textContent = 'Atmosphere effects';
+  } else if (arena.selectedMap.id !== 'ironveil') {
     steam.closest('label').hidden = true;
   }
   const steamKey = 'steam';
@@ -107,7 +109,7 @@
     }
     artReady = true;
     battle.toggleAttribute('data-ironveil-fallback', mode === 'fallback');
-    status.textContent = mode === 'flat' ? '' : mode === 'fallback' ? 'Battlefield art unavailable. The original map will load.'
+    status.textContent = mode === 'flat' || mode === 'cinematic' ? '' : mode === 'fallback' ? 'Battlefield art unavailable. The original map will load.'
       : mode === 'partial' ? 'Some foreground art is unavailable.'
       : !masterURL ? 'Master artwork unavailable. Using the previous layered artwork.' : '';
     sync();

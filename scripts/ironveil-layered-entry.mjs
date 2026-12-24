@@ -76,6 +76,21 @@ export async function createIronveilEntry(landscape) {
     { id: 'moonveil', title: 'Moonveil Shrine', file: 'moonveil-shrine.webp', width: 1600, height: 900 },
     { id: 'ashline', title: 'Ashline Foundry', file: 'ashline-foundry.webp', width: 1600, height: 900 },
   ];
+  const cinematicDir = 'cinematic-v1/';
+  const cinematic = JSON.parse(await fs.readFile('dist/assets/maps/experiments/' + cinematicDir + 'manifest.json', 'utf8'));
+  if (cinematic.canvas.width !== 1672 || cinematic.canvas.height !== 941 || cinematic.worldGroundY >= config.walkBounds.top) {
+    throw Error('Cinematic map pack: ground framing must be above the combat boundary');
+  }
+  for (const map of cinematic.maps) {
+    if (map.visualGroundStartY <= 0 || map.visualGroundStartY >= 1) throw Error('Invalid cinematic horizon: ' + map.id);
+    const directory = cinematicDir + map.id + '/';
+    const layers = Object.fromEntries(Object.entries(map.layers).map(([key, layer]) => [key, { ...layer, file: directory + layer.file }]));
+    for (const layer of Object.values(layers)) await fs.access('dist/assets/maps/experiments/' + layer.file);
+    config.alternatives.push({
+      id: map.id, title: map.name, ...cinematic.canvas,
+      file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: cinematic.worldGroundY,
+    });
+  }
   for (const map of config.alternatives) await fs.access('dist/assets/maps/experiments/' + map.file);
   if (config.logicalSize.join('x') !== '960x540'
     || ['left', 'right', 'top', 'bottom'].some((key, index) => config.walkBounds[key] !== [30, 930, 275, 512][index])) {
@@ -178,7 +193,7 @@ function drawUnit(x,y,`);
     <button type="button" id="bbIronveilStart" disabled>Start test battle</button>
     <button type="button" data-ironveil-team hidden>Edit test team</button>
     <button type="button" data-display-toggle></button>
-    <label class="bb-ironveil-steam"><input type="checkbox" checked> Steam effects</label>
+    <label class="bb-ironveil-steam"><input type="checkbox" checked> <span id="bbArenaEffectsLabel">Steam effects</span></label>
     <p id="bbIronveilStatus" role="status">Loading battlefield art…</p>
     <a data-ironveil-qa href="ironveil-qa.html">Enter QA mode</a>
     <a data-ironveil-return href="widescreen.html">Return to widescreen preview</a>

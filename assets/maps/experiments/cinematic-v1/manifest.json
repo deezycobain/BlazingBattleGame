@@ -1,0 +1,90 @@
+{
+  "source": "Blazing_Battle_Landscape_Map_Pack.zip",
+  "sourceSha256": "77e5039b8f6057bfbd885224f39ba449bc5bc011541b1f150c7099416436ec3c",
+  "canvas": {
+    "width": 1672,
+    "height": 941,
+    "aspect": "16:9 (within 0.05%)"
+  },
+  "worldGroundY": 263,
+  "maps": [
+    {
+      "id": "crimson-beast-domain",
+      "name": "Crimson Beast Domain",
+      "visualGroundStartY": 0.52,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.24,
+          "cameraFactor": 0.28,
+          "driftPx": 12,
+          "periodSeconds": 23
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.25,
+          "cameraFactor": 0.7,
+          "driftPx": 22,
+          "periodSeconds": 15
+        }
+      }
+    },
+    {
+      "id": "valley-of-the-titans",
+      "name": "Valley of the Titans",
+      "visualGroundStartY": 0.59,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.21,
+          "cameraFactor": 0.22,
+          "driftPx": 10,
+          "periodSeconds": 26
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.18,
+          "cameraFactor": 0.65,
+          "driftPx": 18,
+          "periodSeconds": 17
+        }
+      }
+    },
+    {
+      "id": "devastation",
+      "name": "Devastation",
+      "visualGroundStartY": 0.54,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.25,
+          "cameraFactor": 0.3,
+          "driftPx": 14,
+          "periodSeconds": 22
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.24,
+          "cameraFactor": 0.75,
+          "driftPx": 25,
+          "periodSeconds": 14
+        }
+      }
+    }
+  ]
+}
