@@ -17,7 +17,7 @@
   const base = new Image();
   const cinematic = selectedMap.layers ? selectedMap : null;
   const scenicLayers = cinematic ? ['atmosphere', 'foreground'].map(key => ({
-    key, ...cinematic.layers[key], image: new Image(), ready: false, x: 0, y: 0,
+    key, ...cinematic.layers[key], ready: false, x: 0, y: 0,
   })) : [];
   let focusTarget = 0;
   let focus = 0;
@@ -97,59 +97,77 @@
     return blob ? URL.createObjectURL(blob) : base.src;
   }
 
-  // Existing alpha plates remain at the original scale. Add a light, non-tiled
-  // atmospheric continuation in the authored panoramic wings so the central
-  // depth layers do not appear to end at an invisible seam.
-  const wingProfiles = {
-    'crimson-beast-domain': {color:'#ffa06b',radius:1.8,vertical:65},
-    'valley-of-the-titans': {color:'#d1ebf1',radius:9,vertical:22},
-    'devastation': {color:'#d6c4a5',radius:4.8,vertical:45},
-    'iron-court': {color:'#f5a554',radius:1.4,vertical:70},
-    'eclipse-of-the-dunes': {color:'#e8bc7c',radius:3.6,vertical:24}
+  // Full-span independent atmosphere, not an enlarged/repeated image plate.
+  // Two inexpensive cached feather textures + seeded particles; every effect
+  // crosses the old 960-unit boundary freely. No background/actor transform.
+  const weatherProfiles = {
+    'crimson-beast-domain': { haze:'#cf513b', dust:'#ffb05a', kind:'ember', speed:1.05, opacity:.8, y:36 },
+    'valley-of-the-titans': { haze:'#a6cddd', dust:'#d7f0f9', kind:'mist', speed:.78, opacity:1.1, y:12 },
+    'devastation': { haze:'#c0b5a4', dust:'#e2d6b8', kind:'ash', speed:.88, opacity:.85, y:24 },
+    'iron-court': { haze:'#a78466', dust:'#ffc17a', kind:'ember', speed:1.0, opacity:.85, y:35 },
+    'eclipse-of-the-dunes': { haze:'#e3bb96', dust:'#ffdb9d', kind:'sand', speed:1.24, opacity:1.05, y:20 },
   };
-  function drawWideAtmosphere(ctx,key,time) {
-    if(!flatMaster||motion.matches||!atmosphere)return;
-    const profile=wingProfiles[selectedMap.id];
-    if(!profile)return;
-    const authored=flatWorldWidth(),wing=(authored-width)/2;
-    if(wing<=0)return;
-    const foreground=key==='foreground',count=foreground?14:18;
-    const depth=foreground?1:.50;
-    ctx.save();ctx.fillStyle=profile.color;
-    for(let i=0;i<count;i++){
-      const side=i%2===0?-1:1;
-      const seed=((i*0.61803398875)%1);
-      const phase=(time*(foreground?.055:.03)+seed)%1;
-      const from=side<0?-wing:width;
-      const x=from+wing*(side<0?1-phase:phase);
-      const y=cinematic.worldGroundY+(foreground?55:0)+(seed-.5)*profile.vertical*2
-        +Math.sin(time*.55+i*1.7)*6*depth;
-      const edgeFade=Math.sin(phase*Math.PI);
-      ctx.globalAlpha=edgeFade*(foreground?.17:.10);
-      ctx.beginPath();
-      ctx.ellipse(x,y,profile.radius*(foreground?1.2:2.4),profile.radius*(foreground?.50:.28),0,0,Math.PI*2);
-      ctx.fill();
-    }
-    ctx.restore();
+  const weather = weatherProfiles[selectedMap.id];
+  let hazeTexture;
+  function getHazeTexture() {
+    if (hazeTexture) return hazeTexture;
+    const plate = document.createElement('canvas');
+    plate.width = plate.height = 96;
+    const brush = plate.getContext('2d');
+    const grad = brush.createRadialGradient(48,48,0,48,48,48);
+    grad.addColorStop(0,weather.haze);
+    grad.addColorStop(.32,weather.haze);
+    grad.addColorStop(1,'transparent');
+    brush.fillStyle = grad;
+    brush.fillRect(0,0,96,96);
+    return hazeTexture=plate;
   }
-
+  const fract = value => value-Math.floor(value);
+  const seed = (i,salt) => fract(Math.sin((i+1)*127.1+salt*311.7)*43758.5453);
   function drawScenicLayer(ctx, key) {
     const layer = scenicLayers.find(layer => layer.key === key);
-    if (!layer?.ready || !atmosphere) return;
+    if (!layer?.ready || !atmosphere || !weather) return;
     const time = motion.matches ? 0 : steamTime / 1000;
-    const angle = time * 2 * Math.PI / layer.periodSeconds;
-    // Only decorative imagery drifts. The battlefield, actors and hit tests
-    // keep the exact same world transform and remain aligned.
-    const x = motion.matches ? 0 : Math.sin(angle) * layer.driftPx * .45 - focus * layer.cameraFactor * 22;
-    const y = motion.matches ? 0 : Math.sin(angle * .5) * layer.driftPx * .12;
-    layer.x = x; layer.y = y;
+    const front = key === 'foreground';
+    const span = flatWorldWidth(), left = (width-span)/2;
+    const speed = (front ? 74 : 25)*weather.speed;
+    const offset = motion.matches ? 0 : -focus*layer.cameraFactor*(front?65:30);
+    layer.x = motion.matches ? 0 : time*speed+offset;
+    layer.y = motion.matches ? 0 : Math.sin(time*.68)*(front?8:3);
+    const horizon = cinematic.worldGroundY;
+    const puffCount = Math.ceil(span/(front?210:150));
+    const pad = front?360:440, travel = span+2*pad;
     ctx.save();
-    ctx.globalAlpha = layer.opacity;
-    ctx.translate(x, y);
-    // One authored plate per depth layer. Never mirror or tile its edges.
-    drawFramedPlate(ctx, layer.image, width, height);
+    // Feathered, individually sized dust/mist bands behind/in front of actors.
+    // Start/end beyond every playable edge so wrap is never visible.
+    const brush = getHazeTexture();
+    for (let i=0;i<puffCount;i++) {
+      const phase = fract(i/puffCount+(time*speed+offset)/travel);
+      const x = left-pad+phase*travel;
+      const y = horizon+weather.y+(front?64:-22)+(seed(i,1)-.5)*(front?120:64)+Math.sin(time*.64+i*1.4)*(front?12:6);
+      const rx = (front?130:180)+seed(i,4)*(front?140:100);
+      const ry = (front?13:19)+seed(i,8)*(front?25:20);
+      ctx.globalAlpha = (front?.15:.25)*weather.opacity*(.68+seed(i,9)*.32)*(motion.matches?.58:1);
+      ctx.drawImage(brush,x-rx,y-ry,rx*2,ry*2);
+    }
+    if (!motion.matches) {
+      const count = Math.ceil(span/(front?35:65));
+      ctx.fillStyle = weather.dust;
+      for (let i=0;i<count;i++) {
+        const v = speed*(.75+seed(i,3)*.65);
+        const phase = fract(i/count+(time*v+offset)/(span+200));
+        const x = left-100+phase*(span+200);
+        const y = horizon+(front?105:9)+(seed(i,6)-.5)*(front?190:120)
+          +Math.sin(time*(front?1.1:.6)+i*2.1)*(front?8:4);
+        const sand = weather.kind === 'sand', mist = weather.kind === 'mist';
+        const rx=(front?2.4:1.15)+seed(i,5)*(sand?5.5:mist?2.5:1.8);
+        ctx.globalAlpha=(front?.29:.19)*weather.opacity*(.45+seed(i,8)*.55);
+        ctx.beginPath();
+        ctx.ellipse(x,y,rx,sand?rx*.24:rx*.55,sand?-.08:0,0,Math.PI*2);
+        ctx.fill();
+      }
+    }
     ctx.restore();
-    drawWideAtmosphere(ctx,key,time);
   }
 
   async function loadArtwork() {
@@ -159,9 +177,7 @@
       if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
         if (cinematic) {
-          await Promise.all(scenicLayers.map(async layer => {
-            layer.ready = await load(layer.image, artRoot + layer.file, selectedMap);
-          }));
+          for (const layer of scenicLayers) layer.ready = Boolean(weather);
           loadState = scenicLayers.every(layer => layer.ready) ? 'cinematic' : 'partial';
         } else loadState = 'flat';
       } else {

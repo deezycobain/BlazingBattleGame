@@ -83,6 +83,7 @@ export async function createIronveilEntry(landscape) {
     throw Error('Cinematic map pack: ground framing must be above the combat boundary');
   }
   for (const map of cinematic.maps) {
+    if ((map.worldGroundY ?? cinematic.worldGroundY) >= config.walkBounds.top) throw Error('Ground framing crosses walk boundary: ' + map.id);
     if (map.visualGroundStartY <= 0 || map.visualGroundStartY >= 1) throw Error('Invalid cinematic horizon: ' + map.id);
     const directory = cinematicDir + map.id + '/';
     const layers = Object.fromEntries(Object.entries(map.layers).map(([key, layer]) => {
@@ -103,7 +104,7 @@ export async function createIronveilEntry(landscape) {
     }
     config.alternatives.push({
       id: map.id, title: map.name, ...cinematic.canvas, wide,
-      file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: cinematic.worldGroundY,
+      file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: map.worldGroundY ?? cinematic.worldGroundY, atmosphereRevision: cinematic.atmosphereRevision,
     });
   }
   for (const map of config.alternatives) await fs.access('dist/assets/maps/experiments/' + map.file);

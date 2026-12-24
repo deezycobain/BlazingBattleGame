@@ -176,7 +176,9 @@
         "width": 2172,
         "height": 724,
         "visualGroundStartY": 0.568
-      }
+      },
+      "worldGroundY": 271
     }
-  ]
+  ],
+  "atmosphereRevision": "continuous-depth-v2"
 }
