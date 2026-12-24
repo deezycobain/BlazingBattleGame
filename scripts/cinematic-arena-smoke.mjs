@@ -36,6 +36,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
             const img=new Image();img.src='assets/ui/combat/lacquer-rail-v1/'+name+'.png';await img.decode();return img.naturalWidth>0&&img.naturalHeight>0;
           })),artFiles);
           assert.ok(decoded.every(Boolean),'all original lacquer assets decode');
+          // The dock synchronizes on its own animation tick; player phase can
+          // be visible before the selected class has been painted. Wait for it.
+          await page.waitForFunction(()=>document.querySelectorAll('#bbBattleDock .bb-dock-unit.active').length===1);
           const hud=await page.evaluate(()=>{
             const dock=document.getElementById('bbBattleDock'),jutsu=dock.querySelector('.bb-worn-jutsu');
             const rect=el=>{const {left,top,right,bottom,width,height}=el.getBoundingClientRect();return {left,top,right,bottom,width,height}};

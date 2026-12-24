@@ -153,11 +153,13 @@
     background: none; box-shadow: none; overflow: visible;
   }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-portrait > .bb-active-art {
-    width: 100%; height: 100%; border-radius: 0; object-fit: cover; object-position: 50% 25%;
+    width: 100%; height: 100%; border-radius: 0; object-fit: cover; object-position: 50% 0%;
     mask: var(--portrait-mask) center / 100% 100% no-repeat;
     -webkit-mask: var(--portrait-mask) center / 100% 100% no-repeat;
     background: #111316;
   }
+  /* Nio's tall card illustration needs a face-first crop in the shallow window. */
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-portrait > .bb-active-art[src*="/nio/card-art.webp"] { object-position: 50% 0%; }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-portrait::after {
     content:''; position:absolute; inset: 0; border-radius: 0;
     background: var(--portrait-rim) center / 100% 100% no-repeat;

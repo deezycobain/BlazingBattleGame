@@ -127,7 +127,15 @@ export async function createIronveilEntry(landscape) {
   const arenaDock = 'runtime/ui/battle/battle-dock-ironveil.js';
   await fs.writeFile('dist/' + arenaDock, withArenaPremiumHud(await fs.readFile('dist/' + dockPath, 'utf8')));
   patch('src="' + dockPath, 'src="' + arenaDock);
-  patch('</head>', `<link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
+  // Load the state siblings before combat so a selected/armed station does not
+  // briefly lose its artwork on the first state change. These 14 PNGs are small;
+  // low fetch priority keeps the large cinematic map decode ahead of decoration.
+  const kitDirectory = 'assets/ui/combat/lacquer-rail-v1/';
+  const kitArt=['lacquer','ripple-engraving','seat-normal','seat-gold','seat-cyan','portrait-mask','portrait-rim-normal','portrait-rim-gold','portrait-rim-cyan','jutsu-normal','jutsu-gold','jutsu-cyan','turn-tab','utility-shell'];
+  for(const name of kitArt)await fs.access('dist/'+kitDirectory+name+'.png');
+  const kitPreloads=kitArt.map(name=>'<link rel="preload" as="image" fetchpriority="low" href="'+kitDirectory+name+'.png">').join('\n');
+  patch('</head>', `${kitPreloads}
+<link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
 <script src="runtime/rendering/experiments/arena-actor-shadows.js"></script>
