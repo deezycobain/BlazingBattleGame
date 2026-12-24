@@ -1,12 +1,97 @@
 {
-  "format": "blazing-battle-landscape-preview-v1",
-  "canvas": {"width":1672,"height":941,"aspect":"16:9 (within 0.05%)"},
-  "status": "Art review; not integrated into game engine",
-  "layerOrder": ["background", "atmosphere", "gameplay-units-and-effects", "foreground", "ui"],
-  "notes": "Suggested art-review values, not final engine physics or collision bounds. Keep battle plane static; use camera offset only for decorative layers.",
+  "format": "blazing-battle-landscape-preview-v4",
+  "canvas": {
+    "width": 1672,
+    "height": 941,
+    "aspect": "16:9 (within 0.05%)"
+  },
+  "status": "Dramatic style direction approved; V4 background candidates for in-engine testing",
+  "layerOrder": [
+    "background",
+    "atmosphere",
+    "gameplay-units-and-effects",
+    "foreground",
+    "ui"
+  ],
+  "notes": "V4: strong flat saturated tones, hard directional light, deep near-black shadows and tactile photographic realism. Provisional original V1 atmosphere/foreground overlays retained at lower opacity; evaluate compositing with sprites. Suggested art-review values, not final engine physics or collision bounds. Keep battle plane static.",
   "maps": [
-    {"id":"crimson-beast-domain","name":"Crimson Beast Domain","visualGroundStartY":0.52,"layers":{"background":{"file":"background.png","opacity":1,"cameraFactor":0},"atmosphere":{"file":"atmosphere.png","opacity":0.24,"cameraFactor":0.28,"driftPx":12,"periodSeconds":23},"foreground":{"file":"foreground.png","opacity":0.25,"cameraFactor":0.7,"driftPx":22,"periodSeconds":15}}},
-    {"id":"valley-of-the-titans","name":"Valley of the Titans","visualGroundStartY":0.59,"layers":{"background":{"file":"background.png","opacity":1,"cameraFactor":0},"atmosphere":{"file":"atmosphere.png","opacity":0.21,"cameraFactor":0.22,"driftPx":10,"periodSeconds":26},"foreground":{"file":"foreground.png","opacity":0.18,"cameraFactor":0.65,"driftPx":18,"periodSeconds":17}}},
-    {"id":"devastation","name":"Devastation","visualGroundStartY":0.54,"layers":{"background":{"file":"background.png","opacity":1,"cameraFactor":0},"atmosphere":{"file":"atmosphere.png","opacity":0.25,"cameraFactor":0.30,"driftPx":14,"periodSeconds":22},"foreground":{"file":"foreground.png","opacity":0.24,"cameraFactor":0.75,"driftPx":25,"periodSeconds":14}}}
+    {
+      "id": "crimson-beast-domain",
+      "name": "Crimson Beast Domain",
+      "visualGroundStartY": 0.526,
+      "layers": {
+        "background": {
+          "file": "background.png",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.png",
+          "opacity": 0.13,
+          "cameraFactor": 0.28,
+          "driftPx": 12,
+          "periodSeconds": 23
+        },
+        "foreground": {
+          "file": "foreground.png",
+          "opacity": 0.15,
+          "cameraFactor": 0.7,
+          "driftPx": 22,
+          "periodSeconds": 15
+        }
+      }
+    },
+    {
+      "id": "valley-of-the-titans",
+      "name": "Valley of the Titans",
+      "visualGroundStartY": 0.525,
+      "layers": {
+        "background": {
+          "file": "background.png",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.png",
+          "opacity": 0.12,
+          "cameraFactor": 0.22,
+          "driftPx": 10,
+          "periodSeconds": 26
+        },
+        "foreground": {
+          "file": "foreground.png",
+          "opacity": 0.13,
+          "cameraFactor": 0.65,
+          "driftPx": 18,
+          "periodSeconds": 17
+        }
+      }
+    },
+    {
+      "id": "devastation",
+      "name": "Devastation",
+      "visualGroundStartY": 0.536,
+      "layers": {
+        "background": {
+          "file": "background.png",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.png",
+          "opacity": 0.12,
+          "cameraFactor": 0.3,
+          "driftPx": 14,
+          "periodSeconds": 22
+        },
+        "foreground": {
+          "file": "foreground.png",
+          "opacity": 0.14,
+          "cameraFactor": 0.75,
+          "driftPx": 25,
+          "periodSeconds": 14
+        }
+      }
+    }
   ]
 }
