@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blazing Battle — Landscape art review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1017;color:#e8edf6;font:15px system-ui,sans-serif}main{max-width:1350px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}h1{font-size:20px;margin:0;letter-spacing:.01em}nav{display:flex;gap:6px;flex-wrap:wrap}button{font:inherit;background:#172230;color:#bfcfe4;border:1px solid #334258;border-radius:8px;padding:9px 12px;cursor:pointer}button[aria-pressed=true]{background:#c7d9f3;color:#101722;border-color:#c7d9f3}button:focus-visible{outline:3px solid #7dbfe7;outline-offset:2px}.scene{aspect-ratio:16/9;background:#15202e;position:relative;overflow:hidden;border-radius:12px;box-shadow:0 14px 42px #0008;touch-action:pan-y}img.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;transform-origin:center;will-change:transform,opacity}.base{transform:none!important}.description{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 2px;color:#b2bfd1}.name{font-size:18px;font-weight:650;color:#f1f4fa}.toolbar{display:flex;gap:7px;flex-wrap:wrap}.mobile-tip{font-size:13px}.load{position:absolute;inset:0;display:grid;place-items:center;background:#101927}.load[hidden]{display:none}@media(max-width:620px){main{padding:10px}h1{font-size:17px}button{font-size:13px;padding:8px}.scene{border-radius:8px}.description{align-items:flex-start}.mobile-tip{font-size:12px}}
+</style>
+</head>
+<body><main>
+<header><h1>Blazing Battle — Landscape art review</h1><nav id="maps" aria-label="Battlefield"></nav></header>
+<div class="scene" id="scene" aria-label="Layered battlefield preview">
+<img class="layer base" id="base" alt="Landscape battlefield">
+<img class="layer" id="mid" alt="" aria-hidden="true">
+<img class="layer" id="near" alt="" aria-hidden="true">
+<div class="load" id="loading">Loading battlefield…</div>
+</div>
+<div class="description"><div><div class="name" id="name"></div><div class="mobile-tip">Move your pointer or drag gently to see depth.</div></div><div class="toolbar"><button id="motion" aria-pressed="true">Motion on</button><button id="effects" aria-pressed="true">Effects on</button></div></div>
+</main>
+<script>
+const maps=[
+{id:'crimson-beast-domain',name:'Crimson Beast Domain',mid:.24,near:.25,mp:23,np:15,ma:12,na:22,mf:.28,nf:.7},
+{id:'valley-of-the-titans',name:'Valley of the Titans',mid:.21,near:.18,mp:26,np:17,ma:10,na:18,mf:.22,nf:.65},
+{id:'devastation',name:'Devastation',mid:.25,near:.24,mp:22,np:14,ma:14,na:25,mf:.3,nf:.75}
+];
+const $=id=>document.getElementById(id);
+const layers=[$('base'),$('mid'),$('near')];
+let current=0, moving=!matchMedia('(prefers-reduced-motion: reduce)').matches, effects=true, pointer=[0,0], eased=[0,0], generation=0;
+const setButton=(el,on,word)=>{el.setAttribute('aria-pressed',String(on));el.textContent=word+' '+(on?'on':'off');};
+for(let i=0;i<maps.length;i++){let b=document.createElement('button');b.textContent=maps[i].name;b.onclick=()=>select(i);b.dataset.index=i;$('maps').append(b);}
+function select(i){current=i;const m=maps[i],token=++generation;$('name').textContent=m.name;$('base').alt=m.name+' battlefield';$('loading').hidden=false;for(let b of $('maps').children)b.setAttribute('aria-pressed',String(+b.dataset.index===i));const names=['background.png','atmosphere.png','foreground.png'];Promise.all(layers.map((el,j)=>new Promise((ok,err)=>{const img=new Image();img.onload=()=>{if(token===generation)el.src=img.src;ok();};img.onerror=err;img.src=m.id+'/'+names[j];}))).then(()=>{if(token===generation)$('loading').hidden=true;}).catch(()=>{if(token===generation)$('loading').textContent='Could not load the battlefield assets.';});}
+let scene=$('scene');function position(e){let r=scene.getBoundingClientRect();pointer=[Math.max(-1,Math.min(1,2*(e.clientX-r.left)/r.width-1)),Math.max(-1,Math.min(1,2*(e.clientY-r.top)/r.height-1))];}
+scene.addEventListener('pointermove',position);scene.addEventListener('pointerleave',()=>pointer=[0,0]);scene.addEventListener('pointerup',()=>pointer=[0,0]);scene.addEventListener('pointercancel',()=>pointer=[0,0]);
+$('motion').onclick=()=>{moving=!moving;setButton($('motion'),moving,'Motion');};
+$('effects').onclick=()=>{effects=!effects;setButton($('effects'),effects,'Effects');};
+setButton($('motion'),moving,'Motion');setButton($('effects'),effects,'Effects');
+function animate(t){const m=maps[current],w=scene.clientWidth,scale=w/1672,tsec=t/1000;for(let j=0;j<2;j++)eased[j]+=(pointer[j]-eased[j])*.06;const set=(el,opacity,amp,period,f,phase,s)=>{let time=moving?tsec:0,dx=moving?(Math.sin(time*2*Math.PI/period+phase)*amp+eased[0]*32*f)*scale:0,dy=moving?(Math.sin(time*2*Math.PI/(period*1.4)+phase)*amp*.22+eased[1]*14*f)*scale:0;el.style.opacity=effects?String(opacity):'0';el.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+s+')';};set(layers[1],m.mid,m.ma,m.mp,m.mf,.2,1.035);set(layers[2],m.near,m.na,m.np,m.nf,1.1,1.055);requestAnimationFrame(animate);}
+select(0);requestAnimationFrame(animate);
+</script></body></html>
