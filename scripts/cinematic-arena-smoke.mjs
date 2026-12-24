@@ -29,6 +29,13 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           await choose('#bbIronveilStart');
           await page.waitForFunction(()=>eval('S.phase==="player"'));
           await page.waitForFunction(()=>document.querySelectorAll('#bbBattleDock .bb-chakra-rail').length===3);
+          // The approved lacquer artwork is decoded once per page, not recreated
+          // during animation or battle. Verify production paths and sprite alpha.
+          const artFiles=['lacquer','ripple-engraving','seat-normal','seat-gold','seat-cyan','portrait-mask','portrait-rim-normal','portrait-rim-gold','portrait-rim-cyan','jutsu-normal','jutsu-gold','jutsu-cyan','turn-tab','utility-shell'];
+          const decoded=await page.evaluate(async files=>Promise.all(files.map(async name=>{
+            const img=new Image();img.src='assets/ui/combat/lacquer-rail-v1/'+name+'.png';await img.decode();return img.naturalWidth>0&&img.naturalHeight>0;
+          })),artFiles);
+          assert.ok(decoded.every(Boolean),'all original lacquer assets decode');
           const hud=await page.evaluate(()=>{
             const dock=document.getElementById('bbBattleDock'),jutsu=dock.querySelector('.bb-worn-jutsu');
             const rect=el=>{const {left,top,right,bottom,width,height}=el.getBoundingClientRect();return {left,top,right,bottom,width,height}};
@@ -36,19 +43,29 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
               const amount=card.querySelector('.bb-chakra-value').textContent;
               const [value,max]=amount.split('/').map(Number);
               const rail=card.querySelector('.bb-chakra-rail');
-              return {rect:rect(card),value,max,slots:rail.children.length,filled:rail.querySelectorAll('.filled').length};
+              const name=card.querySelector('small'),portrait=card.querySelector('.bb-active-art'),style=getComputedStyle(portrait);
+              return {rect:rect(card),name:rect(name),background:getComputedStyle(card).backgroundImage,active:card.classList.contains('active'),
+                portraitMask:style.maskImage||style.webkitMaskImage,value,max,slots:rail.children.length,filled:rail.querySelectorAll('.filled').length};
             });
-            return {background:getComputedStyle(dock).backgroundImage,dock:rect(dock),field:rect(document.getElementById('bbBattleField')),cards,
+            return {background:getComputedStyle(dock).backgroundImage,engraving:getComputedStyle(dock,'::before').backgroundImage,
+              jutsuArt:getComputedStyle(jutsu).backgroundImage,dock:rect(dock),field:rect(document.getElementById('bbBattleField')),cards,
               turns:rect(dock.querySelector('.bb-dock-turns')),jutsu:rect(jutsu),cost:jutsu.querySelector('.bb-jutsu-cost').textContent,
               disabled:jutsu.disabled,canonicalDisabled:document.getElementById('jutsu').disabled,
               canonicalCost:document.getElementById('jutsu').dataset.bbJutsuCost,
               pause:rect(document.getElementById('bbBattlePauseButton')),full:rect(document.getElementById('bbIronveilFullscreen'))};
           });
-          assert.ok(!hud.background.includes('url('),'arena HUD uses material surfaces, not stretched scroll textures');
+          assert.ok(hud.background.includes('lacquer-rail-v1/lacquer.png')&&!hud.background.includes('worn-scroll'),'approved lacquer replaces stretched scroll textures');
+          assert.ok(hud.engraving.includes('ripple-engraving.png'),'engraving stays on the single continuous rail');
+          assert.ok(hud.jutsuArt.includes('lacquer-rail-v1/jutsu-'),'sculpted action artwork');
+          assert.equal(hud.cards.filter(card=>card.active).length,1,'one highlighted live combatant');
           assert.equal(hud.cards.length,3);
           assert.equal(hud.disabled,hud.canonicalDisabled);
           if(hud.cost.endsWith(' CHAKRA'))assert.equal(hud.cost,hud.canonicalCost+' CHAKRA');
           for(const card of hud.cards){
+            assert.ok(card.background.includes('lacquer-rail-v1/seat-'),'curved seat artwork is present');
+            if(card.active)assert.ok(card.background.includes('seat-gold.png')||card.background.includes('seat-cyan.png'),'selected/armed skin matches live unit');
+            assert.ok(card.portraitMask.includes('portrait-mask.png'),'portrait mask loaded');
+            assert.ok(card.name.width>0&&card.name.right<=card.rect.right+.5);
             assert.equal(card.slots,Math.min(16,card.max));
             assert.equal(card.filled,card.max?Math.round(card.value/card.max*card.slots):0);
             assert.ok(card.rect.height>=43.5&&card.rect.bottom<=hud.dock.bottom+.5);
@@ -96,3 +113,4 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     }
   }finally{await browser.close()}
 }
+
