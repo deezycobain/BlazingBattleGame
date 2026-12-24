@@ -122,6 +122,7 @@ export async function createIronveilEntry(landscape) {
   patch('src="' + controllerPath + '"', 'src="' + arenaController + '"');
   patch('</head>', `<script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
+<script src="runtime/rendering/experiments/arena-actor-shadows.js"></script>
 <script defer src="runtime/ui/widescreen/ironveil-launcher.js"></script>
 </head>`);
   patch("window.BB_LANDSCAPE_MAP||fallback", 'fallback');
@@ -160,22 +161,57 @@ export async function createIronveilEntry(landscape) {
      window.BlazingIronveil.protectActor(pos,pos.y-100,Math.max(30,e.r||19));
      window.BlazingIronveil.trackTargetLock({x:pos.x,y:pos.y,radius:e.r||19,...targetLock},window.BlazingBattlefieldRenderer.drawTargetLock);
    }`);
+  // Arena-only projected shadows. The base game's original contact shadow remains
+  // unchanged in portrait / Road. Run the normal frame resolver in shadow-only
+  // mode before bodies, with the same frame clock and approved feet transforms.
   const shadowStart = '  // VISIBLE WORLD-SPACE CONTACT SHADOW\n';
   const start = html.indexOf(shadowStart);
   const end = html.indexOf('\n  ctx.save();\n  ctx.translate(x,y-lift);', start);
   if (start < 0 || end < 0) throw Error('Ironveil world shadow anchor missing');
-  const shadow = html.slice(start, end);
-  patch(shadow, '');
-  patch('function drawUnit(x,y,', `function drawIronveilShadow(x,y,lift,isEnemy){
-${shadow}
-}
-function drawUnit(x,y,`);
-  patch(' // BODY PASS — depth sorted.', ` // Ground contact precedes depth-sorted bodies.
+  patch(html.slice(start, end), '');
+  const bodyStart=html.indexOf('function drawUnit(x,y,');
+  const bodyEnd=html.indexOf('\nfunction playerLinkState(',bodyStart);
+  if(bodyStart<0||bodyEnd<0)throw Error('Arena shadow body anchor missing');
+  const originalBody=html.slice(bodyStart,bodyEnd);
+  let body=originalBody;
+  const bodyPatch=(from,to)=>{body=replaceOne(body,from,to)};
+  bodyPatch('sizeScale=1){','sizeScale=1,bbShadowPass=false){');
+  body=body.replaceAll('performance.now()', 'window.BlazingArenaShadows.frameTime');
+  bodyPatch('if(!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){',
+    'if(!bbShadowPass&&!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){');
+  bodyPatch('window.BlazingBasicEnemySprites?.draw?.(ctx,name,',
+    'window.BlazingBasicEnemySprites?.draw?.(bbShadowPass?window.BlazingArenaShadows.capture(ctx,{x,y,lift}):ctx,name,');
+  bodyPatch("if(active && !visual && !(name==='Sadao Maou'&&attackState?.kind==='special')){",
+    "if(!bbShadowPass&&active && !visual && !(name==='Sadao Maou'&&attackState?.kind==='special')){");
+  bodyPatch('   ctx.globalAlpha=1;\n   ctx.drawImage(spriteRef,-w/2,spriteY,w,h);',
+    '   ctx.globalAlpha=1;\n   if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else ctx.drawImage(spriteRef,-w/2,spriteY,w,h);');
+  bodyPatch(' } else if(window.BlazingCombatPresentation.allowFallbackToken()) {',
+    ' } else if(bbShadowPass) {\n   window.BlazingArenaShadows.fallback(ctx,{x,y,lift});\n } else if(window.BlazingCombatPresentation.allowFallbackToken()) {');
+  patch(originalBody,body);
+  // The common enemy-sheet renderer has its own timer. Keep both passes in sync
+  // using a generated arena sibling, without altering the shared original.
+  const enemyPath='runtime/modes/basic-enemy-sprites.js';
+  const arenaEnemyPath='runtime/modes/basic-enemy-sprites-ironveil.js';
+  const enemyCode=await fs.readFile('dist/'+enemyPath,'utf8');
+  await fs.writeFile('dist/'+arenaEnemyPath,enemyCode.replaceAll('performance.now()', '(window.BlazingArenaShadows.frameTime||performance.now())'));
+  patch('src="'+enemyPath+'"','src="'+arenaEnemyPath+'"');
+  patch(' // BODY PASS — depth sorted.', ` // Project all shadows onto the ground before drawing any actor.
+ window.BlazingArenaShadows.begin(ctx,window.BlazingIronveil.selectedMap.id,performance.now(),263);
  for(const item of scene){
    const {pos}=item;
    const enemy=item.kind==='enemy';
-   const lift=!enemy&&item.lifted?S.dragVisual?.lift||0:0;
-   drawIronveilShadow(pos.x,pos.y,lift,enemy);
+   ctx.save();
+   if(enemy){
+     const e=item.enemy;
+     drawUnit(pos.x,pos.y,e.mark,'#d84b54',S.phase==='cpu'&&S.ready?.ref===e,null,
+       (e.spriteKey||e.name),true,facingFlip(bodyFacingRotation(e,pos,true),(e.spriteKey||e.name)),(e.sizeScale||1),true);
+   }else{
+     const {unit:u,index:i,selected}=item;
+     const vis=((S.drag||S.anim?.settle)&&selected)?S.dragVisual:null;
+     drawUnit(pos.x,pos.y,u.mark,COLORS[i],S.phase==='player'&&selected,vis,
+       u.name,false,facingFlip(bodyFacingRotation(u,pos,false),u.name),(u.renderScale||1),true);
+   }
+   ctx.restore();
    if(enemy&&S.ready?.ref===item.enemy){
      window.BlazingIronveil.protectActor(pos,pos.y-100,Math.max(30,item.enemy.r||19),true);
    }else if(!enemy&&item.selected){
