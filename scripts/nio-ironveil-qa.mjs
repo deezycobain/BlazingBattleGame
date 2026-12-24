@@ -26,7 +26,7 @@ if(BB_NIO_QA){
   collection:{owned:true,inventory_visible:true,battle_ready:true},
   render:{size_class:'standard',frame_registration:'fixed_canvas'},
   abilities:{basic:{...abilities.basic,name:'Power Punch',presentation:{...abilities.basic.presentation,melee_animation_kind:'basic_attack'}},jutsu:{...abilities.jutsu,name:'QA Jutsu'}},
-  animation_standard:{version:'nio-arena-action-qa-v1',canvas:{width:512,height:768,anchor_x:256,anchor_y:700},animations:{
+  animation_standard:{version:'nio-arena-action-qa-v2',canvas:{width:512,height:768,anchor_x:256,anchor_y:700},animations:{
    run:{frames:${JSON.stringify(runPaths)},frame_ms:60,loop:true,events:[]},
    basic_attack:{frames:${JSON.stringify(attackPaths)},frame_ms:90,loop:false,events:[{frame:5,event:'apply_melee'}]}
   }},
@@ -35,7 +35,7 @@ if(BB_NIO_QA){
 }`);
   patch('function unitIdleFrames(name){', `const NIO_IDLE_FRAMES=window.BlazingPreview.qa
  ? window.BlazingFrameRuntime.loadFrames(${JSON.stringify(idlePaths)}) : [];
-const NIO_RUN_FRAMES=window.BlazingPreview.qa?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(runPaths.map(p=>assets+'/'+p))}):[];
+const NIO_RUN_FRAMES=window.BlazingPreview.qa?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(runPaths.map(p=>assets+'/'+p+'?v=ninja-run-v2'))}):[];
 const NIO_ATTACK_FRAMES=window.BlazingPreview.qa?window.BlazingFrameRuntime.loadFrames(${JSON.stringify(attackPaths.map(p=>assets+'/'+p))}):[];
 window.BB_NIO_QA_ACTION_FRAMES=window.BlazingPreview.qa?[NIO_RUN_FRAMES,NIO_ATTACK_FRAMES]:[];
 const NIO_IDLE_FRAME_ENDS=${JSON.stringify(frameEnds)};
