@@ -40,7 +40,21 @@
         "width": 2172,
         "height": 724,
         "visualGroundStartY": 0.526
-      }
+      },
+      "edgeRects": [
+        [
+          14,
+          10,
+          580,
+          198
+        ],
+        [
+          948,
+          39,
+          570,
+          171
+        ]
+      ]
     },
     {
       "id": "valley-of-the-titans",
@@ -74,7 +88,21 @@
         "width": 2172,
         "height": 724,
         "visualGroundStartY": 0.528
-      }
+      },
+      "edgeRects": [
+        [
+          14,
+          233,
+          579,
+          172
+        ],
+        [
+          924,
+          218,
+          594,
+          187
+        ]
+      ]
     },
     {
       "id": "devastation",
@@ -108,7 +136,21 @@
         "width": 2172,
         "height": 724,
         "visualGroundStartY": 0.554
-      }
+      },
+      "edgeRects": [
+        [
+          14,
+          423,
+          592,
+          175
+        ],
+        [
+          922,
+          418,
+          597,
+          180
+        ]
+      ]
     },
     {
       "id": "iron-court",
@@ -142,7 +184,21 @@
         "width": 2172,
         "height": 724,
         "visualGroundStartY": 0.576
-      }
+      },
+      "edgeRects": [
+        [
+          17,
+          602,
+          539,
+          211
+        ],
+        [
+          925,
+          602,
+          593,
+          210
+        ]
+      ]
     },
     {
       "id": "eclipse-of-the-dunes",
@@ -177,8 +233,27 @@
         "height": 724,
         "visualGroundStartY": 0.568
       },
-      "worldGroundY": 271
+      "worldGroundY": 271,
+      "edgeRects": [
+        [
+          15,
+          833,
+          573,
+          176
+        ],
+        [
+          894,
+          826,
+          623,
+          183
+        ]
+      ]
     }
   ],
-  "atmosphereRevision": "continuous-depth-v2"
+  "atmosphereRevision": "depth-planes-v3",
+  "edgeAtlas": {
+    "file": "edge-props.webp",
+    "width": 1536,
+    "height": 1024
+  }
 }

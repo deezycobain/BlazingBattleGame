@@ -82,21 +82,23 @@ for(const [a,b] of [
  }
 }
 
-function exercise({cancelAfter=Infinity,left=false,hp=1000}={}){
+function exercise({cancelAfter=Infinity,left=false,hp=1000,diagonal=false}={}){
  let now=1000,active=true,damage=0,done=0;const impacts=[];
  const timers=[],S={floaters:[]},anim={attackPose:{}};
  const window={BlazingNioBeam:beam,BlazingAttackPresentation:{
-  lockFacing(state,name,from,to){state.facing={[name]:Math.atan2(to.y-from.y,to.x-from.x)};return state.facing[name]},
+  lockRotation(state,name,rotation){state.facing={[name]:rotation};return rotation},
   clearFacing(state,name){delete state.facing[name]}
  }};
  const context={window,S,ACTIVE_ACTION_TOKEN:7,ensureAnimState:()=>anim,actionTokenAlive:t=>active&&t===7,performance:{now:()=>now},setTimeout:(fn,ms)=>timers.push({fn,ms}),recoverAction(){throw Error('unexpected recovery')},console};
  vm.runInNewContext(driver,context);
- const enemy={x:left?250:550,y:420,hp};
+ const enemy={x:left?250:550,y:diagonal?285:420,hp};
  context.animateNioEnergyBeam('Nio',{x:400,y:420},enemy,i=>{
   impacts.push(i);damage++;enemy.hp=Math.max(0,enemy.hp-20);
  },()=>done++);
  assert.equal(S.floaters.length,1);
  assert.equal(anim.attackPose.Nio.kind,'nio_kamehameha');
+ assert.equal(anim.facing.Nio,left?Math.PI:0,'body stays horizontal regardless of aim');
+ if(diagonal)assert.notEqual(S.floaters[0].from.y,S.floaters[0].to.y,'independent angled beam');
  assert.equal(anim.attackPose.Nio.frameSequence[7],3);
  assert.equal(anim.attackPose.Nio.frameSequence[8],4);
  assert.equal(Math.sign(S.floaters[0].from.x-400),left?-1:1);
@@ -114,7 +116,7 @@ function exercise({cancelAfter=Infinity,left=false,hp=1000}={}){
  if(cancelAfter>4){assert.equal(S.floaters.length,0);assert.equal(anim.attackPose.Nio,undefined);assert.equal(anim.facing.Nio,undefined)}
  count++;
 }
-exercise();exercise({left:true});exercise({cancelAfter:0});exercise({cancelAfter:2});exercise({hp:25});
-assert.equal(count,5);
+exercise();exercise({left:true});exercise({diagonal:true});exercise({left:true,diagonal:true});exercise({cancelAfter:0});exercise({cancelAfter:2});exercise({hp:25});
+assert.equal(count,7);
 console.log('Nio Kamehameha PASS: 6 RGBA frames, independent charge/beam/particles, larger layered pulse/fade, bounded cinematic camera with reduced-motion off, mirrored hand origin, four synchronized impacts, exact defense-adjusted total, early-KO and stale-token cancellation, cleanup.');
 

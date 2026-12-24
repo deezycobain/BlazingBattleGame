@@ -19,6 +19,7 @@ export async function addNioQa(entry) {
   patch('const UNIT_DATA=window.BLAZING_UNIT_DATA||{};', `const UNIT_DATA=window.BLAZING_UNIT_DATA||{};
 const BB_NIO_QA=window.BlazingPreview.qa;
 if(BB_NIO_QA){
+ if(UNIT_DATA.itachi?.combat)UNIT_DATA.itachi={...UNIT_DATA.itachi,combat:{...UNIT_DATA.itachi.combat,basic_shape:{type:'circle',r:150}}};
  const {schema_version,role,archetype,element,rarity,stats,combat,abilities}=UNIT_DATA.crimson;
  UNIT_DATA.nio={
   schema_version,id:'nio',display_name:'Nio',role,archetype,element,rarity,stats,
@@ -71,14 +72,16 @@ function animateNioEnergyBeam(unitName,from,enemy,onImpact,onDone){
  if(!state.attackPose)state.attackPose={};
  const start=performance.now();
  state.attackPose[unitName]={kind:'nio_kamehameha',start,duration:timing.total,frameMs:100,frameSequence:[0,1,1,1,2,2,2,3,4,4,4,4,4,4,4,4,5,5,5,5]};
- const facing=window.BlazingAttackPresentation.lockFacing(state,unitName,from,enemy);
- const dir=Math.cos(facing)<0?-1:1;
+ const dir=enemy.x<from.x?-1:1;
+ window.BlazingAttackPresentation.lockRotation(state,unitName,dir<0?Math.PI:0);
+ const visualScale=window.BlazingIronveil?.actorScale(from.y)??1;
+ const targetScale=window.BlazingIronveil?.actorScale(enemy.y)??1;
  const fx={kind:'nioEnergyBeam',actionToken:token,start,life:1,hitCount:0,lastImpactAt:null,
   actor:{x:from.x,y:from.y},target:{x:enemy.x,y:enemy.y},
-  charge:{x:from.x-dir*15,y:from.y-45},
-  thrust:{x:from.x+dir*20,y:from.y-56},
-  from:{x:from.x+dir*33,y:from.y-66},
-  to:{x:enemy.x,y:enemy.y-34}};
+  charge:{x:from.x-dir*15*visualScale,y:from.y-45*visualScale},
+  thrust:{x:from.x+dir*20*visualScale,y:from.y-56*visualScale},
+  from:{x:from.x+dir*33*visualScale,y:from.y-66*visualScale},
+  to:{x:enemy.x,y:enemy.y-34*targetScale}};
  S.floaters.push(fx);
  function clear(){
   S.floaters=S.floaters.filter(item=>item!==fx);

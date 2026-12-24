@@ -111,10 +111,14 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           const geometry=await page.evaluate(()=>({
             bounds:eval('({...BATTLE_BOUNDS})'),
             nio:!!eval('BATTLE_ROSTER.Nio'),
+            itachiRadius:eval("canonicalUnit('Itachi')?.combat?.basic_shape?.r"),
+            perspective:[window.BlazingIronveil.actorScale(275),window.BlazingIronveil.actorScale(512)],
             layers:window.BlazingIronveil.snapshot().scenicLayers,
             shadows:window.BlazingArenaShadows.snapshot()
           }));
           assert.ok(geometry.nio);
+          assert.equal(geometry.itachiRadius,150,'QA Itachi range expanded');
+          assert.deepEqual(geometry.perspective,[.94,1.06]);
           assert.ok(geometry.shadows.projected>=actorCount,'live player and enemy sprite silhouettes must cast shadows');
           assert.ok(geometry.shadows.contacts>=geometry.shadows.projected,'visible silhouettes must also have foot contact');
           assert.ok(geometry.shadows.cached>0&&geometry.shadows.cached<=128);
@@ -124,6 +128,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           assert.equal(geometry.layers.length,2);
           const panorama=await page.evaluate(()=>window.BlazingIronveil.snapshot());
           assert.ok(panorama.flatMaster?.worldWidth>=1566,'decoded true panoramic artwork');
+          assert.ok(panorama.edgeReady,'unique foreground atlas decoded');
           assert.ok(panorama.view.width>=960&&panorama.view.width<=panorama.flatMaster.worldWidth,'actual authored span limits walkable world');
           assert.equal(geometry.bounds.left,30+panorama.view.left);
           assert.equal(geometry.bounds.right,930+panorama.view.right-960);

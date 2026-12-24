@@ -82,7 +82,11 @@ export async function createIronveilEntry(landscape) {
   if (cinematic.canvas.width !== 1672 || cinematic.canvas.height !== 941 || cinematic.worldGroundY >= config.walkBounds.top) {
     throw Error('Cinematic map pack: ground framing must be above the combat boundary');
   }
+  const atlas=cinematic.edgeAtlas;
+  if(atlas?.file!=='edge-props.webp'||atlas.width!==1536||atlas.height!==1024)throw Error('Invalid cinematic edge atlas');
+  await fs.access('dist/assets/maps/experiments/'+cinematicDir+atlas.file);
   for (const map of cinematic.maps) {
+    if(map.edgeRects?.length!==2||map.edgeRects.some(([x,y,w,h])=>x<0||y<0||w<=0||h<=0||x+w>atlas.width||y+h>atlas.height))throw Error('Invalid edge props: '+map.id);
     if ((map.worldGroundY ?? cinematic.worldGroundY) >= config.walkBounds.top) throw Error('Ground framing crosses walk boundary: ' + map.id);
     if (map.visualGroundStartY <= 0 || map.visualGroundStartY >= 1) throw Error('Invalid cinematic horizon: ' + map.id);
     const directory = cinematicDir + map.id + '/';
@@ -104,7 +108,7 @@ export async function createIronveilEntry(landscape) {
     }
     config.alternatives.push({
       id: map.id, title: map.name, ...cinematic.canvas, wide,
-      file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: map.worldGroundY ?? cinematic.worldGroundY, atmosphereRevision: cinematic.atmosphereRevision,
+      file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: map.worldGroundY ?? cinematic.worldGroundY, atmosphereRevision: cinematic.atmosphereRevision, edges:{...atlas,file:cinematicDir+atlas.file,rects:map.edgeRects},
     });
   }
   for (const map of config.alternatives) await fs.access('dist/assets/maps/experiments/' + map.file);
@@ -180,7 +184,7 @@ export async function createIronveilEntry(landscape) {
  const dur=520*Math.max(1,d(from,desired)/formerTravelLimit);`);
   // Nio's new targeting indicators use the actual feet-space geometry.
   patch('drawShape(activePos,proxy,attackColor,jutsu?.22:.12,jutsu,-22);',
-    "drawShape(activePos,proxy,attackColor,jutsu?.22:.12,jutsu,activeUnit.name==='Nio'?0:-22);");
+    "drawShape(activePos,proxy,attackColor,jutsu?.22:.12,jutsu,['Nio','Itachi'].includes(activeUnit.name)?0:-22);");
   patch('function drawField(){', 'function drawField(){\n if(window.BlazingIronveil.drawBackground(ctx))return true;');
   patch(' return window.BlazingBattlefieldRenderer.drawShape(ctx,{origin:p,shape:visualShape,rotation:u.rotation||0,color,glow,visualOffsetY,bounds:BATTLE_BOUNDS});', ` const options={origin:p,shape:visualShape,rotation:u.rotation||0,color,glow,visualOffsetY,bounds:BATTLE_BOUNDS};
  if(!visualShape)return;
@@ -207,7 +211,7 @@ export async function createIronveilEntry(landscape) {
   const originalBody=html.slice(bodyStart,bodyEnd);
   let body=originalBody;
   const bodyPatch=(from,to)=>{body=replaceOne(body,from,to)};
-  bodyPatch('sizeScale=1){','sizeScale=1,bbShadowPass=false){');
+  bodyPatch('sizeScale=1){',`sizeScale=1,bbShadowPass=false){\n sizeScale*=window.BlazingIronveil.actorScale(y);\n if(name==='Nio'&&S.anim?.attackPose?.Nio?.kind==='nio_kamehameha')visual=null;`);
   body=body.replaceAll('performance.now()', 'window.BlazingArenaShadows.frameTime');
   bodyPatch('if(!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){',
     'if(!bbShadowPass&&!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){');
@@ -220,6 +224,7 @@ export async function createIronveilEntry(landscape) {
   bodyPatch(' } else if(window.BlazingCombatPresentation.allowFallbackToken()) {',
     ' } else if(bbShadowPass) {\n   window.BlazingArenaShadows.fallback(ctx,{x,y,lift});\n } else if(window.BlazingCombatPresentation.allowFallbackToken()) {');
   patch(originalBody,body);
+  patch('return pair.y-lift-56*scale;', 'return pair.y-lift-56*scale*window.BlazingIronveil.actorScale(pair.y);');
   // The common enemy-sheet renderer has its own timer. Keep both passes in sync
   // using a generated arena sibling, without altering the shared original.
   const enemyPath='runtime/modes/basic-enemy-sprites.js';
@@ -228,7 +233,7 @@ export async function createIronveilEntry(landscape) {
   await fs.writeFile('dist/'+arenaEnemyPath,enemyCode.replaceAll('performance.now()', '(window.BlazingArenaShadows.frameTime||performance.now())'));
   patch('src="'+enemyPath+'"','src="'+arenaEnemyPath+'"');
   patch(' // BODY PASS — depth sorted.', ` // Project all shadows onto the ground before drawing any actor.
- window.BlazingArenaShadows.begin(ctx,window.BlazingIronveil.selectedMap.id,performance.now(),263);
+ window.BlazingArenaShadows.begin(ctx,window.BlazingIronveil.selectedMap.id,performance.now(),window.BlazingIronveil.selectedMap.worldGroundY??263);
  for(const item of scene){
    const {pos}=item;
    const enemy=item.kind==='enemy';
@@ -244,11 +249,11 @@ export async function createIronveilEntry(landscape) {
        u.name,false,facingFlip(bodyFacingRotation(u,pos,false),u.name),(u.renderScale||1),true);
    }
    ctx.restore();
-   if(enemy&&S.ready?.ref===item.enemy){
-     window.BlazingIronveil.protectActor(pos,pos.y-100,Math.max(30,item.enemy.r||19),true);
-   }else if(!enemy&&item.selected){
-     const top=playerSpriteTopY(item.pair,true)+pos.y-item.pair.y;
-     window.BlazingIronveil.protectActor(pos,top,Math.max(28,(pos.y-top)*.37),true);
+   if(enemy&&(S.ready?.ref===item.enemy||window.BlazingIronveil.selectedMap.edges)){
+     window.BlazingIronveil.protectActor(pos,pos.y-100*window.BlazingIronveil.actorScale(pos.y),Math.max(30,item.enemy.r||19),S.ready?.ref===item.enemy);
+   }else if(!enemy&&(item.selected||window.BlazingIronveil.selectedMap.edges)){
+     const top=playerSpriteTopY(item.pair,item.selected)+pos.y-item.pair.y;
+     window.BlazingIronveil.protectActor(pos,top,Math.max(28,(pos.y-top)*.37),item.selected);
    }
  }
  bbArenaDrawCancelRing(ctx,S,performance.now());

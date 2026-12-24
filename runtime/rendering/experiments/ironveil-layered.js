@@ -16,6 +16,14 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const base = new Image();
   const cinematic = selectedMap.layers ? selectedMap : null;
+  const edgeArt = cinematic?.edges ? new Image() : null;
+  let edgeReady = false;
+  // Presentation-only perspective: clamp to the walk plane; no collision or input changes.
+  function actorScale(y) {
+    const top=config.walkBounds.top,bottom=config.walkBounds.bottom;
+    const depth=Math.max(0,Math.min(1,(y-top)/(bottom-top)));
+    return .94+.12*depth;
+  }
   const scenicLayers = cinematic ? ['atmosphere', 'foreground'].map(key => ({
     key, ...cinematic.layers[key], ready: false, x: 0, y: 0,
   })) : [];
@@ -104,7 +112,7 @@
     'crimson-beast-domain': { haze:'#cf513b', dust:'#ffb05a', kind:'ember', speed:1.05, opacity:.8, y:36 },
     'valley-of-the-titans': { haze:'#a6cddd', dust:'#d7f0f9', kind:'mist', speed:.78, opacity:1.1, y:12 },
     'devastation': { haze:'#c0b5a4', dust:'#e2d6b8', kind:'ash', speed:.88, opacity:.85, y:24 },
-    'iron-court': { haze:'#a78466', dust:'#ffc17a', kind:'ember', speed:1.0, opacity:.85, y:35 },
+    'iron-court': { haze:'#a78466', dust:'#ffc17a', kind:'torch', speed:.55, opacity:.65, y:4 },
     'eclipse-of-the-dunes': { haze:'#e3bb96', dust:'#ffdb9d', kind:'sand', speed:1.24, opacity:1.05, y:20 },
   };
   const weather = weatherProfiles[selectedMap.id];
@@ -131,11 +139,12 @@
     const front = key === 'foreground';
     const span = flatWorldWidth(), left = (width-span)/2;
     const speed = (front ? 74 : 25)*weather.speed;
+    const kind=weather.kind;
     const offset = motion.matches ? 0 : -focus*layer.cameraFactor*(front?65:30);
     layer.x = motion.matches ? 0 : time*speed+offset;
     layer.y = motion.matches ? 0 : Math.sin(time*.68)*(front?8:3);
     const horizon = cinematic.worldGroundY;
-    const puffCount = Math.ceil(span/(front?210:150));
+    const puffCount = kind==='torch' ? (front?0:6) : Math.ceil(span/(front?210:150));
     const pad = front?360:440, travel = span+2*pad;
     ctx.save();
     // Feathered, individually sized dust/mist bands behind/in front of actors.
@@ -151,23 +160,49 @@
       ctx.drawImage(brush,x-rx,y-ry,rx*2,ry*2);
     }
     if (!motion.matches) {
-      const count = Math.ceil(span/(front?35:65));
+      const count = kind==='mist' ? 0 : kind==='torch' ? (front?0:12) : Math.ceil(span/(front?35:65));
       ctx.fillStyle = weather.dust;
       for (let i=0;i<count;i++) {
         const v = speed*(.75+seed(i,3)*.65);
         const phase = fract(i/count+(time*v+offset)/(span+200));
-        const x = left-100+phase*(span+200);
-        const y = horizon+(front?105:9)+(seed(i,6)-.5)*(front?190:120)
+        let x = left-100+phase*(span+200);
+        let y = horizon+(front?105:9)+(seed(i,6)-.5)*(front?190:120)
           +Math.sin(time*(front?1.1:.6)+i*2.1)*(front?8:4);
+        if(kind==='ember'||kind==='ash'||kind==='torch'){
+          const life=fract(seed(i,6)+time*(kind==='ash'?.16:.27));
+          const rise=front?190:115;
+          y=horizon+(front?140:20)+(kind==='ash'?life:1-life)*rise-rise/2;
+          x=kind==='torch' ? left+span*(i%2?.83:.17)+(seed(i,3)-.5)*85 : left+span*seed(i,5)+(life-.5)*(kind==='ash'?95:55);
+        }
         const sand = weather.kind === 'sand', mist = weather.kind === 'mist';
         const rx=(front?2.4:1.15)+seed(i,5)*(sand?5.5:mist?2.5:1.8);
-        ctx.globalAlpha=(front?.29:.19)*weather.opacity*(.45+seed(i,8)*.55);
+        ctx.globalAlpha=(front?.29:.19)*weather.opacity*(.45+seed(i,8)*.55)*(kind==='ember'||kind==='ash'||kind==='torch'?Math.sin(fract(seed(i,6)+time*(kind==='ash'?.16:.27))*Math.PI):1);
         ctx.beginPath();
-        ctx.ellipse(x,y,rx,sand?rx*.24:rx*.55,sand?-.08:0,0,Math.PI*2);
+        ctx.ellipse(x,y,rx,sand?rx*.24:kind==='ash'?rx*.8:rx*.55,sand?-.08:kind==='ash'?.75:0,0,Math.PI*2);
         ctx.fill();
       }
     }
     ctx.restore();
+  }
+
+  function drawEdgeProps(ctx) {
+    if (!edgeReady || cinematicCamera) return;
+    const edge=cinematic.edges;
+    const span=view.width, left=view.left, right=view.right;
+    const shift=motion.matches||!atmosphere ? 0 : -focus*55;
+    const w=Math.min(245,span*.16);
+    for(let i=0;i<2;i++){
+      const [sx,sy,sw,sh]=edge.rects[i];
+      const h=w*sh/sw;
+      const x=i===0?Math.min(left-5,left-w*.28+shift):Math.max(right-w+5,right-w*.72+shift);
+      const y=height-h*.83;
+      const nearby=actors.some(a=>a.x+a.radius>x && a.x-a.radius<x+w && a.bottom>y && a.top<height);
+      ctx.save();
+      ctx.globalAlpha=nearby?.20:.76;
+      // Artwork is already optically softened; no per-frame expensive canvas blur.
+      ctx.drawImage(edgeArt,sx,sy,sw,sh,x,y,w,h);
+      ctx.restore();
+    }
   }
 
   async function loadArtwork() {
@@ -176,6 +211,7 @@
       if (supplied) flatMaster = cinematic.wide;
       if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
+        if(edgeArt) edgeReady=await load(edgeArt,artRoot+cinematic.edges.file,cinematic.edges);
         if (cinematic) {
           for (const layer of scenicLayers) layer.ready = Boolean(weather);
           loadState = scenicLayers.every(layer => layer.ready) ? 'cinematic' : 'partial';
@@ -216,7 +252,7 @@
     if (!fieldWidth || !fieldHeight) return;
     if (cinematic) {
       const actor = state.dragUnitRef || state.ready?.ref;
-      focusTarget = actor && Number.isFinite(actor.x) ? Math.max(-1, Math.min(1, (actor.x-width/2)/(width/2))) : 0;
+      focusTarget = actor && Number.isFinite(actor.x) ? Math.max(-1, Math.min(1, (actor.x-(view.left+view.width/2))/(view.width/2))) : 0;
     }
     const naturalScale = Math.min(fieldWidth / width, fieldHeight / height);
     const maxWidth = masterURL ? config.master.width / 2 : flatWorldWidth();
@@ -364,6 +400,7 @@
     if (cinematic) {
       if (atmosphereActive()) focus += (focusTarget-focus) * (1-Math.exp(-dt/240));
       drawScenicLayer(ctx, 'foreground');
+      drawEdgeProps(ctx);
       return dt;
     }
     if (loadState !== 'layered' && loadState !== 'partial') return dt;
@@ -443,7 +480,7 @@
 
   document.addEventListener('visibilitychange', () => { previousFrame = null; });
   window.BlazingIronveil = Object.freeze({
-    ready, measure, fit, setCinematicCamera, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
+    ready, actorScale, measure, fit, setCinematicCamera, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
     get masterURL() { return masterURL; },
     get flatURL() { return flatURL; },
     maps, selectedMap,
@@ -463,6 +500,7 @@
       return {
         loadState, map: selectedMap.id, view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
         flatMaster: flatMaster?{...flatMaster,worldWidth:flatWorldWidth()}:null,
+        edgeReady, edgeFocus:focus, profile:weather?.kind??null,
         scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),
         props: pipes.map(pipe => ({ file: pipe.file, src: pipe.image.src, x: pipe.x, y: pipe.y, width: pipe.width, height: pipe.height, ready: pipe.mask.length > 0, opacity: pipe.opacity })),
       };
