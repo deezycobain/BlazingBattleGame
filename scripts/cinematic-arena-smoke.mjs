@@ -14,7 +14,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
       const context=await browser.newContext({viewport:mobile?{width:932,height:430}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile});
       try{
         const page=await context.newPage();
-        const errors=[];
+        const errors=[],retiredRequests=[];
+        page.on('request',request=>{if(/\/assets\/maps\/(level|boss|blazing-road)\//.test(request.url()))retiredRequests.push(request.url())});
         page.on('pageerror',error=>errors.push(error.message));
         const choose=selector=>mobile?page.locator(selector).tap({timeout:15000}):page.locator(selector).click({timeout:15000});
         for(const id of ids){
@@ -22,12 +23,16 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           await choose('[data-arena-map="'+id+'"]');
           await page.waitForFunction(id=>window.BlazingIronveil?.selectedMap.id===id,id);
           await page.locator('[data-arena-map="'+id+'"][aria-pressed="true"]').waitFor();
-          assert.equal(await page.locator('[data-arena-map]').count(),ids.length+3);
+          assert.deepEqual(await page.locator('[data-arena-map]').evaluateAll(items=>items.map(item=>item.dataset.arenaMap)),['ironveil','moonveil','ashline',...ids]);
+          assert.equal(await page.locator('[data-display-toggle], #bbIronveilFullscreen').count(),0,'no fullscreen controls in the arena');
+          assert.equal(await page.locator('#bbIronveilLauncher a[href*="widescreen"], #bbIronveilLauncher a[href="landscape.html"]').count(),0,'no legacy portrait entry from the arena');
           assert.equal(await page.evaluate(()=>window.BlazingIronveil.selectedMap.file),'cinematic-v4/'+id+'/background.webp');
           await page.waitForFunction(()=>window.BlazingIronveil?.snapshot().loadState==='cinematic');
           assert.ok(await page.evaluate(()=>window.BlazingIronveil.flatURL.startsWith('blob:')));
           await choose('#bbIronveilStart');
           await page.waitForFunction(()=>eval('S.phase==="player"'));
+          const legacyPreloads=await page.evaluate(()=>[eval('LEVEL1_PORTRAIT_MAP.src'),eval('ANUBIS_PORTRAIT_MAP.src')]);
+          assert.ok(legacyPreloads.every(src=>!src||src.includes('/assets/maps/experiments/ironveil-bridge-preview.webp')),'legacy map image preloads must use the landscape backup');
           await page.waitForFunction(()=>document.querySelectorAll('#bbBattleDock .bb-chakra-rail').length===3);
           // The approved lacquer artwork is decoded once per page, not recreated
           // during animation or battle. Verify production paths and sprite alpha.
@@ -61,7 +66,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
               turns:rect(dock.querySelector('.bb-dock-turns')),jutsu:rect(jutsu),cost:jutsu.querySelector('.bb-jutsu-cost').textContent,
               disabled:jutsu.disabled,canonicalDisabled:document.getElementById('jutsu').disabled,
               canonicalCost:document.getElementById('jutsu').dataset.bbJutsuCost,
-              pause:rect(document.getElementById('bbBattlePauseButton')),full:rect(document.getElementById('bbIronveilFullscreen'))};
+              pause:rect(document.getElementById('bbBattlePauseButton')),fullscreen:!!document.getElementById('bbIronveilFullscreen')};
           });
           assert.ok(hud.background.includes('lacquer-rail-v1/lacquer.png')&&!hud.background.includes('worn-scroll'),'approved lacquer replaces stretched scroll textures');
           assert.ok(hud.engraving.includes('ripple-engraving.png'),'engraving stays on the single continuous rail');
@@ -100,7 +105,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           }
           assert.ok(hud.jutsu.height>=43.5&&hud.jutsu.width>=43.5);
           assert.ok(hud.field.bottom<=hud.dock.top+.5);
-          assert.ok(hud.pause.width>=44&&hud.full.width>=44);
+          assert.ok(hud.pause.width>=44&&hud.pause.height>=44&&!hud.fullscreen);
           const actorCount=await page.evaluate(()=>eval('S.pairs.filter(pairRenderable).length+S.enemies.filter(e=>e.hp>0||renderWhileKO(e.name)).length'));
           await page.waitForFunction(n=>window.BlazingArenaShadows?.snapshot().projected>=n,actorCount);
           const geometry=await page.evaluate(()=>({
@@ -135,6 +140,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           await page.emulateMedia({reducedMotion:'no-preference'});
           console.log(name+' '+(mobile?'touch':'desktop')+' '+id+' PASS');
         }
+        assert.deepEqual(retiredRequests,[],'arena must not request any archived portrait maps');
         assert.deepEqual(errors,[]);
       }finally{await context.close()}
     }

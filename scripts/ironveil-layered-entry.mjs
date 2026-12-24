@@ -251,12 +251,9 @@ export async function createIronveilEntry(landscape) {
     <p class="bb-ironveil-rotate">Rotate your device to landscape to start.</p>
     <button type="button" id="bbIronveilStart" disabled>Start test battle</button>
     <button type="button" data-ironveil-team hidden>Edit test team</button>
-    <button type="button" data-display-toggle></button>
     <label class="bb-ironveil-steam"><input type="checkbox" checked> <span id="bbArenaEffectsLabel">Steam effects</span></label>
     <p id="bbIronveilStatus" role="status">Loading battlefield art…</p>
     <a data-ironveil-qa href="ironveil-qa.html">Enter QA mode</a>
-    <a data-ironveil-return href="widescreen.html">Return to widescreen preview</a>
-    <a href="landscape.html">Original Ironveil test</a>
   </div>
 </section>
 `;

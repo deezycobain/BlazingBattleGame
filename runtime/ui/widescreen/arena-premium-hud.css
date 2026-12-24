@@ -249,13 +249,12 @@
   [data-bb-ironveil] #battleScreen #bbBattleDock button:focus-visible { outline: 2px solid #e8d3a7; outline-offset: -2px; }
 
   /* Utility hardware: same original bevel, minimum touch footprint unchanged. */
-  [data-bb-ironveil] #battleScreen #bbBattleDock :is(#bbBattlePauseButton, #bbIronveilFullscreen) {
+  [data-bb-ironveil] #battleScreen #bbBattleDock #bbBattlePauseButton {
     background: var(--utility-art) center / 100% 100% no-repeat;
     border: 0; border-radius: 0; color: #f6e9d3; box-shadow: none;
     backdrop-filter: none; -webkit-backdrop-filter: none; width: 44px; height: 44px;
   }
   [data-bb-ironveil] #battleScreen #bbBattleDock #bbBattlePauseButton { right: 8px !important; }
-  [data-bb-ironveil] #battleScreen #bbBattleDock #bbIronveilFullscreen { right: 58px; }
   [data-bb-ironveil] #battleScreen #bbBattleDock #bbBattlePauseButton > span { background: #f5e4cb; box-shadow: none; width: 3.5px; height: 15px; }
 
   /* Pause overlay extends the material system with the same engraved footer. */

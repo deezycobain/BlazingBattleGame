@@ -146,15 +146,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const combat = eval('BATTLE_BOUNDS');
         const expectedScale = Math.min(bounds.width / view.width, bounds.height / 540);
         const pause = rect('#bbBattlePauseButton');
-        const fullscreen = rect('#bbIronveilFullscreen');
         const near = (a, b) => Math.abs(a - b) < 1;
         return {
           insets: bounds.left >= insets.left && bounds.right <= innerWidth - insets.right + 1
             && dock.bottom <= innerHeight - insets.bottom + 1,
           controls: rect('.bb-worn-jutsu').width >= 44 && rect('.bb-worn-jutsu').height >= 44
-            && fullscreen.width === 44 && fullscreen.height === 44 && near(fullscreen.top, pause.top)
-            && fullscreen.right <= pause.left
-            && fullscreen.top >= bounds.top && pause.bottom <= canvas.top + 275 * expectedScale,
+            && !document.getElementById('bbIronveilFullscreen')
+            && pause.width >= 44 && pause.height >= 44
+            && pause.top >= bounds.top && pause.bottom <= canvas.top + 275 * expectedScale,
           field: near(bounds.bottom, dock.top) && canvas.bottom <= bounds.bottom + 1,
           scale: near(canvas.width, view.width * expectedScale) && near(canvas.height, 540 * expectedScale),
           centered: near(canvas.left - bounds.left, bounds.right - canvas.right),
@@ -184,28 +183,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await verifyFit(page, viewport, { left: 47, right: 47, bottom: 21 });
-    await page.evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false }));
-    await tap('#bbIronveilFullscreen');
-    await page.locator('#bbWidescreenSettings[open]').waitFor({ state: 'visible' });
-    assert.match(await page.locator('#bbDisplayStatus').textContent(), /Home Screen/);
-    assert.equal(await page.evaluate(() => document.fullscreenElement), null);
-    await tap('#bbWidescreenSettings form button');
-    await page.evaluate(() => delete document.fullscreenEnabled);
+    assert.equal(await page.locator('[data-display-toggle], #bbIronveilFullscreen').count(), 0);
 
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     try {
       await desktop.goto(arena);
       await desktop.locator('#bbIronveilStart').click();
       await desktop.waitForFunction(() => eval('S.phase==="player"'));
-      if (name === 'chromium' && await desktop.evaluate(() => document.fullscreenEnabled)) {
-        const fullscreen = desktop.locator('#bbIronveilFullscreen');
-        await fullscreen.click();
-        await desktop.waitForFunction(() => document.fullscreenElement === document.documentElement);
-        assert.equal(await fullscreen.getAttribute('aria-pressed'), 'true');
-        await fullscreen.click();
-        await desktop.waitForFunction(() => document.fullscreenElement === null);
-        await desktop.waitForFunction(() => eval('S.phase==="player"'));
-      }
+      assert.equal(await desktop.locator('[data-display-toggle], #bbIronveilFullscreen').count(), 0);
       for (const size of [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1600, height: 300 }]) {
         await verifyFit(desktop, size, { left: 8, right: 8, bottom: 6 });
       }
@@ -468,7 +453,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await home();
     assert.deepEqual(await normalSave(), before);
     assert.deepEqual(errors, []);
-    console.log(`${name} Ironveil layered PASS: ${roster.count} QA unlocks, unlimited pulls, save isolation, fullscreen controls, adaptive bounds, wing attacks and enemy movement, rotation, edge pipes, and artwork fallbacks.`);
+    console.log(`${name} Ironveil layered PASS: ${roster.count} QA unlocks, unlimited pulls, save isolation, pause-only controls, adaptive bounds, wing attacks and enemy movement, rotation, edge pipes, and artwork fallbacks.`);
   } finally {
     await browser.close();
   }

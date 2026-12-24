@@ -37,7 +37,6 @@
   let field;
 
   if (window.BlazingPreview.qa) {
-    launcher.querySelector('[data-ironveil-return]').href = 'widescreen-qa.html';
     const qaLink = launcher.querySelector('[data-ironveil-qa]');
     qaLink.href = 'ironveil-layered.html';
     qaLink.textContent = 'Exit QA mode';
@@ -63,21 +62,9 @@
     window.BlazingIronveil.measure(field, contentRect);
     battle.style.setProperty('--bb-ironveil-field-height', contentRect.height + 'px');
   });
-  const fullscreen = document.createElement('button');
-  fullscreen.type = 'button';
-  fullscreen.id = 'bbIronveilFullscreen';
-  fullscreen.className = 'bb-battle-pause-button';
-  fullscreen.dataset.displayToggle = '';
-  fullscreen.setAttribute('aria-label', 'Fullscreen options');
-
   function sync() {
     launcher.hidden = battle.classList.contains('active') || team.style.display === 'block';
     start.disabled = !artReady || !landscape.matches || !window.BlazingBattleEntry?.startRoad;
-    const pause = document.getElementById('bbBattlePauseButton');
-    if (pause?.parentNode && fullscreen.parentNode !== pause.parentNode) {
-      pause.before(fullscreen);
-      document.dispatchEvent(new Event('bb:display-controls-ready'));
-    }
     if (!field) {
       field = document.getElementById('bbBattleField');
       if (field) resize.observe(field);
@@ -109,7 +96,7 @@
     }
     artReady = true;
     battle.toggleAttribute('data-ironveil-fallback', mode === 'fallback');
-    status.textContent = mode === 'flat' || mode === 'cinematic' ? '' : mode === 'fallback' ? 'Battlefield art unavailable. The original map will load.'
+    status.textContent = mode === 'flat' || mode === 'cinematic' ? '' : mode === 'fallback' ? 'Battlefield art unavailable. A landscape backup will load.'
       : mode === 'partial' ? 'Some foreground art is unavailable.'
       : !masterURL ? 'Master artwork unavailable. Using the previous layered artwork.' : '';
     sync();

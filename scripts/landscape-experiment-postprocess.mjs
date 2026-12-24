@@ -36,7 +36,27 @@ replaceOne('function fresh(){\n',[
  'function bbLandscapeOriginalFresh(){\n'
 ].join('\n'),'fresh battle formation');
 
-replaceRegex(/function setBattleMap\(kind,\s*stage\s*=\s*1\)\s*\{/,[
+// The generated landscape games have a dedicated map pool. Retire every
+// portrait path before the browser can preload it (including inactive boss
+// and Road metadata). The shared portrait game remains available only at its
+// separate legacy entry for regression/rollback.
+const retiredMapPattern=/assets\/maps\/(?:level|boss|blazing-road)\/[\w.-]+\.(?:png|webp|jpe?g)/g;
+const landscapeBackup='assets/maps/experiments/ironveil-bridge-preview.webp';
+const retireMapPaths=source=>source.replace(retiredMapPattern,landscapeBackup);
+html=retireMapPaths(html);
+// Old embedded asset registries may still have portrait art values. Route the
+// legacy image objects to the landscape backup regardless of registry format.
+html=html.replace(/window\.BLAZING_ASSETS\.maps\.(?:level1|anubisBoss)\b(?!\s*=(?!=))/g,JSON.stringify(landscapeBackup));
+// Cover direct initializers backed by older extracted/embedded art as well.
+html=html.replace(/((?:LEVEL1|ANUBIS)_PORTRAIT_MAP\.src\s*=\s*)(?!=)[^;\n]+/g,(_,lhs)=>lhs+JSON.stringify(landscapeBackup));
+const portraitRoad='runtime/modes/blazing-road-content.js';
+const landscapeRoad='runtime/modes/blazing-road-content-landscape.js';
+await fs.writeFile(path.join(dist,landscapeRoad),retireMapPaths(await fs.readFile(path.join(dist,portraitRoad),'utf8')));
+replaceOne('src="'+portraitRoad+'"','src="'+landscapeRoad+'"','retired Road map registry');
+
+// Eliminate the original stage/boss selector entirely rather than keeping a
+// callable retired-map path alongside the new function.
+replaceRegex(/function setBattleMap\(kind,\s*stage\s*=\s*1\)\s*\{[\s\S]*?\n\}\nsetBattleMap\('level'\);/,[
  'function setBattleMap(kind,stage=1){',
  " const fallback='assets/maps/experiments/ironveil-bridge-preview.webp';",
  ' const src=window.BB_LANDSCAPE_MAP||fallback;',
@@ -46,8 +66,9 @@ replaceRegex(/function setBattleMap\(kind,\s*stage\s*=\s*1\)\s*\{/,[
  ' if(img.src!==new URL(src,location.href).href)img.src=src;',
  ' return src;',
  '}',
- 'function bbLandscapeOriginalSetBattleMap(kind,stage=1){'
-].join('\n'),'map selector');
+ "setBattleMap('level');"
+].join('\n'),'landscape-only map selector');
+if(retiredMapPattern.test(html))throw Error('Retired portrait map path leaked into landscape entry');
 
 replaceOne('function startBattle(kind){',"function startBattle(kind){\n kind='level';",'regular battle entry');
 replaceRegex(/S\.bbRunMode\s*=\s*boss\?'castle':'road';\s*if\(!boss\)\{/,

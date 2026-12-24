@@ -3,7 +3,6 @@
 
   const root = document.documentElement;
   const { qa, arena } = window.BlazingPreview;
-  const wideRoute = qa ? 'widescreen-qa.html' : 'widescreen.html';
   const arenaRoute = qa ? 'ironveil-qa.html' : 'ironveil-layered.html';
   const viewport = window.visualViewport;
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -17,13 +16,13 @@
       <button class="collectionBack" aria-label="Close settings">×</button>
       <h2 id="bbDisplayTitle">Display settings</h2>
     </form>
-    <button type="button" data-display-toggle>Enter fullscreen</button>
+    ${arena ? '' : '<button type="button" data-display-toggle>Enter fullscreen</button>'}
     <p id="bbDisplayStatus" role="status"></p>
     <p class="bb-standalone-help">On iPhone, you can also use Safari’s Share → Add to Home Screen and launch from there to play without Safari’s toolbar.</p>
     <p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. All playable units are unlocked and summons are unlimited. Nio is available in the Arena QA test.</p>
-    <a id="bbPreviewQaToggle" href="${qa ? 'widescreen.html' : 'widescreen-qa.html'}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
-    <a href="${arena ? wideRoute : arenaRoute}">${arena ? 'Widescreen preview' : 'Ironveil layered battlefield'}</a>
-    <a href="landscape.html">Original Ironveil test</a>`;
+    <a id="bbPreviewQaToggle" href="${arena ? (qa ? 'ironveil-layered.html' : 'ironveil-qa.html') : (qa ? 'widescreen.html' : 'widescreen-qa.html')}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
+    ${arena ? '' : `<a href="${arenaRoute}">Ironveil layered battlefield</a>
+    <a href="landscape.html">Original Ironveil test</a>`}`;
   document.body.append(settings);
 
   const status = settings.querySelector('#bbDisplayStatus');
@@ -37,37 +36,21 @@
       : immersive ? 'Exit Immersive View'
       : hasFullscreen() ? 'Enter fullscreen' : 'Immersive View';
     for (const button of document.querySelectorAll('[data-display-toggle]')) {
-      if (button.id === 'bbIronveilFullscreen') {
-        button.setAttribute('aria-label', label);
-        button.title = label;
-      } else {
-        button.textContent = label;
-      }
+      button.textContent = label;
       button.setAttribute('aria-pressed', String(fullscreen || immersive));
     }
     root.toggleAttribute('data-bb-immersive', immersive || isStandalone());
     status.textContent = fullscreen ? 'Browser fullscreen is active.'
       : isStandalone() ? 'Running from the Home Screen.'
-      : fallbackMessage || (arena && !hasFullscreen()
-        ? 'Page fullscreen is unavailable here. Open Ironveil from your Home Screen for standalone play.'
+      : fallbackMessage || (arena
+        ? 'Open Ironveil from your Home Screen for standalone play.'
         : hasFullscreen() ? 'Use fullscreen to hide browser controls.'
         : 'This browser does not offer page fullscreen. Immersive View expands the game layout. Browser controls may remain visible.');
   }
 
   async function toggleDisplay() {
     fallbackMessage = '';
-    if (arena) {
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else if (hasFullscreen()) await root.requestFullscreen();
-        else if (!settings.open) settings.showModal();
-      } catch {
-        fallbackMessage = 'Browser fullscreen is unavailable. On iPhone, launch Ironveil from your Home Screen for standalone play.';
-        if (!settings.open) settings.showModal();
-      }
-      syncDisplay();
-      return;
-    }
+    if (arena) return;
     if (immersive) {
       immersive = false;
     } else {
@@ -98,13 +81,13 @@
 
   function attachHomeControls() {
     const home = document.getElementById('bbHomeApproved');
-    if (!home || home.querySelector('#bbHomeDisplay')) return;
+    if (!home || home.querySelector('#bbHomeDisplay') || (arena && !qa)) return;
     const controls = document.createElement('div');
     controls.id = 'bbHomeDisplay';
-    controls.innerHTML = '<button type="button" data-display-toggle></button>';
+    if (!arena) controls.innerHTML = '<button type="button" data-display-toggle></button>';
     if (qa) {
       const link = document.createElement('a');
-      link.href = 'widescreen.html';
+      link.href = arena ? 'ironveil-layered.html' : 'widescreen.html';
       link.textContent = 'Exit QA mode';
       link.className = 'bb-qa-exit';
       controls.append(link);
