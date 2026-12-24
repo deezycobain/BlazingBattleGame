@@ -28,6 +28,35 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           assert.ok(await page.evaluate(()=>window.BlazingIronveil.flatURL.startsWith('blob:')));
           await choose('#bbIronveilStart');
           await page.waitForFunction(()=>eval('S.phase==="player"'));
+          await page.waitForFunction(()=>document.querySelectorAll('#bbBattleDock .bb-chakra-rail').length===3);
+          const hud=await page.evaluate(()=>{
+            const dock=document.getElementById('bbBattleDock'),jutsu=dock.querySelector('.bb-worn-jutsu');
+            const rect=el=>{const {left,top,right,bottom,width,height}=el.getBoundingClientRect();return {left,top,right,bottom,width,height}};
+            const cards=[...dock.querySelectorAll('.bb-dock-unit')].map(card=>{
+              const amount=card.querySelector('.bb-chakra-value').textContent;
+              const [value,max]=amount.split('/').map(Number);
+              const rail=card.querySelector('.bb-chakra-rail');
+              return {rect:rect(card),value,max,slots:rail.children.length,filled:rail.querySelectorAll('.filled').length};
+            });
+            return {background:getComputedStyle(dock).backgroundImage,dock:rect(dock),field:rect(document.getElementById('bbBattleField')),cards,
+              turns:rect(dock.querySelector('.bb-dock-turns')),jutsu:rect(jutsu),cost:jutsu.querySelector('.bb-jutsu-cost').textContent,
+              disabled:jutsu.disabled,canonicalDisabled:document.getElementById('jutsu').disabled,
+              canonicalCost:document.getElementById('jutsu').dataset.bbJutsuCost,
+              pause:rect(document.getElementById('bbBattlePauseButton')),full:rect(document.getElementById('bbIronveilFullscreen'))};
+          });
+          assert.ok(!hud.background.includes('url('),'arena HUD uses material surfaces, not stretched scroll textures');
+          assert.equal(hud.cards.length,3);
+          assert.equal(hud.disabled,hud.canonicalDisabled);
+          if(hud.cost.endsWith(' CHAKRA'))assert.equal(hud.cost,hud.canonicalCost+' CHAKRA');
+          for(const card of hud.cards){
+            assert.equal(card.slots,Math.min(16,card.max));
+            assert.equal(card.filled,card.max?Math.round(card.value/card.max*card.slots):0);
+            assert.ok(card.rect.height>=43.5&&card.rect.bottom<=hud.dock.bottom+.5);
+            assert.ok(card.rect.top>=hud.turns.bottom-.5&&card.rect.right<=hud.jutsu.left+.5);
+          }
+          assert.ok(hud.jutsu.height>=43.5&&hud.jutsu.width>=43.5);
+          assert.ok(hud.field.bottom<=hud.dock.top+.5);
+          assert.ok(hud.pause.width>=44&&hud.full.width>=44);
           const actorCount=await page.evaluate(()=>eval('S.pairs.filter(pairRenderable).length+S.enemies.filter(e=>e.hp>0||renderWhileKO(e.name)).length'));
           await page.waitForFunction(n=>window.BlazingArenaShadows?.snapshot().projected>=n,actorCount);
           const geometry=await page.evaluate(()=>({

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
 import { addNioQa } from './nio-ironveil-qa.mjs';
+import { withArenaPremiumHud } from './arena-premium-hud.mjs';
 import { withMagneticMoveCancel, withArenaBasicChain, withDeferredConfiguredReturn } from './ironveil-combat-flow.mjs';
 
 export function withArenaBodyScale(controller) {
@@ -120,7 +121,14 @@ export async function createIronveilEntry(landscape) {
   const controller = await fs.readFile('dist/' + controllerPath, 'utf8');
   await fs.writeFile('dist/' + arenaController, withArenaBodyScale(controller));
   patch('src="' + controllerPath + '"', 'src="' + arenaController + '"');
-  patch('</head>', `<script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
+  // Build an arena-only HUD renderer from the existing dock. Keep all battle
+  // actions on their original code paths; the portrait build remains untouched.
+  const dockPath = 'runtime/ui/battle/battle-dock.js';
+  const arenaDock = 'runtime/ui/battle/battle-dock-ironveil.js';
+  await fs.writeFile('dist/' + arenaDock, withArenaPremiumHud(await fs.readFile('dist/' + dockPath, 'utf8')));
+  patch('src="' + dockPath, 'src="' + arenaDock);
+  patch('</head>', `<link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
+<script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
 <script src="runtime/rendering/experiments/arena-actor-shadows.js"></script>
 <script defer src="runtime/ui/widescreen/ironveil-launcher.js"></script>

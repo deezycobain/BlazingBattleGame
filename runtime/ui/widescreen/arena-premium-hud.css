@@ -1,0 +1,391 @@
+/* Arena HUD V1 — obsidian / champagne. Isolated from portrait and other
+   widescreen experiments; uses the existing combat state and touch targets. */
+@media (orientation: landscape) {
+  [data-bb-ironveil] #battleScreen {
+    --wide-hud-height: clamp(72px, calc(var(--wide-battle-height) * .175), 108px);
+    --arena-ink: #10151b;
+    --arena-paper: #f1f2ef;
+    --arena-muted: #a1abb3;
+    --arena-gold: #d9be88;
+    --arena-chakra: #74d6e6;
+    --arena-danger: #e78d88;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock {
+    --portrait-size: clamp(34px, calc(var(--wide-hud-height) - 36px), 64px);
+    --arena-row: clamp(17px, calc(var(--wide-hud-height) * .22), 23px);
+    box-sizing: border-box;
+    width: min(100%, 1180px);
+    margin: 0 auto;
+    flex: 0 0 var(--wide-hud-height);
+    grid-template: var(--arena-row) minmax(44px, 1fr) /
+      minmax(80px, 1fr) minmax(0, 2.5fr) clamp(65px, 11.5vw, 116px);
+    grid-template-areas: "health turns jutsu" "team team jutsu";
+    gap: 2px clamp(5px, .6vw, 10px);
+    padding: 2px clamp(6px, 1vw, 14px) 3px !important;
+    background: linear-gradient(180deg, #202831 0%, #151c23 22%, #11171d 100%);
+    border: 0;
+    border-top: 1px solid #7a765e;
+    box-shadow: 0 -6px 18px #05080b54;
+    color: var(--arena-paper);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock::before { content: none }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-team-health {
+    height: 13px;
+    overflow: hidden;
+    border: 1px solid #7b4548;
+    border-radius: 3px;
+    background: #351f24;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-team-health::before,
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-team-health::after { content: none }
+  [data-bb-ironveil] #battleScreen #bbBattleDock #bbTeamHealthFill {
+    inset: 0;
+    background: linear-gradient(90deg, #b25955, #e49676);
+    border-radius: 2px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock #bbTeamHealthText {
+    font: 750 10px/1 system-ui, sans-serif;
+    letter-spacing: .02em;
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  /* Timeline: one compact, continuous track; use color only for state. */
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-turns {
+    height: var(--arena-row);
+    gap: 6px;
+    align-items: stretch;
+    min-width: 0;
+    margin: 0;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-label {
+    flex: 0 0 clamp(69px, 10.2vw, 105px);
+    min-height: 0;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 2px;
+    color: var(--arena-gold);
+    background: #d9be8810;
+    font: 750 clamp(8px, 1vw, 10px)/1 system-ui, sans-serif;
+    letter-spacing: .065em;
+    white-space: nowrap;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-label[data-tone="enemy"] {
+    background: #c05c5919;
+    color: #f2a39c;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-label[data-tone="victory"] {
+    background: #8fceae15; color: #a2dec0;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-label[data-tone="defeat"] {
+    background: #c05c5919; color: #f2a39c;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-queue {
+    gap: 3px;
+    align-items: stretch;
+    height: 100%;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip {
+    height: 100%;
+    padding: 0 clamp(4px, .55vw, 9px) 1px;
+    border: 0;
+    border-radius: 2px;
+    background: #242c34;
+    gap: 4px;
+    align-items: center;
+    box-shadow: none;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) {
+    background: linear-gradient(100deg, #665432, #3b3529);
+    outline: 0;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.enemy {
+    background: #34272d;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.enemy.current {
+    background: #633d42;
+    outline: 1px solid #eb9d93;
+    outline-offset: -1px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip::before,
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.current::before { content: none }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.enemy::before {
+    content: '';
+    flex: 0 0 4px;
+    height: 4px;
+    border-radius: 1px;
+    background: var(--arena-danger);
+    transform: rotate(45deg);
+    position: static;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip em {
+    padding: 0;
+    color: #c6cdd2;
+    font: 620 clamp(9px, 1.1vw, 12px)/1 system-ui, sans-serif;
+    white-space: nowrap;
+    min-width: 0;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) :is(b,em) { color: #fff1cc }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.enemy em { color: #e9b6b2 }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip i {
+    height: 2px;
+    background: #8299a5;
+    border-radius: 1px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) i { background: var(--arena-gold) }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-turn-chip.enemy i { background: #d47a75 }
+
+  /* Team: larger artwork, quiet borders, a real segmented resource bar. */
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-team {
+    gap: clamp(4px, .6vw, 9px);
+    min-width: 0;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit {
+    grid-template-columns: var(--portrait-size) minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    column-gap: clamp(6px, 1vw, 13px);
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 3px clamp(5px, .8vw, 11px);
+    border: 1px solid #39434c;
+    border-radius: 5px;
+    background: linear-gradient(110deg, #242c34, #1a222a 62%, #171e25);
+    box-shadow: inset 0 1px #ffffff07;
+    color: var(--arena-paper);
+    text-align: left;
+    transition: border-color 160ms, background-color 160ms, box-shadow 160ms;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit:has(.bb-reserve-portrait:not([hidden])) {
+    grid-template-columns: calc(var(--portrait-size) + 19px) minmax(0, 1fr);
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit::before {
+    inset: 6px auto 6px 0;
+    width: 2px;
+    background: var(--arena-gold);
+    border-radius: 0 2px 2px 0;
+    z-index: 2;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.active {
+    border-color: #ac976d;
+    background: linear-gradient(105deg, #37352c, #262a2d 55%, #1b2329);
+    box-shadow: inset 0 1px #f2dca11f;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.armed {
+    border-color: #78dae7;
+    background: linear-gradient(105deg, #244449, #1d2f37 56%, #17232c);
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.armed::before { background: var(--arena-chakra) }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.ko { filter: saturate(.15); opacity: .54 !important }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit small {
+    color: #d5dce1;
+    font: 680 clamp(11px, calc(var(--wide-hud-height) * .19), 18px)/1.13 system-ui, sans-serif;
+    text-shadow: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    align-self: end;
+    min-width: 0;
+    padding-bottom: 2px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.active small { color: #fff0d0 }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit:disabled small { color: #d5dce1 }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-portrait {
+    border: 1px solid #52606b;
+    border-radius: 4px;
+    padding: 1px;
+    box-shadow: none;
+    background: #141b22;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-portrait::after,
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.armed .bb-dock-portrait::before { content: none }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.active .bb-dock-portrait {
+    border-color: #bda676;
+    box-shadow: none;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.armed .bb-dock-portrait {
+    border-color: var(--arena-chakra); box-shadow: none;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-portrait > .bb-active-art {
+    border-radius: 2px;
+    object-position: 50% 16%;
+    background: #1d2730;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-element {
+    width: clamp(12px, 1.5vw, 15px);
+    height: clamp(12px, 1.5vw, 15px);
+    right: -3px;
+    top: -3px;
+    border-radius: 3px;
+    box-shadow: 0 1px 3px #0008;
+    text-shadow: none;
+    font-size: 8px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-reserve-portrait {
+    inset: 50% auto auto calc(100% - 6px);
+    width: 23px;
+    height: 23px;
+    padding: 1px;
+    border-radius: 4px;
+    border: 1px solid #78848a;
+    box-shadow: 0 1px 4px #0008;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-reserve-portrait img { border-radius: 2px }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-reserve-portrait::after { inset: -10px -10px -10px -10px }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-reserve-chakra {
+    color: #c8e9f0; background: #17252d; font-size: 7px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-ring { display: none }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-count {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: start;
+    justify-self: stretch;
+    gap: clamp(4px, .6vw, 8px);
+    padding: 0;
+    margin-top: 2px;
+    color: #a9dbe5;
+    background: transparent;
+    font: 700 clamp(10px, 1.2vw, 14px)/1 system-ui, sans-serif;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-count::before { content: none }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-value {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail {
+    display: flex;
+    align-items: stretch;
+    flex: 1 1 68px;
+    max-width: 116px;
+    min-width: 16px;
+    height: clamp(4px, .7vw, 6px);
+    gap: 2px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail[hidden] { display: none !important }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail > span {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 1px;
+    background: #43515c;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail > .filled { background: #76bfd0 }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.active .bb-chakra-rail > .filled { background: #91dfeb }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.jutsu-ready .bb-chakra-rail > .filled { background: #b2eff5 }
+  [data-bb-ironveil] #battleScreen #bbBattleDock [data-chakra-change="gain"] .bb-chakra-rail > .filled { background: #c3f9ff }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-statuses {
+    inset: auto 5px 3px auto; max-width: 48px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-status-badge {
+    background: #533a3d; border: 1px solid #c39888; border-radius: 3px;
+    width: 24px; height: 17px; filter: none;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-status-badge b { font-size: 6px; text-shadow: none }
+
+  /* Action: an honest disabled state, pressed state and actual chakra cost. */
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-worn-jutsu {
+    grid-area: jutsu;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    gap: 4px;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    aspect-ratio: auto;
+    padding: 3px 4px;
+    border: 1px solid #7b9fa5;
+    border-radius: 5px;
+    background: linear-gradient(160deg, #29464b, #1b2b32);
+    box-shadow: inset 0 1px #b6f2f214;
+    color: #d6f7f9;
+    font: 800 clamp(11px, 1.7vw, 17px)/1 system-ui, sans-serif;
+    text-shadow: none;
+    letter-spacing: .055em;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-worn-jutsu::before,
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-worn-jutsu::after { content: none }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-worn-jutsu:disabled {
+    opacity: 1;
+    border-color: #434c54;
+    background: #1c252d;
+    color: #a6b0b8;
+    box-shadow: none;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-worn-jutsu[aria-pressed="true"] {
+    border-color: #aeedf0;
+    background: linear-gradient(160deg, #538e98, #28545e);
+    color: #f1ffff;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-worn-jutsu .bb-jutsu-cost {
+    font: 650 clamp(8px, 1vw, 11px)/1.15 system-ui, sans-serif;
+    letter-spacing: .01em;
+    color: #a7d5dd;
+    white-space: nowrap;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-worn-jutsu:disabled .bb-jutsu-cost { color: #9eabb4 }
+  [data-bb-ironveil] #battleScreen #bbBattleDock button:focus-visible {
+    outline: 2px solid #b9e9ee;
+    outline-offset: -2px;
+  }
+
+  /* Utility controls share the same understated material; retain 44px targets. */
+  [data-bb-ironveil] #battleScreen #bbBattleDock :is(#bbBattlePauseButton, #bbIronveilFullscreen) {
+    background: #111a22e8;
+    border: 1px solid #9da3a06a;
+    border-radius: 5px;
+    color: #f0f1eb;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    width: 44px; height: 44px;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock #bbBattlePauseButton {
+    right: calc(8px - max(0px, (var(--wide-field-width) - 100%) / 2)) !important;
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock #bbIronveilFullscreen {
+    right: calc(58px - max(0px, (var(--wide-field-width) - 100%) / 2));
+  }
+  [data-bb-ironveil] #battleScreen #bbBattleDock #bbBattlePauseButton > span {
+    background: #e5e7e1; box-shadow: none;
+  }
+
+  /* Pause overlay matches battle HUD without affecting the pause contract. */
+  [data-bb-ironveil] .bb-battle-pause {
+    background: #080e16bc;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  [data-bb-ironveil] .bb-pause-card {
+    border: 1px solid #5e6a73; border-radius: 8px;
+    background: linear-gradient(160deg, #242d35, #141b23);
+    box-shadow: 0 20px 55px #0007;
+  }
+  [data-bb-ironveil] .bb-pause-card:before { background: #c5ae7d; height: 1px; box-shadow: none }
+  [data-bb-ironveil] .bb-pause-card h2 { color: #f2f2ed; font-weight: 750; letter-spacing: -.035em }
+  [data-bb-ironveil] .bb-pause-kicker { color: #d9be88 }
+  [data-bb-ironveil] .bb-pause-actions button {
+    border-radius: 5px; border: 1px solid #53616b; background: #2b343d;
+    font-weight: 700; letter-spacing: .03em;
+  }
+  [data-bb-ironveil] .bb-pause-actions button.primary {
+    color: #1b2025; border-color: #e2ca97; background: #d9be88;
+    box-shadow: none;
+  }
+}
+@media (orientation: landscape) and (max-width: 720px) {
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail { gap: 1px; min-width: 10px }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit:has(.bb-reserve-portrait:not([hidden])) .bb-chakra-rail { display: none }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit { column-gap: 5px }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit { transition: none }
+}
