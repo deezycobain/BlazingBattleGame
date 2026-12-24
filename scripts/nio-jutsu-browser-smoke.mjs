@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {chromium,webkit} from 'playwright';
+const base=(process.env.BB_SMOKE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
+await fs.mkdir('test-artifacts',{recursive:true});
+for(const [name,engine] of Object.entries({chromium,webkit})){
+ if(process.env.BB_SMOKE_BROWSER&&process.env.BB_SMOKE_BROWSER!==name)continue;
+ const browser=await engine.launch();
+ try{
+  const context=await browser.newContext({viewport:{width:932,height:430},isMobile:true,hasTouch:true});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/ironveil-qa.html',{waitUntil:'domcontentloaded'});
+  await page.locator('[data-arena-map="ashline"]').tap({timeout:15000});
+  await page.waitForFunction(()=>window.BlazingIronveil?.selectedMap.id==='ashline');
+  await page.locator('#bbIronveilStart').tap({timeout:15000});
+  await page.waitForFunction(()=>eval('S.phase==="player"')&&window.BlazingIronveil.snapshot().loadState==='flat');
+  await page.waitForFunction(()=>eval('NIO_CAST_FRAMES.length===6&&NIO_CAST_FRAMES.every(f=>f.complete&&f.naturalWidth===512&&f.naturalHeight===768)'));
+  const config=await page.evaluate(()=>{
+   eval('invalidateActions()');
+   const s=eval('S'),pair=s.pairs.find(p=>p.units.some(u=>u.name==='Nio'));
+   pair.active=pair.units.findIndex(u=>u.name==='Nio');
+   const unit=pair.units[pair.active],def=eval('canonicalUnit("Nio")');
+   const [near,other]=s.enemies,home={x:420,y:420};
+   Object.assign(pair,home);
+   for(const ally of s.pairs.filter(p=>p!==pair)){ally.x=80;ally.y=285}
+   Object.assign(near,{x:520,y:420,hp:100000,maxHp:100000});
+   Object.assign(other,{x:585,y:440,hp:100000,maxHp:100000});
+   for(const enemy of s.enemies.slice(2))Object.assign(enemy,{x:880,y:300,hp:100000,maxHp:100000});
+   s.ready={kind:'pair',ref:pair};s.phase='player';s.action='jutsu';s.anim=null;
+   unit.chakra=8;unit.rotation=0;window.BlazingBattleDock.sync();
+   const proxy=eval('attackProxy')(unit),isHit=eval('hits'),preview=eval('previewHits');
+   window.__nioJutsu={pair,unit,near,other,home,samples:[],frameDraws:new Set()};
+   const draw=CanvasRenderingContext2D.prototype.drawImage;
+   CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+    if(this.canvas.id==='game'&&image?.src?.includes('/nio/jutsu/frame_'))window.__nioJutsu.frameDraws.add(image.src.match(/frame_\d+\.png/)[0]);
+    return draw.call(this,image,...args);
+   };
+   return {name:def.abilities.jutsu.name,cost:def.abilities.jutsu.cost,shape:def.combat.jutsu_shape,
+    bothInRange:isHit(pair,proxy,near)&&isHit(pair,proxy,other),nearMarked:preview(pair,proxy,near),otherMarked:preview(pair,proxy,other)};
+  });
+  assert.deepEqual(config,{name:'Kamehameha',cost:4,shape:{type:'circle',r:220},bothInRange:true,nearMarked:true,otherMarked:false},'circular proximity preview singles out only the nearest target');
+  const committed=await page.evaluate(()=>{
+   eval('resolvePlayer()');
+   const s=eval('S'),audit=window.__nioJutsu;
+   function sample(){
+    const fx=s.floaters.find(f=>f.kind==='nioEnergyBeam');
+    if(!fx)return;
+    const pos=s.anim?.positions?.Nio||audit.pair;
+    const visual=window.BlazingNioBeam.sample(performance.now()-fx.start);
+    audit.samples.push({phase:visual.phase,pulse:visual.pulse,near:audit.near.hp,other:audit.other.hp,x:pos.x,y:pos.y});
+    requestAnimationFrame(sample);
+   }
+   // Driver can start on the next queued callback; wait for its descriptor below.
+   function wait(){if(s.floaters.some(f=>f.kind==='nioEnergyBeam'))sample();else if(s.phase==='resolve')requestAnimationFrame(wait)}
+   wait();
+   return audit.unit.chakra;
+  });
+  assert.equal(committed,4,'Jutsu costs exactly four chakra at commit');
+  await page.waitForFunction(()=>eval('S.floaters.some(f=>f.kind==="nioEnergyBeam"&&performance.now()-f.start>720&&performance.now()-f.start<1200)'),undefined,{timeout:10000});
+  await page.screenshot({path:'test-artifacts/ironveil-nio-kamehameha-'+name+'.png'});
+  await page.waitForFunction(()=>{const a=window.__nioJutsu;return a.near.hp<100000&&!eval('S.floaters.some(f=>f.kind==="nioEnergyBeam")')},undefined,{timeout:10000});
+  const result=await page.evaluate(()=>{
+   const a=window.__nioJutsu,s=eval('S');
+   return {hits:a.near.hp,other:a.other.hp,far:s.enemies.slice(2).map(e=>e.hp),samples:a.samples,frames:[...a.frameDraws],home:a.home,final:{x:a.pair.x,y:a.pair.y}};
+  });
+  assert.ok(result.hits<100000);
+  assert.equal(result.other,100000,'second enemy within range must not be damaged');
+  assert.ok(result.far.every(hp=>hp===100000),'neither can out-of-range enemies');
+  const pulse=result.samples.filter(s=>s.phase==='hold').map(s=>s.pulse);
+  assert.ok(pulse.length>5&&Math.max(...pulse)-Math.min(...pulse)>.1,'beam visibly pulses while held');
+  assert.ok(result.samples.some(s=>s.phase==='charge'&&s.near===100000),'charge precedes damage');
+  assert.equal(new Set(result.samples.map(s=>s.near).filter(hp=>hp<100000)).size,1,'pulses do not apply extra damage');
+  assert.ok(result.samples.every(p=>Math.abs(p.x-result.home.x)<2&&Math.abs(p.y-result.home.y)<2),'caster remains planted');
+  assert.deepEqual(result.final,result.home);
+  assert.ok(result.frames.includes('frame_05.png')&&result.frames.length>=3,'dedicated casting frames drew on real canvas');
+  assert.deepEqual(errors,[]);
+  console.log(name+' Nio Kamehameha single-target circle, one chakra cost, planted body animation, independent pulsing energy PASS');
+ }finally{await browser.close()}
+}

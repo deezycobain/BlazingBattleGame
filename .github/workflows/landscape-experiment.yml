@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: node scripts/validate-nio-arena-qa.mjs
+      - run: node scripts/nio-energy-beam-test.mjs
       - run: npm run build:landscape
       - name: Start game and verify landscape entry
         run: |
@@ -28,6 +29,7 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/landscape.html >/dev/null; then break; fi
             sleep 1
           done
+          node scripts/nio-jutsu-browser-smoke.mjs
           node scripts/cinematic-arena-smoke.mjs
           node scripts/ironveil-relative-input-smoke.mjs
           npm run smoke:landscape

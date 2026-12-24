@@ -139,6 +139,7 @@ export async function createIronveilEntry(landscape) {
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
 <script src="runtime/rendering/experiments/arena-actor-shadows.js"></script>
+<script src="runtime/rendering/experiments/nio-energy-beam.js"></script>
 <script defer src="runtime/ui/widescreen/ironveil-launcher.js"></script>
 </head>`);
   patch("window.BB_LANDSCAPE_MAP||fallback", 'fallback');
