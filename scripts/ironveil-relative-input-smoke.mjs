@@ -40,7 +40,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
         },{x,y});
         const state=()=>page.evaluate(()=>{
           const s=eval('S'),{pair,unit,target}=window.__relativeInput;
-          return {x:pair.x,y:pair.y,drag:s.drag,settle:!!s.anim?.settle,hp:target.hp,chakra:unit.chakra,same:s.ready?.ref===pair};
+          return {x:pair.x,y:pair.y,drag:s.drag,settle:!!s.anim?.settle,hp:target.hp,chakra:unit.chakra,same:s.ready?.ref===pair,magnet:!!s.bbArenaMagnet?.engaged};
         });
         const check=async(x,y,drag)=>{
           const pos=await state();
@@ -81,18 +81,81 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
         await down();await up(start.x,start.y);
         await page.waitForFunction(()=>!eval('S.drag')&&!eval('S.anim?.settle'));
         await check(origin.x,origin.y,false);
+        // Verify a forgiving snap, visible cancellation label, hysteresis and
+        // intentional exit from the magnet. Then release while snapped.
+        await page.evaluate(()=>{
+          window.__cancelLabelCount=0;
+          const fill=CanvasRenderingContext2D.prototype.fillText;
+          CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+            if(this.canvas.id==='game'&&text==='CANCEL MOVE')window.__cancelLabelCount++;
+            return fill.call(this,text,...args);
+          }
+        });
+        await down();await drag(start.x-85,start.y);await check(origin.x-85,origin.y,true);
+        await drag(start.x-26,start.y+10);await check(origin.x,origin.y,true);
+        assert.equal((await state()).magnet,true);
+        await page.waitForFunction(()=>window.__cancelLabelCount>0);
+        await drag(start.x-47,start.y);await check(origin.x,origin.y,true);
+        await drag(start.x-66,start.y);await check(origin.x-66,origin.y,true);
+        assert.equal((await state()).magnet,false);
+        await drag(start.x-24,start.y+15);await check(origin.x,origin.y,true);
+        await up(start.x-24,start.y+15);
+        await page.waitForFunction(()=>!eval('S.drag')&&!eval('S.anim?.settle'));
+        await check(origin.x,origin.y,false);
         if(!mobile){
-          const p=await coords(start.x,start.y);
-          await page.mouse.click(p.x,p.y,{button:'right'});
-          await check(origin.x,origin.y,false);
+          // Synthetic contextmenu verifies the canvas handler without leaving
+          // a native OS menu open in the headless browser during drag testing.
+          const point=await coords(start.x,start.y);
+          assert.equal(await page.locator('#game').evaluate((canvas,point)=>
+            canvas.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2,clientX:point.x,clientY:point.y})),point),false);
         }
         // Relative drag puts the fighter in range and resolves the normal attack.
         await down();await check(origin.x,origin.y,true);await drag(end.x,end.y);
         await check(origin.edge+120,500,true);
         await up(end.x,end.y);
         await page.waitForFunction(()=>window.__relativeInput.target.hp<100000&&!eval('S.anim'),undefined,{timeout:20000});
+        // Stage two enemies in the same basic cone, as in the reported clip.
+        // Use the real queue/driver/input logic and sample every displayed
+        // position between damage events. Returning home between hits fails.
+        const chain=await page.evaluate(()=>{
+          eval('invalidateActions()');
+          const s=eval('S'),{pair,unit}=window.__relativeInput;
+          const [a,b]=s.enemies;
+          const home={x:400,y:420};
+          Object.assign(pair,home);
+          for(const ally of s.pairs.filter(p=>p!==pair)){ally.x=100;ally.y=310;}
+          Object.assign(a,{x:510,y:380,hp:100000,maxHp:100000});
+          Object.assign(b,{x:510,y:460,hp:100000,maxHp:100000});
+          for(const enemy of s.enemies.slice(2)){enemy.x=860;enemy.y=305;enemy.hp=enemy.maxHp=100000;}
+          s.ready={kind:'pair',ref:pair};s.phase='player';s.action='normal';s.anim=null;
+          unit.chakra=0;window.BlazingBattleDock.sync();
+          const proxy=eval('attackProxy')(unit),hits=eval('hits');
+          const targets=s.enemies.filter(e=>hits(pair,proxy,e));
+          window.__chainTest={pair,unit,a,b,home,samples:[]};
+          return {count:targets.length,first:targets[0]===a,second:targets[1]===b};
+        });
+        assert.deepEqual(chain,{count:2,first:true,second:true},'both enemies must be eligible at commit');
+        await page.evaluate(()=>{
+          const audit=window.__chainTest,s=eval('S');
+          eval('resolvePlayer()');
+          function sample(){
+            if(s.phase!=='resolve'||!s.anim)return;
+            const pos=s.anim.positions.Nio||audit.pair;
+            audit.samples.push({x:pos.x,y:pos.y,a:audit.a.hp,b:audit.b.hp});
+            requestAnimationFrame(sample);
+          }
+          sample();
+        });
+        await page.waitForFunction(()=>{const t=window.__chainTest;return t.a.hp<100000&&t.b.hp<100000&&!eval('S.anim')},undefined,{timeout:20000});
+        const result=await page.evaluate(()=>{
+          const t=window.__chainTest;return {between:t.samples.filter(s=>s.a<100000&&s.b===100000),home:t.home,final:{x:t.pair.x,y:t.pair.y},chakra:t.unit.chakra};
+        });
+        assert.ok(result.between.length>5,'must capture the first-to-second leg');
+        assert.ok(result.between.every(f=>f.x>result.home.x+15),'fighter returned home between hits');
+        assert.deepEqual(result.final,result.home,'logical home is preserved');
+        assert.equal(result.chakra,1,'multi-target basic spends/completes exactly one turn');
         assert.deepEqual(errors,[]);
-        console.log(name+' '+(mobile?'touch pointer':'real desktop mouse')+' relative input PASS');
+        console.log(name+' '+(mobile?'touch pointer':'real desktop mouse')+' relative input, magnetic cancel and direct two-target combo PASS');
       }finally{await context.close()}
     }
   }finally{await browser.close()}

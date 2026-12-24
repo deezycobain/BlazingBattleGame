@@ -120,3 +120,39 @@ assert.equal(timing.impactMs,360);
 assert.equal(timing.animationMs,720);
 assert.equal(timing.totalMs,810);
 console.log('Nio run/attack candidate assets PASS: 16 RGBA PNGs at 512x768 and shared melee impact on punch frame 5.');
+
+// Drive the real generated configured attack controller on a deterministic
+// clock. A chained hit retains its last contact; the next hit begins there,
+// not at the logical home. A single-hit default still performs its own return.
+let clock=0,scheduled=[];
+const chainWindow={};
+vm.runInNewContext(withArenaBodyScale(controller),{window:chainWindow,console,performance:{now:()=>clock}});
+const chainController=chainWindow.BlazingCombatPresentation;
+const live={positions:{}},home={x:280,y:430},first={x:410,y:380,r:19},second={x:430,y:460,r:19};
+const impacts=[];
+function drive(from,target,deferReturn){
+ let done=0;
+ const ok=chainController.runConfiguredAttack({
+  unitData:nio,unitName:'Nio',from,target,frames:Array(8).fill(null),state:{},bounds:{left:30,right:930,top:275,bottom:512},
+  tokenAlive:()=>true,ensureState:()=>live,lockFacing(){},clearFacing(){},deferReturn,
+  onImpact:()=>impacts.push({x:live.positions.Nio.x,y:live.positions.Nio.y}),onDone:()=>done++,
+  requestFrame:fn=>scheduled.push(fn)
+ });
+ assert.equal(ok,true);
+ for(let i=0;scheduled.length&&i<150;i++){clock+=20;scheduled.shift()(clock)}
+ assert.equal(scheduled.length,0);
+ assert.equal(done,1);
+}
+drive(home,first,true);
+const contact1={...live.positions.Nio};
+assert.equal(live.bbArenaChainHeld.Nio,true);
+assert.deepEqual(contact1,impacts[0]);
+drive(contact1,second,true);
+assert.equal(live.bbArenaChainHeld.Nio,true);
+assert.equal(impacts.length,2);
+assert.ok(live.positions.Nio.y>contact1.y+60,'second contact must be at the second enemy, not home');
+assert.equal(live.attackPose.Nio,undefined);
+drive(home,first,false);
+assert.equal(live.positions.Nio,undefined);
+assert.equal(live.bbArenaChainHeld.Nio,undefined);
+console.log('Arena configured chain PASS: two impact callbacks, retained contact positions, stationary holds and unchanged single-hit return.');

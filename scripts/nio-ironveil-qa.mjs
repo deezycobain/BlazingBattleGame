@@ -40,7 +40,7 @@ const NIO_ATTACK_FRAMES=window.BlazingPreview.qa?window.BlazingFrameRuntime.load
 window.BB_NIO_QA_ACTION_FRAMES=window.BlazingPreview.qa?[NIO_RUN_FRAMES,NIO_ATTACK_FRAMES]:[];
 const NIO_IDLE_FRAME_ENDS=${JSON.stringify(frameEnds)};
 function nioRunning(){
- return !!((S?.drag&&S.dragUnitName==='Nio')||(S?.anim?.positions?.Nio&&!S.anim.attackPose?.Nio));
+ return !!((S?.drag&&S.dragUnitName==='Nio'&&!S.bbArenaMagnet?.engaged)||(S?.anim?.positions?.Nio&&!S.anim.attackPose?.Nio&&!S.anim.bbArenaChainHeld?.Nio));
 }
 function nioRunFrameIndex(elapsedMs){return Math.floor(Math.max(0,elapsedMs)/60)%8;}
 function nioFramesReady(frames){return frames.length===8&&frames.every(frame=>frame.complete&&frame.naturalWidth>0);}

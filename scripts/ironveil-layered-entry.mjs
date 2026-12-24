@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
 import { addNioQa } from './nio-ironveil-qa.mjs';
+import { withMagneticMoveCancel, withArenaBasicChain, withDeferredConfiguredReturn } from './ironveil-combat-flow.mjs';
 
 export function withArenaBodyScale(controller) {
   const scaleAnchor = 'const factor=window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1;';
@@ -12,7 +13,8 @@ export function withArenaBodyScale(controller) {
   controller = replaceOne(controller, 'flattenImages(actor?.attack,images)}',
     "flattenImages(actor?.attack,images);if(actor?.name==='Nio')flattenImages(window.BB_NIO_QA_ACTION_FRAMES,images)}");
   controller = replaceOne(controller, "if(phase==='approach'){const t=", "if(phase==='approach'){if(unitName==='Nio')lockFacing(live,unitName,from,contact);const t=");
-  return replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if(unitName==='Nio')lockFacing(live,unitName,contact,from);if(live.attackPose)");
+  controller = replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if(unitName==='Nio')lockFacing(live,unitName,contact,from);if(live.attackPose)");
+  return withDeferredConfiguredReturn(controller);
 }
 
 // The shared input pipeline already stores a world-space offset between the
@@ -25,7 +27,8 @@ export function withRelativeBattlefieldInput(html) {
   patch(hitTest, " if(!p||S.ready?.kind!=='pair'||!pairAlive(p))return;\n bbArenaDragPointerId=ev.pointerId;");
   patch("cvs.addEventListener('pointerdown',ev=>{", `let bbArenaDragPointerId=null;
 cvs.addEventListener('pointerdown',ev=>{
- if(S.drag||ev.isPrimary===false||(ev.pointerType==='mouse'&&ev.button!==0)||window.BlazingBattlePause?.isPaused?.())return;`);
+ if(ev.pointerType==='mouse'&&ev.button!==0){ev.preventDefault();return;}
+ if(S.drag||ev.isPrimary===false||window.BlazingBattlePause?.isPaused?.())return;`);
   patch("cvs.addEventListener('pointermove',ev=>{", `cvs.addEventListener('pointermove',ev=>{
  if(bbArenaDragPointerId!==ev.pointerId||ev.isPrimary===false)return;
  if(window.BlazingBattlePause?.isPaused?.()){bbArenaCancelDrag();return;}`);
@@ -85,7 +88,7 @@ export async function createIronveilEntry(landscape) {
       throw Error('Ironveil master must contain the centered 2× combat plate');
     }
   }
-  let html = withRelativeBattlefieldInput(await addNioQa(withPreviewShell(landscape, true)));
+  let html = withArenaBasicChain(withMagneticMoveCancel(withRelativeBattlefieldInput(await addNioQa(withPreviewShell(landscape, true)))));
   const patch = (before, after) => { html = replaceOne(html, before, after); };
   patch('href="widescreen.webmanifest"', 'href="ironveil.webmanifest"');
   // Arena-only presentation sibling: preserve the existing body/feet registration
@@ -158,6 +161,7 @@ function drawUnit(x,y,`);
      window.BlazingIronveil.protectActor(pos,top,Math.max(28,(pos.y-top)*.37),true);
    }
  }
+ bbArenaDrawCancelRing(ctx,S,performance.now());
  // BODY PASS — depth sorted.`);
   patch(' // HUD PASS — stays readable above the depth-sorted bodies.', ` const atmosphereDelta=window.BlazingIronveil.drawForeground(ctx,performance.now());
  window.BlazingIronveil.drawAtmosphere(ctx,atmosphereDelta);
@@ -184,5 +188,3 @@ function drawUnit(x,y,`);
 `;
   return html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>');
 }
-
-
