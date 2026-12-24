@@ -28,6 +28,7 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/landscape.html >/dev/null; then break; fi
             sleep 1
           done
+          node scripts/ironveil-relative-input-smoke.mjs
           npm run smoke:landscape
           node scripts/widescreen-browser-smoke.mjs
           node scripts/ironveil-layered-browser-smoke.mjs
@@ -40,3 +41,4 @@ jobs:
             test-artifacts/widescreen-*.png
             test-artifacts/ironveil-*.png
           if-no-files-found: ignore
+

@@ -15,6 +15,50 @@ export function withArenaBodyScale(controller) {
   return replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if(unitName==='Nio')lockFacing(live,unitName,contact,from);if(live.attackPose)");
 }
 
+// The shared input pipeline already stores a world-space offset between the
+// initial pointer and the selected fighter. Expand only the arena pickup zone;
+// movement/clamping, drag facing, collision, settle and action resolution stay
+// with the existing engine. Both native touch and bridged mouse use this path.
+export function withRelativeBattlefieldInput(html) {
+  const patch = (before, after) => { html = replaceOne(html, before, after); };
+  const hitTest = " const desktopPointer=ev.pointerType==='mouse'||(!ev.pointerType&&ev instanceof MouseEvent);\n const mouseBodyHit=desktopPointer&&p&&Math.abs(pt.x-p.x)<=96&&pt.y>=p.y-220&&pt.y<=p.y+52;\n const inputRadius=desktopPointer?Math.max(UNIT_TOUCH_RADIUS,118):UNIT_TOUCH_RADIUS;\n if(!p||!pairAlive(p)||(!mouseBodyHit&&d(pt,p)>inputRadius))return;";
+  patch(hitTest, " if(!p||S.ready?.kind!=='pair'||!pairAlive(p))return;\n bbArenaDragPointerId=ev.pointerId;");
+  patch("cvs.addEventListener('pointerdown',ev=>{", `let bbArenaDragPointerId=null;
+cvs.addEventListener('pointerdown',ev=>{
+ if(S.drag||ev.isPrimary===false||(ev.pointerType==='mouse'&&ev.button!==0)||window.BlazingBattlePause?.isPaused?.())return;`);
+  patch("cvs.addEventListener('pointermove',ev=>{", `cvs.addEventListener('pointermove',ev=>{
+ if(bbArenaDragPointerId!==ev.pointerId||ev.isPrimary===false)return;
+ if(window.BlazingBattlePause?.isPaused?.()){bbArenaCancelDrag();return;}`);
+  patch("cvs.addEventListener('pointerup',ev=>{", `cvs.addEventListener('pointerup',ev=>{
+ if(bbArenaDragPointerId!==ev.pointerId||ev.isPrimary===false)return;
+ if(window.BlazingBattlePause?.isPaused?.()){bbArenaCancelDrag();return;}
+ bbArenaDragPointerId=null;`);
+  // Reuse engine cancellation (including origin restoration); unexpected native
+  // capture loss, app backgrounding, or window blur must never commit an attack.
+  const cancelOpen = "cvs.addEventListener('pointercancel',()=>{";
+  const start = html.indexOf(cancelOpen);
+  const closeAt = html.indexOf('\n});',start);
+  if(start < 0 || closeAt < 0)throw Error('Arena input: missing cancellation handler');
+  const oldCancel = html.slice(start,closeAt+4);
+  let cancel = replaceOne(oldCancel,cancelOpen,`function bbArenaCancelDrag(ev){
+ const owned=bbArenaDragPointerId;
+ if(owned===null||(ev&&owned!==ev.pointerId))return;
+ bbArenaDragPointerId=null;
+ try{if(cvs.hasPointerCapture?.(owned))cvs.releasePointerCapture(owned)}catch(_e){}`);
+  cancel = replaceOne(cancel,'let p=S.ready?.ref;','let p=S.dragUnitRef||S.ready?.ref;');
+  cancel = replaceOne(cancel,'updateUI();','S.dragGrabOffset=null;S.dragFacing=null;\n updateUI();');
+  const close = cancel.lastIndexOf('});');
+  if(close < 0 || cancel.slice(close+3).trim())throw Error('Arena input: unexpected cancellation boundary');
+  cancel = cancel.slice(0,close)+`}
+cvs.addEventListener('pointercancel',bbArenaCancelDrag);
+cvs.addEventListener('lostpointercapture',bbArenaCancelDrag);
+window.addEventListener('blur',()=>bbArenaCancelDrag());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bbArenaCancelDrag()});
+
+`;
+  return replaceOne(html,oldCancel,cancel);
+}
+
 export async function createIronveilEntry(landscape) {
   const manifest = await fs.readFile('dist/assets/maps/experiments/ironveil-layered-v1/manifest.json', 'utf8');
   const config = JSON.parse(manifest);
@@ -35,7 +79,7 @@ export async function createIronveilEntry(landscape) {
       throw Error('Ironveil master must contain the centered 2× combat plate');
     }
   }
-  let html = await addNioQa(withPreviewShell(landscape, true));
+  let html = withRelativeBattlefieldInput(await addNioQa(withPreviewShell(landscape, true)));
   const patch = (before, after) => { html = replaceOne(html, before, after); };
   patch('href="widescreen.webmanifest"', 'href="ironveil.webmanifest"');
   // Arena-only presentation sibling: preserve the existing body/feet registration
@@ -134,4 +178,5 @@ function drawUnit(x,y,`);
 `;
   return html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>');
 }
+
 
