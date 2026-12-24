@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { chromium, webkit } from 'playwright';
 
 const base=(process.env.BB_SMOKE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
-const ids=['crimson-beast-domain','valley-of-the-titans','devastation'];
+const ids=['crimson-beast-domain','valley-of-the-titans','devastation','iron-court','eclipse-of-the-dunes'];
 await fs.mkdir('test-artifacts',{recursive:true});
 
 for(const [name,engine] of Object.entries({chromium,webkit})){
@@ -22,7 +22,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           await choose('[data-arena-map="'+id+'"]');
           await page.waitForFunction(id=>window.BlazingIronveil?.selectedMap.id===id,id);
           await page.locator('[data-arena-map="'+id+'"][aria-pressed="true"]').waitFor();
-          assert.equal(await page.locator('[data-arena-map]').count(),6);
+          assert.equal(await page.locator('[data-arena-map]').count(),ids.length+3);
+          assert.equal(await page.evaluate(()=>window.BlazingIronveil.selectedMap.file),'cinematic-v4/'+id+'/background.webp');
           await page.waitForFunction(()=>window.BlazingIronveil?.snapshot().loadState==='cinematic');
           assert.ok(await page.evaluate(()=>window.BlazingIronveil.flatURL.startsWith('blob:')));
           await choose('#bbIronveilStart');
@@ -34,7 +35,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           }));
           assert.ok(geometry.nio);
           assert.deepEqual([geometry.bounds.top,geometry.bounds.bottom],[275,512]);
-          assert.ok(geometry.layers.every(l=>l.ready&&l.opacity>0&&l.opacity<=.25));
+          assert.equal(geometry.layers.length,2);
+          assert.ok(geometry.layers.every(l=>l.ready&&l.opacity>0&&l.opacity<=.15));
           await page.waitForFunction(()=>window.BlazingIronveil.snapshot().steamTime>100);
           const before=await page.evaluate(()=>window.BlazingIronveil.snapshot());
           await page.waitForFunction(t=>window.BlazingIronveil.snapshot().steamTime>t+150,before.steamTime);

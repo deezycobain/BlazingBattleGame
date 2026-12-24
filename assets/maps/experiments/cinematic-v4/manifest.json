@@ -1,0 +1,152 @@
+{
+  "source": "Approved Dramatic Cinematic Realism V4 backgrounds and two approved additions",
+  "sourceCommit": "f7972d6e17fbadec93ac631c6665bc914a1cc5dd",
+  "canvas": {
+    "width": 1672,
+    "height": 941,
+    "aspect": "16:9 (within 0.05%)"
+  },
+  "worldGroundY": 263,
+  "maps": [
+    {
+      "id": "crimson-beast-domain",
+      "name": "Crimson Beast Domain",
+      "visualGroundStartY": 0.526,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.13,
+          "cameraFactor": 0.28,
+          "driftPx": 12,
+          "periodSeconds": 23,
+          "sharedFile": "cinematic-v1/crimson-beast-domain/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.15,
+          "cameraFactor": 0.7,
+          "driftPx": 22,
+          "periodSeconds": 15,
+          "sharedFile": "cinematic-v1/crimson-beast-domain/foreground.webp"
+        }
+      }
+    },
+    {
+      "id": "valley-of-the-titans",
+      "name": "Valley of the Titans",
+      "visualGroundStartY": 0.525,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.12,
+          "cameraFactor": 0.22,
+          "driftPx": 10,
+          "periodSeconds": 26,
+          "sharedFile": "cinematic-v1/valley-of-the-titans/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.13,
+          "cameraFactor": 0.65,
+          "driftPx": 18,
+          "periodSeconds": 17,
+          "sharedFile": "cinematic-v1/valley-of-the-titans/foreground.webp"
+        }
+      }
+    },
+    {
+      "id": "devastation",
+      "name": "Devastation",
+      "visualGroundStartY": 0.536,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.12,
+          "cameraFactor": 0.3,
+          "driftPx": 14,
+          "periodSeconds": 22,
+          "sharedFile": "cinematic-v1/devastation/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.14,
+          "cameraFactor": 0.75,
+          "driftPx": 25,
+          "periodSeconds": 14,
+          "sharedFile": "cinematic-v1/devastation/foreground.webp"
+        }
+      }
+    },
+    {
+      "id": "iron-court",
+      "name": "The Iron Court",
+      "visualGroundStartY": 0.55,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.09,
+          "cameraFactor": 0.3,
+          "driftPx": 14,
+          "periodSeconds": 22,
+          "sharedFile": "cinematic-v1/devastation/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.12,
+          "cameraFactor": 0.7,
+          "driftPx": 22,
+          "periodSeconds": 15,
+          "sharedFile": "cinematic-v1/crimson-beast-domain/foreground.webp"
+        }
+      }
+    },
+    {
+      "id": "eclipse-of-the-dunes",
+      "name": "Eclipse of the Dunes",
+      "visualGroundStartY": 0.581,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.1,
+          "cameraFactor": 0.3,
+          "driftPx": 14,
+          "periodSeconds": 22,
+          "sharedFile": "cinematic-v1/devastation/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.1,
+          "cameraFactor": 0.75,
+          "driftPx": 25,
+          "periodSeconds": 14,
+          "sharedFile": "cinematic-v1/devastation/foreground.webp"
+        }
+      }
+    }
+  ]
+}

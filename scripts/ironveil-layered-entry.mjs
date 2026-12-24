@@ -76,7 +76,7 @@ export async function createIronveilEntry(landscape) {
     { id: 'moonveil', title: 'Moonveil Shrine', file: 'moonveil-shrine.webp', width: 1600, height: 900 },
     { id: 'ashline', title: 'Ashline Foundry', file: 'ashline-foundry.webp', width: 1600, height: 900 },
   ];
-  const cinematicDir = 'cinematic-v1/';
+  const cinematicDir = 'cinematic-v4/';
   const cinematic = JSON.parse(await fs.readFile('dist/assets/maps/experiments/' + cinematicDir + 'manifest.json', 'utf8'));
   if (cinematic.canvas.width !== 1672 || cinematic.canvas.height !== 941 || cinematic.worldGroundY >= config.walkBounds.top) {
     throw Error('Cinematic map pack: ground framing must be above the combat boundary');
@@ -84,7 +84,14 @@ export async function createIronveilEntry(landscape) {
   for (const map of cinematic.maps) {
     if (map.visualGroundStartY <= 0 || map.visualGroundStartY >= 1) throw Error('Invalid cinematic horizon: ' + map.id);
     const directory = cinematicDir + map.id + '/';
-    const layers = Object.fromEntries(Object.entries(map.layers).map(([key, layer]) => [key, { ...layer, file: directory + layer.file }]));
+    const layers = Object.fromEntries(Object.entries(map.layers).map(([key, layer]) => {
+      const { sharedFile, ...settings } = layer;
+      const file = sharedFile || directory + layer.file;
+      if (file.includes('..') || !file.startsWith('cinematic-') || !file.endsWith('.webp')) {
+        throw Error('Invalid cinematic asset path: ' + file);
+      }
+      return [key, { ...settings, file }];
+    }));
     for (const layer of Object.values(layers)) await fs.access('dist/assets/maps/experiments/' + layer.file);
     config.alternatives.push({
       id: map.id, title: map.name, ...cinematic.canvas,
