@@ -28,6 +28,7 @@
   let field, fieldWidth, fieldHeight;
   let previousScale = 0;
   let previousMaster = false;
+  let cinematicCamera = null;
   let pointerFrame;
   const pipes = (selectedMap.id === 'ironveil' ? config.foreground : []).map(prop => ({ ...prop, image: new Image(), mask: [], opacity: 1 }));
   let loadState = 'loading';
@@ -214,6 +215,45 @@
     });
   }
 
+  // Render-only camera. Fit remains the single authority for layout, world span,
+  // walk bounds and input. The shot changes neither the backing surface nor CSS
+  // sizing, so the dock, pause control and pointer coordinate mapping stay fixed.
+  function setCinematicCamera(ctx, shot) {
+    const previous = cinematicCamera;
+    cinematicCamera = shot && ['layered','partial','flat','cinematic'].includes(loadState) ? shot : null;
+    if (!cinematicCamera && !previous) return;
+    const drawingWidth = wideArt() ? view.width : width;
+    const left = wideArt() ? view.left : 0;
+    const sx = ctx.canvas.width / drawingWidth, sy = ctx.canvas.height / height;
+    if (!sx || !sy) return;
+    const camera = cinematicCamera;
+    if (camera) {
+      ctx.setTransform(sx*camera.zoom, 0, 0, sy*camera.zoom,
+        ctx.canvas.width/2-camera.x*sx*camera.zoom,
+        ctx.canvas.height/2-camera.y*sy*camera.zoom);
+    } else {
+      ctx.setTransform(sx,0,0,sy,-left*sx,0);
+    }
+  }
+
+  // During the close-up the static CSS background must follow the same
+  // world camera as the actors. Draw the same decoded source plate, using the
+  // existing horizon framing and reflected wings. No new image or surface.
+  function drawCinematicPlate(ctx) {
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
+    if (masterURL) {
+      const master=config.master, plate=master.combatPlate;
+      const ratio=height/master.height;
+      ctx.drawImage(base,-plate.x*ratio,-plate.y*ratio,master.width*ratio,master.height*ratio);
+    } else {
+      const draw=()=>cinematic?drawFramedPlate(ctx,base,width,height):ctx.drawImage(base,0,0,width,height);
+      draw();
+      if(view.left<0){ctx.save();ctx.scale(-1,1);draw();ctx.restore();}
+      if(view.right>width){ctx.save();ctx.translate(width*2,0);ctx.scale(-1,1);draw();ctx.restore();}
+    }
+  }
+
   function inputPoint(canvas, event, state) {
     const rect = canvas.getBoundingClientRect();
     const left = wideArt() ? view.left : 0;
@@ -239,9 +279,14 @@
     locks.length = 0;
     if (!['layered', 'partial', 'flat', 'cinematic'].includes(loadState)) return false;
     // Static scenery is painted behind the canvas; the active world spans the visible floor.
-    if (wideArt()) ctx.clearRect(view.left, 0, view.width, height);
+    if (cinematicCamera) drawCinematicPlate(ctx);
+    else if (wideArt()) ctx.clearRect(view.left, 0, view.width, height);
     else ctx.drawImage(base, 0, 0, width, height);
     if (cinematic) drawScenicLayer(ctx, 'atmosphere');
+    if (cinematicCamera?.darken > 0) {
+      ctx.save();ctx.globalAlpha=cinematicCamera.darken;ctx.fillStyle='#071426';
+      ctx.fillRect(view.left,0,view.width,height);ctx.restore();
+    }
     return true;
   }
 
@@ -342,7 +387,7 @@
 
   document.addEventListener('visibilitychange', () => { previousFrame = null; });
   window.BlazingIronveil = Object.freeze({
-    ready, measure, fit, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
+    ready, measure, fit, setCinematicCamera, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
     get masterURL() { return masterURL; },
     get flatURL() { return flatURL; },
     maps, selectedMap,
@@ -360,7 +405,7 @@
     setAtmosphere(enabled) { atmosphere = Boolean(enabled); },
     snapshot() {
       return {
-        loadState, map: selectedMap.id, view: { ...view }, steamTime, atmosphere: Boolean(atmosphereActive()),
+        loadState, map: selectedMap.id, view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
         scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),
         props: pipes.map(pipe => ({ file: pipe.file, src: pipe.image.src, x: pipe.x, y: pipe.y, width: pipe.width, height: pipe.height, ready: pipe.mask.length > 0, opacity: pipe.opacity })),
       };

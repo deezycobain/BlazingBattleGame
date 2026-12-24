@@ -19,21 +19,44 @@ vm.createContext(system);
 vm.runInContext(await fs.readFile(path,'utf8'),system);
 const beam=system.window.BlazingNioBeam;
 assert.equal(beam.sample(0).phase,'charge');
-assert.equal(beam.sample(500).phase,'travel');
-assert.equal(beam.sample(680).phase,'hold');
-assert.equal(beam.sample(1200).phase,'fade');
-assert.equal(beam.sample(1500).phase,'done');
-assert.ok(beam.sample(760).pulse!==beam.sample(820).pulse);
-assert.equal(beam.sample(760,true).pulse,1);
-assert.equal(beam.sample(679).hit,false);
-assert.equal(beam.sample(680).hit,true);
-assert.equal(beam.sample(1500).opacity,0);
+assert.equal(beam.sample(700).phase,'travel');
+assert.equal(beam.sample(900).phase,'hold');
+assert.equal(beam.sample(1600).phase,'fade');
+assert.equal(beam.sample(2000).phase,'done');
+const pulseSamples=Array.from({length:50},(_,i)=>beam.sample(900+i*12).pulse);assert.ok(Math.max(...pulseSamples)-Math.min(...pulseSamples)>.55,'pronounced beam pulses');
+assert.equal(beam.sample(970,true).pulse,1);
+assert.equal(beam.sample(899).hit,false);
+assert.equal(beam.sample(900).hit,true);
+assert.equal(beam.sample(2000).opacity,0);
 
-let count=0,depth=0,strokes=0;
-const canvas={save(){depth++},restore(){depth--},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},arc(){},fill(){},stroke(){strokes++},createRadialGradient(){return{addColorStop(){}}}};
+let count=0,depth=0,strokes=0,fills=0;
+const canvas={save(){depth++},restore(){depth--},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},closePath(){},arc(){},fill(){fills++},stroke(){strokes++},createRadialGradient(){return{addColorStop(){}}}};
 const f={start:0,charge:{x:80,y:300},from:{x:126,y:289},to:{x:300,y:320}};
-for(const t of [100,510,660,780,1050,1320,1500]){beam.draw(canvas,f,t);assert.equal(depth,0)}
-assert.ok(strokes>20,'independent beam and particles are drawn');
+for(const t of [100,710,880,1000,1250,1730,2000]){beam.draw(canvas,f,t);assert.equal(depth,0)}
+assert.ok(strokes>250&&fills>25,'independent layered beam, waves, spark trails and impacts drawn');
+const view={left:-100,width:1160,height:540};
+const scene={start:0,actor:{x:420,y:420},target:{x:570,y:420}};
+assert.equal(beam.camera(scene,0,view).zoom,1);
+assert.ok(beam.camera(scene,600,view).zoom>1.72,'substantial charge push-in');
+const hold=beam.camera(scene,1100,view);
+assert.ok(hold.zoom>1.88&&hold.zoom<=1.93,'close-up during beam');
+assert.ok(beam.camera(scene,1850,view).zoom<hold.zoom,'ease out during recovery');
+assert.equal(beam.camera(scene,2000,view),null,'no transform after cast');
+assert.equal(beam.camera(scene,1000,view,true),null,'reduced motion disables camera');
+for(const [a,b] of [
+ [{x:-50,y:500},{x:100,y:485}],
+ [{x:1000,y:495},{x:850,y:285}],
+ [{x:455,y:275},{x:455,y:495}],
+]){
+ const shot=beam.camera({start:0,actor:a,target:b},1100,view);
+ const hw=view.width/(2*shot.zoom),hh=view.height/(2*shot.zoom);
+ assert.ok(shot.zoom>=1&&shot.zoom<=1.93);
+ assert.ok(shot.x-hw>=view.left-.01&&shot.x+hw<=view.left+view.width+.01,'camera stays within art span');
+ assert.ok(shot.y-hh>=-.01&&shot.y+hh<=view.height+.01,'camera stays within floor/sky');
+ for(const actor of [a,b]){
+  assert.ok(actor.x>=shot.x-hw&&actor.x<=shot.x+hw&&actor.y>=shot.y-hh&&actor.y<=shot.y+hh,'both actors remain in view');
+ }
+}
 
 function exercise({cancel=false,left=false}={}){
  let now=1000,active=true,damage=0,done=0;
@@ -47,11 +70,11 @@ function exercise({cancel=false,left=false}={}){
  context.animateNioEnergyBeam('Nio',{x:400,y:420},{x:left?250:550,y:420},()=>damage++,()=>done++);
  assert.equal(S.floaters.length,1);
  assert.equal(anim.attackPose.Nio.kind,'nio_kamehameha');
- assert.equal(anim.attackPose.Nio.frameSequence[5],3);
- assert.equal(anim.attackPose.Nio.frameSequence[6],4);
+ assert.equal(anim.attackPose.Nio.frameSequence[7],3);
+ assert.equal(anim.attackPose.Nio.frameSequence[8],4);
  assert.equal(Math.sign(S.floaters[0].from.x-400),left?-1:1);
- assert.equal(timers[0].ms,680);
- assert.equal(timers[1].ms,1500);
+ assert.equal(timers[0].ms,900);
+ assert.equal(timers[1].ms,2000);
  if(cancel)active=false;
  for(const job of timers){now=1000+job.ms;job.fn()}
  assert.equal(damage,cancel?0:1);
@@ -61,4 +84,4 @@ function exercise({cancel=false,left=false}={}){
 }
 exercise();exercise({left:true});exercise({cancel:true});
 assert.equal(count,3);
-console.log('Nio Kamehameha PASS: 6 RGBA frames, independent charge/beam/particles, pulse/fade, mirrored hand origin, one damage callback, cleanup, stale-token cancellation.');
+console.log('Nio Kamehameha PASS: 6 RGBA frames, independent charge/beam/particles, larger layered pulse/fade, bounded cinematic camera with reduced-motion off, mirrored hand origin, one damage callback, cleanup, stale-token cancellation.');

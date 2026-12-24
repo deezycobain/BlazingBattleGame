@@ -62,11 +62,13 @@ function unitIdleFrames(name){
  const token=ACTIVE_ACTION_TOKEN,state=ensureAnimState(),timing=window.BlazingNioBeam.timing;
  if(!state.attackPose)state.attackPose={};
  const start=performance.now();
- state.attackPose[unitName]={kind:'nio_kamehameha',start,duration:timing.total,frameMs:100,frameSequence:[0,1,1,2,2,3,4,4,4,4,4,4,5,5,5]};
+ state.attackPose[unitName]={kind:'nio_kamehameha',start,duration:timing.total,frameMs:100,frameSequence:[0,1,1,1,2,2,2,3,4,4,4,4,4,4,4,4,5,5,5,5]};
  const facing=window.BlazingAttackPresentation.lockFacing(state,unitName,from,enemy);
  const dir=Math.cos(facing)<0?-1:1;
  const fx={kind:'nioEnergyBeam',actionToken:token,start,life:1,
+  actor:{x:from.x,y:from.y},target:{x:enemy.x,y:enemy.y},
   charge:{x:from.x-dir*15,y:from.y-45},
+  thrust:{x:from.x+dir*20,y:from.y-56},
   from:{x:from.x+dir*33,y:from.y-66},
   to:{x:enemy.x,y:enemy.y-34}};
  S.floaters.push(fx);

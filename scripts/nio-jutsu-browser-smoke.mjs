@@ -24,13 +24,17 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    const [near,other]=s.enemies,home={x:420,y:420};
    Object.assign(pair,home);
    for(const ally of s.pairs.filter(p=>p!==pair)){ally.x=80;ally.y=285}
-   Object.assign(near,{x:520,y:420,hp:100000,maxHp:100000});
-   Object.assign(other,{x:585,y:440,hp:100000,maxHp:100000});
+   Object.assign(near,{x:570,y:420,hp:100000,maxHp:100000});
+   Object.assign(other,{x:610,y:440,hp:100000,maxHp:100000});
    for(const enemy of s.enemies.slice(2))Object.assign(enemy,{x:880,y:300,hp:100000,maxHp:100000});
    s.ready={kind:'pair',ref:pair};s.phase='player';s.action='jutsu';s.anim=null;
    unit.chakra=8;unit.rotation=0;window.BlazingBattleDock.sync();
    const proxy=eval('attackProxy')(unit),isHit=eval('hits'),preview=eval('previewHits');
-   window.__nioJutsu={pair,unit,near,other,home,samples:[],frameDraws:new Set()};
+   const canvas=document.getElementById('game'),dock=document.getElementById('bbBattleDock');
+   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};
+   window.__nioJutsu={pair,unit,near,other,home,samples:[],frameDraws:new Set(),
+    baseScale:canvas.getContext('2d').getTransform().a,canvasRect:rect(canvas),dockRect:rect(dock),
+    bounds:{...eval('BATTLE_BOUNDS')}};
    const draw=CanvasRenderingContext2D.prototype.drawImage;
    CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
     if(this.canvas.id==='game'&&image?.src?.includes('/nio/jutsu/frame_'))window.__nioJutsu.frameDraws.add(image.src.match(/frame_\d+\.png/)[0]);
@@ -48,7 +52,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     if(!fx)return;
     const pos=s.anim?.positions?.Nio||audit.pair;
     const visual=window.BlazingNioBeam.sample(performance.now()-fx.start);
-    audit.samples.push({phase:visual.phase,pulse:visual.pulse,near:audit.near.hp,other:audit.other.hp,x:pos.x,y:pos.y});
+    const camera=window.BlazingIronveil.snapshot().camera;
+    const scale=document.getElementById('game').getContext('2d').getTransform().a/audit.baseScale;
+    audit.samples.push({phase:visual.phase,pulse:visual.pulse,zoom:camera?.zoom||1,scale,near:audit.near.hp,other:audit.other.hp,x:pos.x,y:pos.y});
     requestAnimationFrame(sample);
    }
    // Driver can start on the next queued callback; wait for its descriptor below.
@@ -57,24 +63,39 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    return audit.unit.chakra;
   });
   assert.equal(committed,4,'Jutsu costs exactly four chakra at commit');
-  await page.waitForFunction(()=>eval('S.floaters.some(f=>f.kind==="nioEnergyBeam"&&performance.now()-f.start>720&&performance.now()-f.start<1200)'),undefined,{timeout:10000});
+  await page.waitForFunction(()=>eval('S.floaters.some(f=>f.kind==="nioEnergyBeam"&&performance.now()-f.start>1020&&performance.now()-f.start<1500)'),undefined,{timeout:10000});
+  await page.waitForFunction(()=>window.BlazingIronveil.snapshot().camera?.zoom>1.75);
+  const during=await page.evaluate(()=>{
+   const a=window.__nioJutsu,canvas=document.getElementById('game'),dock=document.getElementById('bbBattleDock');
+   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};
+   return {camera:window.BlazingIronveil.snapshot().camera,canvas:rect(canvas),dock:rect(dock),baseCanvas:a.canvasRect,baseDock:a.dockRect,scale:canvas.getContext('2d').getTransform().a/a.baseScale,bounds:eval('BATTLE_BOUNDS'),baseBounds:a.bounds};
+  });
+  assert.ok(during.camera.zoom>1.75,'close-up is substantial');
+  assert.ok(Math.abs(during.scale-during.camera.zoom)<.04,'real canvas transform follows camera');
+  assert.deepEqual(during.canvas,during.baseCanvas,'camera does not resize the gameplay surface');
+  assert.deepEqual(during.dock,during.baseDock,'HUD does not zoom or move');
+  assert.deepEqual(during.bounds,during.baseBounds,'playable world bounds unchanged');
   await page.screenshot({path:'test-artifacts/ironveil-nio-kamehameha-'+name+'.png'});
   await page.waitForFunction(()=>{const a=window.__nioJutsu;return a.near.hp<100000&&!eval('S.floaters.some(f=>f.kind==="nioEnergyBeam")')},undefined,{timeout:10000});
+  await page.waitForFunction(()=>window.BlazingIronveil.snapshot().camera===null);
   const result=await page.evaluate(()=>{
    const a=window.__nioJutsu,s=eval('S');
-   return {hits:a.near.hp,other:a.other.hp,far:s.enemies.slice(2).map(e=>e.hp),samples:a.samples,frames:[...a.frameDraws],home:a.home,final:{x:a.pair.x,y:a.pair.y}};
+   return {hits:a.near.hp,other:a.other.hp,far:s.enemies.slice(2).map(e=>e.hp),samples:a.samples,frames:[...a.frameDraws],scale:document.getElementById('game').getContext('2d').getTransform().a/a.baseScale,home:a.home,final:{x:a.pair.x,y:a.pair.y}};
   });
   assert.ok(result.hits<100000);
   assert.equal(result.other,100000,'second enemy within range must not be damaged');
   assert.ok(result.far.every(hp=>hp===100000),'neither can out-of-range enemies');
   const pulse=result.samples.filter(s=>s.phase==='hold').map(s=>s.pulse);
-  assert.ok(pulse.length>5&&Math.max(...pulse)-Math.min(...pulse)>.1,'beam visibly pulses while held');
+  assert.ok(pulse.length>5&&Math.max(...pulse)-Math.min(...pulse)>.35,'beam visibly pulses while held');
   assert.ok(result.samples.some(s=>s.phase==='charge'&&s.near===100000),'charge precedes damage');
   assert.equal(new Set(result.samples.map(s=>s.near).filter(hp=>hp<100000)).size,1,'pulses do not apply extra damage');
   assert.ok(result.samples.every(p=>Math.abs(p.x-result.home.x)<2&&Math.abs(p.y-result.home.y)<2),'caster remains planted');
   assert.deepEqual(result.final,result.home);
+  assert.ok(Math.abs(result.scale-1)<.001,'camera returns precisely to original scale');
+  assert.ok(result.samples.some(s=>s.zoom<1.35)&&result.samples.some(s=>s.zoom>1.75),'camera visibly pushes in');
+  assert.ok(result.samples.filter(s=>s.phase==='hold').some(s=>s.scale>1.75),'canvas actually zooms during hold');
   assert.ok(result.frames.includes('frame_05.png')&&result.frames.length>=3,'dedicated casting frames drew on real canvas');
   assert.deepEqual(errors,[]);
-  console.log(name+' Nio Kamehameha single-target circle, one chakra cost, planted body animation, independent pulsing energy PASS');
+  console.log(name+' Nio Kamehameha single-target circle, one chakra cost, planted body animation, independent pulsing energy, camera and fixed HUD PASS');
  }finally{await browser.close()}
 }

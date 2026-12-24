@@ -146,7 +146,11 @@ export async function createIronveilEntry(landscape) {
   patch("state.log='IRONVEIL BRIDGE — Widescreen combat experiment';", "state.log=window.BlazingIronveil.selectedMap.title+' — Landscape battlefield';");
   patch('function render(){\n try{', `function render(){
  try{
- window.BlazingIronveil.fit(ctx,S,BATTLE_BOUNDS,RENDER_DPR);`);
+ window.BlazingIronveil.fit(ctx,S,BATTLE_BOUNDS,RENDER_DPR);
+ const bbNioShot=S.floaters?.find(f=>f.kind==='nioEnergyBeam'&&actionTokenAlive(f.actionToken));
+ const bbArena=window.BlazingIronveil;
+ bbArena.setCinematicCamera(ctx,bbNioShot?window.BlazingNioBeam.camera(bbNioShot,performance.now(),
+  {left:bbArena.left,width:bbArena.width,height:H},window.matchMedia('(prefers-reduced-motion: reduce)').matches):null);`);
   patch(' let r=cvs.getBoundingClientRect();\n return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};',
     ' return window.BlazingIronveil.inputPoint(cvs,ev,S);');
   patch('ctx.fillRect(0,0,W,H);ctx.restore()}',
