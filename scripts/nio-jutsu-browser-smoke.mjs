@@ -24,7 +24,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    const [near,other]=s.enemies,home={x:420,y:420};
    Object.assign(pair,home);
    for(const ally of s.pairs.filter(p=>p!==pair)){ally.x=80;ally.y=285}
-   Object.assign(near,{x:570,y:420,hp:100000,maxHp:100000});
+   Object.assign(near,{x:570,y:420,hp:100000,maxHp:100000,defense:37});
    Object.assign(other,{x:610,y:440,hp:100000,maxHp:100000});
    for(const enemy of s.enemies.slice(2))Object.assign(enemy,{x:880,y:300,hp:100000,maxHp:100000});
    s.ready={kind:'pair',ref:pair};s.phase='player';s.action='jutsu';s.anim=null;
@@ -32,7 +32,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    const proxy=eval('attackProxy')(unit),isHit=eval('hits'),preview=eval('previewHits');
    const canvas=document.getElementById('game'),dock=document.getElementById('bbBattleDock');
    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};
-   window.__nioJutsu={pair,unit,near,other,home,samples:[],frameDraws:new Set(),
+   window.__nioJutsu={pair,unit,near,other,home,samples:[],frameDraws:new Set(),damageFloats:new Set(),
+    expectedDamage:window.BlazingCombatRuntime.mitigatedDamage(unit.jutsuDamage,near.defense).damage,
     baseScale:canvas.getContext('2d').getTransform().a,canvasRect:rect(canvas),dockRect:rect(dock),
     bounds:{...eval('BATTLE_BOUNDS')}};
    const draw=CanvasRenderingContext2D.prototype.drawImage;
@@ -54,7 +55,10 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     const visual=window.BlazingNioBeam.sample(performance.now()-fx.start);
     const camera=window.BlazingIronveil.snapshot().camera;
     const scale=document.getElementById('game').getContext('2d').getTransform().a/audit.baseScale;
-    audit.samples.push({phase:visual.phase,pulse:visual.pulse,zoom:camera?.zoom||1,scale,near:audit.near.hp,other:audit.other.hp,x:pos.x,y:pos.y});
+    const elapsed=performance.now()-fx.start,targetPose=s.anim?.positions?.[audit.near.name];
+    for(const f of s.floaters)if(f.color==='#57e7ff'&&/^-[0-9]+$/.test(f.text||''))audit.damageFloats.add(f);
+    audit.samples.push({elapsed,phase:visual.phase,pulse:visual.pulse,hitCount:fx.hitCount,hitTime:fx.lastImpactAt==null?null:fx.lastImpactAt-fx.start,
+     zoom:camera?.zoom||1,scale,near:audit.near.hp,other:audit.other.hp,x:pos.x,y:pos.y,recoil:targetPose?Math.abs(targetPose.x-audit.near.x):0});
     requestAnimationFrame(sample);
    }
    // Driver can start on the next queued callback; wait for its descriptor below.
@@ -80,7 +84,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.waitForFunction(()=>window.BlazingIronveil.snapshot().camera===null);
   const result=await page.evaluate(()=>{
    const a=window.__nioJutsu,s=eval('S');
-   return {hits:a.near.hp,other:a.other.hp,far:s.enemies.slice(2).map(e=>e.hp),samples:a.samples,frames:[...a.frameDraws],scale:document.getElementById('game').getContext('2d').getTransform().a/a.baseScale,home:a.home,final:{x:a.pair.x,y:a.pair.y}};
+   return {hits:a.near.hp,expectedDamage:a.expectedDamage,damageFloats:[...a.damageFloats].map(f=>Number(f.text.slice(1))),other:a.other.hp,far:s.enemies.slice(2).map(e=>e.hp),samples:a.samples,frames:[...a.frameDraws],scale:document.getElementById('game').getContext('2d').getTransform().a/a.baseScale,home:a.home,final:{x:a.pair.x,y:a.pair.y}};
   });
   assert.ok(result.hits<100000);
   assert.equal(result.other,100000,'second enemy within range must not be damaged');
@@ -88,7 +92,18 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   const pulse=result.samples.filter(s=>s.phase==='hold').map(s=>s.pulse);
   assert.ok(pulse.length>5&&Math.max(...pulse)-Math.min(...pulse)>.35,'beam visibly pulses while held');
   assert.ok(result.samples.some(s=>s.phase==='charge'&&s.near===100000),'charge precedes damage');
-  assert.equal(new Set(result.samples.map(s=>s.near).filter(hp=>hp<100000)).size,1,'pulses do not apply extra damage');
+  const damageSteps=[...new Set(result.samples.map(s=>s.near).filter(hp=>hp<100000))];
+  assert.equal(damageSteps.length,4,'four independent HP reductions');
+  assert.equal(100000-result.hits,result.expectedDamage,'four pulses preserve the original mitigated total');
+  assert.equal(result.damageFloats.length,4,'four distinct floating damage labels');
+  assert.equal(result.damageFloats.reduce((a,b)=>a+b,0),result.expectedDamage,'damage labels match actual HP loss');
+  assert.ok(Math.max(...result.damageFloats)-Math.min(...result.damageFloats)<=1,'equal rounded quarters');
+  for(let i=1;i<=4;i++){
+   const beat=result.samples.filter(s=>s.hitCount===i);
+   assert.ok(beat.length>0,'each pulse is sampled');
+   assert.ok(beat.some(s=>Math.abs(s.hitTime-(900+(i-1)*205))<100),'impact aligns with visual beat');
+   assert.ok(beat.some(s=>s.recoil>1),'target reacts to every pulse');
+  }
   assert.ok(result.samples.every(p=>Math.abs(p.x-result.home.x)<2&&Math.abs(p.y-result.home.y)<2),'caster remains planted');
   assert.deepEqual(result.final,result.home);
   assert.ok(Math.abs(result.scale-1)<.001,'camera returns precisely to original scale');
@@ -96,6 +111,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   assert.ok(result.samples.filter(s=>s.phase==='hold').some(s=>s.scale>1.75),'canvas actually zooms during hold');
   assert.ok(result.frames.includes('frame_05.png')&&result.frames.length>=3,'dedicated casting frames drew on real canvas');
   assert.deepEqual(errors,[]);
-  console.log(name+' Nio Kamehameha single-target circle, one chakra cost, planted body animation, independent pulsing energy, camera and fixed HUD PASS');
+  console.log(name+' Nio Kamehameha single-target circle, one chakra cost, planted body animation, four HP ticks, four damage labels and recoils, exact original damage, camera and fixed HUD PASS');
  }finally{await browser.close()}
 }
+

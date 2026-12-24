@@ -56,16 +56,24 @@ function unitIdleFrames(name){
   patch('function unitAttackFrames(name,kind){', `function unitAttackFrames(name,kind){
  if(name==='Nio'&&['jutsu','special','nio_kamehameha'].includes(kind))return NIO_CAST_FRAMES;
  if(name==='Nio'&&['punch','kick','basic','basic_attack','normal','attack','melee_lunge','melee_clean'].includes(kind||'punch'))return NIO_ATTACK_FRAMES;`);
-  // Use the same engine-facing lock, lifecycle, and one-shot damage callback as
-  // other ranged Jutsu. The effect descriptor is not part of the body sprite.
-  patch('function unitAttackFrames(name,kind){', `function animateNioEnergyBeam(unitName,from,enemy,onImpact,onDone){
+  // Keep the existing mitigation/rounding for the full Jutsu. Convert each
+  // quarter of the resolved amount back to a raw engine input; the normal
+  // damage_target path applies defense exactly once per pulse without rounding drift.
+  patch('function unitAttackFrames(name,kind){', `function splitNioPulseDamage(raw,defense,combat=window.BlazingCombatRuntime){
+ const count=window.BlazingNioBeam.pulseOffsets.length;
+ const total=combat.mitigatedDamage(raw,defense).damage;
+ const base=Math.floor(total/count),remainder=total%count;
+ const scale=1-combat.defenseMitigation(defense);
+ return Array.from({length:count},(_,i)=>(base+(i<remainder?1:0))/scale);
+}
+function animateNioEnergyBeam(unitName,from,enemy,onImpact,onDone){
  const token=ACTIVE_ACTION_TOKEN,state=ensureAnimState(),timing=window.BlazingNioBeam.timing;
  if(!state.attackPose)state.attackPose={};
  const start=performance.now();
  state.attackPose[unitName]={kind:'nio_kamehameha',start,duration:timing.total,frameMs:100,frameSequence:[0,1,1,1,2,2,2,3,4,4,4,4,4,4,4,4,5,5,5,5]};
  const facing=window.BlazingAttackPresentation.lockFacing(state,unitName,from,enemy);
  const dir=Math.cos(facing)<0?-1:1;
- const fx={kind:'nioEnergyBeam',actionToken:token,start,life:1,
+ const fx={kind:'nioEnergyBeam',actionToken:token,start,life:1,hitCount:0,lastImpactAt:null,
   actor:{x:from.x,y:from.y},target:{x:enemy.x,y:enemy.y},
   charge:{x:from.x-dir*15,y:from.y-45},
   thrust:{x:from.x+dir*20,y:from.y-56},
@@ -77,10 +85,12 @@ function unitIdleFrames(name){
   const active=ensureAnimState();if(active.attackPose)delete active.attackPose[unitName];
   window.BlazingAttackPresentation.clearFacing(active,unitName);
  }
- setTimeout(()=>{
-  if(!actionTokenAlive(token))return;
-  try{onImpact&&onImpact()}catch(error){console.error('Nio Kamehameha impact failed:',error);clear();recoverAction('Nio Kamehameha impact');return;}
- },timing.charge+timing.travel);
+ window.BlazingNioBeam.pulseOffsets.forEach((offset,index)=>setTimeout(()=>{
+  if(!actionTokenAlive(token)||enemy.hp<=0)return;
+  try{
+   if(onImpact?.(index)!==false){fx.hitCount++;fx.lastImpactAt=performance.now();}
+  }catch(error){console.error('Nio Kamehameha impact failed:',error);clear();recoverAction('Nio Kamehameha impact');}
+ },offset));
  setTimeout(()=>{
   if(!actionTokenAlive(token))return;
   clear();
@@ -96,6 +106,19 @@ function unitAttackFrames(name,kind){`);
     "const runActiveJutsu=u.name==='Nio'?animateNioEnergyBeam:u.name==='Sadao Maou'?");
   patch("const activeTarget=(u.name==='Sadao Maou'||",
     "const activeTarget=(u.name==='Nio'||u.name==='Sadao Maou'||");
+  patch("   const activeFrom=from;\n   const activeTarget=", "   const nioPulseDamage=u.name==='Nio'?splitNioPulseDamage(u.jutsuDamage,enemy.defense):null;\n   const activeFrom=from;\n   const activeTarget=");
+  patch(`    ()=>{
+     window.BlazingCombatRuntime.execute('damage_target',{target:enemy,damage:u.jutsuDamage});
+     addImpactFlash(enemy.x,enemy.y-8,u.name==='Crimson'?'#ff405c':'#8cecff');
+     addFloat(enemy.x,enemy.y-34,'-'+u.jutsuDamage,'#57e7ff');`, `    (pulseIndex)=>{
+     const damage=nioPulseDamage?nioPulseDamage[pulseIndex]:u.jutsuDamage;
+     if(nioPulseDamage&&(enemy.hp<=0||!(damage>0)))return false;
+     const result=window.BlazingCombatRuntime.execute('damage_target',{target:enemy,damage});
+     addImpactFlash(enemy.x,enemy.y-8,u.name==='Crimson'?'#ff405c':'#8cecff');
+     // Slightly offset rapid damage numbers so the prior pulse can rise away.
+     const floatX=enemy.x+(nioPulseDamage?[-18,14,-9,20][pulseIndex]:0);
+     addFloat(floatX,enemy.y-54+(nioPulseDamage?(pulseIndex%2)*9:20),'-'+(nioPulseDamage?result.amount:u.jutsuDamage),'#57e7ff');`);
+
   patch("   if(f.kind==='maouDemonBurst'){",
     "   if(f.kind==='nioEnergyBeam'){if(actionTokenAlive(f.actionToken))window.BlazingNioBeam.draw(ctx,f,performance.now(),window.matchMedia('(prefers-reduced-motion: reduce)').matches);\n   }else if(f.kind==='maouDemonBurst'){");
   patch("   .concat(window.BB_MAOU_TEST?['sadao_maou_mgronald']:[])",
@@ -110,4 +133,5 @@ function unitAttackFrames(name,kind){`);
     "if(name!=='Nio'&&name!=='Lebee'&&name!=='Egyptian Gaara'&&name!=='Solar Pharaoh Naruto'){");
   return entry;
 }
+
 

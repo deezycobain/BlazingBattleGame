@@ -1,8 +1,11 @@
 // Body animation, camera, particles and damage are independent concerns.
-// The combat driver alone owns the single impact callback.
+// The combat driver owns damage; the shared beat clock aligns visuals to it.
 (function(root){
  'use strict';
  const TIMING=Object.freeze({charge:700,travel:200,hold:700,fade:400,total:2000});
+ // Four distinct beats within the existing held beam; 205 ms exceeds the
+ // engine's 130 ms recoil. Recovery and total cast time stay unchanged.
+ const PULSE_OFFSETS=Object.freeze([0,205,410,615].map(ms=>TIMING.charge+TIMING.travel+ms));
  const clamp=x=>Math.max(0,Math.min(1,x));
  const bounded=(x,a,b)=>Math.min(b,Math.max(a,x));
  const smooth=x=>{const k=clamp(x);return k*k*(3-2*k)};
@@ -11,10 +14,18 @@
  const TAU=Math.PI*2;
  function sample(elapsed,reduced=false){
   const t=Math.max(0,elapsed),release=t-TIMING.charge,impact=t-TIMING.charge-TIMING.travel;
-  const pulse=reduced?1:1+.30*Math.sin(release*TAU/280)+.075*Math.sin(release*TAU/113);
+  const pulseIndex=PULSE_OFFSETS.reduce((index,beat,i)=>t>=beat?i:index,-1);
+  const hitAge=pulseIndex>=0?t-PULSE_OFFSETS[pulseIndex]:Infinity;
+  const interval=PULSE_OFFSETS[1]-PULSE_OFFSETS[0];
+  const last=PULSE_OFFSETS.at(-1);
+  // The four crests land on the impact beats; stop oscillating after the
+  // final crest so the recovery cannot look like a fifth damage event.
+  const strength=t<=last?1:1-smooth((t-last)/interval);
+  const pulse=reduced?1:1+.35*Math.cos((t-PULSE_OFFSETS[0])*TAU/interval)*strength;
   const opacity=1-smooth((t-TIMING.charge-TIMING.travel-TIMING.hold)/TIMING.fade);
   return {phase:t<TIMING.charge?'charge':release<TIMING.travel?'travel':impact<TIMING.hold?'hold':t<TIMING.total?'fade':'done',
-   charge:ease(t/TIMING.charge),extension:ease(release/TIMING.travel),pulse,opacity,impact:impact>=0?clamp(impact/(TIMING.hold+TIMING.fade)):0,hit:impact>=0};
+   charge:ease(t/TIMING.charge),extension:ease(release/TIMING.travel),pulse,opacity,
+   impact:impact>=0?clamp(impact/(TIMING.hold+TIMING.fade)):0,hit:pulseIndex>=0,pulseIndex,hitAge};
  }
  // Pure, bounded two-subject shot. Camera changes only the rendering transform,
  // never a world coordinate, range, walk boundary or pointer calculation.
@@ -36,8 +47,8 @@
   const cx=mix(L+W/2,(left+right)/2,blend),cy=mix(H/2,(top+bottom)/2,blend);
   // Stay inside the existing art span, including reflected viewport wings.
   const halfW=W/(2*zoom),halfH=H/(2*zoom);
-  const age=t-TIMING.charge-TIMING.travel;
-  const tremor=age>=0&&age<225?Math.sin(age*.073)*3.2*(1-age/225)*blend:0;
+  const age='hitCount' in fx?(Number.isFinite(fx.lastImpactAt)?now-fx.lastImpactAt:Infinity):sample(t).hitAge;
+  const tremor=age>=0&&age<130?Math.sin(age*.095)*2.6*(1-age/130)*blend:0;
   return {zoom,x:bounded(cx+tremor,L+halfW,L+W-halfW),y:bounded(cy+tremor*.35,halfH,H-halfH),darken:.29*blend};
  }
  function line(ctx,x1,y1,x2,y2,width,color){
@@ -142,28 +153,41 @@
    line(ctx,px,py,px-ux*tail-uy*side*3,py-uy*tail+ux*side*3,.9+(i%4)*.55,i%3===0?'#ffffff':'#64eaff');
   }
   if(s.hit){
-   const age=t-TIMING.charge-TIMING.travel;
-   sphere(ctx,fx.to.x,fx.to.y,w*(.55+.14*(1-s.impact)),fade*.91);
-   for(let i=0;i<3;i++){
-    const p=reduced?.42:((age/365+i/3)%1);
-    ctx.globalAlpha=(1-p)*.63*fade;ctx.strokeStyle=i%2?'#dcffff':'#43dfff';ctx.lineWidth=2.4*(1-p)+.7;
-    ctx.beginPath();ctx.arc(fx.to.x,fx.to.y,w*(.40+p*1.45),0,TAU);ctx.stroke();
-   }
-   for(let i=0;i<18;i++){
-    const a=i*2.39996,ageP=reduced?.36:((age/(390+i%4*42)+i*.079)%1);
-    const c=Math.cos(a),n=Math.sin(a),r=w*(.20+ageP*1.55);
-    ctx.globalAlpha=(1-ageP)*.90*fade;
-    line(ctx,fx.to.x+c*r,fx.to.y+n*r,fx.to.x+c*(r+4+(i%5)*2),fx.to.y+n*(r+4+(i%5)*2),1.1+(i%3)*.48,i%3?'#6feaff':'#ffffff');
+   const age=s.hitAge,k=clamp(age/205),kick=reduced?0:1-smooth(age/105);
+   sphere(ctx,fx.to.x,fx.to.y,w*(.49+.26*kick),fade*(.73+.24*kick));
+   // Each real hit restarts a short radial burst, rather than the old
+   // continuous independent ring cycles. The final hit fades to silence.
+   if(age<205){
+    for(let i=0;i<3;i++){
+     const p=reduced?.46:clamp((age-i*18)/205);
+     if(!reduced&&age<i*18)continue;
+     ctx.globalAlpha=(1-k)*(.65-i*.11)*fade;ctx.strokeStyle=i%2?'#dcffff':'#43dfff';ctx.lineWidth=2.4*(1-p)+.7;
+     ctx.beginPath();ctx.arc(fx.to.x,fx.to.y,w*(.38+p*1.50+i*.09),0,TAU);ctx.stroke();
+    }
+    for(let i=0;i<18;i++){
+     const a=i*2.39996+(s.pulseIndex%4)*.33,ageP=reduced?.36:clamp(age/(155+i%4*14));
+     const c=Math.cos(a),n=Math.sin(a),r=w*(.22+ageP*1.68);
+     ctx.globalAlpha=(1-ageP)*.94*fade;
+     line(ctx,fx.to.x+c*r,fx.to.y+n*r,fx.to.x+c*(r+5+(i%5)*2),fx.to.y+n*(r+5+(i%5)*2),1.1+(i%3)*.48,i%3?'#6feaff':'#ffffff');
+    }
    }
   }
  }
  function draw(ctx,fx,now,reduced=false){
   const t=now-fx.start;if(t<0||t>=TIMING.total)return;
-  const s=sample(t,reduced);ctx.save();
+  const s=sample(t,reduced);
+  // Runtime effects use actual accepted impact callbacks (including timer
+  // jitter and KO cancellation); pure previews use the scheduled clock.
+  if('hitCount' in fx){
+   s.hit=fx.hitCount>0;s.pulseIndex=fx.hitCount-1;
+   s.hitAge=Number.isFinite(fx.lastImpactAt)?Math.max(0,now-fx.lastImpactAt):Infinity;
+  }
+  ctx.save();
   try{
    if(s.phase==='charge')drawCharge(ctx,fx,t,s,reduced);
    else drawBeam(ctx,fx,t,s,reduced);
   }finally{ctx.restore()}
  }
- root.BlazingNioBeam=Object.freeze({timing:TIMING,sample,camera,draw});
+ root.BlazingNioBeam=Object.freeze({timing:TIMING,pulseOffsets:PULSE_OFFSETS,sample,camera,draw});
 })(typeof window==='object'?window:globalThis);
+

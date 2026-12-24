@@ -14,10 +14,34 @@ for(let i=1;i<=6;i++){
 
 const source=await fs.readFile('scripts/nio-ironveil-qa.mjs','utf8');
 const driver=source.match(/function animateNioEnergyBeam\(unitName,from,enemy,onImpact,onDone\)\{[\s\S]*?\n\}\n(?=function unitAttackFrames)/)[0];
+const splitter=source.match(/function splitNioPulseDamage\(raw,defense,combat=window\.BlazingCombatRuntime\)\{[\s\S]*?\n\}(?=\nfunction animateNioEnergyBeam)/)[0];
 const system={window:{},console};
 vm.createContext(system);
 vm.runInContext(await fs.readFile(path,'utf8'),system);
 const beam=system.window.BlazingNioBeam;
+vm.runInContext(await fs.readFile('runtime/combat/combat-runtime.js','utf8'),system);
+vm.runInContext(splitter,system);
+const combat=system.window.BlazingCombatRuntime;
+assert.deepEqual(Array.from(beam.pulseOffsets),[900,1105,1310,1515]);
+for(const offset of beam.pulseOffsets){
+ assert.ok(beam.sample(offset).pulse>1.34,'width crests on every damage beat');
+ assert.equal(beam.sample(offset).hitAge,0);
+ assert.ok(beam.sample(offset+102).pulse<1.01,'beam contracts after each hit');
+}
+// Actual damage routine preserves the exact original total at every defense
+// and rounds odd values without accumulating four independent rounding errors.
+for(const raw of [0,1,2,3,4,7,39,77,80,83,190]){
+ for(const defense of [0,1,17,37,67,100]){
+  const total=combat.mitigatedDamage(raw,defense).damage;
+  const target={hp:1000,defense};
+  const parts=system.splitNioPulseDamage(raw,defense);
+  const amounts=Array.from(parts,d=>combat.execute('damage_target',{target,damage:d}).amount);
+  assert.equal(1000-target.hp,total);
+  assert.equal(amounts.length,4);
+  assert.ok(Math.max(...amounts)-Math.min(...amounts)<=1);
+ }
+}
+assert.deepEqual(Array.from(system.splitNioPulseDamage(80,0)),[20,20,20,20]);
 assert.equal(beam.sample(0).phase,'charge');
 assert.equal(beam.sample(700).phase,'travel');
 assert.equal(beam.sample(900).phase,'hold');
@@ -32,7 +56,7 @@ assert.equal(beam.sample(2000).opacity,0);
 let count=0,depth=0,strokes=0,fills=0;
 const canvas={save(){depth++},restore(){depth--},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},closePath(){},arc(){},fill(){fills++},stroke(){strokes++},createRadialGradient(){return{addColorStop(){}}}};
 const f={start:0,charge:{x:80,y:300},from:{x:126,y:289},to:{x:300,y:320}};
-for(const t of [100,710,880,1000,1250,1730,2000]){beam.draw(canvas,f,t);assert.equal(depth,0)}
+for(const t of [100,710,880,940,1120,1330,1535,1730,2000]){beam.draw(canvas,f,t);assert.equal(depth,0)}
 assert.ok(strokes>250&&fills>25,'independent layered beam, waves, spark trails and impacts drawn');
 const view={left:-100,width:1160,height:540};
 const scene={start:0,actor:{x:420,y:420},target:{x:570,y:420}};
@@ -58,8 +82,8 @@ for(const [a,b] of [
  }
 }
 
-function exercise({cancel=false,left=false}={}){
- let now=1000,active=true,damage=0,done=0;
+function exercise({cancelAfter=Infinity,left=false,hp=1000}={}){
+ let now=1000,active=true,damage=0,done=0;const impacts=[];
  const timers=[],S={floaters:[]},anim={attackPose:{}};
  const window={BlazingNioBeam:beam,BlazingAttackPresentation:{
   lockFacing(state,name,from,to){state.facing={[name]:Math.atan2(to.y-from.y,to.x-from.x)};return state.facing[name]},
@@ -67,21 +91,30 @@ function exercise({cancel=false,left=false}={}){
  }};
  const context={window,S,ACTIVE_ACTION_TOKEN:7,ensureAnimState:()=>anim,actionTokenAlive:t=>active&&t===7,performance:{now:()=>now},setTimeout:(fn,ms)=>timers.push({fn,ms}),recoverAction(){throw Error('unexpected recovery')},console};
  vm.runInNewContext(driver,context);
- context.animateNioEnergyBeam('Nio',{x:400,y:420},{x:left?250:550,y:420},()=>damage++,()=>done++);
+ const enemy={x:left?250:550,y:420,hp};
+ context.animateNioEnergyBeam('Nio',{x:400,y:420},enemy,i=>{
+  impacts.push(i);damage++;enemy.hp=Math.max(0,enemy.hp-20);
+ },()=>done++);
  assert.equal(S.floaters.length,1);
  assert.equal(anim.attackPose.Nio.kind,'nio_kamehameha');
  assert.equal(anim.attackPose.Nio.frameSequence[7],3);
  assert.equal(anim.attackPose.Nio.frameSequence[8],4);
  assert.equal(Math.sign(S.floaters[0].from.x-400),left?-1:1);
- assert.equal(timers[0].ms,900);
- assert.equal(timers[1].ms,2000);
- if(cancel)active=false;
- for(const job of timers){now=1000+job.ms;job.fn()}
- assert.equal(damage,cancel?0:1);
- assert.equal(done,cancel?0:1);
- if(!cancel){assert.equal(S.floaters.length,0);assert.equal(anim.attackPose.Nio,undefined);assert.equal(anim.facing.Nio,undefined)}
+ assert.deepEqual(timers.map(t=>t.ms),[900,1105,1310,1515,2000]);
+ const expectedHits=Math.min(cancelAfter,4,Math.ceil(hp/20));
+ const fx=S.floaters[0];
+ for(const [i,job] of timers.entries()){
+  if(i>=cancelAfter)active=false;
+  now=1000+job.ms;job.fn();
+  if(i<expectedHits){assert.equal(fx.lastImpactAt,now);assert.equal(fx.hitCount,i+1)}
+ }
+ assert.equal(damage,expectedHits);assert.deepEqual(impacts,Array.from({length:expectedHits},(_,i)=>i));
+ assert.equal(fx.hitCount,expectedHits);
+ assert.equal(done,cancelAfter<=4?0:1);
+ if(cancelAfter>4){assert.equal(S.floaters.length,0);assert.equal(anim.attackPose.Nio,undefined);assert.equal(anim.facing.Nio,undefined)}
  count++;
 }
-exercise();exercise({left:true});exercise({cancel:true});
-assert.equal(count,3);
-console.log('Nio Kamehameha PASS: 6 RGBA frames, independent charge/beam/particles, larger layered pulse/fade, bounded cinematic camera with reduced-motion off, mirrored hand origin, one damage callback, cleanup, stale-token cancellation.');
+exercise();exercise({left:true});exercise({cancelAfter:0});exercise({cancelAfter:2});exercise({hp:25});
+assert.equal(count,5);
+console.log('Nio Kamehameha PASS: 6 RGBA frames, independent charge/beam/particles, larger layered pulse/fade, bounded cinematic camera with reduced-motion off, mirrored hand origin, four synchronized impacts, exact defense-adjusted total, early-KO and stale-token cancellation, cleanup.');
+
