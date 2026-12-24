@@ -122,7 +122,11 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           assert.equal(Math.sign(geometry.shadows.profile.x),id==='iron-court'?-1:1);
           assert.deepEqual([geometry.bounds.top,geometry.bounds.bottom],[275,512]);
           assert.equal(geometry.layers.length,2);
-          assert.ok(geometry.layers.every(l=>l.ready&&l.opacity>0&&l.opacity<=.15));
+          assert.deepEqual([geometry.bounds.left,geometry.bounds.right],[30,930],'flat artwork does not expand beyond its authored world');
+          assert.equal(await page.evaluate(()=>window.BlazingIronveil.snapshot().view.width),960);
+          assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('bbBattleField'),'::before').display),'none','no reflected side wings');
+          assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('bbBattleField'),'::after').display),'none','no reflected side wings');
+          assert.ok(geometry.layers.every(l=>l.ready&&l.opacity>=.4&&l.opacity<=.65));
           await page.waitForFunction(()=>window.BlazingIronveil.snapshot().steamTime>100);
           const before=await page.evaluate(()=>window.BlazingIronveil.snapshot());
           await page.waitForFunction(t=>window.BlazingIronveil.snapshot().steamTime>t+150,before.steamTime);

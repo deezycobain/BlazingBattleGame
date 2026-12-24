@@ -396,7 +396,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }
 
     // Each flat plate is available from the same installed QA entry and retains
-    // Nio, selection, expanded field bounds and query-free launch.
+    // Nio, selection, original flat bounds and query-free launch.
     for (const map of ['moonveil', 'ashline']) {
       await page.goto(qaArena, { waitUntil: 'domcontentloaded' });
       await tap('[data-arena-map="' + map + '"]');
@@ -408,7 +408,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.equal(await page.evaluate(() => location.search), '');
       assert.equal(await page.evaluate(() => Boolean(eval('BATTLE_ROSTER.Nio'))), true);
       assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().props.length), 0);
-      assert.ok(await page.evaluate(() => eval('BATTLE_BOUNDS.left < 0 && BATTLE_BOUNDS.right > 960')));
+      assert.deepEqual(await page.evaluate(() => eval('[BATTLE_BOUNDS.left,BATTLE_BOUNDS.right]')),[30,930]);
+      assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().view.width),960);
+      assert.equal(await page.locator('#bbBattleField').evaluate(el=>getComputedStyle(el,'::before').display),'none');
       await screenshot(map);
     }
     await page.goto(qaArena, { waitUntil: 'domcontentloaded' });

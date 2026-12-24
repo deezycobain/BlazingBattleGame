@@ -107,14 +107,8 @@
     ctx.save();
     ctx.globalAlpha = layer.opacity;
     ctx.translate(x, y);
-    // Match the reflected scenery wings on ultrawide phones/desktops.
+    // One authored plate per depth layer. Never mirror or tile its edges.
     drawFramedPlate(ctx, layer.image, width, height);
-    if (view.left < 0) {
-      ctx.save(); ctx.scale(-1, 1); drawFramedPlate(ctx, layer.image, width, height); ctx.restore();
-    }
-    if (view.right > width) {
-      ctx.save(); ctx.translate(width*2, 0); ctx.scale(-1, 1); drawFramedPlate(ctx, layer.image, width, height); ctx.restore();
-    }
     ctx.restore();
   }
 
@@ -168,11 +162,13 @@
     }
     const naturalScale = Math.min(fieldWidth / width, fieldHeight / height);
     const maxWidth = config.master.width / 2;
-    let span = Math.min(maxWidth, Math.max(width, Math.floor(fieldWidth / naturalScale)));
+    // Only a true ultrawide master can expose additional playable world.
+    // Flat plates remain intact, centered, with neutral margins until extended art exists.
+    let span = masterURL ? Math.min(maxWidth, Math.max(width, Math.floor(fieldWidth / naturalScale))) : width;
 
     // Keep the wider framing while a preview, animation or fighter still uses it.
     // A narrower viewport changes the camera scale, never the actors' coordinates.
-    if (wideArt() && span < view.width) {
+    if (masterURL && span < view.width) {
       const inset = config.walkBounds.left;
       const limit = span / 2 - inset;
       const outside = actor => Math.abs(actor.x - width / 2) > limit;
@@ -238,7 +234,7 @@
 
   // During the close-up the static CSS background must follow the same
   // world camera as the actors. Draw the same decoded source plate, using the
-  // existing horizon framing and reflected wings. No new image or surface.
+  // existing horizon framing. No repeats and no new image or surface.
   function drawCinematicPlate(ctx) {
     ctx.save();ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
@@ -249,8 +245,6 @@
     } else {
       const draw=()=>cinematic?drawFramedPlate(ctx,base,width,height):ctx.drawImage(base,0,0,width,height);
       draw();
-      if(view.left<0){ctx.save();ctx.scale(-1,1);draw();ctx.restore();}
-      if(view.right>width){ctx.save();ctx.translate(width*2,0);ctx.scale(-1,1);draw();ctx.restore();}
     }
   }
 

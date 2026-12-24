@@ -563,7 +563,7 @@ html[data-bb-widescreen] {
 [data-bb-ironveil] #battleScreen[data-ironveil-fallback] #bbBattleField {
   --bb-ironveil-plate: url('../../../assets/maps/experiments/ironveil-bridge-preview.webp');
 }
-/* Flat QA arenas reuse contiguous reflected scenery wings and the full active canvas.
+/* Flat QA arenas show one centered authored plate until ultrawide art is available.
    Unlike the authored Ironveil master, the new plates have no separate foreground props. */
 [data-bb-ironveil] #battleScreen[data-ironveil-flat] #bbBattleField {
   --bb-ironveil-plate: var(--bb-flat-arena-plate);
@@ -572,7 +572,7 @@ html[data-bb-widescreen] {
 [data-bb-ironveil] #battleScreen[data-ironveil-flat] #bbBattleField canvas#game {
   background: transparent !important;
 }
-/* Reflected edges for flat arenas and the previous artwork fallback. */
+/* No reflected edges: only the separately authored wide master has wings. */
 [data-bb-ironveil] #bbBattleField::before,
 [data-bb-ironveil] #bbBattleField::after {
   content: '';
@@ -586,7 +586,7 @@ html[data-bb-widescreen] {
   background-size: var(--bb-ironveil-width) var(--bb-ironveil-height);
   filter: none;
   opacity: 1;
-  transform: translateY(-50%) scaleX(-1);
+  transform: translateY(-50%);
   pointer-events: none;
 }
 [data-bb-ironveil] #bbBattleField::before {
@@ -596,6 +596,10 @@ html[data-bb-widescreen] {
 [data-bb-ironveil] #bbBattleField::after {
   left: calc(50% + var(--bb-ironveil-width) / 2);
   background-position: right center;
+}
+[data-bb-ironveil] #battleScreen:not([data-ironveil-master]) #bbBattleField::before,
+[data-bb-ironveil] #battleScreen:not([data-ironveil-master]) #bbBattleField::after {
+  display: none;
 }
 [data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::before,
 [data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::after {

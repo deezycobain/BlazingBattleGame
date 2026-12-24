@@ -24,12 +24,24 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    const [near,other]=s.enemies,home={x:420,y:420};
    Object.assign(pair,home);
    for(const ally of s.pairs.filter(p=>p!==pair)){ally.x=80;ally.y=285}
-   Object.assign(near,{x:570,y:420,hp:100000,maxHp:100000,defense:37});
-   Object.assign(other,{x:610,y:440,hp:100000,maxHp:100000});
+   Object.assign(near,{x:570,y:400,hp:100000,maxHp:100000,defense:37});
+   Object.assign(other,{x:610,y:398,hp:100000,maxHp:100000});
    for(const enemy of s.enemies.slice(2))Object.assign(enemy,{x:880,y:300,hp:100000,maxHp:100000});
    s.ready={kind:'pair',ref:pair};s.phase='player';s.action='jutsu';s.anim=null;
    unit.chakra=8;unit.rotation=0;window.BlazingBattleDock.sync();
-   const proxy=eval('attackProxy')(unit),isHit=eval('hits'),preview=eval('previewHits');
+   const isHit=eval('hits'),preview=eval('previewHits');
+   s.action='normal';
+   const basic=eval('attackProxy')(unit);
+   const closeA={x:pair.x+30,y:pair.y,r:19},closeB={x:pair.x-30,y:pair.y,r:19},far={x:pair.x+100,y:pair.y,r:19};
+   const basicGeometry=basic.shape.type==='circle'&&isHit(pair,basic,closeA)&&isHit(pair,basic,closeB)&&!isHit(pair,basic,far);
+   s.action='jutsu';
+   const proxy=eval('attackProxy')(unit);
+   const autoAim=Math.abs(proxy.rotation-Math.atan2(near.y-pair.y,near.x-pair.x))<1e-8;
+   const lateralMiss=!isHit(pair,proxy,{x:pair.x+120,y:pair.y+95,r:19});
+   const oldX=near.x,oldY=near.y;near.x=pair.x-130;near.y=pair.y-20;
+   const leftProxy=eval('attackProxy')(unit);
+   const mirrors=Math.cos(leftProxy.rotation)<0&&preview(pair,leftProxy,near);
+   near.x=oldX;near.y=oldY;
    const canvas=document.getElementById('game'),dock=document.getElementById('bbBattleDock');
    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};
    window.__nioJutsu={pair,unit,near,other,home,samples:[],frameDraws:new Set(),damageFloats:new Set(),
@@ -42,9 +54,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     return draw.call(this,image,...args);
    };
    return {name:def.abilities.jutsu.name,cost:def.abilities.jutsu.cost,shape:def.combat.jutsu_shape,
-    bothInRange:isHit(pair,proxy,near)&&isHit(pair,proxy,other),nearMarked:preview(pair,proxy,near),otherMarked:preview(pair,proxy,other)};
+    basicGeometry,autoAim,lateralMiss,mirrors,bothInRange:isHit(pair,proxy,near)&&isHit(pair,proxy,other),nearMarked:preview(pair,proxy,near),otherMarked:preview(pair,proxy,other)};
   });
-  assert.deepEqual(config,{name:'Kamehameha',cost:4,shape:{type:'circle',r:220},bothInRange:true,nearMarked:true,otherMarked:false},'circular proximity preview singles out only the nearest target');
+  assert.deepEqual(config,{name:'Kamehameha',cost:4,shape:{type:'rect',w:220,h:64,offset_x:110},basicGeometry:true,autoAim:true,lateralMiss:true,mirrors:true,bothInRange:true,nearMarked:true,otherMarked:false},'auto-aimed rectangular preview singles out only the nearest target');
   const committed=await page.evaluate(()=>{
    eval('resolvePlayer()');
    const s=eval('S'),audit=window.__nioJutsu;

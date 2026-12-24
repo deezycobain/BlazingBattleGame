@@ -27,7 +27,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           pair.active=pair.units.findIndex(u=>u.name==='Nio');
           const unit=pair.units[pair.active],target=s.enemies[0];
           pair.x=bounds.left+175;pair.y=475;
-          target.x=bounds.left+55;target.y=500;target.hp=target.maxHp=100000;
+          target.x=bounds.left+70;target.y=500;target.hp=target.maxHp=100000;
           s.enemies.slice(1).forEach((e,i)=>{e.x=450+i*35;e.y=310});
           s.ready={kind:'pair',ref:pair};s.phase='player';s.action='normal';s.anim=null;
           unit.chakra=0;window.BlazingBattleDock.sync();
@@ -119,7 +119,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
         await check(origin.edge+120,500,true);
         await up(end.x,end.y);
         await page.waitForFunction(()=>window.__relativeInput.target.hp<100000&&!eval('S.anim'),undefined,{timeout:20000});
-        // Stage two enemies in the same basic cone, as in the reported clip.
+        // Stage two enemies in the same basic circle, as in the reported clip.
         // Use the real queue/driver/input logic and sample every displayed
         // position between damage events. Returning home between hits fails.
         const chain=await page.evaluate(()=>{
@@ -129,8 +129,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           const home={x:400,y:420};
           Object.assign(pair,home);
           for(const ally of s.pairs.filter(p=>p!==pair)){ally.x=100;ally.y=310;}
-          Object.assign(a,{x:510,y:380,hp:100000,maxHp:100000});
-          Object.assign(b,{x:510,y:460,hp:100000,maxHp:100000});
+          Object.assign(a,{x:457,y:400,hp:100000,maxHp:100000});
+          Object.assign(b,{x:457,y:440,hp:100000,maxHp:100000});
           for(const enemy of s.enemies.slice(2)){enemy.x=860;enemy.y=305;enemy.hp=enemy.maxHp=100000;}
           s.ready={kind:'pair',ref:pair};s.phase='player';s.action='normal';s.anim=null;
           unit.chakra=0;window.BlazingBattleDock.sync();
@@ -156,7 +156,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           const t=window.__chainTest;return {between:t.samples.filter(s=>s.a<100000&&s.b===100000),home:t.home,final:{x:t.pair.x,y:t.pair.y},chakra:t.unit.chakra};
         });
         assert.ok(result.between.length>5,'must capture the first-to-second leg');
-        assert.ok(result.between.every(f=>f.x>result.home.x+15),'fighter returned home between hits');
+        assert.ok(result.between.every(f=>Math.hypot(f.x-result.home.x,f.y-result.home.y)>5),'fighter returned home between hits');
         assert.deepEqual(result.final,result.home,'logical home is preserved');
         assert.equal(result.chakra,1,'multi-target basic spends/completes exactly one turn');
         assert.deepEqual(errors,[]);

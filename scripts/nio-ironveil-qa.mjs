@@ -15,14 +15,14 @@ export async function addNioQa(entry) {
   await fs.cp(source, 'dist/' + assets, { recursive: true });
   const patch = (before, after) => { entry = replaceOne(entry, before, after); };
 
-  // The existing basic attack and stats remain untouched; Nio alone gets a ranged single-target Jutsu.
+  // Nio alone uses a circular melee field and auto-aimed single-target beam.
   patch('const UNIT_DATA=window.BLAZING_UNIT_DATA||{};', `const UNIT_DATA=window.BLAZING_UNIT_DATA||{};
 const BB_NIO_QA=window.BlazingPreview.qa;
 if(BB_NIO_QA){
  const {schema_version,role,archetype,element,rarity,stats,combat,abilities}=UNIT_DATA.crimson;
  UNIT_DATA.nio={
   schema_version,id:'nio',display_name:'Nio',role,archetype,element,rarity,stats,
-  combat:{...combat,mark:'N',jutsu_shape:{type:'circle',r:220}},
+  combat:{...combat,mark:'N',basic_shape:{type:'circle',r:43},jutsu_shape:{type:'rect',w:220,h:64,offset_x:110}},
   collection:{owned:true,inventory_visible:true,battle_ready:true},
   render:{size_class:'standard',frame_registration:'fixed_canvas'},
   abilities:{basic:{...abilities.basic,name:'Power Punch',presentation:{...abilities.basic.presentation,melee_animation_kind:'basic_attack'}},jutsu:{...abilities.jutsu,id:'kamehameha',name:'Kamehameha',delivery:'projectile',target_mode:'single',single_target_selector:'nearest_in_shape',presentation:{...abilities.jutsu.presentation,runtime_driver:'animateNioEnergyBeam',body_facing_mode:'target_locked',projectile_origin_mode:'forward_facing'}}},
@@ -98,10 +98,30 @@ function animateNioEnergyBeam(unitName,from,enemy,onImpact,onDone){
  },timing.total);
 }
 function unitAttackFrames(name,kind){`);
+  // Use the same proxy for the ground preview, target highlight and commit.
+  // Select the closest live enemy whose body intersects the far edge of a
+  // forward-pointing beam; rotating the existing rectangular proxy handles
+  // arbitrary directions without touching the shared hit geometry.
+  patch('function attackProxy(u){', `function attackProxy(u){
+  if(u.name==='Nio'&&S.action==='jutsu'){
+    const pair=S.ready?.kind==='pair'?S.ready.ref:null;
+    const shape=attackShape(u),pos=pair?actorPos(pair,u):null;
+    if(pos){
+      const target=(S.enemies||[]).filter(e=>e&&e.hp>0&&d(pos,e)<=shape.w+(e.r||20))
+        .sort((a,b)=>d(pos,a)-d(pos,b))[0];
+      const rotation=target?Math.atan2(target.y-pos.y,target.x-pos.x):(u.rotation||0);
+      return {...u,shape,rotation,nioBeamTarget:target||null};
+    }
+  }`);
   patch("const basic=actor?.name?canonicalUnit(actor.name)?.abilities?.basic:null;",
     "const basic=actor?.name?(actor.name==='Nio'&&S.action==='jutsu'?canonicalUnit(actor.name)?.abilities?.jutsu:canonicalUnit(actor.name)?.abilities?.basic):null;");
   patch("if(useJutsu&&(u.name==='Sadao Maou'||u.name==='Sub-Zero'))",
-    "if(useJutsu&&(u.name==='Nio'||u.name==='Sadao Maou'||u.name==='Sub-Zero'))");
+    "if(useJutsu&&u.name==='Nio')targets=targets.filter(e=>e===proxy.nioBeamTarget);\n if(useJutsu&&(u.name==='Sadao Maou'||u.name==='Sub-Zero'))");
+  patch('function previewHits(a,u,b){', `function previewHits(a,u,b){
+  if(u.name==='Nio'&&S.action==='jutsu'){
+    const target=u.nioBeamTarget;
+    return !!target&&hits(a,u,b)&&(b===target||(Math.abs(b.x-target.x)<.01&&Math.abs(b.y-target.y)<.01));
+  }`);
   patch("const runActiveJutsu=u.name==='Sadao Maou'?",
     "const runActiveJutsu=u.name==='Nio'?animateNioEnergyBeam:u.name==='Sadao Maou'?");
   patch("const activeTarget=(u.name==='Sadao Maou'||",

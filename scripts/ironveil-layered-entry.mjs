@@ -72,7 +72,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bbArenaCanc
 export async function createIronveilEntry(landscape) {
   const manifest = await fs.readFile('dist/assets/maps/experiments/ironveil-layered-v1/manifest.json', 'utf8');
   const config = JSON.parse(manifest);
-  // Flat authored 16:9 plates use reflected scenery wings until bespoke wide masters are approved.
+  // Flat authored plates retain their full composition; only an authored wide master expands the field.
   config.alternatives = [
     { id: 'moonveil', title: 'Moonveil Shrine', file: 'moonveil-shrine.webp', width: 1600, height: 900 },
     { id: 'ashline', title: 'Ashline Foundry', file: 'ashline-foundry.webp', width: 1600, height: 900 },
@@ -170,6 +170,9 @@ export async function createIronveilEntry(landscape) {
     ` let from={x:e.x,y:e.y},start=performance.now();
  const formerTravelLimit=Math.hypot(W-60,BATTLE_BOUNDS.bottom-BATTLE_BOUNDS.top);
  const dur=520*Math.max(1,d(from,desired)/formerTravelLimit);`);
+  // Nio's new targeting indicators use the actual feet-space geometry.
+  patch('drawShape(activePos,proxy,attackColor,jutsu?.22:.12,jutsu,-22);',
+    "drawShape(activePos,proxy,attackColor,jutsu?.22:.12,jutsu,activeUnit.name==='Nio'?0:-22);");
   patch('function drawField(){', 'function drawField(){\n if(window.BlazingIronveil.drawBackground(ctx))return true;');
   patch(' return window.BlazingBattlefieldRenderer.drawShape(ctx,{origin:p,shape:visualShape,rotation:u.rotation||0,color,glow,visualOffsetY,bounds:BATTLE_BOUNDS});', ` const options={origin:p,shape:visualShape,rotation:u.rotation||0,color,glow,visualOffsetY,bounds:BATTLE_BOUNDS};
  if(!visualShape)return;
