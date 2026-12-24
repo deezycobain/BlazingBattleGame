@@ -65,8 +65,8 @@ const ctx={canvas:{},setTransform(...args){transform=args},clearRect(){},save(){
 arena.measure(field,{width:900,height:320});
 const bounds={};
 arena.fit(ctx,{pairs:[],enemies:[]},bounds,2);
-assert.ok(bounds.left<0 && bounds.right>960);
-assert.ok(arena.width>960);
+assert.deepEqual([bounds.left,bounds.right],[30,930]);
+assert.equal(arena.width,960,'legacy flat plate must not expose mirrored wings');
 assert.equal(arena.drawBackground(ctx),true);
 const p=arena.inputPoint({getBoundingClientRect:()=>({left:0,top:0,width:900,height:320})},{clientX:0,clientY:160},{});
 assert.equal(p.x,arena.left);
@@ -167,3 +167,6 @@ drive(home,first,false);
 assert.equal(live.positions.Nio,undefined);
 assert.equal(live.bbArenaChainHeld.Nio,undefined);
 console.log('Arena configured chain PASS: two impact callbacks, retained contact positions, stationary holds and unchanged single-hit return.');
+
+// Run panorama and fallback regression within the existing QA workflow.
+await (await import('./panorama-arena-test.cjs')).default;

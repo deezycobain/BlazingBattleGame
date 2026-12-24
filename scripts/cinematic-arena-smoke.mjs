@@ -122,8 +122,12 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           assert.equal(Math.sign(geometry.shadows.profile.x),id==='iron-court'?-1:1);
           assert.deepEqual([geometry.bounds.top,geometry.bounds.bottom],[275,512]);
           assert.equal(geometry.layers.length,2);
-          assert.deepEqual([geometry.bounds.left,geometry.bounds.right],[30,930],'flat artwork does not expand beyond its authored world');
-          assert.equal(await page.evaluate(()=>window.BlazingIronveil.snapshot().view.width),960);
+          const panorama=await page.evaluate(()=>window.BlazingIronveil.snapshot());
+          assert.ok(panorama.flatMaster?.worldWidth>=1566,'decoded true panoramic artwork');
+          assert.ok(panorama.view.width>=960&&panorama.view.width<=panorama.flatMaster.worldWidth,'actual authored span limits walkable world');
+          assert.equal(geometry.bounds.left,30+panorama.view.left);
+          assert.equal(geometry.bounds.right,930+panorama.view.right-960);
+          assert.ok(panorama.view.width>960,'wider viewport reveals authored scenery');
           assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('bbBattleField'),'::before').display),'none','no reflected side wings');
           assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('bbBattleField'),'::after').display),'none','no reflected side wings');
           assert.ok(geometry.layers.every(l=>l.ready&&l.opacity>=.4&&l.opacity<=.65));

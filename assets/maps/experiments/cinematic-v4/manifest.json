@@ -1,5 +1,5 @@
 {
-  "source": "Approved Dramatic Cinematic Realism V4 backgrounds and two approved additions",
+  "source": "Approved Dramatic Cinematic Realism V4 backgrounds and two approved additions; separate 3:1 panoramic outpainting candidates, Dec 24",
   "sourceCommit": "f7972d6e17fbadec93ac631c6665bc914a1cc5dd",
   "canvas": {
     "width": 1672,
@@ -34,6 +34,12 @@
           "periodSeconds": 9.75,
           "sharedFile": "cinematic-v1/crimson-beast-domain/foreground.webp"
         }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.526
       }
     },
     {
@@ -62,6 +68,12 @@
           "periodSeconds": 11.05,
           "sharedFile": "cinematic-v1/valley-of-the-titans/foreground.webp"
         }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.528
       }
     },
     {
@@ -90,6 +102,12 @@
           "periodSeconds": 9.1,
           "sharedFile": "cinematic-v1/devastation/foreground.webp"
         }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.554
       }
     },
     {
@@ -118,6 +136,12 @@
           "periodSeconds": 9.75,
           "sharedFile": "cinematic-v1/crimson-beast-domain/foreground.webp"
         }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.576
       }
     },
     {
@@ -146,6 +170,12 @@
           "periodSeconds": 9.1,
           "sharedFile": "cinematic-v1/devastation/foreground.webp"
         }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.568
       }
     }
   ]

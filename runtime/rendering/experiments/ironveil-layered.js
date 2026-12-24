@@ -23,6 +23,9 @@
   let focus = 0;
   let masterURL = '';
   let flatURL = '';
+  // Only a decoded authored panoramic master can extend the playable span.
+  let flatMaster = null;
+  const flatWorldWidth = () => flatMaster ? flatMaster.width / flatMaster.height * height : width;
   const wideArt = () => Boolean(masterURL || flatURL);
   const view = { left: 0, right: width, width };
   let field, fieldWidth, fieldHeight;
@@ -77,8 +80,8 @@
   // The imported artwork has an authored horizon between 52% and 59%.
   // Fit sky and floor separately so the entire combat plane remains playable
   // without cropping the statues/landmarks or changing actor coordinates.
-  function drawFramedPlate(ctx, image, w, h) {
-    const sourceSplit = Math.round(image.naturalHeight * cinematic.visualGroundStartY);
+  function drawFramedPlate(ctx, image, w, h, sourceGround=cinematic.visualGroundStartY) {
+    const sourceSplit = Math.round(image.naturalHeight * sourceGround);
     const split = Math.round(h * cinematic.worldGroundY / height);
     ctx.drawImage(image, 0, 0, image.naturalWidth, sourceSplit, 0, 0, w, split);
     ctx.drawImage(image, 0, sourceSplit, image.naturalWidth, image.naturalHeight-sourceSplit, 0, split, w, h-split);
@@ -88,10 +91,46 @@
     const plate = document.createElement('canvas');
     plate.width = base.naturalWidth;
     plate.height = base.naturalHeight;
-    drawFramedPlate(plate.getContext('2d'), base, plate.width, plate.height);
+    drawFramedPlate(plate.getContext('2d'), base, plate.width, plate.height, flatMaster?.visualGroundStartY ?? cinematic.visualGroundStartY);
     const blob = await new Promise(resolve => plate.toBlob(resolve, 'image/webp', .94));
     plate.width = plate.height = 1;
     return blob ? URL.createObjectURL(blob) : base.src;
+  }
+
+  // Existing alpha plates remain at the original scale. Add a light, non-tiled
+  // atmospheric continuation in the authored panoramic wings so the central
+  // depth layers do not appear to end at an invisible seam.
+  const wingProfiles = {
+    'crimson-beast-domain': {color:'#ffa06b',radius:1.8,vertical:65},
+    'valley-of-the-titans': {color:'#d1ebf1',radius:9,vertical:22},
+    'devastation': {color:'#d6c4a5',radius:4.8,vertical:45},
+    'iron-court': {color:'#f5a554',radius:1.4,vertical:70},
+    'eclipse-of-the-dunes': {color:'#e8bc7c',radius:3.6,vertical:24}
+  };
+  function drawWideAtmosphere(ctx,key,time) {
+    if(!flatMaster||motion.matches||!atmosphere)return;
+    const profile=wingProfiles[selectedMap.id];
+    if(!profile)return;
+    const authored=flatWorldWidth(),wing=(authored-width)/2;
+    if(wing<=0)return;
+    const foreground=key==='foreground',count=foreground?14:18;
+    const depth=foreground?1:.50;
+    ctx.save();ctx.fillStyle=profile.color;
+    for(let i=0;i<count;i++){
+      const side=i%2===0?-1:1;
+      const seed=((i*0.61803398875)%1);
+      const phase=(time*(foreground?.055:.03)+seed)%1;
+      const from=side<0?-wing:width;
+      const x=from+wing*(side<0?1-phase:phase);
+      const y=cinematic.worldGroundY+(foreground?55:0)+(seed-.5)*profile.vertical*2
+        +Math.sin(time*.55+i*1.7)*6*depth;
+      const edgeFade=Math.sin(phase*Math.PI);
+      ctx.globalAlpha=edgeFade*(foreground?.17:.10);
+      ctx.beginPath();
+      ctx.ellipse(x,y,profile.radius*(foreground?1.2:2.4),profile.radius*(foreground?.50:.28),0,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawScenicLayer(ctx, key) {
@@ -110,11 +149,14 @@
     // One authored plate per depth layer. Never mirror or tile its edges.
     drawFramedPlate(ctx, layer.image, width, height);
     ctx.restore();
+    drawWideAtmosphere(ctx,key,time);
   }
 
   async function loadArtwork() {
     if (selectedMap.id !== 'ironveil') {
-      if (await load(base, artRoot + selectedMap.file, selectedMap)) {
+      const supplied = cinematic?.wide && await load(base, artRoot + cinematic.wide.file, cinematic.wide);
+      if (supplied) flatMaster = cinematic.wide;
+      if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
         if (cinematic) {
           await Promise.all(scenicLayers.map(async layer => {
@@ -161,14 +203,14 @@
       focusTarget = actor && Number.isFinite(actor.x) ? Math.max(-1, Math.min(1, (actor.x-width/2)/(width/2))) : 0;
     }
     const naturalScale = Math.min(fieldWidth / width, fieldHeight / height);
-    const maxWidth = config.master.width / 2;
-    // Only a true ultrawide master can expose additional playable world.
-    // Flat plates remain intact, centered, with neutral margins until extended art exists.
-    let span = masterURL ? Math.min(maxWidth, Math.max(width, Math.floor(fieldWidth / naturalScale))) : width;
+    const maxWidth = masterURL ? config.master.width / 2 : flatWorldWidth();
+    // Display one centered image across the available authored world; on wider
+    // screens we reveal additional scenery rather than repeat or stretch it.
+    let span = Math.min(maxWidth, Math.max(width, Math.floor(fieldWidth / naturalScale)));
 
     // Keep the wider framing while a preview, animation or fighter still uses it.
     // A narrower viewport changes the camera scale, never the actors' coordinates.
-    if (masterURL && span < view.width) {
+    if ((masterURL || flatMaster) && span < view.width) {
       const inset = config.walkBounds.left;
       const limit = span / 2 - inset;
       const outside = actor => Math.abs(actor.x - width / 2) > limit;
@@ -189,6 +231,7 @@
     bounds.right = config.walkBounds.right + (wideArt() ? view.right - width : 0);
 
     field.style.setProperty('--bb-ironveil-width', width * scale + 'px');
+    field.style.setProperty('--bb-flat-art-width', flatWorldWidth() * scale + 'px');
     field.style.setProperty('--bb-ironveil-height', height * scale + 'px');
     field.style.setProperty('--bb-ironveil-wing', (span - width) * scale / 2 + 'px');
     field.style.setProperty('--bb-ironveil-canvas-width', (wideArt() ? span : width) * scale + 'px');
@@ -243,8 +286,11 @@
       const ratio=height/master.height;
       ctx.drawImage(base,-plate.x*ratio,-plate.y*ratio,master.width*ratio,master.height*ratio);
     } else {
-      const draw=()=>cinematic?drawFramedPlate(ctx,base,width,height):ctx.drawImage(base,0,0,width,height);
-      draw();
+      const authoredWidth=flatWorldWidth();
+      ctx.save();ctx.translate((width-authoredWidth)/2,0);
+      if(cinematic)drawFramedPlate(ctx,base,authoredWidth,height,flatMaster?.visualGroundStartY ?? cinematic.visualGroundStartY);
+      else ctx.drawImage(base,0,0,width,height);
+      ctx.restore();
     }
   }
 
@@ -400,6 +446,7 @@
     snapshot() {
       return {
         loadState, map: selectedMap.id, view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
+        flatMaster: flatMaster?{...flatMaster,worldWidth:flatWorldWidth()}:null,
         scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),
         props: pipes.map(pipe => ({ file: pipe.file, src: pipe.image.src, x: pipe.x, y: pipe.y, width: pipe.width, height: pipe.height, ready: pipe.mask.length > 0, opacity: pipe.opacity })),
       };

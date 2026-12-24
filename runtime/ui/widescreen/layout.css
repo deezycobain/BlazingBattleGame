@@ -567,7 +567,7 @@ html[data-bb-widescreen] {
    Unlike the authored Ironveil master, the new plates have no separate foreground props. */
 [data-bb-ironveil] #battleScreen[data-ironveil-flat] #bbBattleField {
   --bb-ironveil-plate: var(--bb-flat-arena-plate);
-  background: var(--bb-ironveil-plate) center / var(--bb-ironveil-width) var(--bb-ironveil-height) no-repeat, #151316;
+  background: var(--bb-ironveil-plate) center / var(--bb-flat-art-width, var(--bb-ironveil-width)) var(--bb-ironveil-height) no-repeat, #151316;
 }
 [data-bb-ironveil] #battleScreen[data-ironveil-flat] #bbBattleField canvas#game {
   background: transparent !important;

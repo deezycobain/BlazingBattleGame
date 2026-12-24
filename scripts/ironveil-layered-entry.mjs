@@ -94,8 +94,15 @@ export async function createIronveilEntry(landscape) {
       return [key, { ...settings, file }];
     }));
     for (const layer of Object.values(layers)) await fs.access('dist/assets/maps/experiments/' + layer.file);
+    let wide;
+    if(map.wide){
+      const {file,width,height,visualGroundStartY}=map.wide;
+      if(file!=='panorama.webp'||width/height<2.9||width/height>5||!(visualGroundStartY>0&&visualGroundStartY<1))throw Error('Invalid panoramic master: '+map.id);
+      wide={file:directory+file,width,height,visualGroundStartY};
+      await fs.access('dist/assets/maps/experiments/'+wide.file);
+    }
     config.alternatives.push({
-      id: map.id, title: map.name, ...cinematic.canvas,
+      id: map.id, title: map.name, ...cinematic.canvas, wide,
       file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: cinematic.worldGroundY,
     });
   }
