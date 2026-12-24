@@ -47,8 +47,10 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
               const [value,max]=amount.split('/').map(Number);
               const rail=card.querySelector('.bb-chakra-rail');
               const name=card.querySelector('small'),portrait=card.querySelector('.bb-active-art'),style=getComputedStyle(portrait);
+              const segments=[...rail.children].map(rect);
               return {rect:rect(card),name:rect(name),background:getComputedStyle(card).backgroundImage,active:card.classList.contains('active'),
-                portraitMask:style.maskImage||style.webkitMaskImage,value,max,slots:rail.children.length,filled:rail.querySelectorAll('.filled').length};
+                portraitMask:style.maskImage||style.webkitMaskImage,value,max,slots:rail.children.length,filled:rail.querySelectorAll('.filled').length,
+                rail:rect(rail),segments,railVisible:getComputedStyle(rail).display!=='none'};
             });
             return {background:getComputedStyle(dock).backgroundImage,engraving:getComputedStyle(dock,'::before').backgroundImage,
               jutsuArt:getComputedStyle(jutsu).backgroundImage,dock:rect(dock),field:rect(document.getElementById('bbBattleField')),cards,
@@ -64,6 +66,15 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           assert.equal(hud.cards.length,3);
           assert.equal(hud.disabled,hud.canonicalDisabled);
           if(hud.cost.endsWith(' CHAKRA'))assert.equal(hud.cost,hud.canonicalCost+' CHAKRA');
+          // Seat art is stretched to the card's box. Compute its right-hand
+          // cubic Bezier seam (from author-arena-lacquer-kit.cjs) at the bottom
+          // of the skewed chakra segments, rather than bounding the full card.
+          const cubic=(a,b,c,d,t)=>a*(1-t)**3+3*b*(1-t)**2*t+3*c*(1-t)*t*t+d*t**3;
+          const seamRightAt=(box,y)=>{
+            const target=Math.max(5,Math.min(106,112*(y-box.top)/box.height));let lo=0,hi=1;
+            for(let i=0;i<24;i++){const t=(lo+hi)/2;if(cubic(5,5,104,106,t)<target)lo=t;else hi=t;}
+            return box.left+box.width*cubic(507,456,447,390,(lo+hi)/2)/512;
+          };
           for(const card of hud.cards){
             assert.ok(card.background.includes('lacquer-rail-v1/seat-'),'curved seat artwork is present');
             if(card.active)assert.ok(card.background.includes('seat-gold.png')||card.background.includes('seat-cyan.png'),'selected/armed skin matches live unit');
@@ -71,6 +82,12 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
             assert.ok(card.name.width>0&&card.name.right<=card.rect.right+.5);
             assert.equal(card.slots,Math.min(16,card.max));
             assert.equal(card.filled,card.max?Math.round(card.value/card.max*card.slots):0);
+            if(card.railVisible&&card.slots){
+              assert.ok(card.segments.every(segment=>segment.width>0&&segment.height>0),'all chakra segments remain visible');
+              const right=Math.max(...card.segments.map(segment=>segment.right));
+              const bottom=Math.max(...card.segments.map(segment=>segment.bottom));
+              assert.ok(right<=seamRightAt(card.rect,bottom)-2,'chakra segments must stay inside the sculpted seat seam, including skew');
+            }
             assert.ok(card.rect.height>=43.5&&card.rect.bottom<=hud.dock.bottom+.5);
             assert.ok(card.rect.top>=hud.turns.bottom-.5&&card.rect.right<=hud.jutsu.left+.5);
           }

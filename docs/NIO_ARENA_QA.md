@@ -77,3 +77,7 @@ Rich approved a landscape concept with continuous black lacquer, sweeping sculpt
 
 
 Visual QA refinement: live Crimson Beast Domain confirmed the new art kit rendered. Preload state artwork on the arena entry to eliminate the first-turn art pop-in and use a top-aligned portrait crop for tall card illustrations. The first Lacquer workflow built successfully but the new selected-unit assertion raced the dock animation tick on Iron Court; the smoke now waits for the visible selected class rather than assuming the game state and DOM paint occur in the same frame.
+
+### Chakra rail safe area
+
+User-reported screenshot on Devastation showed the final chakra segments crossing the inward curved seat seam. Reserve a proportional 20% right inset at all card widths, keep the original live numeric value and segment count, and tighten the extra-small landscape layout by removing only the decorative orb. Status badges share the inner inset. The arena smoke now measures the actual right-hand cubic seam of the seat artwork at the skewed segments' bottom edge, rather than only checking the card's rectangular bounds. No artwork, gameplay or map changes. Prior 4b9b7d3 passed all 20 cinematic arena cases on Chromium and WebKit; the full workflow failed the existing combo eligibility assertion.
