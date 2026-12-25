@@ -147,6 +147,11 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     const formation = await page.locator('#teamSlots').evaluate(el=>[...el.querySelectorAll('.bb-team-pair')].map(pair=>[...pair.querySelectorAll('.teamSlot')].map(slot=>slot.getBoundingClientRect().toJSON())));
     assert.equal(formation.length,3);
     for(const [front,partner] of formation) assert.ok(front.right<=partner.left+1 && front.height>=44 && partner.height>=44,JSON.stringify({front,partner}));
+    const candidateRects = await page.locator('#teamCandidates .teamCandidate').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().toJSON()));
+    for(let i=0;i<candidateRects.length;i++) for(let j=i+1;j<candidateRects.length;j++){
+      const a=candidateRects[i],b=candidateRects[j];
+      assert.ok(a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1,'roster cards must not overlap');
+    }
     await tap('[data-team-slot="0"]');
     await tap('[data-team-fighter="Sub-Zero"]');
     await tap('#saveTeamBtn');

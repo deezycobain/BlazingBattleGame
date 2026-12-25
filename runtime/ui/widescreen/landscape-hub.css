@@ -475,3 +475,27 @@ html[data-bb-v09-shell] {
   html[data-bb-v09-shell] body #teamScreen #teamSaved {color:var(--bb-ui-gold)!important; min-width:65px!important; font-size:10px!important;}
   html[data-bb-v09-shell] body #teamScreen #saveTeamBtn {flex:1 1 auto!important; width:auto!important; min-height:44px!important;}
 }
+/* Roster rows must own their height; intrinsic card ratios otherwise overflow
+   the older stretched grid tracks on desktop and short landscape phones. */
+@media (orientation:landscape) {
+  html[data-bb-v09-shell] body #teamScreen #teamCandidates.teamCandidates {
+    grid-area:2/2/3/3!important; grid-template-rows:none!important; grid-auto-rows:clamp(85px,17vw,175px)!important;
+    align-content:start!important; align-items:stretch!important; overflow:auto!important; scrollbar-width:thin!important;
+  }
+  html[data-bb-v09-shell] body #teamScreen #teamCandidates.teamCandidates button.teamCandidate {
+    height:100%!important; max-height:100%!important; min-height:0!important; aspect-ratio:auto!important;
+    width:100%!important; align-self:stretch!important; box-sizing:border-box!important; overflow:hidden!important;
+    background-color:#12191f!important;
+  }
+  html[data-bb-v09-shell] body #teamScreen #teamCandidates.teamCandidates button.teamCandidate::after {
+    content:''!important; position:absolute!important; inset:auto 0 0!important; height:45%!important;
+    background:linear-gradient(transparent,#080d12f2)!important; z-index:2!important; pointer-events:none!important;
+  }
+  html[data-bb-v09-shell] body #teamScreen #teamCandidates.teamCandidates button.teamCandidate span {z-index:4!important;}
+  html[data-bb-v09-shell] body #teamScreen #teamSlots.bb-team-pairs button.teamSlot[data-team-slot]:has(img[hidden]) {
+    background:linear-gradient(125deg,#1b242b,#10171c)!important; background-image:linear-gradient(125deg,#1b242b,#10171c)!important;
+    border:1px dashed #9c885c9c!important; color:var(--bb-ui-muted)!important;
+  }
+  html[data-bb-v09-shell] body #teamScreen #teamSlots.bb-team-pairs button.teamSlot[data-team-slot] img[hidden] {display:none!important;}
+  html[data-bb-v09-shell] body #teamScreen .teamBody #bbTeamPerks {background:transparent!important; border:none!important; box-shadow:none!important; border-radius:0!important;}
+}
