@@ -1,25 +1,17 @@
-# Known Issues
+# Known Issues — widescreen development checkpoint
 
-## Open
+## Open / release gates
+- **Moonveil Shrine:** owner reports the map isn't wide enough. Outpaint natural scenery to the appropriate ultrawide aspect ratio, maintain perspective and no repeated/stretched content.
+- **Viewport resize regression:** latest CI [51734190955](https://github.com/deezycobain/BlazingBattleGame/actions/runs/51734190955) completed full build and multiple Chromium/WebKit suites; final layered browser smoke failed waiting for 932×430 (layout remained 1366×631). Investigate without weakening the test; test real mobile orientation/standalone behavior too.
+- **Intermittent recoil risk:** preceding run 51733603906 failed "target reacts to every pulse"; latest exact runtime run passed Nio four ticks/four recoils in both browsers. Retest, don't claim all intermittency resolved.
+- **Full-game integration boundary:** arena QA has new fighters/targeting/rendering and test chakra. Ordinary full-game widescreen shell is retained but not yet unified with all arena behavior or canonical collectible roster. Do not redirect normal play into QA. Migrate with save compatibility and normal economy verified.
+- Physical-device assessment remains necessary for map scale/parallax, animation and resource readability, especially stacked fighters. World-space foot gauges intentionally occlude behind nearer bodies, bottom dock remains available.
+- Balance/test-only values (e.g. Johnny's inherited stats, 4/8 start) are provisional.
 
-No confirmed open gameplay defect is recorded at this checkpoint.
+## Technical debt and governance
+- Generated shell still has ordered postprocessors and compatibility seams; favor incremental canonical migration rather than rewrite.
+- Keep previous vertical builds recoverable; do not delete data or modify production during checkpointing.
+- Keep one active landscape line; older experiments retained as historical refs. Legacy divergent experimental is not an active base.
+- No full CI green claim. Main promotion requires explicit approval.
 
-## Repository Hygiene
-
-- Completed feature branches are not active development lines and should be deleted after their work is confirmed in `dev`. New `feature/*` branches should be exceptional and short-lived.
-- The existing `experimental` branch is substantially divergent from current `dev`. Treat it as a legacy sandbox, not as a base for new development, until its unique history is intentionally reviewed. New experiments should branch from current `dev` using `experiment/<topic>`.
-- Keep no more than one or two active experiment branches at once. Checkpoint refs are historical and do not count as active development branches.
-
-## Deferred / Tech Debt
-
-- Package-manager normalization is deferred. The repository does not currently track `pnpm-lock.yaml` or `pnpm-workspace.yaml`; locally generated package-manager files, `node_modules/`, and `dist/` remain excluded until this is addressed as a dedicated project.
-- `scripts/combat-stabilization-postprocess.mjs` rewrites generated `dist/index.html` to integrate battle readiness, attack timeline routing, fallback policy, configured attack behavior, and map geometry delegation. The behavior is working and approved, but it should eventually move into authoritative source/runtime modules instead of generated-output string replacement. Do not refactor it incidentally.
-- The production shell is assembled through an ordered postprocessor chain. Any future shell migration must preserve or deliberately replace those integration contracts.
-
-## Resolved Recently
-
-- Cold-load abbreviation/name-circle artifacts and legacy Scorpion representation.
-- First-attack frame readiness and attack timing desynchronization.
-- Idle/attack apparent size mismatch and feet-anchor drift.
-- Melee attacks failing to visually connect to target-relative contact positions.
-- Generic Lantern Garden movement bounds.
+Older known-issues history remains in Git.

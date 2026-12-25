@@ -1,11 +1,43 @@
 {
   "project": "Blazing Battle",
-  "version": "0.6.0",
-  "checkpoint_type": "major_master",
-  "checkpoint_date": "2026-07-24",
-  "canonical": true,
-  "based_on": "0.5.47 CHARACTER_ASSET_ROUTING_FIX",
-  "standalone_file": "Blazing_Battle_v0600_MASTER_STANDALONE.html",
-  "standalone_sha256": "6bae16c7477fc445a8663a542b7b52a272d6c976fa849abd89fbc51d76cbe360",
-  "future_build_rule": "Patch forward from v0.6.0 master; preserve this checkpoint unchanged."
+  "version": "0.8.0",
+  "checkpoint_type": "widescreen_development_milestone",
+  "checkpoint_date": "2026-12-24",
+  "canonical": false,
+  "canonical_scope": "development reference only; production main unchanged",
+  "source_commit": "334d6dbaf51cba382a7a3fc3b7f8bc8126b4396e",
+  "checkpoint_ref": "checkpoint/widescreen-v080-2026-12-24",
+  "working_branch": "experiment/johnny-fore-qa",
+  "production": {
+    "ref": "main",
+    "commit": "8f81696ab445ffc1d2715f8002c2609814762f82"
+  },
+  "pre_landscape_dev": {
+    "ref": "dev",
+    "commit": "31650c9a250f93d22bc050ec5558cb087ab336ff"
+  },
+  "archives": [
+    {
+      "ref": "checkpoint/vertical-production-2026-12-24",
+      "commit": "8f81696ab445ffc1d2715f8002c2609814762f82"
+    },
+    {
+      "ref": "checkpoint/vertical-development-2026-12-24",
+      "commit": "31650c9a250f93d22bc050ec5558cb087ab336ff"
+    }
+  ],
+  "build": {
+    "command": "npm run build:landscape",
+    "output": "dist",
+    "ordinary_widescreen": "widescreen.html",
+    "arena_qa": "ironveil-qa.html",
+    "portrait_compatible": "index.html"
+  },
+  "validation": {
+    "run": 51734190955,
+    "build": "passed",
+    "targeted": "passed",
+    "full_browser": "failed: final layered viewport resize timeout"
+  },
+  "future_build_rule": "Build forward from active landscape QA with immutable checkpoint retained. Canonical ordinary-mode integration and release gates before dev consolidation. No main promotion without approval."
 }

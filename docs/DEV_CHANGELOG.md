@@ -1,5 +1,10 @@
 # Development Changelog
 
+## 2026-12-24 — Widescreen v0.8.0 development checkpoint
+
+Saved the complete source tree from `334d6dbaf51cba382a7a3fc3b7f8bc8126b4396e` under `checkpoint/widescreen-v080-2026-12-24` with the current QA branch retained. Includes the landscape arena presentation, eight map selection, Nio and Johnny QA roster/attacks, Itachi and Maou refinements, drag/cancel/chain movement, depth and resource layering, and ordinary widescreen game shell. Archived pre-landscape main/dev as static checkpoint refs; no runtime code changed or branch deleted. Full build and targeted tests passed; last viewport smoke failed, so no release-green claim. See [checkpoint](CHECKPOINT_WIDESCREEN_V080.md) for verification and migration boundaries.
+
+
 ## 2026-09-24 — Efficient development governance + deterministic display smoke
 
 Branch: `dev`  
