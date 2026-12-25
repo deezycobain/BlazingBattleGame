@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
 import { addNioQa } from './nio-ironveil-qa.mjs';
-import { addJohnnyQa } from './johnny-fore-qa.mjs';
+import { addJohnnyQa, johnBodyScale } from './johnny-fore-qa.mjs';
 import { withArenaFighterPolish } from './arena-fighter-polish.mjs';
 import { withArenaPremiumHud } from './arena-premium-hud.mjs';
 import { withMagneticMoveCancel, withArenaBasicChain, withDeferredConfiguredReturn } from './ironveil-combat-flow.mjs';
@@ -10,7 +10,7 @@ export function withArenaBodyScale(controller) {
   const scaleAnchor = 'const factor=window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1;';
   controller = replaceOne(controller,'function approvedBodyPlacement(name,sprite,{height,width,y})','function approvedBodyPlacement(name,sprite,{height,width,y,depthScale=1})');
   controller = replaceOne(controller, scaleAnchor,
-    "const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12*(name==='Nio'?1.15:name==='Itachi'?.95:name==='Sadao Maou'?1.04:1)*depthScale;");
+    `const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12*(name==='Johnny Fore'?${johnBodyScale}:name==='Nio'?1.15:name==='Itachi'?.95:name==='Sadao Maou'?1.04:1)*depthScale;`);
   // Nio's running frames must face where he actually travels, including the
   // normal configured melee return; the other fighters keep their old behavior.
   // The controller owns encounter readiness; include both sequences only for Nio.

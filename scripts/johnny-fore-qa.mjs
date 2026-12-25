@@ -7,9 +7,11 @@ const idle=paths('idle',12),run=paths('run',8),basic=paths('attack',16),jutsu=pa
 const allPaths=Object.fromEntries(Object.entries({idle,run,basic,jutsu,vfx,recoil}).map(([k,a])=>[k,a.map(p=>assets+'/'+p)]));
 // Source coordinates in the approved 256-square sheet. Every cell receives
 // the same 423/256 transform and (+44,+61) registration in the 512 canvas.
+export const johnBodyScale=1.28;
 export const johnTimings=Object.freeze({frameMs:75,release:525,kick:900,flight:370,impact:1270,total:1875});
 export const johnRuntime=`
 const JOHN_TIMING=${JSON.stringify(johnTimings)};
+const JOHN_BODY_SCALE=${johnBodyScale};
 const JOHN_ART=window.BlazingPreview.qa?Object.fromEntries(Object.entries(${JSON.stringify(allPaths)}).map(([k,p])=>[k,window.BlazingFrameRuntime.loadFrames(p)])):{};
 function johnRunning(){return !!((S?.drag&&S.dragUnitName==='Johnny Fore'&&!S.bbArenaMagnet?.engaged)||(S?.anim?.positions?.['Johnny Fore']&&!S.anim.attackPose?.['Johnny Fore']&&!S.anim.bbArenaChainHeld?.['Johnny Fore']));}
 function johnReady(frames){return !!frames?.length&&frames.every(f=>f.complete&&f.naturalWidth>0)}
@@ -39,23 +41,57 @@ function johnBallPoint(f,t){
  const p=Math.max(0,Math.min(1,(t-JOHN_TIMING.kick)/JOHN_TIMING.flight));
  return johnMix(f.kickPoint||catchPoint,f.to,p);
 }
+// Sample a finite tail along the real flight, never behind the kicking foot.
+function johnTrailGeometry(f,t){
+ if(t<JOHN_TIMING.kick||t>=JOHN_TIMING.impact)return null;
+ const origin=f.kickPoint||johnPoint(S.anim?.johnGeometry||f.geometry,222,23);
+ const head=johnBallPoint(f,t),dx=head.x-origin.x,dy=head.y-origin.y,dist=Math.hypot(dx,dy);
+ if(dist<.5)return null;
+ const length=Math.min(86,dist),ux=dx/dist,uy=dy/dist;
+ return {head,tail:{x:head.x-ux*length,y:head.y-uy*length},ux,uy,length};
+}
+function johnGlow(ctx,x,y,r,a){
+ if(!(a>0))return;
+ const g=ctx.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,'rgba(220,255,231,'+(.85*a)+')');
+ g.addColorStop(.2,'rgba(80,255,138,'+(.75*a)+')');
+ g.addColorStop(.46,'rgba(11,211,92,'+(.34*a)+')');
+ g.addColorStop(1,'rgba(0,176,73,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
 function johnDrawBall(ctx,f,now){
  const t=now-f.start;if(t<150||t>JOHN_TIMING.total)return;
  const p=johnBallPoint(f,t),frames=JOHN_ART.vfx||[];
  const age=t-JOHN_TIMING.kick,hit=t>=JOHN_TIMING.impact;
  const index=hit?Math.min(11,8+Math.floor((t-JOHN_TIMING.impact)/100)):age>=0?4+Math.min(3,Math.floor(age/95)):Math.min(3,Math.floor((t-150)/125));
- const image=frames[index],size=hit?79:age>=0?49:31;
+ const image=frames[index],size=hit?79:age>=0?54:31;
+ const fade=hit?Math.max(0,1-(t-JOHN_TIMING.impact)/(JOHN_TIMING.total-JOHN_TIMING.impact)):1;
+ const center=hit?f.to:p,trail=johnTrailGeometry(f,t);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=fade;
+ if(trail){
+  // A tapered emerald ribbon and a narrow white-hot core follow the projectile.
+  const {head,tail,ux,uy,length}=trail,nx=-uy,ny=ux;
+  const g=ctx.createLinearGradient(tail.x,tail.y,head.x,head.y);
+  g.addColorStop(0,'rgba(0,180,60,0)');g.addColorStop(.45,'rgba(5,209,75,.34)');g.addColorStop(1,'rgba(137,255,181,.85)');
+  const ribbon=width=>{ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.quadraticCurveTo(head.x-ux*length*.38+nx*width,head.y-uy*length*.38+ny*width,head.x+nx*width*.42,head.y+ny*width*.42);ctx.lineTo(head.x-nx*width*.42,head.y-ny*width*.42);ctx.quadraticCurveTo(head.x-ux*length*.38-nx*width,head.y-uy*length*.38-ny*width,tail.x,tail.y);ctx.closePath();ctx.fill();};
+  ctx.fillStyle=g;ribbon(14);
+  ctx.globalAlpha*=.72;ribbon(6);ctx.globalAlpha/=.72;
+  const core=ctx.createLinearGradient(tail.x,tail.y,head.x,head.y);
+  core.addColorStop(0,'rgba(167,255,200,0)');core.addColorStop(.65,'rgba(155,255,191,.42)');core.addColorStop(1,'rgba(239,255,240,.9)');
+  ctx.strokeStyle=core;ctx.lineWidth=2.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.lineTo(head.x,head.y);ctx.stroke();
+ }
+ johnGlow(ctx,center.x,center.y,hit?57:age>=0?37:20,hit?.65:age>=0?.88:.45);
+ ctx.restore();
  if(!image?.complete||!image.naturalWidth)return;
- ctx.save();ctx.translate(hit?f.to.x:p.x,hit?f.to.y:p.y);
- if(age>=0&&!hit){const a=f.kickPoint||f.geometry;ctx.rotate(Math.atan2(f.to.y-a.y,f.to.x-a.x));}
- if(hit)ctx.globalAlpha*=Math.max(0,1-(t-JOHN_TIMING.impact)/(JOHN_TIMING.total-JOHN_TIMING.impact));
+ ctx.save();ctx.translate(center.x,center.y);ctx.globalAlpha*=fade;
+ if(age>=0&&!hit){const a=f.kickPoint||johnPoint(S.anim?.johnGeometry||f.geometry,222,23);ctx.rotate(Math.atan2(f.to.y-a.y,f.to.x-a.x));}
  ctx.drawImage(image,-size/2,-size/2,size,size);ctx.restore();
 }
 function bbJohnnyBicycle(unitName,from,enemy,onImpact,onDone){
  const dir=enemy.x>=from.x?1:-1,scale=window.BlazingIronveil?.actorScale(from.y)??1;
  const pose={kind:'john_bicycle',start:performance.now(),duration:JOHN_TIMING.total,frameMs:JOHN_TIMING.frameMs};
  const fx={kind:'johnBicycleBall',start:performance.now(),actionToken:ACTIVE_ACTION_TOKEN,life:1,
-  geometry:{flip:dir,x:from.x,y:from.y,scale:1,w:95*scale,h:95*scale,spriteY:12-95*scale},
+  geometry:{flip:dir,x:from.x,y:from.y,scale:1,w:95*scale*JOHN_BODY_SCALE,h:95*scale*JOHN_BODY_SCALE,spriteY:12-95*scale+95*scale*(467/512)*(1-JOHN_BODY_SCALE)},
   to:{x:enemy.x,y:enemy.y-30*(window.BlazingIronveil?.actorScale(enemy.y)??1)},hit:false,kickPoint:null};
  S.floaters.push(fx);
  bbArenaCastTimeline(unitName,from,enemy,pose,[fx],(elapsed,now)=>{
