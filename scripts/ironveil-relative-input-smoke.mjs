@@ -82,6 +82,17 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           await page.waitForFunction(()=>!window.BlazingBattlePause.isPaused());
         }
         await check(origin.x,origin.y,false);
+        // Long horizontal touch drags have a gentle position-based boost;
+        // short adjustments, reverse travel, and mouse retain 1:1 mapping.
+        await down();await check(origin.x,origin.y,true);
+        await drag(start.x+200,start.y);
+        await check(origin.x+200+(mobile?35.84:0),origin.y,true);
+        await drag(start.x+66,start.y);await check(origin.x+66,origin.y,true);
+        await drag(start.x,start.y);await check(origin.x,origin.y,true);
+        assert.equal((await state()).magnet,true);
+        await up(start.x,start.y);
+        await page.waitForFunction(()=>!eval('S.drag')&&!eval('S.anim?.settle'));
+        await check(origin.x,origin.y,false);
         // Tap/click without movement still cancels without spending the turn.
         await down();await check(origin.x,origin.y,true);await up(start.x,start.y);
         await page.waitForFunction(()=>!eval('S.drag')&&!eval('S.anim?.settle'));

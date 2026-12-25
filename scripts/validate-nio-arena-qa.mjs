@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { asQaPreview } from './widescreen-preview-entry.mjs';
 import { withArenaBodyScale } from './ironveil-layered-entry.mjs';
+import { arenaDragDesired } from './ironveil-combat-flow.mjs';
 
 const shared = new Map();
 const sessionSource = await fs.readFile('runtime/ui/widescreen/preview-session.js','utf8');
@@ -174,3 +175,14 @@ console.log('Arena configured chain PASS: two impact callbacks, retained contact
 
 // Run panorama and fallback regression within the existing QA workflow.
 await (await import('./panorama-arena-test.cjs')).default;
+
+// Long-gesture mapping is reversible and independent of frame cadence; no
+// near-origin sensitivity change or vertical acceleration.
+const origin={x:400,y:420},grab={x:-200,y:240};
+assert.deepEqual(arenaDragDesired({x:600,y:180},grab,origin,true),origin);
+assert.deepEqual(arenaDragDesired({x:658,y:192},grab,origin,true),{x:458,y:432});
+assert.deepEqual(arenaDragDesired({x:800,y:180},grab,origin,false),{x:600,y:420});
+assert.ok(Math.abs(arenaDragDesired({x:800,y:180},grab,origin,true).x-635.84)<.001);
+assert.ok(Math.abs(arenaDragDesired({x:400,y:180},grab,origin,true).x-164.16)<.001);
+for(let x=510;x<890;x++)assert.ok(arenaDragDesired({x:x+1,y:180},grab,origin,true).x>arenaDragDesired({x,y:180},grab,origin,true).x);
+console.log('Touch movement PASS: continuous symmetric long-swipe boost, short precision, exact origin and mouse mapping.');

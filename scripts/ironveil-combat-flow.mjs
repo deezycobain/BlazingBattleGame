@@ -3,9 +3,20 @@ import { replaceOne } from './widescreen-preview-entry.mjs';
 // World-space capture/release thresholds. Hysteresis avoids flicker when the
 // pointer jitters at the edge. An initial drag is free to move immediately.
 export const MAGNET_ENTER=40, MAGNET_EXIT=54;
+// Transfer function for long touch swipes. Near the origin, full 1:1
+// precision; far away, continuous position-dependent reach. No velocity,
+// timers or accumulation, so reversing the same gesture is exact.
+export function arenaDragDesired(point,grab,origin,touch){
+ const rawX=point.x+grab.x,rawY=point.y+grab.y;
+ if(!touch||!origin)return {x:rawX,y:rawY};
+ const dx=rawX-origin.x,excess=Math.max(0,Math.abs(dx)-88);
+ const bonus=.32*excess*Math.min(1,excess/100);
+ return {x:rawX+Math.sign(dx)*bonus,y:rawY};
+}
 export function withMagneticMoveCancel(html){
  const patch=(a,b)=>{html=replaceOne(html,a,b)};
  patch('let bbArenaDragPointerId=null;',`const BB_MAGNET_ENTER=${MAGNET_ENTER},BB_MAGNET_EXIT=${MAGNET_EXIT};
+${arenaDragDesired.toString()}
 function bbArenaMagnetPoint(state,legal,desired){
  const magnet=state.bbArenaMagnet,origin=state.dragOrigin;
  if(!magnet||!origin||magnet.origin!==origin)return legal;
@@ -40,7 +51,9 @@ function bbArenaDrawCancelRing(ctx,state,now){
 }
 let bbArenaDragPointerId=null;`);
  patch(' S.dragOrigin={x:p.x,y:p.y};',' S.dragOrigin={x:p.x,y:p.y};\n S.bbArenaMagnet={origin:S.dragOrigin,departed:false,engaged:false};');
- patch(' p.x=legal.x;p.y=legal.y;',' legal=bbArenaMagnetPoint(S,legal,{x:pt.x+grab.x,y:pt.y+grab.y});\n p.x=legal.x;p.y=legal.y;');
+ patch(' const grab=S.dragGrabOffset||{x:0,y:0};',' const grab=S.dragGrabOffset||{x:0,y:0};\n const desired=arenaDragDesired(pt,grab,S.dragOrigin,ev.pointerType===\'touch\');');
+ patch('? {x:clamp(pt.x+grab.x,0,W),y:clamp(pt.y+grab.y,0,H)}\n  : clampToBattlefield({x:pt.x+grab.x,y:pt.y+grab.y});','? {x:clamp(desired.x,0,W),y:clamp(desired.y,0,H)}\n  : clampToBattlefield(desired);');
+ patch(' p.x=legal.x;p.y=legal.y;',' legal=bbArenaMagnetPoint(S,legal,desired);\n p.x=legal.x;p.y=legal.y;');
  // Remove the older Obito-only 28px early-return workaround; all fighters use
  // the same forgiving release + engine settlement path in the arena.
  const obitoAt=html.indexOf(' const returningObito=(S.drag&&S.dragUnitName');

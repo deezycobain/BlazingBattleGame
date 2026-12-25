@@ -1,5 +1,5 @@
 {
-  "source": "Approved Dramatic Cinematic Realism V4 backgrounds and two approved additions; separate 3:1 panoramic outpainting candidates, Dec 24",
+  "source": "Approved Dramatic Cinematic Realism V4 backgrounds and two approved additions; separate 3:1 panoramic outpainting candidates, Dec 24; Crimson Beast Domain panorama revised Dec 24 (spectral beast; native 3:1).",
   "sourceCommit": "f7972d6e17fbadec93ac631c6665bc914a1cc5dd",
   "canvas": {
     "width": 1672,
@@ -250,7 +250,7 @@
       ]
     }
   ],
-  "atmosphereRevision": "depth-planes-v4",
+  "atmosphereRevision": "depth-planes-v5-crimson",
   "edgeAtlas": {
     "file": "edge-props.webp",
     "width": 1536,
