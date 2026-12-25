@@ -44,7 +44,29 @@ function syncRoadJutsuControl(s,pair=s?.ready?.kind==='pair'?s.ready.ref:null){
 function setBackdrop(field){const canvas=document.getElementById('game'),bg=canvas?.style?.backgroundImage||'';if(bg&&bg!=='none')field.style.setProperty('--bb-road-backdrop',bg)}
 function sizeField(field){const r=field?.getBoundingClientRect?.();if(!r||!(r.width>0&&r.height>0))return;const width=Math.max(r.width,r.height*(2/3)),height=width*1.5;field.style.setProperty('--bb-field-width',`${width}px`);field.style.setProperty('--bb-field-height',`${height}px`)}
 function toggleJutsu(pair){const s=read('S');if(!s||s.ready?.ref!==pair||window.BlazingRoadCamera?.isCombatLocked?.())return;const normal=control('normal'),jutsu=control('jutsu');if(!normal||!jutsu)return;syncRoadJutsuControl(s,pair);if(isJutsuArmed()){normal.click();return}if(!jutsu.disabled)jutsu.click()}
-function swapPair(pair){const s=read('S'),swap=control('swap');if(!s||!swap||s.ready?.ref!==pair||window.BlazingRoadCamera?.isCombatLocked?.()||swap.disabled)return;swap.click()}
+function swapPair(pair){
+ const s=read('S'),swap=control('swap');
+ if(!s||!swap||s.ready?.ref!==pair||window.BlazingRoadCamera?.isCombatLocked?.()||swap.disabled)return;
+ const previous=read('front')?.(pair);
+ swap.click();
+ if(previous===read('front')?.(pair)||!landscape?.matches)return;
+ const seat=[...document.querySelectorAll('#bbBattleDock .bb-dock-unit')].find(el=>el._bbPair===pair);
+ if(seat){
+  seat.dataset.bbSwapConfirmed='true';
+  clearTimeout(seat._bbSwapTimeout);
+  seat._bbSwapTimeout=setTimeout(()=>{delete seat.dataset.bbSwapConfirmed},650);
+ }
+ // Arena world coordinates are canvas coordinates. Do not apply this pulse to
+ // Road's separate camera transform.
+ if(!document.documentElement.hasAttribute('data-bb-ironveil')||reducedMotion.matches)return;
+ const field=document.getElementById('bbBattleField'),canvas=document.getElementById('game');
+ if(!field||!canvas||!canvas.width||!canvas.height)return;
+ const f=field.getBoundingClientRect(),c=canvas.getBoundingClientRect();
+ const fx=document.createElement('span');fx.className='bb-arena-swap-pulse';fx.setAttribute('aria-hidden','true');
+ fx.style.left=(c.left-f.left+pair.x*c.width/canvas.width)+'px';
+ fx.style.top=(c.top-f.top+pair.y*c.height/canvas.height)+'px';
+ field.appendChild(fx);setTimeout(()=>fx.remove(),700);
+}
 function reserve(pair,frontUnit){if(!pair)return null;const candidates=[];if(Array.isArray(pair.units))candidates.push(...pair.units);if(Array.isArray(pair.members))candidates.push(...pair.members);for(const key of ['back','reserve','sub','rear','unit2','b'])if(pair[key])candidates.push(pair[key]);return candidates.find(u=>u&&u!==frontUnit&&u.name&&u.name!=='—')||null}
 function chakraGradient(value,maxValue){
  const max=Math.max(1,Math.round(Number(maxValue)||1)),filled=Math.max(0,Math.min(max,Math.round(Number(value)||0))),step=360/max,gap=Math.min(4,step*.14),parts=[];
@@ -157,8 +179,9 @@ function sync(){
   if(widescreen){
    el.toggleAttribute('data-has-chakra',unit.chakra>0);
    if(sub&&landscape.matches)el.setAttribute('aria-keyshortcuts','ArrowRight');else el.removeAttribute('aria-keyshortcuts');
+   el.toggleAttribute('data-bb-can-swap',!!sub&&sub.hp>0&&s.phase==='player'&&s.ready?.ref===pair&&!s.drag&&!s.anim?.settle&&!control('swap')?.disabled);
   }
-  const active=s.ready?.ref===pair,roadAlive=s.bbRunMode==='road'?(shared?.alive??hp>0):unit.hp>0,portraitRing=el.querySelector('.bb-dock-portrait'),statuses=statusMarkup(unit),statusRoot=el.querySelector('.bb-dock-statuses'),element=elementInfo(unit),elementRoot=el.querySelector('.bb-dock-element');el.querySelector('small').textContent=unit.name;el.querySelector('em').textContent='';statusRoot.innerHTML=statuses;statusRoot.hidden=!statuses;elementRoot.hidden=!element;if(element){elementRoot.textContent=element.mark;elementRoot.className='bb-dock-element '+element.element.toLowerCase();elementRoot.setAttribute('aria-label',element.element+' element');}portraitRing.style.backgroundImage='none';syncChakra(el,unit,sub);el.classList.toggle('active',active&&roadAlive);el.classList.toggle('armed',active&&armed&&roadAlive);el.classList.toggle('ko',!roadAlive);el.disabled=!active||!roadAlive||window.BlazingRoadCamera?.isCombatLocked?.();el.setAttribute('aria-pressed',active&&armed?'true':'false');el.setAttribute('aria-label',!roadAlive?`${unit.name}, team defeated`:`${unit.name}, chakra ${unit.chakra} of ${unit.maxChakra}${statuses?`, ${statusRoot.textContent.trim()}`:''}${active?', tap portrait to toggle jutsu':''}`)});while(team.children.length>(s.pairs||[]).length)team.lastChild.remove();
+  const active=s.ready?.ref===pair,roadAlive=s.bbRunMode==='road'?(shared?.alive??hp>0):unit.hp>0,portraitRing=el.querySelector('.bb-dock-portrait'),statuses=statusMarkup(unit),statusRoot=el.querySelector('.bb-dock-statuses'),element=elementInfo(unit),elementRoot=el.querySelector('.bb-dock-element');el.querySelector('small').textContent=unit.name;el.querySelector('em').textContent='';statusRoot.innerHTML=statuses;statusRoot.hidden=!statuses;elementRoot.hidden=!element;if(element){elementRoot.textContent=element.mark;elementRoot.className='bb-dock-element '+element.element.toLowerCase();elementRoot.setAttribute('aria-label',element.element+' element');}portraitRing.style.backgroundImage='none';syncChakra(el,unit,sub);el.classList.toggle('active',active&&roadAlive);el.classList.toggle('armed',active&&armed&&roadAlive);el.classList.toggle('ko',!roadAlive);el.disabled=!active||!roadAlive||window.BlazingRoadCamera?.isCombatLocked?.();el.setAttribute('aria-pressed',active&&armed?'true':'false');el.setAttribute('aria-label',!roadAlive?`${unit.name}, team defeated`:`${unit.name}, chakra ${unit.chakra} of ${unit.maxChakra}${statuses?`, ${statusRoot.textContent.trim()}`:''}${active?(', tap main portrait to toggle jutsu'+(sub&&sub.hp>0?', tap reserve portrait to switch':'')):''}`)});while(team.children.length>(s.pairs||[]).length)team.lastChild.remove();
 }
 window.BlazingBattleDock=Object.freeze({sync,syncTurnStrip,roadJutsuEligibility,syncRoadJutsuControl});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();window.addEventListener('resize',sync,{passive:true});window.visualViewport?.addEventListener('resize',sync,{passive:true});setInterval(sync,80);
 })();

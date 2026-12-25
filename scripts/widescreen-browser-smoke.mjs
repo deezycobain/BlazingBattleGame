@@ -51,12 +51,13 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const buttons = [...menu.querySelectorAll('[data-nav]')];
         const rect = el => el.getBoundingClientRect().toJSON();
         return {viewport:[innerWidth,innerHeight], deck:rect(menu), logo:rect(root.querySelector('.bb-main-logo-slot')), hud:rect(root.querySelector('.bb-home-v5-hud')),
-          bg:getComputedStyle(document.getElementById('menuScreen'),'::before').backgroundImage,
+          bg:getComputedStyle(document.getElementById('menuScreen'),'::before').backgroundImage,wordmark:root.querySelector('.bb-cinematic-wordmark')?.textContent,
           controls:buttons.map(el=>({id:el.dataset.nav, label:el.querySelector('.bb-home-v4-sr')?.textContent,
             labelWidth:el.querySelector('.bb-home-v4-sr')?.getBoundingClientRect().width, labelRect:rect(el.querySelector('.bb-home-v4-sr')), art:getComputedStyle(el).backgroundImage, rect:rect(el)}))};
       });
       assert.ok(hub.logo.top>=hub.hud.bottom-1 && hub.logo.bottom<=hub.deck.top-3,JSON.stringify({size,hub}));
-      assert.match(hub.bg, /iron-court\/panorama\.webp/);
+      assert.match(hub.bg, /(?:iron-court\/panorama|valley-of-the-titans\/panorama|moonveil-shrine-wide|ashline-foundry)\.webp/);
+      assert.equal(hub.wordmark,'BLAZING BATTLE');
       assert.deepEqual(hub.controls.map(c=>c.id), ['battle','summon','units','forge']);
       assert.equal(new Set(hub.controls.map(c=>Math.round(c.rect.top))).size,1,'single horizontal destination deck');
       assert.equal(new Set(hub.controls.map(c=>c.art)).size,4,'distinct destination art');
@@ -150,6 +151,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     const embers = await page.evaluate(() => window.BlazingEconomy.emberBalance());
     await tap('#singleSummonBtn');
     await page.locator('#summonPullScreen.active #bbSkipReveal').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#pullScene .summonShopHeader').evaluate(el=>getComputedStyle(el).backgroundImage),'none','no full-width reveal header shade');
+
     await page.waitForFunction(()=>document.querySelector('#pullScene[data-bb-reveal-stage="circle-slow"],#pullScene[data-bb-special-reveal="itachi"]'),null,{timeout:15000});
     const centers=await page.locator('#pullScene').evaluate(scene=>{
       const center=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
@@ -386,7 +389,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       const pair = eval('S.ready.ref');
       return pair.units.find(unit => unit !== eval('front')(pair)).name;
     });
+    assert.equal(await active.getAttribute('data-bb-can-swap'),'');
     await active.locator('.bb-reserve-portrait img').tap();
+    assert.equal(await active.getAttribute('data-bb-swap-confirmed'),'true');
     await page.waitForFunction(name => eval('front(S.ready.ref).name') === name && document.querySelector('.bb-dock-unit.active small').textContent === name, reserveName);
     const swapped = await dock.evaluate(el => {
       const snapshot = window.BlazingRoadTurns.snapshot({ limit: 5 });

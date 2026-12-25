@@ -289,3 +289,24 @@
   [data-bb-ironveil] #battleScreen #bbBattleDock [data-chakra-change="gain"] .bb-chakra-rail > .filled { animation: bbLacquerSelect 420ms ease-out; }
   @keyframes bbLacquerSelect { from { filter: brightness(1.23); } to { filter: brightness(1); } }
 }
+
+
+@media (orientation:landscape) {
+ [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-can-swap] {
+   grid-template-columns:calc(var(--portrait-width) + 26px) minmax(0,1fr);
+ }
+ [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait {
+   width:32px;height:32px;inset:50% auto auto calc(100% - 7px);translate:0 -50%;
+   border:1px solid #f0ce8d;box-shadow:0 0 0 2px #10171d,0 0 8px #eccc8666;
+ }
+ [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait::after {
+   inset:-6px;pointer-events:auto;
+ }
+ [data-bb-ironveil] #bbBattleField .bb-arena-swap-pulse {
+   position:absolute;z-index:6;pointer-events:none;width:clamp(42px,8vw,90px);aspect-ratio:2/1;
+   border:2px solid #fae4b0;border-radius:50%;box-shadow:0 0 17px #fbcf77,inset 0 0 11px #fbcf77;
+   background:radial-gradient(ellipse,#fef4cd66,transparent 65%);
+   transform:translate(-50%,-50%);animation:bbArenaSwapPulse .65s ease-out both;
+ }
+ @keyframes bbArenaSwapPulse {from{opacity:1;transform:translate(-50%,-50%) scale(.55)}to{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
+}

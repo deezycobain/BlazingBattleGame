@@ -702,3 +702,29 @@ html[data-bb-widescreen] {
 }
 
 
+
+
+/* Integrated reserve control: no separate swap button or turn action. */
+@media (orientation:landscape) {
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait {
+   width:34px;height:34px;inset:50% auto auto calc(100% - 9px);translate:0 -50%;
+   border:1px solid #efc986;box-shadow:0 0 0 2px #1a2027,0 0 8px #efc98666;
+ }
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait::before {
+   content:'⇄';position:absolute;z-index:5;right:-4px;bottom:-4px;width:18px;height:16px;
+   display:grid;place-items:center;border:1px solid #e6c27f;border-radius:2px;background:#15202b;
+   color:#ffe6b4;font:700 13px/1 system-ui;pointer-events:none;
+ }
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait::after {
+   inset:-5px;pointer-events:auto;
+ }
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-swap-confirmed] {
+   filter:brightness(1.35) drop-shadow(0 0 5px #f9ce85);
+ }
+}
+@media (orientation:landscape) and (prefers-reduced-motion:no-preference) {
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-swap-confirmed] {
+   animation:bbSwapSeat .64s ease-out both;
+ }
+ @keyframes bbSwapSeat {0%{filter:brightness(1.65) drop-shadow(0 0 7px #f9ce85)}100%{filter:none}}
+}

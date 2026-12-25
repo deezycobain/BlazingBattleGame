@@ -12,6 +12,23 @@ const ART=Object.freeze({
   forge:'assets/ui/home/navigation/forge-scroll-v2.png'
 });
 const LOGO=ART.logo;
+const WIDE_WALLPAPERS=[
+  'assets/maps/experiments/cinematic-v4/iron-court/panorama.webp',
+  'assets/maps/experiments/cinematic-v4/valley-of-the-titans/panorama.webp',
+  'assets/maps/experiments/moonveil-shrine-wide.webp',
+  'assets/maps/experiments/ashline-foundry.webp'
+];
+let homeWallpaper;
+function syncWideBrand(slot){
+  if(!slot.querySelector('.bb-cinematic-wordmark')){
+    slot.innerHTML='<span class="bb-cinematic-wordmark" aria-hidden="true">BLAZING BATTLE</span>';
+    slot.setAttribute('role','img');
+  }
+  if(!homeWallpaper){
+    homeWallpaper=WIDE_WALLPAPERS[Math.floor(Math.random()*WIDE_WALLPAPERS.length)];
+    document.documentElement.style.setProperty('--bb-home-wallpaper','url("'+new URL(homeWallpaper,document.baseURI).href+'")');
+  }
+}
 
 function ensureStyle(){
   if(document.getElementById(STYLE_ID))return;
@@ -79,10 +96,14 @@ function install(){
     slot.innerHTML=`<img src="${LOGO}" alt="Blazing Battle" draggable="false">`;
     shell.appendChild(slot);
   }
-  const img=slot.querySelector('img');
-  if(img&&img.getAttribute('src')!==LOGO)img.setAttribute('src',LOGO);
+  const wide=document.documentElement.hasAttribute('data-bb-v09-shell');
+  if(wide)syncWideBrand(slot);
+  else {
+    const img=slot.querySelector('img');
+    if(img&&img.getAttribute('src')!==LOGO)img.setAttribute('src',LOGO);
+  }
   syncNav(shell);
-  shell.dataset.bbMainLogo='scroll-v2';
+  shell.dataset.bbMainLogo=wide?'cinematic-v1':'scroll-v2';
   shell.dataset.bbMainMenuArt='scroll-v2';
   return true;
 }

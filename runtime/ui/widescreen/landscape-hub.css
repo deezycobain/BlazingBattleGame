@@ -1051,3 +1051,88 @@ html:is([data-bb-v09-shell],[data-bb-ironveil]) {
 }
 
 html[data-bb-v09-shell] #bbWidescreenSettings [data-display-toggle][hidden] {display:none!important;}
+
+
+/* V0.9.4 — cinematic title and a restrained reveal HUD. */
+@media (orientation:landscape) {
+  html[data-bb-v09-shell] body #menuScreen.bb-home-theme.bb-home-v4::before {
+    background:var(--bb-home-wallpaper,url('../../../assets/maps/experiments/cinematic-v4/iron-court/panorama.webp')) center/cover no-repeat!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-main-logo-slot {
+    width:min(76vw,960px)!important;filter:none!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-main-logo-slot::before {
+    width:100%!important;height:100%!important;opacity:1!important;filter:none!important;
+    background:radial-gradient(ellipse,#081016bc,transparent 72%)!important;
+  }
+  html[data-bb-v09-shell] .bb-cinematic-wordmark {
+    display:block;white-space:nowrap;text-align:center;
+    font:300 clamp(20px,min(4.1vw,8dvh),58px)/1.12 "Helvetica Neue",system-ui,sans-serif;
+    letter-spacing:.26em;color:#fff0d4;text-shadow:0 2px 12px #000,0 0 24px #000b;
+    padding:.16em 0 .2em .26em;
+    border-bottom:1px solid #e8be7c88;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) .summonShopHeader {
+    background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    border:0!important;box-shadow:none!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) #pullCounter {
+    align-self:center!important;min-width:0!important;width:auto!important;
+    padding:5px 10px!important;border:0!important;border-left:2px solid #e0bd7b!important;
+    background:linear-gradient(90deg,#07101cce,transparent)!important;
+    font:500 clamp(12px,1.5vw,17px)/1.2 system-ui,sans-serif!important;
+    letter-spacing:.14em!important;font-variant-numeric:tabular-nums;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) #pullCounter[data-bb-single="true"] {visibility:hidden!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) #bbSkipReveal {
+    background:#09121cb0!important;border:1px solid #d1b78066!important;border-radius:2px!important;
+    font:600 11px system-ui!important;letter-spacing:.08em!important;padding-inline:12px!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) #pullMessage {
+    color:#d7bd89!important;font:600 clamp(12px,min(1.65vw,3.3dvh),20px)/1.28 system-ui,sans-serif!important;
+    letter-spacing:.045em!important;padding:0 0 10px!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullMessage::before {
+    content:attr(data-bb-reveal-title);display:block;margin:0 0 .25em;
+    color:#fff0d3;font:300 clamp(20px,min(3.8vw,7.5dvh),46px)/1.02 "Helvetica Neue",system-ui,sans-serif;
+    letter-spacing:.025em;text-transform:none;overflow-wrap:anywhere;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullMessage::after {
+    content:''!important;display:block!important;width:54px;height:1px;margin-top:10px;background:linear-gradient(90deg,#edc684,transparent);
+  }
+  html[data-bb-v09-shell] #summonPullScreen #pullScene:not(.resultsMode) #bbRevealActions button {
+    border-radius:2px!important;background:linear-gradient(110deg,#182535ed,#0b1826e8)!important;
+    color:#ffe7b9!important;border-color:#cba467!important;box-shadow:inset 0 0 0 2px #151d28,0 4px 12px #0007!important;
+    letter-spacing:.1em!important;
+  }
+}
+@media (orientation:landscape) and (prefers-reduced-motion:no-preference) {
+  html[data-bb-v09-shell] #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullCardWrap {
+    transition:translate .48s cubic-bezier(.22,.72,.2,1)!important;
+  }
+  html[data-bb-v09-shell] #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) :is(#bbRevealActions,#pullMessage) {
+    animation:bbWideEnter .38s .15s both;
+  }
+  html[data-bb-v09-shell] #pullScene[data-bb-reveal-stage="flip"]:not([data-bb-special-reveal="treasury"]) .bb-card-flipper {
+    animation-timing-function:linear!important;
+    animation-name:bbWideSmoothFlip!important;
+  }
+  @keyframes bbWideSmoothFlip {
+    from{transform:rotateY(0deg) scale(1);animation-timing-function:cubic-bezier(.55,0,.45,1)}
+    50%{transform:rotateY(90deg) scale(.982);animation-timing-function:cubic-bezier(.3,.1,.45,1)}
+    to{transform:rotateY(180deg) scale(1)}
+  }
+}
+
+@media (orientation:landscape) and (prefers-reduced-motion:no-preference) {
+  /* Keep the existing 12-frame flip but soften the stage entry/exit. */
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-special-reveal="treasury"]:is([data-bb-reveal-stage="card-enter"],[data-bb-reveal-stage="flip"]) .bb-treasury-flip {
+    animation:bbTreasuryAtlas12 1.18s steps(1,end) both,bbTreasuryWideEase 1.18s ease-in-out both!important;
+  }
+  @keyframes bbTreasuryWideEase {
+    0%{scale:.93;opacity:0}
+    16%{opacity:1}
+    76%{scale:1;opacity:1}
+    100%{scale:1.02;opacity:0}
+  }
+}
