@@ -54,7 +54,7 @@ assert.equal(beam.sample(900).hit,true);
 assert.equal(beam.sample(2000).opacity,0);
 
 let count=0,depth=0,strokes=0,fills=0;
-const canvas={save(){depth++},restore(){depth--},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},closePath(){},arc(){},fill(){fills++},stroke(){strokes++},createRadialGradient(){return{addColorStop(){}}}};
+const canvas={save(){depth++},restore(){depth--},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},closePath(){},arc(){},fill(){fills++},stroke(){strokes++},createRadialGradient(){return{addColorStop(){}}},createLinearGradient(){return{addColorStop(){}}}};
 const f={start:0,charge:{x:80,y:300},from:{x:126,y:289},to:{x:300,y:320}};
 for(const t of [100,710,880,940,1120,1330,1535,1730,2000]){beam.draw(canvas,f,t);assert.equal(depth,0)}
 assert.ok(strokes>250&&fills>25,'independent layered beam, waves, spark trails and impacts drawn');
@@ -120,3 +120,28 @@ exercise();exercise({left:true});exercise({diagonal:true});exercise({left:true,d
 assert.equal(count,7);
 console.log('Nio Kamehameha PASS: 6 RGBA frames, independent charge/beam/particles, larger layered pulse/fade, bounded cinematic camera with reduced-motion off, mirrored hand origin, four synchronized impacts, exact defense-adjusted total, early-KO and stale-token cancellation, cleanup.');
 
+
+
+// All six filled envelopes and the three flowing strands reach zero alpha at
+// their visible end. A larger, feathered radial cap bridges the final ramp.
+for(const to of [{x:300,y:320},{x:-25,y:240},{x:126,y:470},{x:144,y:290}]){
+ for(const now of [780,900,1200,1700]){
+  const fx={...f,to},linear=[],radial=[],solidFills=[];
+  const gradient=(list,args)=>{const g={args,stops:[],addColorStop(k,color){this.stops.push([k,color])}};list.push(g);return g};
+  const c={...canvas,createLinearGradient(...args){return gradient(linear,args)},createRadialGradient(...args){return gradient(radial,args)},fill(){if(typeof this.fillStyle==='string')solidFills.push(this.fillStyle)}};
+  beam.draw(c,fx,now);
+  assert.equal(linear.length,9);
+  const extension=beam.sample(now).extension;
+  const end={x:fx.from.x+(to.x-fx.from.x)*extension,y:fx.from.y+(to.y-fx.from.y)*extension};
+  for(const g of linear){
+   assert.ok(Math.abs(g.args[2]-end.x)<.001&&Math.abs(g.args[3]-end.y)<.001);
+   assert.equal(g.stops.at(-1)[0],1);assert.ok(g.stops.at(-1)[1].endsWith('00'));
+   assert.ok(g.stops[1][0]>=.31&&g.stops[1][0]<=.82+.001);
+  }
+  const bloom=radial.find(g=>Math.abs(g.args[0]-end.x)<.001&&Math.abs(g.args[1]-end.y)<.001);
+  assert.ok(bloom&&bloom.args[5]>0);
+  assert.equal(bloom.stops.at(-1)[1],'rgba(0,81,255,0)');
+  assert.equal(solidFills.length,1,'only the caster hand orb has a solid core');
+ }
+}
+console.log('Nio beam endpoint PASS: six envelopes + three strands feather to transparent, moving radial cap, mirrored/vertical/short/fading casts, no hard terminal disk.');

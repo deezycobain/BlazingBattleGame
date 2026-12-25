@@ -85,11 +85,31 @@
  }
  // The energy envelope opens from the caster's palms and expands into a
  // rippling blast. Tapered geometry keeps the caster's face/torso readable.
- function envelope(ctx,x,y,dx,dy,ux,uy,width,color,t,reduced,alpha){
-  if(width<.1)return;
+ // Feather the longitudinal end of each layer; no opaque polygon edge at
+ // the collision point. The same ramp works at every aim angle and range.
+ function tipGradient(ctx,x,y,endX,endY,color,start){
+  const g=ctx.createLinearGradient(x,y,endX,endY);
+  g.addColorStop(0,color);g.addColorStop(start,color);
+  g.addColorStop(mix(start,1,.58),color+'70');g.addColorStop(1,color+'00');
+  return g;
+ }
+ function impactBloom(ctx,x,y,w,alpha){
+  if(!(w>0)||!(alpha>0))return;
+  const r=w*1.55;
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,'rgba(255,255,255,1)');
+  g.addColorStop(.15,'rgba(225,255,255,.95)');
+  g.addColorStop(.35,'rgba(100,237,255,.70)');
+  g.addColorStop(.62,'rgba(14,174,255,.34)');
+  g.addColorStop(.83,'rgba(9,100,255,.10)');
+  g.addColorStop(1,'rgba(0,81,255,0)');
+  ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+ }
+ function envelope(ctx,x,y,dx,dy,ux,uy,width,color,t,reduced,alpha,tipStart){
+  if(width<.1||Math.hypot(dx,dy)<.01)return;
   const segments=12;
   const half=(k)=>width*.5*(.42+.58*smooth(k/.28))*(reduced?1:1+.105*Math.sin(k*TAU*2-t*.024));
-  ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();
+  ctx.globalAlpha=alpha;ctx.fillStyle=tipGradient(ctx,x,y,x+dx,y+dy,color,tipStart);ctx.beginPath();
   for(let i=0;i<=segments;i++){
    const k=i/segments,w=half(k);
    const px=x+dx*k-uy*w,py=y+dy*k+ux*w;
@@ -110,18 +130,24 @@
   const w=(26+11*s.charge)*s.pulse*(.34+.66*s.opacity)*(.64+.36*power);
   ctx.lineCap='round';ctx.lineJoin='round';
   const fade=s.opacity;
+  // Fade over approximately one beam width, capped for short casts so the
+  // palm remains readable. No changes to actual range or collision.
+  const tipStart=1-Math.min(.68,Math.max(.18,w*1.10/Math.max(1,Math.hypot(ex,ey))));
+  const tipVisibility=k=>smooth((1-k)/(1-tipStart));
   // Deep blue edge, charged cyan envelope, hot compressed core. The outer
   // glow is wider but translucent, preserving readability of nearby units.
-  envelope(ctx,x,y,ex,ey,ux,uy,w*2.46,'#0958ed',t,reduced,.12*fade);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*1.72,'#086df9',t,reduced,.34*fade);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*1.23,'#0fbaff',t,reduced,.91*fade);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*.78,'#7cf6ff',t,reduced,.97*fade);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*.43,'#eaffff',t,reduced,fade);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*.18,'#ffffff',t,reduced,fade);
+  envelope(ctx,x,y,ex,ey,ux,uy,w*2.46,'#0958ed',t,reduced,.12*fade,tipStart);
+  envelope(ctx,x,y,ex,ey,ux,uy,w*1.72,'#086df9',t,reduced,.34*fade,tipStart);
+  envelope(ctx,x,y,ex,ey,ux,uy,w*1.23,'#0fbaff',t,reduced,.91*fade,tipStart);
+  envelope(ctx,x,y,ex,ey,ux,uy,w*.78,'#7cf6ff',t,reduced,.97*fade,tipStart);
+  envelope(ctx,x,y,ex,ey,ux,uy,w*.43,'#eaffff',t,reduced,fade,tipStart);
+  envelope(ctx,x,y,ex,ey,ux,uy,w*.18,'#ffffff',t,reduced,fade,tipStart);
+  const kick=s.hit&&!reduced?1-smooth(s.hitAge/105):0;
+  impactBloom(ctx,endX,endY,w*(1+.12*kick),fade*smooth(s.extension/.14)*(.76+.22*kick));
   sphere(ctx,x,y,w*.42,.88*fade);
   // Intertwined flowing streams travel around the core; no sprite baking.
-  for(let i=0;i<3;i++){
-   ctx.globalAlpha=(i===1?.66:.41)*fade;ctx.strokeStyle=i===1?'#fff':'#71eeff';ctx.lineWidth=1.4+i*.36;
+  for(let i=0;i<3&&Math.hypot(ex,ey)>=.01;i++){
+   ctx.globalAlpha=(i===1?.66:.41)*fade;ctx.strokeStyle=tipGradient(ctx,x,y,endX,endY,i===1?'#ffffff':'#71eeff',tipStart);ctx.lineWidth=1.4+i*.36;
    ctx.beginPath();
    for(let j=0;j<=16;j++){
     const k=j/16,angle=k*TAU*2+i*TAU/3-(reduced?0:t*.021);
@@ -137,7 +163,7 @@
    const k=reduced?(i+1)/8:((t-TIMING.charge)/265+i/7)%1;
    if(k<0||k>s.extension||length*k<8)continue;
    const cx=x+dx*k,cy=y+dy*k,rr=w*(.38+.43*Math.sin(k*Math.PI));
-   ctx.globalAlpha=(.22+.42*Math.sin(k*Math.PI))*fade;
+   ctx.globalAlpha=(.22+.42*Math.sin(k*Math.PI))*fade*tipVisibility(k/Math.max(.001,s.extension));
    ctx.beginPath();ctx.moveTo(cx-uy*rr,cy+ux*rr);ctx.quadraticCurveTo(cx+ux*rr*.82,cy+uy*rr*.82,cx+uy*rr,cy-ux*rr);ctx.stroke();
   }
   // Deterministic, bounded sparks give mobile-friendly detail without a
@@ -148,13 +174,12 @@
    const side=i%2?1:-1,edge=side*w*(.67+(i%7)*.115);
    const drift=reduced?0:Math.sin(t*.013+i)*w*.20;
    const px=x+dx*k-uy*(edge+drift),py=y+dy*k+ux*(edge+drift);
-   ctx.globalAlpha=(.26+.60*Math.sin(k*Math.PI))*fade;
+   ctx.globalAlpha=(.26+.60*Math.sin(k*Math.PI))*fade*tipVisibility(k/Math.max(.001,s.extension));
    const tail=6+i%6*2.2;
    line(ctx,px,py,px-ux*tail-uy*side*3,py-uy*tail+ux*side*3,.9+(i%4)*.55,i%3===0?'#ffffff':'#64eaff');
   }
   if(s.hit){
-   const age=s.hitAge,k=clamp(age/205),kick=reduced?0:1-smooth(age/105);
-   sphere(ctx,fx.to.x,fx.to.y,w*(.49+.26*kick),fade*(.73+.24*kick));
+   const age=s.hitAge,k=clamp(age/205);
    // Each real hit restarts a short radial burst, rather than the old
    // continuous independent ring cycles. The final hit fades to silence.
    if(age<205){
@@ -190,4 +215,5 @@
  }
  root.BlazingNioBeam=Object.freeze({timing:TIMING,pulseOffsets:PULSE_OFFSETS,sample,camera,draw});
 })(typeof window==='object'?window:globalThis);
+
 
