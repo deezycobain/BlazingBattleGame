@@ -32,6 +32,39 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await capture('setup');
     await tap('#bbHomeProfileGate button');
     await capture('home');
+    // V0.9: the Home layout is native landscape, with the same route buttons.
+    assert.equal(await page.locator('html[data-bb-v09-shell]').count(), 1);
+    for (const size of [{width:667,height:320},{width:844,height:390},{width:932,height:430}]) {
+      await page.setViewportSize(size);
+      await page.waitForFunction(({width,height}) =>
+        parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-width')) === width &&
+        parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height')) === height, size);
+      await page.evaluate(() => {
+        for(const [edge,n] of [['left',47],['right',47],['bottom',21]]) document.documentElement.style.setProperty('--wide-safe-'+edge,n+'px');
+      });
+      const hub = await home.evaluate(root => {
+        const menu = root.querySelector('.bb-home-v4-dock');
+        const buttons = [...menu.querySelectorAll('[data-nav]')];
+        const rect = el => el.getBoundingClientRect().toJSON();
+        return {viewport:[innerWidth,innerHeight], deck:rect(menu),
+          bg:getComputedStyle(document.getElementById('menuScreen'),'::before').backgroundImage,
+          controls:buttons.map(el=>({id:el.dataset.nav, label:el.querySelector('.bb-home-v4-sr')?.textContent,
+            labelWidth:el.querySelector('.bb-home-v4-sr')?.getBoundingClientRect().width, rect:rect(el)}))};
+      });
+      assert.match(hub.bg, /iron-court\/panorama\.webp/);
+      assert.deepEqual(hub.controls.map(c=>c.id), ['battle','summon','units','forge']);
+      for(const c of hub.controls) {
+        assert.ok(c.rect.width>=44&&c.rect.height>=44&&c.labelWidth>20&&c.label, JSON.stringify({size,c}));
+        assert.ok(c.rect.left>=47&&c.rect.right<=hub.viewport[0]-47+1&&c.rect.bottom<=hub.viewport[1]-21+1, JSON.stringify({size,c}));
+      }
+      for(const [i,a] of hub.controls.entries()) for(const b of hub.controls.slice(i+1)) {
+        assert.ok(a.rect.right<=b.rect.left+1||b.rect.right<=a.rect.left+1||a.rect.bottom<=b.rect.top+1||b.rect.bottom<=a.rect.top+1, JSON.stringify({size,a,b}));
+      }
+      await capture('v09-home-'+size.width+'x'+size.height);
+    }
+    await page.evaluate(()=>['left','right','bottom'].forEach(edge=>document.documentElement.style.removeProperty('--wide-safe-'+edge)));
+    await page.setViewportSize({width:844,height:390});
+    await page.waitForFunction(()=>parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height'))===390);
     await tap('#bbHomeApproved [data-util="settings"]');
     const fullscreen = await page.evaluate(() => document.fullscreenEnabled === true && !!document.documentElement.requestFullscreen);
     await tap('#bbWidescreenSettings [data-display-toggle]');
@@ -58,7 +91,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => matchMedia('(orientation: portrait)').matches);
+    await page.locator('#bbLandscapeRotate').waitFor({state:'visible'});
     await page.setViewportSize({ width: 667, height: 375 });
+    await page.locator('#bbLandscapeRotate').waitFor({state:'hidden'});
     await page.waitForFunction(() => parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height')) === 375);
 
     await tap('#bbHomeApproved [data-nav="summon"]').catch(async error => {
@@ -340,3 +375,4 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await browser.close();
   }
 }
+

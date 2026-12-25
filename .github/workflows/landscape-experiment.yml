@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa]
+    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration]
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,4 +47,5 @@ jobs:
             test-artifacts/widescreen-*.png
             test-artifacts/ironveil-*.png
           if-no-files-found: ignore
+
 

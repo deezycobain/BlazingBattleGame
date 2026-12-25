@@ -3,7 +3,8 @@
 **Current development checkpoint:** December 24, 2026 · v0.8.0 widescreen milestone  
 **Repository:** `deezycobain/BlazingBattleGame`  
 **Source of truth:** GitHub code and verified tests; project source documents describe approved design.  
-**Current QA working branch:** `experiment/johnny-fore-qa`  
+**Current QA working branch:** `experiment/johnny-fore-qa` (preserved)
+**V0.9 integration branch:** `experiment/v090-landscape-integration` — [audit and migration plan](V090_LANDSCAPE_INTEGRATION.md)  
 **Frozen checkpoint:** `checkpoint/widescreen-v080-2026-12-24`  
 **Runtime source:** `334d6dbaf51cba382a7a3fc3b7f8bc8126b4396e`  
 **Production:** main unchanged at `8f81696ab445ffc1d2715f8002c2609814762f82`; dev unchanged at `31650c9a250f93d22bc050ec5558cb087ab336ff`. No unapproved merge or production promotion.
@@ -34,4 +35,5 @@ Hyper-surreal, detailed map scenery with dramatic harsh lighting and coherent na
 ## Current gameplay and QA scope
 Eight selectable arena maps, modern landscape dock and field resources, floating relative input, snap-to-cancel, direct multi-target melee path, depth scaling, layered atmosphere, roster-specific attacks, Nio/Johnny visual polish. Ordinary widescreen shell retains home, summons, collection, Forge, team editing, Road/Castle and progression. The two paths are intentionally not yet fully unified. QA has isolated local saves and testing advantages, including test chakra 4/8; these must not leak to normal mode.
 
-Current verified build and limitations are described in the checkpoint. Moonveil width and final resize smoke remain next priorities. No exact production release claim; dev/main and old portrait builds are preserved. Next: fix Moonveil, stabilize viewport and combat, canonical ordinary-mode migration, enemy variety, synergies, progression, then Frontier. Keep user-approved checkpoints immutable. Explain likely trade-offs and advise a higher reasoning model for substantial cross-system integration, not everyday fixes.
+Current verified build and limitations are described in the checkpoint. Moonveil has a native wide master; baseline CI 51741041401 passed the final resize smoke. Physical-device and intermittent checks remain required. New development proceeds in staged V0.9 landscape UI and ordinary-combat integration. No exact production release claim; dev/main and old portrait builds are preserved. Next: fix Moonveil, stabilize viewport and combat, canonical ordinary-mode migration, enemy variety, synergies, progression, then Frontier. Keep user-approved checkpoints immutable. Explain likely trade-offs and advise a higher reasoning model for substantial cross-system integration, not everyday fixes.
+

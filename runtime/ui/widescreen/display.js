@@ -11,19 +11,29 @@
   const settings = document.createElement('dialog');
   settings.id = 'bbWidescreenSettings';
   settings.setAttribute('aria-labelledby', 'bbDisplayTitle');
+  const displayControls = `${arena ? '' : '<button type="button" data-display-toggle>Enter fullscreen</button>'}
+    <p id="bbDisplayStatus" role="status"></p>
+    <p class="bb-standalone-help">On iPhone, you can also use Safari’s Share → Add to Home Screen and launch from there to play without Safari’s toolbar.</p>`;
+  const previewControls = `<p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. All playable units are unlocked and summons are unlimited. Nio is available in the Arena QA test.</p>
+    <a id="bbPreviewQaToggle" href="${arena ? (qa ? 'ironveil-layered.html' : 'ironveil-qa.html') : (qa ? 'widescreen.html' : 'widescreen-qa.html')}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
+    ${arena ? '' : `<a href="${arenaRoute}">Ironveil layered battlefield</a>`}
+    <a href="landscape.html">Original Ironveil test</a>`;
   settings.innerHTML = `
     <form method="dialog">
       <button class="collectionBack" aria-label="Close settings">×</button>
       <h2 id="bbDisplayTitle">Display settings</h2>
     </form>
-    ${arena ? '' : '<button type="button" data-display-toggle>Enter fullscreen</button>'}
-    <p id="bbDisplayStatus" role="status"></p>
-    <p class="bb-standalone-help">On iPhone, you can also use Safari’s Share → Add to Home Screen and launch from there to play without Safari’s toolbar.</p>
-    <p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. All playable units are unlocked and summons are unlimited. Nio is available in the Arena QA test.</p>
-    <a id="bbPreviewQaToggle" href="${arena ? (qa ? 'ironveil-layered.html' : 'ironveil-qa.html') : (qa ? 'widescreen.html' : 'widescreen-qa.html')}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
-    ${arena ? '' : `<a href="${arenaRoute}">Ironveil layered battlefield</a>
-    <a href="landscape.html">Original Ironveil test</a>`}`;
+    ${arena ? displayControls + previewControls : `
+      <section class="bb-settings-column" aria-label="Display"><h3>Display</h3>${displayControls}</section>
+      <section class="bb-settings-column" aria-label="Test environments"><h3>Test environments</h3>${previewControls}</section>`}`;
   document.body.append(settings);
+  if (root.hasAttribute('data-bb-v09-shell')) {
+    const rotate = document.createElement('div');
+    rotate.id = 'bbLandscapeRotate';
+    rotate.setAttribute('role', 'status');
+    rotate.innerHTML = '<strong>Landscape mode</strong><span>Rotate your device to continue.</span>';
+    document.body.append(rotate);
+  }
 
   const status = settings.querySelector('#bbDisplayStatus');
   let fallbackMessage = '';
@@ -108,9 +118,17 @@
   function fitViewport() {
     const height = viewport && viewport.scale === 1 ? viewport.height : window.innerHeight;
     root.style.setProperty('--bb-wide-height', Math.floor(height) + 'px');
+    if (root.hasAttribute('data-bb-v09-shell')) {
+      const width = viewport && viewport.scale === 1 ? viewport.width : window.innerWidth;
+      root.style.setProperty('--bb-wide-width', Math.floor(width) + 'px');
+    }
   }
   window.addEventListener('resize', fitViewport, {passive: true});
   viewport?.addEventListener('resize', fitViewport, {passive: true});
+  if (root.hasAttribute('data-bb-v09-shell')) {
+    window.addEventListener('orientationchange', fitViewport, {passive: true});
+    window.addEventListener('pageshow', fitViewport, {passive: true});
+  }
   fitViewport();
   const canvas = document.getElementById('game');
   let lastBattleArt;
@@ -129,3 +147,4 @@
   attachHomeControls();
   syncDisplay();
 })();
+

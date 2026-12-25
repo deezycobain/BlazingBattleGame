@@ -1,0 +1,44 @@
+# V0.9.0 — Unified widescreen development plan
+
+**Status:** integration branch, not a release. V0.8.0 remains frozen. Baseline source: `19191c5d3751441a44c42762a52b42b2d048ef25` on `experiment/johnny-fore-qa`. The Moonveil panorama and prior improvements are included. Main/dev and checkpoint refs remain untouched.
+ 
+## Audited foundation
+
+- Main: `8f81696ab445ffc1d2715f8002c2609814762f82`; dev: `31650c9a250f93d22bc050ec5558cb087ab336ff`; frozen V0.8: `e480921356367233385c00684e795e844c7a4602`.
+- Older full-game branch `experiment/widescreen-full-game` at `885db977d78ad6be59e46aeae879465d70c0206a` is not the base. The newer QA branch contains the full-game shell too. Hosted normal and arena routes served exact baseline metadata for the audit.
+- Baseline [CI 51741041401](https://github.com/deezycobain/BlazingBattleGame/actions/runs/51741041401) succeeded, including full build, cinematic/relative input, combat, both full widescreen and final layered arena browser smoke (Chromium/WebKit). Cloudflare check succeeded. The previous viewport/recoil failures are not reproduced in this run; remain physical-device/intermittency QA gates, not reasons for an untested rewrite.
+- `scripts/widescreen-preview-postprocess.mjs` emits normal and explicit QA entry pages from the generated portrait shell. `runtime/ui/widescreen/layout.css` contains substantial existing landscape reflows. Preserve those working screen paths until each design is reviewed.
+- `scripts/ironveil-layered-entry.mjs` transforms the landscape experiment into the isolated arena, injecting relative pointer, magnetic cancel, chained movement, Nio/Johnny registration and arena-specific HUD/renderer. The normal Road/Castle entry still uses the legacy field/camera and dock. Do not point campaign navigation at the arena.
+- `runtime/registry/unit-index.json` has 23 entries (including Anubis). Nio/Johnny are absent from canonical index; Sadao is listed as playable but collection flags inventory_visible=false, battle_ready=false. Itachi, Senku, Sub-Zero and Obito have visible/battle-ready canonical entries. Obito's canonical Jutsu is pending. Itachi ordinary basic circle radius 112 and 2 starting chakra; QA multi-target behavior is not canonical ordinary play. Sadao's canonical chakra starts 0. Nio/Johnny preview definitions and 4/8 chakra must not silently become production values.
+- Normal mode uses ordinary local storage on that origin. QA uses `preview-session.js` storage prefixes plus ownership/economy wrappers. New branch preview is a new origin; existing local saves are not automatically copied. No migration/reset of existing origins in this first slice.
+- `runtime/ui/home/home-*.js` and build inline compatibility styles still produce many portrait-era rules. The right architecture is a narrowly scoped landscape layer and reuse of established route handlers, not a new SPA or recreated UI flows.
+- Home utility shortcuts Missions/Inbox/Shop/Chat/Friends/Menu call legacy route lookup and show “coming soon” if no real route exists. Audit actual systems before assigning fabricated features to a visual menu. Summon and Forge are working routes, not proof of a standalone shop economy.
+
+## Screen-by-screen inventory
+
+| Surface | Verified source state at baseline | V0.9 plan |
+| --- | --- | --- |
+| Home, profile setup & profile | Live Home shell, battle/units/summon/forge routes, currencies, player profile; existing landscape CSS; old art/buttons still used | Native wide scene, clear navigation, touch-safe utility, shared tokens. First slice in this branch |
+| Battle mode selection | Home modal, Road/Castle buttons | New landscape framing, retain existing handlers. First slice |
+| Display settings | Dialog / fullscreen / QA controls | Two-column landscape layout and portrait rotate cue for mobile; keep QA routes visible in development. First slice |
+| Collection | `runtime/ui/inventory/inventory-screen.js`, existing responsive grid; canonical ownership; details open on card | Persistent screen header, compact card grid, focused detail pane; preserve selected item and existing back/home/team routes |
+| Team | Generated `#teamScreen`, three pairs and six slots, scrollable roster, stored team | Landscape two-pane formation/roster, stable selections and Save, no new save format |
+| Details / full art | `runtime/ui/unit-details-screen.js`, tabs, resonance, stats/abilities, overlay art | Full-height split, no clipped art or stats; preserve canonical stats/abilities |
+| Summon lobby & reveal/results | Generated `#summonScreen`, `#summonPullScreen`, 5-column ten-pull, normal paid & isolated QA pulls | Wide banner/action layout, cinematic reveal, five-by-two results; paid costs and rewards unchanged |
+| Forge | `.forgeShell`, current progression bridge and existing crafting/rerolls | Wide art + action panels, verify balance/duplicate shard handling |
+| Road/Castle intro/results/pause | Existing mode/controller/reward logic | Landscape screens and then shared battlefield/HUD; preserve pair/reserve initiative, run/reward/defeat semantics |
+| Missions/inbox/shop/social | Shortcut handlers exist, some routes not implemented | Design only after route/data inventory; no dummy purchases or fabricated daily content |
+
+## Integration sequence and release gates
+
+1. **Foundation:** one landscape-first UI token/viewport contract, native Home/Battle selector/Settings, install portrait cue, no modification of arena renderer or battle rules. CI covers existing normal journey and arena regressions plus new native home geometry and rotation cue. Physical device/user visual signoff required.
+2. **Menus:** collection and team first, then details/full art, summon/reveal/results and Forge, profile/pause/result screens. Update only scoped presentation and existing route handlers. Screenshot at 667×320, 844×390, 932×430 and desktop, inspect standalone safe areas. No placeholder screen advertised as functional.
+3. **Combat extraction:** from QA, consolidate world-coordinate mapping, relative input/cancel, renderer/HUD, animation placement and attack sequencing behind shared modules; preserve campaign encounter/turn/cost/reward semantics. Start with one Road wave and legacy roster, verify ordinary and arena via same primitives, then Castle/reserves and fallback maps. Avoid wholesale postprocessor substitution.
+4. **Roster promotion:** canonical Nio/Johnny unit/data/runtime maps, asset manifests, ability IDs/costs and routing, approved stats/rarity/starting chakra from owner, normal collection/summon unlock and exact save ID/alias compatibility. Sadao separately gated by complete roster review. No QA unlock/free summon/forced starting chakra leaks into normal mode.
+5. **Release gate:** normal profile/ownership/team/progression reload, paid summons/Forge, Road/Castle victory and defeat/reward, normal-vs-QA save isolation, full smoke matrix, phone landscape/standalone controls, visual signoff. Keep prior branches and do not merge main without approval.
+
+## First slice decisions
+
+The new `data-bb-v09-shell` applies only to ordinary widescreen and ordinary widescreen QA. It adds scoped `landscape-hub.css`, using the existing approved Iron Court panorama as a provisional home stage, existing game logo, prior hidden-leader/social presentation and actual Home buttons. The asset choice is reversible and requires visual review. Old navigation image art is retained in the repository/portrait/arena; ordinary landscape displays legible native black/gold controls. Landscape settings retains display and test links. Other menus keep their current working reflows until their individual redesign. Mobile portrait shows a rotate prompt without resetting battle/account state. No new paid services or third-party art.
+
+No claim of full V0.9 completion or normal combat parity.

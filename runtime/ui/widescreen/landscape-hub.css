@@ -1,0 +1,186 @@
+/* V0.9 landscape UI foundation. Ordinary full-game routes only; arena and
+   portrait builds retain their existing presentation and lifecycle. */
+html[data-bb-v09-shell] {
+  --bb-ui-ink: #101114;
+  --bb-ui-surface: #1a1b1e;
+  --bb-ui-gold: #c8a76d;
+  --bb-ui-ivory: #fff0d3;
+  --bb-ui-muted: #c5b497;
+  --bb-ui-line: rgba(211, 179, 119, .38);
+  --bb-ui-gap: clamp(8px, 1.3vw, 16px);
+  --bb-ui-radius: 12px 3px 12px 3px;
+  --bb-ui-touch: 44px;
+  --bb-ui-panel: linear-gradient(115deg, rgba(33, 32, 32, .98), rgba(12, 14, 17, .96));
+}
+#bbLandscapeRotate { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  html[data-bb-v09-shell] #bbLandscapeRotate {
+    position: fixed; inset: 0; z-index: 2147483647;
+    display: grid; place-content: center; text-align: center; gap: 12px;
+    padding: 28px; background: var(--bb-ui-ink); color: var(--bb-ui-ivory);
+    font: 600 18px/1.5 system-ui, sans-serif;
+  }
+  #bbLandscapeRotate strong { font-size: 22px; color: var(--bb-ui-gold); }
+}
+
+@media (orientation: landscape) {
+  html[data-bb-v09-shell] body #menuScreen.bb-home-theme.bb-home-v4::before {
+    background: url('../../../assets/maps/experiments/cinematic-v4/iron-court/panorama.webp') center / cover no-repeat !important;
+    opacity: 1 !important; transform: none !important;
+  }
+  html[data-bb-v09-shell] body #menuScreen.bb-home-theme.bb-home-v4::after {
+    background: linear-gradient(90deg, #080c1166, #0b0e1233 36%, #101114aa 59%, #101114ee 100%),
+      linear-gradient(0deg, #101114dd, transparent 43%) !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 {
+    --bb-hub-right: max(14px, var(--wide-safe-right));
+    --bb-hub-left: max(14px, var(--wide-safe-left));
+    --bb-hub-top: max(10px, var(--wide-safe-top));
+    --bb-hub-bottom: max(10px, var(--wide-safe-bottom));
+    --bb-hub-deck: min(45%, 560px);
+    padding: var(--bb-hub-top) var(--bb-hub-right) var(--bb-hub-bottom) var(--bb-hub-left) !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-hud {
+    top: var(--bb-hub-top) !important;
+    left: var(--bb-hub-left) !important;
+    right: var(--bb-hub-right) !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-profile {
+    width: clamp(155px, 25vw, 245px) !important;
+    height: auto !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-profile-copy small,
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-profile-meta { font-size: 6.5px !important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-currencies {
+    flex-direction: row !important; gap: 6px !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-currency {
+    min-height: var(--bb-ui-touch); width: clamp(125px, 17vw, 170px) !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-currency-copy small { font-size: 6px !important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-currency-copy strong { font-size: 11px !important; }
+
+  /* The existing logo is the focal point of the wide stage. Keep the
+     previously hidden leader/social decorations hidden. */
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-main-logo-slot {
+    left: 25% !important; top: 45% !important;
+    width: min(37vw, 420px) !important; height: clamp(70px, 26dvh, 200px) !important;
+    transform: translate(-50%, -50%) !important; z-index: 12 !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock {
+    position: absolute !important; top: calc(var(--bb-hub-top) + clamp(58px, 17dvh, 88px)) !important;
+    left: auto !important; right: var(--bb-hub-right) !important;
+    bottom: calc(var(--bb-hub-bottom) + 54px) !important;
+    width: var(--bb-hub-deck) !important; height: auto !important;
+    min-height: 0 !important; max-height: none !important; margin: 0 !important;
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: minmax(44px, 1.1fr) minmax(44px, 1fr) minmax(44px, 1fr) !important;
+    gap: 7px !important; padding: 0 !important; border: 0 !important;
+    background: transparent !important; box-shadow: none !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav] {
+    position: relative !important; display: flex !important; align-items: center !important;
+    justify-content: space-between !important; text-align: left !important;
+    min-width: 0 !important; min-height: var(--bb-ui-touch) !important;
+    height: 100% !important; width: 100% !important; max-width: none !important;
+    padding: 8px clamp(10px, 1.6vw, 22px) !important;
+    background: var(--bb-ui-panel) !important; border: 1px solid var(--bb-ui-line) !important;
+    border-radius: var(--bb-ui-radius) !important;
+    transform: none !important; filter: none !important; overflow: hidden !important;
+    box-shadow: inset 0 1px #fff1, 0 4px 14px #0005 !important;
+    touch-action: manipulation;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav] img { display: none !important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav .bb-home-v4-sr {
+    position: static !important; display: block !important; clip: auto !important; clip-path: none !important;
+    width: auto !important; height: auto !important; padding: 0 !important; margin: 0 !important;
+    overflow: visible !important; white-space: normal !important;
+    color: var(--bb-ui-ivory); text-transform: uppercase;
+    font: 750 clamp(14px, 2.1vw, 24px)/1.1 system-ui, sans-serif !important;
+    letter-spacing: .045em; text-shadow: 0 1px 4px #000;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav]::after {
+    content: '›'; display: block; color: var(--bb-ui-gold); font: 400 26px/1 system-ui, sans-serif;
+    margin-left: 8px;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav="battle"] {
+    grid-area: 1 / 1 / 2 / -1 !important;
+    background: linear-gradient(100deg, #453421ee, #1a1b20ee) !important;
+    border-color: var(--bb-ui-gold) !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav="summon"] { grid-area: 2 / 1 / 3 / -1 !important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav="units"] { grid-area: 3 / 1 !important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav="forge"] { grid-area: 3 / 2 !important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav:focus-visible {
+    outline: 2px solid var(--bb-ui-ivory) !important; outline-offset: 2px !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav:active { filter: brightness(1.22) !important; }
+
+  /* All earlier routes and shortcuts remain the original buttons. */
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-utility {
+    top: auto !important; bottom: var(--bb-hub-bottom) !important;
+    flex-direction: row !important; transform: none !important;
+    gap: 4px !important; align-items: center; z-index: 16 !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-utility { left: auto !important; right: var(--bb-hub-right) !important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-utility button {
+    width: 48px !important; height: var(--bb-ui-touch) !important; flex: none;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v9-legacy-banner {
+    left: var(--bb-hub-left) !important; right: auto !important;
+    bottom: calc(var(--bb-hub-bottom) + 51px) !important; top: auto !important;
+    width: clamp(70px, 12vw, 138px) !important;
+  }
+  html[data-bb-v09-shell] #bbHomeDisplay { left: var(--wide-safe-left); bottom: var(--wide-safe-bottom); z-index: 17; }
+  html[data-bb-v09-shell] #bbHomeDisplay [data-display-toggle] { max-width: 112px; line-height: 1.15; }
+  /* Compact landscape: the utility row still fits and the primary navigation
+     is deliberately kept at 44px or larger. */
+  @media (max-width: 700px) {
+    html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 { --bb-hub-deck: min(44%, 330px); }
+  }
+
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-battle {
+    padding: var(--bb-hub-top) var(--bb-hub-right) var(--bb-hub-bottom) var(--bb-hub-left) !important;
+    background: #090b0ec9 !important; z-index: 30 !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-battle-card {
+    width: min(100%, 900px) !important; max-height: 100%; overflow: auto !important;
+    padding: clamp(12px, 2.5dvh, 22px) !important;
+    background: var(--bb-ui-panel) !important; border-color: var(--bb-ui-line) !important;
+    border-radius: var(--bb-ui-radius) !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-battle-head { margin-bottom: 10px; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-battle-head small { display: none; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-close { min-width: 44px; min-height: 44px; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bb-ui-gap); }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode {
+    min-height: clamp(112px, 40dvh, 250px) !important;
+    padding: clamp(12px, 2vw, 24px) !important;
+    border-color: var(--bb-ui-line) !important; border-radius: var(--bb-ui-radius) !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode strong { font-size: clamp(18px, 3vw, 34px) !important; }
+
+  /* Shared panel and touch contracts; use these tokens as the other screens
+     are migrated. No save, inventory, or battle controller replacements. */
+  html[data-bb-v09-shell] #bbWidescreenSettings {
+    width: min(820px, calc(100% - var(--wide-safe-left) - var(--wide-safe-right) - 20px));
+    max-height: calc(var(--bb-wide-height, 100dvh) - var(--wide-safe-top) - var(--wide-safe-bottom) - 16px);
+    padding: 16px 22px; border: 1px solid var(--bb-ui-line);
+    border-radius: var(--bb-ui-radius); background: var(--bb-ui-panel); color: var(--bb-ui-ivory);
+  }
+  html[data-bb-v09-shell] #bbWidescreenSettings[open] {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--bb-ui-gap); align-items: start;
+  }
+  html[data-bb-v09-shell] #bbWidescreenSettings form { grid-column: 1 / -1; border-bottom: 1px solid var(--bb-ui-line); margin-bottom: 8px; padding-bottom: 4px; }
+  html[data-bb-v09-shell] #bbWidescreenSettings .bb-settings-column { display: grid; gap: 8px; min-width: 0; }
+  html[data-bb-v09-shell] #bbWidescreenSettings .bb-settings-column h3 { font-size: 12px; color: var(--bb-ui-gold); text-transform: uppercase; margin: 4px 0 0; letter-spacing: .09em; }
+  html[data-bb-v09-shell] #bbWidescreenSettings .bb-settings-column p { font-size: 12px; margin: 0; color: var(--bb-ui-muted); }
+  html[data-bb-v09-shell] #bbWidescreenSettings .bb-settings-column a {
+    display: flex; align-items: center; border: 1px solid var(--bb-ui-line);
+    border-radius: 8px 2px; text-decoration: none; background: #ffffff08; padding: 7px 10px;
+    min-height: var(--bb-ui-touch);
+  }
+  html[data-bb-v09-shell] #bbWidescreenSettings :is(button,a):focus-visible { outline: 2px solid var(--bb-ui-gold); outline-offset: 2px; }
+  html[data-bb-v09-shell] #bbHomeProfileGate .bb-profile-card { width: min(620px, 86vw) !important; max-height: 90dvh; border-radius: var(--bb-ui-radius) !important; }
+  html[data-bb-v09-shell] #bbHomeProfileGate :is(input,button) { min-height: var(--bb-ui-touch); }
+}

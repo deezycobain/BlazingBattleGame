@@ -6,13 +6,14 @@ export function replaceOne(html, from, to) {
 }
 
 export function withPreviewShell(html, arena = false) {
-  const attributes = arena ? ' data-bb-widescreen data-bb-ironveil' : ' data-bb-widescreen';
+  const attributes = arena ? ' data-bb-widescreen data-bb-ironveil' : ' data-bb-widescreen data-bb-v09-shell';
   const head = `<head>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#100c12">
 <link rel="manifest" href="widescreen.webmanifest">
 <link rel="stylesheet" href="runtime/ui/widescreen/layout.css">
+${arena ? '' : '<link rel="stylesheet" href="runtime/ui/widescreen/landscape-hub.css">'}
 <script src="runtime/ui/widescreen/preview-session.js"></script>
 <script defer src="runtime/ui/widescreen/display.js"></script>`;
   html = replaceOne(html, '<head>', head);
@@ -44,3 +45,4 @@ export async function buildPreviewAccountModules() {
   const originalEconomy = await fs.readFile(economy + '.js', 'utf8');
   await fs.writeFile(economy + '-preview.js', replaceOne(originalEconomy, 'function spendEmbers(amount){', 'function spendEmbers(amount){\n  if(window.BlazingPreview?.qa)return true;'));
 }
+

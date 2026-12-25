@@ -37,3 +37,9 @@ Open localhost:4173/widescreen.html or localhost:4173/ironveil-qa.html. Build ge
 - Earlier portrait production/development builds are preserved in `checkpoint/vertical-production-2026-12-24` and `checkpoint/vertical-development-2026-12-24`. No history or assets have been deleted.
 
 The checkpoint is a reproducible source snapshot, not a claim that all QA features are available in normal play. The complete landscape build passed; latest full browser gate stopped at a viewport resize timeout. See the checkpoint and known issues before promotion.
+
+
+
+## V0.9 landscape integration (in progress)
+
+[Landscape integration audit and staged roadmap](docs/V090_LANDSCAPE_INTEGRATION.md). Work on `experiment/v090-landscape-integration`; the V0.8 frozen checkpoint and Johnny QA branch are preserved. Normal widescreen remains `/widescreen.html`; experimental arena remains separate.
