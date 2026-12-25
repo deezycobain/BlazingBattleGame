@@ -141,6 +141,19 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await tap('#singleSummonBtn');
     await page.locator('#summonPullScreen.active #bbSkipReveal').waitFor({ state: 'visible' });
     await page.waitForFunction(() => document.querySelector('#pullScene.phase-reveal, #pullScene[data-bb-reveal-stage="done"]'), null, {timeout:15000});
+    await page.locator('#pullScene[data-bb-reveal-stage="done"]').waitFor({state:'visible',timeout:20000});
+    await page.locator('#pullCardWrap').evaluate(el=>Promise.all(el.getAnimations().filter(a=>a.transitionProperty==='translate').map(a=>a.finished)));
+    for(const size of [{width:667,height:320},{width:844,height:390},{width:932,height:430},{width:667,height:375}]){
+      await page.setViewportSize(size);
+      await page.waitForFunction(h=>parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height'))===h,size.height);
+      const reveal=await page.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
+        return {card:rect('#pullCardWrap'),actions:rect('#bbRevealActions'),skip:rect('#bbSkipReveal'),scene:rect('#pullScene')};
+      });
+      const {card,actions,skip,scene}=reveal;
+      assert.ok(card.height>100 && card.top>=skip.bottom-1 && card.right<actions.left && actions.height>=44 && actions.right<=size.width+1 && Math.max(card.bottom,actions.bottom,scene.bottom)<=size.height+1,JSON.stringify({size,reveal}));
+      await capture('reveal-'+size.width+'x'+size.height);
+    }
     await capture('reveal');
     await tap('#bbSkipReveal');
     await page.locator('#pullResultsPanel.active .pullCard').waitFor({ state: 'visible' });
