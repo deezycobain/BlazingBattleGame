@@ -660,3 +660,69 @@ html:is([data-bb-v09-shell],[data-bb-ironveil]) {
   html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-treasury-banner::after {display:none!important;}
   html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby[data-bb-banner-mode]:not([data-bb-banner-mode="legacy"]) .bb-forge-launch {grid-column:1/-1!important;}
 }
+
+/* Results are a gallery, not a portrait reveal panel. Scope to settled
+   results so the approved reveal sequences, VFX and animation are untouched. */
+@media (orientation:landscape) {
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-details p,
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-legacy-pool-head :is(strong,span) {color:#e7dac3!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-legacy-pool .bb-banner-roster span {font-size:9px!important;letter-spacing:0!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode {
+    height:var(--bb-wide-height,100dvh)!important;max-height:var(--bb-wide-height,100dvh)!important;min-height:0!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:44px minmax(0,1fr)!important;grid-template-areas:none!important;
+    padding:var(--wide-safe-top) max(8px,var(--wide-safe-right)) var(--wide-safe-bottom) max(8px,var(--wide-safe-left))!important;
+    overflow:hidden!important;gap:0!important;background:radial-gradient(ellipse at 50% 15%,#303944,#14212b 55%,#0a1019)!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode::before,
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode::after,
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullTapArea::before,
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullTapArea::after {display:none!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode .summonShopHeader {
+    grid-area:1/1!important;position:static!important;display:grid!important;grid-template-columns:1fr!important;
+    min-height:44px!important;height:44px!important;padding:0!important;box-shadow:none!important;border-bottom:1px solid #ad95645c!important;
+    background:#111c26!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullCounter {
+    position:static!important;color:#d8c7a4!important;background:none!important;border:0!important;box-shadow:none!important;
+    font:750 13px/1 system-ui,sans-serif!important;letter-spacing:.08em!important;text-shadow:none!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullTapArea {
+    grid-area:2/1!important;min-height:0!important;height:100%!important;max-height:none!important;box-sizing:border-box!important;
+    justify-content:center!important;padding:4px 0!important;overflow:hidden!important;background:none!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsPanel.active {
+    --bb-result-art:clamp(52px,calc((var(--bb-wide-height,100dvh) - 210px)/2),210px);
+    width:100%!important;max-width:1050px!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;
+    padding:4px 4px 0!important;background:transparent!important;overflow:hidden!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode .pullResultsTitle {
+    flex:none!important;margin:0!important;padding:3px 0!important;color:#f5e8cf!important;
+    font:850 clamp(15px,2.3vw,29px)/1.1 system-ui,sans-serif!important;text-shadow:none!important;letter-spacing:.06em!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid {
+    grid-template-columns:repeat(5,minmax(0,min(154px,22dvh)))!important;justify-content:center!important;
+    flex:0 1 auto!important;min-height:0!important;overflow:auto!important;gap:clamp(4px,1vw,11px)!important;padding:2px!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard {
+    max-width:none!important;min-height:0!important;box-sizing:border-box!important;width:100%!important;
+    grid-template-rows:var(--bb-result-art) auto auto auto!important;padding:3px!important;
+    border:1px solid #e1bc769c!important;border-radius:6px!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid :is(.resultTradingCard,.bb-legacy-result-frame) {
+    height:var(--bb-result-art)!important;min-height:0!important;object-fit:contain!important;background:#151b22!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .rarity {margin:2px 1px 0!important;font-size:clamp(6px,1vw,9px)!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .charName {margin:1px!important;font-size:clamp(8px,1.1vw,12px)!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .bb-pull-progress {margin:1px!important;font-size:clamp(6px,.9vw,9px)!important;line-height:1.1!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard:only-child) {
+    --bb-result-art:clamp(90px,45dvh,350px);grid-template-columns:minmax(0,min(230px,32dvh))!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode .pullResultsActions {
+    flex:none!important;margin:2px 0 0!important;width:100%!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #returnToSummonsBtn {
+    min-height:44px!important;background:linear-gradient(105deg,#263b4c,#172633)!important;color:#f2e4ca!important;
+    border:1px solid #c6a36b9c!important;box-shadow:none!important;font:750 12px/1 system-ui,sans-serif!important;
+  }
+}

@@ -144,6 +144,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await capture('reveal');
     await tap('#bbSkipReveal');
     await page.locator('#pullResultsPanel.active .pullCard').waitFor({ state: 'visible' });
+    const singleResult=await page.locator('#pullResultsGrid').evaluate(grid=>{const card=grid.querySelector('.pullCard').getBoundingClientRect(),r=grid.getBoundingClientRect();return {cardCenter:(card.left+card.right)/2,gridCenter:(r.left+r.right)/2}});
+    assert.ok(Math.abs(singleResult.cardCenter-singleResult.gridCenter)<=2,JSON.stringify(singleResult));
     assert.equal(await page.evaluate(() => window.BlazingEconomy.emberBalance()), embers - 1);
     await tap('#returnToSummonsBtn');
     // Give this isolated browser context exactly enough currency for the paid ten-pull.
@@ -158,6 +160,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }), [5, 5]);
     assert.equal(await page.evaluate(() => window.BlazingEconomy.emberBalance()), 0);
     await page.locator('#pullResultsGrid .pullCard').last().evaluate(card => Promise.all(card.getAnimations().map(animation => animation.finished)));
+    const resultBounds=await page.locator('#pullScene').evaluate(el=>({scene:el.getBoundingClientRect().toJSON(),back:el.querySelector('#returnToSummonsBtn').getBoundingClientRect().toJSON(),viewport:innerHeight}));
+    assert.ok(resultBounds.scene.height<=resultBounds.viewport+1 && resultBounds.back.bottom<=resultBounds.viewport+1 && resultBounds.back.height>=44,JSON.stringify(resultBounds));
     await capture('ten-pull');
     const owned = await page.evaluate(() => window.BlazingCollection.load().owned);
     assert.ok(owned.length > 3);
