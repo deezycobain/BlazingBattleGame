@@ -132,11 +132,9 @@ const hudCtx={save(){},restore(){},fillRect(x,y,w,h){boxes.push({x,y,w,h})},stro
 const baseY=512;
 hudWindow.BlazingArchiveBattleHud.drawUnitResources(hudCtx,{x:200,y:baseY,hp:100,maxHp:100,chakra:4,maxChakra:8});
 const health=boxes[0],pips=images.filter(i=>i.src.includes('chakra-'));
-assert.equal(health.y,baseY+13);assert.equal(health.h,6);assert.equal(pips.length,8);
-assert.ok(pips.every(p=>p.y>=health.y+health.h+2&&p.y+p.h<=baseY+28));
-assert.equal(pips.filter(p=>p.src.includes('chakra-active')).length,4);
-assert.ok(Math.abs((pips[0].x+pips[7].x+pips[7].w)/2-200)<1);
+assert.equal(health.y,baseY+13);assert.equal(health.h,6);
+assert.equal(pips.length,0,'arena battlefield omits duplicate chakra; dock owns display');
 boxes.length=0;images.length=0;
 hudWindow.BlazingArchiveBattleHud.drawEnemyHealth(hudCtx,{x:200,y:baseY,hp:50,maxHp:100});
 assert.equal(boxes[0].y,baseY+13);
-console.log('Arena resource rows: centered 4/8 pips, 2-unit gap below health, bottom-safe footprint, enemy health PASS');
+console.log('Arena resource rows: health retained, duplicate battlefield chakra removed, enemy health PASS');

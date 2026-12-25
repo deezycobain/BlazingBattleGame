@@ -46,18 +46,19 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await page.evaluate(() => {
         for(const [edge,n] of [['left',47],['right',47],['bottom',21]]) document.documentElement.style.setProperty('--wide-safe-'+edge,n+'px');
       });
+      await page.waitForFunction(()=>{const img=document.querySelector('.bb-cinematic-wordmark');return img?.complete&&img.naturalWidth>0});
       const hub = await home.evaluate(root => {
         const menu = root.querySelector('.bb-home-v4-dock');
         const buttons = [...menu.querySelectorAll('[data-nav]')];
         const rect = el => el.getBoundingClientRect().toJSON();
         return {viewport:[innerWidth,innerHeight], deck:rect(menu), logo:rect(root.querySelector('.bb-main-logo-slot')), hud:rect(root.querySelector('.bb-home-v5-hud')),
-          bg:getComputedStyle(document.getElementById('menuScreen'),'::before').backgroundImage,wordmark:root.querySelector('.bb-cinematic-wordmark')?.textContent,
+          bg:getComputedStyle(document.getElementById('menuScreen'),'::before').backgroundImage,wordmark:root.querySelector('.bb-cinematic-wordmark')?.getAttribute('alt'),
           controls:buttons.map(el=>({id:el.dataset.nav, label:el.querySelector('.bb-home-v4-sr')?.textContent,
             labelWidth:el.querySelector('.bb-home-v4-sr')?.getBoundingClientRect().width, labelRect:rect(el.querySelector('.bb-home-v4-sr')), art:getComputedStyle(el).backgroundImage, rect:rect(el)}))};
       });
       assert.ok(hub.logo.top>=hub.hud.bottom-1 && hub.logo.bottom<=hub.deck.top-3,JSON.stringify({size,hub}));
       assert.match(hub.bg, /(?:iron-court\/panorama|valley-of-the-titans\/panorama|moonveil-shrine-wide|ashline-foundry)\.webp/);
-      assert.equal(hub.wordmark,'BLAZING BATTLE');
+      assert.equal(hub.wordmark,'Blazing Battle');
       assert.deepEqual(hub.controls.map(c=>c.id), ['battle','summon','units','forge']);
       assert.equal(new Set(hub.controls.map(c=>Math.round(c.rect.top))).size,1,'single horizontal destination deck');
       assert.equal(new Set(hub.controls.map(c=>c.art)).size,4,'distinct destination art');

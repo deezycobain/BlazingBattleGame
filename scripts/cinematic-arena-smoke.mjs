@@ -56,9 +56,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
               const [value,max]=amount.textContent.split('/').map(Number);
               const rail=card.querySelector('.bb-chakra-rail');
               const name=card.querySelector('small'),portrait=card.querySelector('.bb-active-art'),style=getComputedStyle(portrait);
-              const segments=[...rail.children].map(rect);
+              const segments=[...rail.children].map(rect);const reserve=card.querySelector(':scope > .bb-reserve-portrait:not([hidden])');
               return {rect:rect(card),name:rect(name),background:getComputedStyle(card).backgroundImage,active:card.classList.contains('active'),
-                portraitMask:style.maskImage||style.webkitMaskImage,value,max,slots:rail.children.length,filled:rail.querySelectorAll('.filled').length,
+                reserve:reserve?rect(reserve):null,portraitMask:style.maskImage||style.webkitMaskImage,value,max,slots:rail.children.length,filled:rail.querySelectorAll('.filled').length,
                 rail:rect(rail),segments,railVisible:getComputedStyle(rail).display!=='none',
                 numericHidden:getComputedStyle(amount).display==='none',orbHidden:getComputedStyle(amount.parentElement,'::before').content==='none',
                 reserveNumericHidden:getComputedStyle(card.querySelector('.bb-reserve-chakra')).display==='none',
@@ -93,6 +93,10 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
             if(card.active)assert.ok(card.background.includes('seat-gold.png')||card.background.includes('seat-cyan.png'),'selected/armed skin matches live unit');
             assert.ok(card.portraitMask.includes('portrait-mask.png'),'portrait mask loaded');
             assert.ok(card.name.width>0&&card.name.right<=card.rect.right+.5);
+            if(card.reserve){
+              assert.ok(card.reserve.width>=43.5&&card.reserve.height>=43.5,'reserve hit target remains large');
+              assert.ok(card.name.right<=card.reserve.left+.5&&card.rail.right<=card.reserve.left+.5,'reserve has its own column, never overlaps name or chakra');
+            }
             assert.equal(card.slots,Math.min(16,card.max));
             assert.equal(card.filled,card.max?Math.round(card.value/card.max*card.slots):0);
             assert.ok(card.numericHidden&&card.orbHidden&&card.reserveNumericHidden,'no duplicate numeric counter or decorative orb');

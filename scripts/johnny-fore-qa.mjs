@@ -229,9 +229,8 @@ export function withJohnnyQa(html){
 // Preserve existing archive artwork but fit the two rows below the foot pivot.
 export function withArenaResourceSpacing(code){
  const patch=(a,b)=>{code=replaceOne(code,a,b)};
- patch('const size=7,gap=1.5,start=', 'const size=5,gap=1.5,start=');
  patch('y:args.y+20,ratio:hpRatio,width:34','y:args.y+13,ratio:hpRatio,width:34');
- patch('y:args.y+25,chakra:', 'y:args.y+21,chakra:');
+ patch('    drawChakra(ctx,{x:args.x,y:args.y+25,chakra:args.chakra,maxChakra:args.maxChakra});','    // Arena chakra is drawn once in the command rail; health stays on the field.');
  patch('y:y+20,ratio,width:34','y:y+13,ratio,width:34');
  return code;
 }

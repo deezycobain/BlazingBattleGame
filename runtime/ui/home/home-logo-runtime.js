@@ -21,7 +21,7 @@ const WIDE_WALLPAPERS=[
 let homeWallpaper;
 function syncWideBrand(slot){
   if(!slot.querySelector('.bb-cinematic-wordmark')){
-    slot.innerHTML='<span class="bb-cinematic-wordmark" aria-hidden="true">BLAZING BATTLE</span>';
+    slot.innerHTML='<img class="bb-cinematic-wordmark" src="assets/ui/home/branding/blazing-battle-cinematic-v1.webp" alt="Blazing Battle" draggable="false">';
     slot.setAttribute('role','img');
   }
   if(!homeWallpaper){
@@ -103,7 +103,7 @@ function install(){
     if(img&&img.getAttribute('src')!==LOGO)img.setAttribute('src',LOGO);
   }
   syncNav(shell);
-  shell.dataset.bbMainLogo=wide?'cinematic-v1':'scroll-v2';
+  shell.dataset.bbMainLogo=wide?'cinematic-asset-v1':'scroll-v2';
   shell.dataset.bbMainMenuArt='scroll-v2';
   return true;
 }

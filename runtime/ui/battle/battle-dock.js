@@ -171,7 +171,12 @@ function sync(){
     event.preventDefault();
     swapPair(el._bbPair);
    }
-  });team.appendChild(el)}el._bbPair=pair;
+  });// Arena reserve gets its own grid cell, rather than an overlay on the active portrait.
+    if(document.documentElement.hasAttribute('data-bb-ironveil')){
+      const reserve=el.querySelector('.bb-reserve-portrait');
+      const mark=document.createElement('span');mark.className='bb-reserve-switch-mark';mark.textContent='⇄';mark.setAttribute('aria-hidden','true');reserve.appendChild(mark);el.appendChild(reserve);
+    }
+    team.appendChild(el)}el._bbPair=pair;
   const img=el.querySelector('.bb-active-art'),src=portrait(unit);if(src&&img.getAttribute('src')!==src)img.src=src;const sub=reserve(pair,unit),subWrap=el.querySelector('.bb-reserve-portrait'),subImg=subWrap.querySelector('img'),subSrc=portrait(sub);subWrap.hidden=!sub;if(subSrc&&subImg.getAttribute('src')!==subSrc)subImg.src=subSrc;subWrap.setAttribute('aria-label',sub?`Swap to ${sub.name}`:'No reserve unit');
   if(landscape?.matches&&!reducedMotion.matches&&el._bbChakra?.unit&&el._bbChakra.unit!==unit){
    for(const art of [img,subImg])art.animate([{opacity:.35},{opacity:1}],{duration:180,easing:'ease-out'});
