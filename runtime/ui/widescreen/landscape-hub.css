@@ -919,3 +919,24 @@ html:is([data-bb-v09-shell],[data-bb-ironveil]) {
     font-size:clamp(12px,1.55vw,17px)!important;
   }
 }
+
+/* Treasury notes retain their native aspect ratio in results, including the
+   single-pull gallery. The original dark-green foil needs light metadata. */
+@media (orientation:landscape) {
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard.bb-treasury-card > .resultTradingCard {
+    flex:0 0 auto!important;height:auto!important;min-height:0!important;aspect-ratio:3/2!important;
+    width:100%!important;object-fit:contain!important;background:none!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard.bb-treasury-card:only-child) {
+    grid-template-columns:minmax(0,min(420px,62dvh))!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard.bb-treasury-card > .charName {
+    color:#f4ead2!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard.bb-treasury-card > :is(.rarity,.bb-pull-progress) {
+    color:#d6c891!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) .bb-itachi-stage-vfx img {
+    max-height:calc(var(--stage-h) * .76)!important;max-width:calc(var(--stage-w) * .70)!important;object-fit:contain!important;
+  }
+}

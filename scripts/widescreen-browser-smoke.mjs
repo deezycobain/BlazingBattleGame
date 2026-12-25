@@ -468,6 +468,11 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await qaPage.screenshot({path:'test-artifacts/widescreen-'+name+'-treasury-flip.png'});
     await qaPage.locator('#bbSkipReveal').tap();
     await qaPage.locator('#pullResultsPanel.active .pullCard').waitFor({state:'visible'});
+    const treasuryResult=await qaPage.locator('#pullResultsGrid .pullCard.bb-treasury-card').evaluate(card=>{
+      const image=card.querySelector('.resultTradingCard').getBoundingClientRect();
+      return {ratio:image.width/image.height,card:card.getBoundingClientRect().toJSON(),name:card.querySelector('.charName').getBoundingClientRect().toJSON()};
+    });
+    assert.ok(Math.abs(treasuryResult.ratio-1.5)<.05 && treasuryResult.name.bottom<=treasuryResult.card.bottom+1,JSON.stringify(treasuryResult));
     await qaPage.locator('#returnToSummonsBtn').tap();
     await qaPage.locator('#summonBackBtn').tap();
     await qaPage.locator('#bbHomeApproved [data-nav="battle"]').tap();
