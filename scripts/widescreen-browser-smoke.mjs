@@ -122,6 +122,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await tap('.bb-banner-tab[data-banner="treasury"]');
     await page.locator('#treasurySummonOne').waitFor({state:'visible'});
     await page.locator('#singleSummonBtn').waitFor({state:'hidden'});
+    const treasuryLayout=await page.locator('.bb-wide-summon-controls').evaluate(el=>({pane:el.getBoundingClientRect().toJSON(),buttons:[...el.querySelectorAll('.bb-treasury-actions button')].map(b=>b.getBoundingClientRect().toJSON()),roster:el.querySelector('.bb-treasury-roster').getBoundingClientRect().toJSON()}));
+    for(const b of treasuryLayout.buttons) assert.ok(b.left>=treasuryLayout.pane.left-1 && b.right<=treasuryLayout.pane.right+1 && b.bottom<=treasuryLayout.roster.top+1 && b.height>=44, JSON.stringify(treasuryLayout));
     await capture('treasury');
     await tap('.bb-banner-tab[data-banner="itachi"]');
     await page.locator('.bb-itachi-dev-summon').waitFor({state:'visible'});
@@ -131,6 +133,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.locator('#singleSummonBtn').waitFor({state:'visible'});
     await page.setViewportSize({width:667,height:375});
     await page.waitForFunction(()=>parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height'))===375);
+    const secondary=await page.locator('.bb-summon-secondary').evaluate(el=>({forge:el.querySelector('#summonForgeBtn').getBoundingClientRect().toJSON(),details:el.querySelector('.bb-banner-details').getBoundingClientRect().toJSON()}));
+    assert.ok(Math.abs(secondary.forge.top-secondary.details.top)<=1 && secondary.details.right<=secondary.forge.left+1,JSON.stringify(secondary));
+    assert.equal(await page.locator('#multiSummonBtn em').isVisible(),false,'legacy pull ribbon must not cover the secondary actions');
     await capture('summon');
     const embers = await page.evaluate(() => window.BlazingEconomy.emberBalance());
     await tap('#singleSummonBtn');
