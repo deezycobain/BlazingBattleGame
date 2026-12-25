@@ -98,7 +98,8 @@ function exercise({cancelAfter=Infinity,left=false,hp=1000,diagonal=false}={}){
  assert.equal(S.floaters.length,1);
  assert.equal(anim.attackPose.Nio.kind,'nio_kamehameha');
  assert.equal(anim.facing.Nio,left?Math.PI:0,'body stays horizontal regardless of aim');
- if(diagonal)assert.notEqual(S.floaters[0].from.y,S.floaters[0].to.y,'independent angled beam');
+ assert.equal(S.floaters[0].from.y,S.floaters[0].to.y,'strict horizontal beam even when target depth differs');
+ assert.equal(S.floaters[0].thrust.y,S.floaters[0].from.y,'horizontal throughout hand thrust');
  assert.equal(anim.attackPose.Nio.frameSequence[7],3);
  assert.equal(anim.attackPose.Nio.frameSequence[8],4);
  assert.equal(Math.sign(S.floaters[0].from.x-400),left?-1:1);

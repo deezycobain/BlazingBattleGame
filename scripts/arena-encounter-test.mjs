@@ -25,8 +25,8 @@ for(const mapId of Object.keys(A.MAP_POOLS))for(let seed=0;seed<150;seed++){
 assert.deepEqual([...counts].sort(),[2,3,4]);assert.deepEqual([...waveCounts].sort(),[1,2,3]);assert.equal(types.size,6);assert.equal(formations.size,9);
 const plan=A.generate({seed:'wave lifecycle',mapId:'crimson-beast-domain',forceWaves:3});
 const state={bbRunMode:'landscape',pairs:[{x:260,y:350,gauge:48,active:0,units:[{name:'Hero',hp:45,maxHp:100,chakra:4}]}],phase:'resolve'};
-const team=JSON.stringify(state.pairs);
-A.begin(state,plan);assert.equal(A.advance(state),false,'living enemies cannot be skipped');
+A.begin(state,plan);
+const team=JSON.stringify(state.pairs);assert.equal(A.advance(state),false,'living enemies cannot be skipped');
 for(let i=0;i<3;i++){
  state.enemies.forEach(e=>e.hp=0);
  assert.equal(A.hasNext(state),i<2);assert.equal(L.outcome(state),i<2?'ongoing':'victory');

@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/arena-fighter-polish-test.mjs
       - run: node scripts/johnny-fore-qa-test.mjs
       - run: node scripts/arena-encounter-test.mjs
+      - run: node scripts/arena-tactics-test.mjs
       - run: npm run build:landscape
         id: landscape_build
       - name: Verify widescreen menu and account routes

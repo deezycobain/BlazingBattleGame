@@ -37,11 +37,11 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    const basicGeometry=basic.shape.type==='circle'&&isHit(pair,basic,closeA)&&isHit(pair,basic,closeB)&&!isHit(pair,basic,far);
    s.action='jutsu';
    const proxy=eval('attackProxy')(unit);
-   const autoAim=Math.abs(proxy.rotation-Math.atan2(near.y-pair.y,near.x-pair.x))<1e-8;
+   const autoAim=proxy.rotation===0;
    const lateralMiss=!isHit(pair,proxy,{x:pair.x+120,y:pair.y+95,r:19});
    const oldX=near.x,oldY=near.y;near.x=pair.x-130;near.y=pair.y-20;
    const leftProxy=eval('attackProxy')(unit);
-   const mirrors=Math.cos(leftProxy.rotation)<0&&preview(pair,leftProxy,near);
+   const mirrors=leftProxy.rotation===Math.PI&&preview(pair,leftProxy,near);
    near.x=oldX;near.y=oldY;
    const canvas=document.getElementById('game'),dock=document.getElementById('bbBattleDock');
    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};
@@ -57,7 +57,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    return {name:def.abilities.jutsu.name,cost:def.abilities.jutsu.cost,shape:def.combat.jutsu_shape,
     basicGeometry,autoAim,lateralMiss,mirrors,bothInRange:isHit(pair,proxy,near)&&isHit(pair,proxy,other),nearMarked:preview(pair,proxy,near),otherMarked:preview(pair,proxy,other)};
   });
-  assert.deepEqual(config,{name:'Kamehameha',cost:4,shape:{type:'rect',w:220,h:64,offset_x:110},basicGeometry:true,autoAim:true,lateralMiss:true,mirrors:true,bothInRange:true,nearMarked:true,otherMarked:false},'auto-aimed rectangular preview singles out only the nearest target');
+  assert.deepEqual(config,{name:'Kamehameha',cost:4,shape:{type:'rect',w:220,h:64,offset_x:110},basicGeometry:true,autoAim:true,lateralMiss:true,mirrors:true,bothInRange:true,nearMarked:true,otherMarked:false},'horizontal rectangular preview singles out only the nearest legal target');
   const committed=await page.evaluate(()=>{
    eval('resolvePlayer()');
    const s=eval('S'),audit=window.__nioJutsu;
@@ -71,7 +71,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     const elapsed=performance.now()-fx.start,targetPose=s.anim?.positions?.[audit.near.name];
     for(const f of s.floaters)if(f.color==='#57e7ff'&&/^-[0-9]+$/.test(f.text||''))audit.damageFloats.add(f);
     audit.samples.push({elapsed,phase:visual.phase,pulse:visual.pulse,hitCount:fx.hitCount,hitTime:fx.lastImpactAt==null?null:fx.lastImpactAt-fx.start,
-     zoom:camera?.zoom||1,scale,near:audit.near.hp,other:audit.other.hp,x:pos.x,y:pos.y,recoil:targetPose?Math.abs(targetPose.x-audit.near.x):0});
+     horizontal:fx.from.y===fx.to.y&&fx.thrust.y===fx.from.y,zoom:camera?.zoom||1,scale,near:audit.near.hp,other:audit.other.hp,x:pos.x,y:pos.y,recoil:targetPose?Math.abs(targetPose.x-audit.near.x):0});
     requestAnimationFrame(sample);
    }
    // Driver can start on the next queued callback; wait for its descriptor below.
@@ -117,6 +117,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    assert.ok(beat.some(s=>Math.abs(s.hitTime-(900+(i-1)*205))<100),'impact aligns with visual beat');
    assert.ok(beat.some(s=>s.recoil>1),'target reacts to every pulse');
   }
+  assert.ok(result.samples.every(p=>p.horizontal),'beam axis remains horizontal during thrust and release');
   assert.ok(result.samples.every(p=>Math.abs(p.x-result.home.x)<2&&Math.abs(p.y-result.home.y)<2),'caster remains planted');
   assert.deepEqual(result.final,result.home);
   assert.ok(Math.abs(result.scale-1)<.001,'camera returns precisely to original scale');

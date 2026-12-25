@@ -15,7 +15,7 @@ export async function addNioQa(entry) {
   await fs.cp(source, 'dist/' + assets, { recursive: true });
   const patch = (before, after) => { entry = replaceOne(entry, before, after); };
 
-  // Nio alone uses a circular melee field and auto-aimed single-target beam.
+  // Nio alone uses a circular melee field and horizontal single-target beam.
   patch('const UNIT_DATA=window.BLAZING_UNIT_DATA||{};', `const UNIT_DATA=window.BLAZING_UNIT_DATA||{};
 const BB_NIO_QA=window.BlazingPreview.qa;
 if(BB_NIO_QA){
@@ -87,13 +87,13 @@ function animateNioEnergyBeam(unitName,from,enemy,onImpact,onDone){
  const dir=enemy.x<from.x?-1:1;
  window.BlazingAttackPresentation.lockRotation(state,unitName,dir<0?Math.PI:0);
  const visualScale=window.BlazingIronveil?.actorScale(from.y)??1;
- const targetScale=window.BlazingIronveil?.actorScale(enemy.y)??1;
+ const beamY=from.y-66*visualScale;
  const fx={kind:'nioEnergyBeam',actionToken:token,start,life:1,hitCount:0,lastImpactAt:null,
   actor:{x:from.x,y:from.y},target:{x:enemy.x,y:enemy.y},
   charge:{x:from.x-dir*15*visualScale,y:from.y-45*visualScale},
-  thrust:{x:from.x+dir*20*visualScale,y:from.y-56*visualScale},
-  from:{x:from.x+dir*33*visualScale,y:from.y-66*visualScale},
-  to:{x:enemy.x,y:enemy.y-34*targetScale}};
+  thrust:{x:from.x+dir*20*visualScale,y:beamY},
+  from:{x:from.x+dir*33*visualScale,y:beamY},
+  to:{x:enemy.x,y:beamY}};
  S.floaters.push(fx);
  function clear(){
   S.floaters=S.floaters.filter(item=>item!==fx);
@@ -114,17 +114,16 @@ function animateNioEnergyBeam(unitName,from,enemy,onImpact,onDone){
 }
 function unitAttackFrames(name,kind){`);
   // Use the same proxy for the ground preview, target highlight and commit.
-  // Select the closest live enemy whose body intersects the far edge of a
-  // forward-pointing beam; rotating the existing rectangular proxy handles
-  // arbitrary directions without touching the shared hit geometry.
+  // Test both horizontal lanes with the real rectangle; no diagonal aiming.
   patch('function attackProxy(u){', `function attackProxy(u){
   if(u.name==='Nio'&&S.action==='jutsu'){
     const pair=S.ready?.kind==='pair'?S.ready.ref:null;
     const shape=attackShape(u),pos=pair?actorPos(pair,u):null;
     if(pos){
-      const target=(S.enemies||[]).filter(e=>e&&e.hp>0&&d(pos,e)<=shape.w+(e.r||20))
-        .sort((a,b)=>d(pos,a)-d(pos,b))[0];
-      const rotation=target?Math.atan2(target.y-pos.y,target.x-pos.x):(u.rotation||0);
+      const eligible=(S.enemies||[]).filter(e=>e&&e.hp>0).map(e=>({e,rotation:e.x<pos.x?Math.PI:0}))
+        .filter(({e,rotation})=>hits(pos,{shape,rotation},e)).sort((a,b)=>d(pos,a.e)-d(pos,b.e));
+      const target=eligible[0]?.e;
+      const rotation=eligible[0]?.rotation??(Math.cos(u.rotation||0)<0?Math.PI:0);
       return {...u,shape,rotation,nioBeamTarget:target||null};
     }
   }`);

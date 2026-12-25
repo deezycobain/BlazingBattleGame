@@ -19,6 +19,12 @@ const MAP_POOLS=Object.freeze({
  'iron-court':['road_rookie','blond_rookie','masked_scout','rogue_kunoichi','purple_scarf_kunoichi'],
  'eclipse-of-the-dunes':['mist_rogue','masked_scout','purple_scarf_kunoichi','rogue_kunoichi','blond_rookie']
 });
+const PLAYER_FORMATIONS=[
+ [[.13,.17],[.35,.48],[.16,.84]],
+ [[.32,.12],[.12,.49],[.33,.87]],
+ [[.12,.12],[.22,.50],[.38,.88]],
+ [[.36,.18],[.10,.38],[.24,.86]]
+];
 const FORMATIONS=Object.freeze({
  2:[{id:'pincer',slots:[[.61,.16],[.85,.83]]},{id:'tandem',slots:[[.63,.34],[.78,.60]]},{id:'split',slots:[[.71,.13],[.71,.87]]}],
  3:[{id:'wedge',slots:[[.60,.49],[.79,.12],[.79,.86]]},{id:'stagger',slots:[[.64,.12],[.82,.43],[.69,.85]]},{id:'line',slots:[[.75,.12],[.75,.50],[.75,.88]]}],
@@ -45,7 +51,7 @@ function generate({seed,mapId='ironveil',forceWaves}={}){
   waves.push({formation:formation.id,slots:formation.slots.map(p=>[...p]),ids});
   lastCount=count;lastFormation=formation.id;
  }
- return {seed:String(seed),mapId,waves};
+ return {seed:String(seed),mapId,waves,playerSlots:pick(PLAYER_FORMATIONS,random).map(p=>[...p])};
 }
 function positions(wave,blocked=[],bounds={left:30,right:930,top:275,bottom:512}){
  const margin=25,minGap=66;
@@ -65,7 +71,14 @@ function positions(wave,blocked=[],bounds={left:30,right:930,top:275,bottom:512}
 }
 function spawn(plan,index,blocked,bounds){
  const wave=plan.waves[index];if(!wave)throw Error('Invalid arena wave');
- const coords=positions(wave,blocked,bounds);
+ // Reinforcements approach the opposite side of the surviving team, not
+ // permanently from the same fixed right-hand formation.
+ const living=blocked.filter(p=>!p.units||p.units.some(u=>u.hp>0));
+ const center=living.length?living.reduce((sum,p)=>sum+p.x,0)/living.length:(bounds?.left??30);
+ const mid=((bounds?.left??30)+(bounds?.right??930))/2;
+ const mirror=index>0&&center>mid;
+ const arrival=index>0?{...wave,slots:wave.slots.map(([x,y])=>[mirror?1-x:x,index%2?1-y:y])}:wave;
+ const coords=positions(arrival,living,bounds);
  return wave.ids.map((id,i)=>{
   const type=TYPES[id],name=type.name+' '+(index*4+i+1);
   // Role stats remain bounded; wave difficulty comes primarily from attrition/formation.
@@ -76,6 +89,10 @@ function spawn(plan,index,blocked,bounds){
 }
 const hasNext=s=>!!(s?.bbArenaEncounter&&s.bbArenaEncounter.index+1<s.bbArenaEncounter.plan.waves.length);
 function begin(state,plan,bounds){
+ if(plan.playerSlots){
+  const coords=positions({slots:plan.playerSlots},[],bounds);
+  state.pairs.forEach((p,i)=>{if(coords[i])Object.assign(p,coords[i])});
+ }
  const enemies=spawn(plan,0,state.pairs,bounds);state.bbArenaEncounter={plan,index:0};state.enemies=enemies;return enemies;
 }
 function advance(state,bounds){

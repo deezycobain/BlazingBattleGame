@@ -13,6 +13,22 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.waitForFunction(()=>eval('S.phase==="player"&&S.bbArenaEncounter?.plan.waves.length===3'),{},{timeout:60000});
   assert.equal(await page.locator('#bbArenaWave').textContent(),'WAVE 1 / 3');
   const snapshot=()=>page.evaluate(()=>{const s=eval('S');return {index:s.bbArenaEncounter.index,plan:s.bbArenaEncounter.plan,team:s.pairs.map(p=>({x:p.x,y:p.y,active:p.active,units:p.units.map(u=>({name:u.name,hp:u.hp,chakra:u.chakra}))})),enemies:s.enemies.map(e=>({id:e.bbBasicEnemyId,name:e.name,x:e.x,y:e.y,hp:e.hp})),victory:!!s.victoryFX}});
+  // Drive one real CPU turn from the opposite edge. It must move only its
+  // allowance and cannot use the old out-of-range damage fallback.
+  const movement=await page.evaluate(()=>{
+   eval('invalidateActions()');
+   const s=eval('S'),e=s.enemies[0];
+   s.pairs.forEach((p,i)=>{p.x=120+i*35;p.y=310+i*80;p.gauge=0});
+   s.enemies.forEach((a,i)=>{a.x=875-i*75;a.y=300+i*65;a.gauge=0});
+   s.phase='cpu';s.ready={kind:'enemy',ref:e};s.anim=null;
+   const before={x:e.x,y:e.y,hp:s.pairs.map(p=>p.units.map(u=>u.hp))};
+   eval('cpuTurn()');return before;
+  });
+  await page.waitForFunction(()=>eval('S.phase==="charge"&&S.anim===null'),{},{timeout:10000});
+  const afterMove=await snapshot();
+  assert.ok(afterMove.enemies[0].x<movement.x);
+  assert.ok(Math.hypot(afterMove.enemies[0].x-movement.x,afterMove.enemies[0].y-movement.y)<=250,'bounded enemy movement');
+  assert.deepEqual(afterMove.team.map(p=>p.units.map(u=>u.hp)),movement.hp,'no remote damage on approach-only turn');
   const first=await snapshot();
   assert.ok(first.enemies.length>=2&&first.enemies.length<=4);
   assert.ok(first.enemies.every(e=>e.id));

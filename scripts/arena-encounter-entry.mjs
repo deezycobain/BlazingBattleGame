@@ -4,7 +4,7 @@ import {replaceOne} from './widescreen-preview-entry.mjs';
 // unchanged, and let the existing action lifecycle own wave handoff.
 export function withArenaEncounters(html){
  const patch=(a,b)=>{html=replaceOne(html,a,b)};
- patch('</head>', '<script src="runtime/combat/arena-encounters.js"></script>\n</head>');
+ patch('</head>', '<script src="runtime/combat/arena-encounters.js"></script><script src="runtime/combat/arena-tactics.js"></script>\n</head>');
  const helpers=`function bbArenaSpawnBounds(){return {left:30,right:930,top:275,bottom:512}}
 function bbArenaSyncWave(){
  const encounter=S?.bbArenaEncounter,field=document.getElementById('bbBattleField');
@@ -63,5 +63,40 @@ function bbArenaAdvanceWave(){
  if(plan)window.BlazingArenaEncounters.begin(S,plan,bbArenaSpawnBounds());`);
  patch('function updateUI(){\n updateMeter();','function updateUI(){\n bbArenaSyncWave();\n updateMeter();');
  patch("const roadProfile=S.bbRunMode==='road'?tactics?.profile(e):null;","const roadProfile=(S.bbRunMode==='road'||(S.bbRunMode==='landscape'&&e.bbArenaStage))?tactics?.profile(e):null;");
+ // Only actual dynamic arena encounters adopt the new movement planner.
+ // Classic animation QA fixtures and other battle modes retain their old logic.
+ patch('function cpuTurn(){',`function bbArenaCpuMove(e,candidates,token){
+ const state=S;
+ const choice=window.BlazingArenaTactics.plan(e,candidates,aliveEnemies().filter(a=>a!==e),BATTLE_BOUNDS,Math.random);
+ if(!choice){e.gauge=0;return finishAction()}
+ const from={x:e.x,y:e.y},to=choice.pos,start=performance.now();
+ const duration=Math.max(180,Math.min(530,d(from,to)*2.2));
+ const anim={positions:{}};S.anim=anim;
+ e.bbArenaLastEvade=choice.mode==='evade';
+ S.log=e.name+(choice.attack?' is maneuvering for an attack.':choice.mode==='evade'?' is retreating to open ground.':' is repositioning.');
+ function step(now){
+  if(!actionTokenAlive(token)||S!==state||S.anim!==anim)return;
+  const t=Math.min(1,(now-start)/duration),q=t*t*(3-2*t);
+  anim.positions[e.name]={x:from.x+(to.x-from.x)*q,y:from.y+(to.y-from.y)*q};
+  if(t<1)return requestAnimationFrame(step);
+  e.x=to.x;e.y=to.y;delete anim.positions[e.name];
+  e.rotation=Math.atan2(choice.target.y-e.y,choice.target.x-e.x);
+  if(!choice.attack){e.gauge=0;return finishAction()}
+  anim.showEnemyRange=e;
+  setTimeout(()=>{if(actionTokenAlive(token)&&S===state&&S.anim===anim)cpuAttack(e,choice.target)},360);
+ }
+ requestAnimationFrame(step);
+}
+function cpuTurn(){`);
+ patch(' let candidates=S.pairs.filter(pairAlive);candidates.forEach(ensureFront);\n if(!candidates.length)return;',' let candidates=S.pairs.filter(pairAlive);candidates.forEach(ensureFront);\n if(!candidates.length)return;\n if(S.bbArenaEncounter&&e.bbArenaStage)return bbArenaCpuMove(e,candidates,cpuActionToken);');
+ // Native landscape enemies may not strike a target that is outside their
+ // actual range. Legacy non-arena fallback deliberately remains untouched.
+ patch(' if(!validTargets.length)validTargets=[p];',` if(!validTargets.length&&S.bbArenaEncounter&&e.bbArenaStage){e.gauge=0;return finishAction()}
+ if(!validTargets.length)validTargets=[p];`);
+ patch('function settleCollision(p){',`function settleCollision(p){
+ if(S.bbArenaEncounter){
+  const pos=window.BlazingArenaTactics.settle(p,[...alivePairs().filter(a=>a!==p),...aliveEnemies()],BATTLE_BOUNDS);
+  p.x=pos.x;p.y=pos.y;return;
+ }`);
  return html;
 }
