@@ -69,6 +69,17 @@ let bbArenaDragPointerId=null;`);
 // comes from a multi-target Basic, not single hits, enemy actions or Jutsu.
 export function withDeferredConfiguredReturn(controller){
  controller=replaceOne(controller,'requestFrame=requestAnimationFrame})','deferReturn=false,requestFrame=requestAnimationFrame})');
+ // Nio has a short punch: don't reposition him to a fixed standoff point
+ // when the target is already physically within reach. Approach only the
+ // missing distance, and keep the same configured impact/recovery timeline.
+ controller=replaceOne(controller,'const contact=contactPoint({from,target,state,bounds,padding:8}),distance=Math.hypot(contact.x-from.x,contact.y-from.y);',`const nioPunch=unitName==='Nio';
+ const nioDistance=nioPunch?Math.hypot(target.x-from.x,target.y-from.y):0;
+ const nioReach=nioPunch?Math.max(14,Number(target.r)||19)+28:0;
+ const contact=nioPunch
+  ? (nioDistance<=nioReach?{...from}:constrainPoint({state,point:{x:target.x-(target.x-from.x)*nioReach/nioDistance,y:target.y-(target.y-from.y)*nioReach/nioDistance},from,bounds,padding:8}))
+  : contactPoint({from,target,state,bounds,padding:8});
+ const distance=Math.hypot(contact.x-from.x,contact.y-from.y),nioStationary=nioPunch&&distance<.01;`);
+ controller=replaceOne(controller,'const t=Math.min(1,elapsed/approachMs),moveEase=', 'const t=nioStationary?1:Math.min(1,elapsed/approachMs),moveEase=');
  controller=replaceOne(controller,"if(phase==='approach'){", "if(phase==='approach'){if(live.bbArenaChainHeld)delete live.bbArenaChainHeld[unitName];");
  return replaceOne(controller,"if(elapsed<timing.totalMs)return requestFrame(step);phase='return';",`if(elapsed<timing.totalMs)return requestFrame(step);
    if(deferReturn){
@@ -77,8 +88,47 @@ export function withDeferredConfiguredReturn(controller){
     try{onDone?.()}catch(error){console.error('Attack completion callback failed:',error)}
     return;
    }
+   if(nioStationary){
+    delete live.positions[unitName];
+    if(live.attackPose)delete live.attackPose[unitName];
+    clearFacing(live,unitName);
+    try{onDone?.()}catch(error){console.error('Attack completion callback failed:',error)}
+    return;
+   }
    phase='return';`);
 }
+
+export const arenaChainReturnRuntime=`function bbArenaReturnChain(homes,token,onDone){
+ const live=S.anim;
+ const legs=[...homes].map(([name,home])=>({name,home,from:live?.positions?.[name]})).filter(leg=>{
+  if(!leg.from)return false;
+  // A chain that finishes at Nio's drag-release position needs no return run.
+  if(leg.name==='Nio'&&d(leg.from,leg.home)<.01){
+   delete live.positions[leg.name];
+   if(live.bbArenaChainHeld)delete live.bbArenaChainHeld[leg.name];
+   window.BlazingAttackPresentation.clearFacing(live,leg.name);
+   return false;
+  }
+  return true;
+ });
+ if(!legs.length)return onDone();
+ armActionWatchdog('player attack',token);
+ const start=performance.now();
+ const duration=Math.max(150,Math.min(340,Math.round(Math.max(...legs.map(leg=>d(leg.from,leg.home)))*1.65)));
+ for(const leg of legs){
+  if(live.bbArenaChainHeld)delete live.bbArenaChainHeld[leg.name];
+  window.BlazingAttackPresentation.lockFacing(live,leg.name,leg.from,leg.home);
+ }
+ function step(now){
+  if(!actionTokenAlive(token)||S.anim!==live)return;
+  const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
+  for(const leg of legs)live.positions[leg.name]={x:leg.from.x+(leg.home.x-leg.from.x)*ease,y:leg.from.y+(leg.home.y-leg.from.y)*ease};
+  if(t<1)return requestAnimationFrame(step);
+  for(const leg of legs){delete live.positions[leg.name];window.BlazingAttackPresentation.clearFacing(live,leg.name);}
+  onDone();
+ }
+ requestAnimationFrame(step);
+}`;
 
 export function withArenaBasicChain(html){
  const patch=(a,b)=>{html=replaceOne(html,a,b)};
@@ -129,27 +179,7 @@ export function withArenaBasicChain(html){
  patch(staff,replaceOne(staff,' },attackKind);',' },attackKind,deferReturn);'));
  // Only once all targets (including KO-skipped entries) have resolved, run
  // participating melee bodies back to their exact drag-release positions.
- patch('function animateLunge(unitName,from,to,onImpact,onDone,attackKind=\'punch\',deferReturn=false){',`function bbArenaReturnChain(homes,token,onDone){
- const live=S.anim;
- const legs=[...homes].map(([name,home])=>({name,home,from:live?.positions?.[name]})).filter(leg=>leg.from);
- if(!legs.length)return onDone();
- armActionWatchdog('player attack',token);
- const start=performance.now();
- const duration=Math.max(150,Math.min(340,Math.round(Math.max(...legs.map(leg=>d(leg.from,leg.home)))*1.65)));
- for(const leg of legs){
-  if(live.bbArenaChainHeld)delete live.bbArenaChainHeld[leg.name];
-  window.BlazingAttackPresentation.lockFacing(live,leg.name,leg.from,leg.home);
- }
- function step(now){
-  if(!actionTokenAlive(token)||S.anim!==live)return;
-  const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
-  for(const leg of legs)live.positions[leg.name]={x:leg.from.x+(leg.home.x-leg.from.x)*ease,y:leg.from.y+(leg.home.y-leg.from.y)*ease};
-  if(t<1)return requestAnimationFrame(step);
-  for(const leg of legs){delete live.positions[leg.name];window.BlazingAttackPresentation.clearFacing(live,leg.name);}
-  onDone();
- }
- requestAnimationFrame(step);
-}
+ patch('function animateLunge(unitName,from,to,onImpact,onDone,attackKind=\'punch\',deferReturn=false){',`${arenaChainReturnRuntime}
 function animateLunge(unitName,from,to,onImpact,onDone,attackKind='punch',deferReturn=false){`);
  return html;
 }

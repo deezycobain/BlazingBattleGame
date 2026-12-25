@@ -20,3 +20,5 @@ tick(2900);assert.equal(maouHits,1);tick(4000);assert.equal(done,2);assert.equal
 ctx.bbArenaCrowCast('Itachi',from,[a,b],()=>hits.push('stale'),()=>done++);
 tick(4340);assert.equal(world.floaters.length,2);token=2;tick(4700);assert.equal(world.floaters.length,0);assert.deepEqual(hits,[a,b]);assert.equal(done,2);
 console.log('Arena fighter cast timelines PASS: deduplicated simultaneous targets, one damage event, camera, pause, cleanup, invalidated action');
+
+await import('./nio-stationary-punch-test.mjs');
