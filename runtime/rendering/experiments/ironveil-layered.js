@@ -215,8 +215,9 @@
 
   async function loadArtwork() {
     if (selectedMap.id !== 'ironveil') {
-      const supplied = cinematic?.wide && await load(base, artRoot + cinematic.wide.file, cinematic.wide);
-      if (supplied) flatMaster = cinematic.wide;
+      const panoramic = selectedMap.wide;
+      const supplied = panoramic && await load(base, artRoot + panoramic.file, panoramic);
+      if (supplied) flatMaster = panoramic;
       if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
         if(edgeArt) edgeReady=await load(edgeArt,artRoot+cinematic.edges.file,cinematic.edges);
@@ -345,7 +346,7 @@
       const authoredWidth=flatWorldWidth();
       ctx.save();ctx.translate((width-authoredWidth)/2,0);
       if(cinematic)drawFramedPlate(ctx,base,authoredWidth,height,flatMaster?.visualGroundStartY ?? cinematic.visualGroundStartY);
-      else ctx.drawImage(base,0,0,width,height);
+      else ctx.drawImage(base,0,0,authoredWidth,height);
       ctx.restore();
     }
   }

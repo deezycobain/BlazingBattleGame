@@ -77,7 +77,8 @@ export async function createIronveilEntry(landscape) {
   const config = JSON.parse(manifest);
   // Flat authored plates retain their full composition; only an authored wide master expands the field.
   config.alternatives = [
-    { id: 'moonveil', title: 'Moonveil Shrine', file: 'moonveil-shrine.webp', width: 1600, height: 900 },
+    { id: 'moonveil', title: 'Moonveil Shrine', file: 'moonveil-shrine.webp', width: 1600, height: 900,
+      wide: { file: 'moonveil-shrine-wide.webp', width: 2231, height: 705 } },
     { id: 'ashline', title: 'Ashline Foundry', file: 'ashline-foundry.webp', width: 1600, height: 900 },
   ];
   const cinematicDir = 'cinematic-v4/';
@@ -114,7 +115,10 @@ export async function createIronveilEntry(landscape) {
       file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: map.worldGroundY ?? cinematic.worldGroundY, atmosphereRevision: cinematic.atmosphereRevision, edges:{...atlas,file:cinematicDir+atlas.file,rects:map.edgeRects},
     });
   }
-  for (const map of config.alternatives) await fs.access('dist/assets/maps/experiments/' + map.file);
+  for (const map of config.alternatives) {
+    await fs.access('dist/assets/maps/experiments/' + map.file);
+    if (map.wide) await fs.access('dist/assets/maps/experiments/' + map.wide.file);
+  }
   if (config.logicalSize.join('x') !== '960x540'
     || ['left', 'right', 'top', 'bottom'].some((key, index) => config.walkBounds[key] !== [30, 930, 275, 512][index])) {
     throw Error('Ironveil art coordinates must match the native landscape arena');

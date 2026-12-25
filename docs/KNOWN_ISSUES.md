@@ -1,7 +1,7 @@
 # Known Issues — widescreen development checkpoint
 
 ## Open / release gates
-- **Moonveil Shrine:** owner reports the map isn't wide enough. Outpaint natural scenery to the appropriate ultrawide aspect ratio, maintain perspective and no repeated/stretched content.
+- **Moonveil Shrine:** a 2231×705 naturally extended master is registered for QA, with original 1600×900 fallback retained. Device testing of coverage, scale, and camera shots remains open.
 - **Viewport resize regression:** latest CI [51734190955](https://github.com/deezycobain/BlazingBattleGame/actions/runs/51734190955) completed full build and multiple Chromium/WebKit suites; final layered browser smoke failed waiting for 932×430 (layout remained 1366×631). Investigate without weakening the test; test real mobile orientation/standalone behavior too.
 - **Intermittent recoil risk:** preceding run 51733603906 failed "target reacts to every pulse"; latest exact runtime run passed Nio four ticks/four recoils in both browsers. Retest, don't claim all intermittency resolved.
 - **Full-game integration boundary:** arena QA has new fighters/targeting/rendering and test chakra. Ordinary full-game widescreen shell is retained but not yet unified with all arena behavior or canonical collectible roster. Do not redirect normal play into QA. Migrate with save compatibility and normal economy verified.

@@ -396,8 +396,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await page.waitForFunction(() => window.__ironveilSmoke.target.hp < 100000 && !eval('S.anim'));
     }
 
-    // Each flat plate is available from the same installed QA entry and retains
-    // Nio, selection, original flat bounds and query-free launch.
+    // Both legacy plates retain query-free launch and Nio; Moonveil now uses
+    // an authored panoramic master while Ashline retains original flat bounds.
     for (const map of ['moonveil', 'ashline']) {
       await page.goto(qaArena, { waitUntil: 'domcontentloaded' });
       await tap('[data-arena-map="' + map + '"]');
@@ -409,8 +409,18 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.equal(await page.evaluate(() => location.search), '');
       assert.equal(await page.evaluate(() => Boolean(eval('BATTLE_ROSTER.Nio'))), true);
       assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().props.length), 0);
-      assert.deepEqual(await page.evaluate(() => eval('[BATTLE_BOUNDS.left,BATTLE_BOUNDS.right]')),[30,930]);
-      assert.equal(await page.evaluate(() => window.BlazingIronveil.snapshot().view.width),960);
+      const mapSnapshot = await page.evaluate(() => ({ ...window.BlazingIronveil.snapshot(), bounds: eval('[BATTLE_BOUNDS.left,BATTLE_BOUNDS.right]') }));
+      if (map === 'moonveil') {
+        assert.ok(mapSnapshot.flatMaster, 'Moonveil must load its panoramic asset, not the legacy fallback');
+        assert.equal(mapSnapshot.flatMaster.width, 2231);
+        assert.equal(mapSnapshot.flatMaster.height, 705);
+        assert.ok(mapSnapshot.view.width > 960, 'Moonveil must reveal playable wings in landscape');
+        assert.deepEqual(mapSnapshot.bounds, [mapSnapshot.view.left + 30, mapSnapshot.view.right - 30]);
+        assert.ok(Math.abs(mapSnapshot.flatMaster.worldWidth - 2231 / 705 * 540) < .001);
+      } else {
+        assert.deepEqual(mapSnapshot.bounds, [30,930]);
+        assert.equal(mapSnapshot.view.width, 960);
+      }
       assert.equal(await page.locator('#bbBattleField').evaluate(el=>getComputedStyle(el,'::before').display),'none');
       await screenshot(map);
     }
