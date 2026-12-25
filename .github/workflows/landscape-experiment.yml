@@ -24,7 +24,19 @@ jobs:
       - run: node scripts/arena-fighter-polish-test.mjs
       - run: node scripts/johnny-fore-qa-test.mjs
       - run: npm run build:landscape
+        id: landscape_build
+      - name: Verify widescreen menu and account routes
+        run: |
+          node scripts/serve-dist.mjs >/tmp/menu-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/widescreen.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/widescreen-browser-smoke.mjs
       - name: Start game and verify landscape entry
+        if: always() && steps.landscape_build.outcome == 'success'
         run: |
           node scripts/serve-dist.mjs >/tmp/landscape-server.log 2>&1 &
           for i in {1..30}; do
@@ -36,7 +48,6 @@ jobs:
           node scripts/cinematic-arena-smoke.mjs
           node scripts/ironveil-relative-input-smoke.mjs
           npm run smoke:landscape
-          node scripts/widescreen-browser-smoke.mjs
           node scripts/ironveil-layered-browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -134,12 +134,18 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await tap('#bbHomeApproved [data-nav="units"]');
     await page.locator('#bbInventory .bb-inventory-grid').waitFor({state:'visible'});
     await capture('collection');
+    assert.equal(await page.locator('#bbInventory .bb-inventory-actions button').first().evaluate(el=>el.getBoundingClientRect().height >= 44), true, 'inventory action is touch-sized');
     await page.locator('#bbInventory .bb-fighter-item').first().tap();
     await page.locator('#bbUnitDetails .bbud-shell').waitFor({state:'visible'});
     await capture('details');
+    const detail = await page.locator('#bbUnitDetails .bbud-shell').evaluate(el=>({art:el.querySelector('.bbud-hero').getBoundingClientRect().toJSON(),panel:el.querySelector('.bbud-panels').getBoundingClientRect().toJSON()}));
+    assert.ok(detail.art.right<=detail.panel.left+1 && detail.panel.height>80, JSON.stringify(detail));
     await tap('#bbUnitDetails [data-action="back"]');
     await page.getByRole('button', { name: 'EDIT TEAM', exact: true }).tap();
     await page.locator('#teamScreen .teamBody').waitFor({ state: 'visible' });
+    const formation = await page.locator('#teamSlots').evaluate(el=>[...el.querySelectorAll('.bb-team-pair')].map(pair=>[...pair.querySelectorAll('.teamSlot')].map(slot=>slot.getBoundingClientRect().toJSON())));
+    assert.equal(formation.length,3);
+    for(const [front,partner] of formation) assert.ok(front.right<=partner.left+1 && front.height>=44 && partner.height>=44,JSON.stringify({front,partner}));
     await tap('[data-team-slot="0"]');
     await tap('[data-team-fighter="Sub-Zero"]');
     await tap('#saveTeamBtn');

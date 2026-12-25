@@ -42,3 +42,10 @@
 The new `data-bb-v09-shell` applies only to ordinary widescreen and ordinary widescreen QA. It adds scoped `landscape-hub.css`, using the existing approved Iron Court panorama as a provisional home stage, existing game logo, prior hidden-leader/social presentation and actual Home buttons. The asset choice is reversible and requires visual review. Old navigation image art is retained in the repository/portrait/arena; ordinary landscape displays legible native black/gold controls. Landscape settings retains display and test links. Other menus keep their current working reflows until their individual redesign. Mobile portrait shows a rotate prompt without resetting battle/account state. No new paid services or third-party art.
 
 No claim of full V0.9 completion or normal combat parity.
+
+
+## Visual pass 2 — unified landscape menus
+
+Owner feedback: the first hub pass was not visually cohesive; legacy portrait controls and mixed light/dark themes were still prominent. The second pass uses a dark lacquer/brass palette, panorama-backed navigation and mode cards, compact profile/currencies, consistent headers and touch controls. Inventory is a wider card gallery; team formation has three horizontal front/partner pairs with a separate roster; detail art and scrolling stats/abilities sit side by side. Summon lobby, reveal results and Forge receive matching panel styling and maintain their current authored content and economic rules. Existing artwork is reused; no new art or game systems are implied.
+
+The two prior CI attempts failed at different existing combat smoke assertions (WebKit Nio impact beat; WebKit reserve portrait tap). Neither reached the full widescreen smoke. Separate menu and combat CI steps now run independently after a successful build, with formation geometry, detail panel separation and touch target assertions. Physical device visual signoff remains mandatory. No combat logic, account values, roster or storage changes in this visual pass.

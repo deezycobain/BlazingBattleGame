@@ -184,3 +184,212 @@ html[data-bb-v09-shell] {
   html[data-bb-v09-shell] #bbHomeProfileGate .bb-profile-card { width: min(620px, 86vw) !important; max-height: 90dvh; border-radius: var(--bb-ui-radius) !important; }
   html[data-bb-v09-shell] #bbHomeProfileGate :is(input,button) { min-height: var(--bb-ui-touch); }
 }
+
+/* V0.9 visual pass: unified lacquer / brushed brass interface. This layer
+   changes presentation only, keeping all existing buttons and route handlers. */
+@media (orientation: landscape) {
+  html[data-bb-v09-shell] {
+    --bb-ui-ink: #0b1014;
+    --bb-ui-surface: #151b20;
+    --bb-ui-gold: #c5a46b;
+    --bb-ui-ivory: #f5edda;
+    --bb-ui-muted: #b9b4a5;
+    --bb-ui-line: #8a765269;
+    --bb-ui-panel: linear-gradient(125deg,#20272bea,#101519f5 70%);
+    --bb-ui-radius: 9px 2px 9px 2px;
+  }
+  /* Home: panoramic scene, slim single HUD, full-height right-hand menu deck. */
+  html[data-bb-v09-shell] body #menuScreen.bb-home-theme.bb-home-v4::after {
+    background: linear-gradient(90deg,#050c1240 0%,#070d1235 42%,#090e14b5 65%,#090e14ef 100%),
+      linear-gradient(0deg,#070c12d9,transparent 25%,transparent 78%,#070c127a) !important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-hud {
+    position:absolute!important; top:var(--bb-hub-top)!important; bottom:auto!important;
+    width:auto!important; height:52px!important; transform:none!important; margin:0!important;
+    display:flex!important; justify-content:space-between!important; align-items:center!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 :is(.bb-home-v5-profile,.bb-home-v5-currency) {
+    transform:none!important; clip-path:none!important; margin:0!important; align-self:center!important;
+    background:linear-gradient(105deg,#1c242bea,#101519f7)!important;
+    border:1px solid #b49a695e!important; border-radius:8px 2px!important;
+    filter:none!important; box-shadow:0 4px 16px #0005!important; position:relative!important;
+    inset:auto!important; height:48px!important; min-height:44px!important;
+    padding:4px 9px!important; color:var(--bb-ui-ivory)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-profile {
+    width:clamp(140px,24vw,225px)!important; display:grid!important; grid-template-columns:38px minmax(0,1fr)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-avatar { width:34px!important; height:34px!important; transform:none!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 :is(.bb-home-v5-profile-texture,.bb-home-v5-currency>img) { display:none!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 :is(.bb-home-v5-profile,.bb-home-v5-currency)::before { content:none!important; background:none!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-profile::after { content:none!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-currency { width:clamp(100px,16vw,160px)!important; grid-template-columns:24px 1fr!important; padding-right:13px!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 :is(.bb-home-v5-profile-copy,.bb-home-v5-currency-copy) { position:static!important; transform:none!important; font-family:system-ui,sans-serif!important; color:var(--bb-ui-ivory)!important; text-align:left!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 :is(.bb-home-v5-profile-copy,.bb-home-v5-currency-copy) small { font-size:9px!important; color:var(--bb-ui-muted)!important; text-shadow:none!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 :is(.bb-home-v5-profile-copy,.bb-home-v5-currency-copy) strong { font-size:15px!important; color:var(--bb-ui-ivory)!important; text-shadow:none!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-profile-meta { font-size:9px!important; color:var(--bb-ui-muted)!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v5-currencies { position:static!important; transform:none!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-main-logo-slot {
+    top:46%!important; left:28%!important; width:min(43vw,480px)!important; height:clamp(84px,37dvh,250px)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock {
+    --bb-hub-deck:min(43%,520px);
+    top:calc(var(--bb-hub-top) + 62px)!important; bottom:calc(var(--bb-hub-bottom) + 50px)!important;
+    width:var(--bb-hub-deck)!important; height:auto!important; align-self:stretch!important;
+    align-content:stretch!important; align-items:stretch!important; justify-content:stretch!important; justify-items:stretch!important;
+    grid-template-rows:minmax(44px,1.4fr) minmax(44px,1fr) minmax(44px,1fr)!important;
+    gap:7px!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav] {
+    border:1px solid #aa936a8c!important; border-left:3px solid #c5a46b!important;
+    background:linear-gradient(110deg,#2b3032ed,#101519f5 64%)!important;
+    box-shadow:0 5px 13px #0007,inset 0 1px #fff1!important;
+    border-radius:var(--bb-ui-radius)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav="battle"] {
+    background:linear-gradient(90deg,#11181de8 0%,#172029a8 48%,#19262b35),url('../../../assets/maps/experiments/cinematic-v4/iron-court/panorama.webp') center 33%/cover!important;
+    border-color:#d9b976!important; box-shadow:0 3px 18px #0009,inset 0 0 0 2px #d9b97622!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav="summon"] {
+    background:linear-gradient(90deg,#131a20f5 4%,#191f2bba 45%,#11151c27),url('../../../assets/characters/kakashi/cards/legacy_of_shinobi_card.webp') right 33%/cover!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav .bb-home-v4-sr {
+    font:800 clamp(15px,2.2vw,25px)/1.1 system-ui,sans-serif!important; letter-spacing:.035em!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav="battle"] .bb-home-v4-sr {font-size:clamp(21px,3.1vw,36px)!important}
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-utility { height:44px!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v9-legacy-banner {
+    width:clamp(108px,18vw,240px)!important; aspect-ratio:2.7/1!important;
+    bottom:calc(var(--bb-hub-bottom) + 49px)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v9-legacy-copy strong { font-size:clamp(10px,1.4vw,15px)!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v9-legacy-banner::before { display:none!important; }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode--road {
+    background:linear-gradient(0deg,#0c1218 0%,#0b1115a1 55%,#0e15162b),url('../../../assets/maps/experiments/cinematic-v4/iron-court/panorama.webp') center/cover!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode--castle {
+    background:linear-gradient(0deg,#101019 0%,#191327a8 55%,#15152815),url('../../../assets/maps/experiments/moonveil-shrine-wide.webp') center/cover!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode { justify-content:end!important; }
+  /* Shared menu canvas and headers. Existing art and rarity accents stay intact. */
+  html[data-bb-v09-shell] body :is(#bbInventory,#bbUnitDetails,#teamScreen,#summonScreen,#summonPullScreen,.forgeScreen) {
+    color:var(--bb-ui-ivory)!important;
+    background:radial-gradient(ellipse at 36% 5%,#2b343c 0%,#121b21 44%,#080d11 100%)!important;
+  }
+  html[data-bb-v09-shell] body :is(#bbInventory,#bbUnitDetails,#teamScreen,#summonScreen,#summonPullScreen) :is(.bb-inventory-head,.bbud-head,.collectionHeader,.summonShopHeader),
+  html[data-bb-v09-shell] body .forgeHeader {
+    min-height:48px!important; box-sizing:border-box!important; padding:4px 10px!important;
+    background:linear-gradient(90deg,#161c20,#242c30,#11171c)!important; color:var(--bb-ui-ivory)!important;
+    border-bottom:1px solid #bca06c88!important; clip-path:none!important; border-radius:0!important;
+  }
+  html[data-bb-v09-shell] body :is(.collectionTitle,.shopTitle,.forgeHeader h1,.bbud-name,#bbInventory .bb-inventory-heading h1) {
+    color:var(--bb-ui-ivory)!important; font:800 clamp(18px,2.4vw,26px)/1.05 system-ui,sans-serif!important;
+    text-shadow:none!important; letter-spacing:.06em!important;
+  }
+  html[data-bb-v09-shell] body :is(.collectionBack,.collectionHome,.bb-inventory-nav,.bbud-back,.shopBackBtn,.forgeBack,.bbud-art-close) {
+    min-width:44px!important; min-height:44px!important; color:var(--bb-ui-ivory)!important;
+    background:#161c22!important; border:1px solid var(--bb-ui-line)!important; border-radius:var(--bb-ui-radius)!important; clip-path:none!important;
+  }
+  /* Inventory: a broad readable horizontal card gallery, not a portrait page. */
+  html[data-bb-v09-shell] body #bbInventory .bb-inventory-shell {
+    width:100%!important; max-width:1400px!important; padding:var(--wide-safe-top) max(10px,var(--wide-safe-right)) var(--wide-safe-bottom) max(10px,var(--wide-safe-left))!important;
+    min-height:var(--bb-wide-height,100dvh)!important;
+  }
+  html[data-bb-v09-shell] body #bbInventory .bb-inventory-toolbar {
+    margin:8px 0!important; padding:0 6px!important; border:0!important; background:transparent!important; box-shadow:none!important; clip-path:none!important;
+  }
+  html[data-bb-v09-shell] body #bbInventory .bb-inventory-count { color:var(--bb-ui-ivory)!important; font-size:12px!important; }
+  html[data-bb-v09-shell] body #bbInventory .bb-inventory-actions button { min-height:44px!important; font-size:12px!important; padding:0 14px!important; clip-path:none!important; border-radius:var(--bb-ui-radius)!important; }
+  html[data-bb-v09-shell] body #bbInventory .bb-inventory-grid {
+    grid-template-columns:repeat(auto-fill,minmax(clamp(112px,16vw,176px),1fr))!important; gap:10px!important; padding:0 4px 12px!important;
+  }
+  html[data-bb-v09-shell] body #bbInventory .bb-fighter-card { aspect-ratio:3/4!important; border-width:1px!important; border-radius:var(--bb-ui-radius)!important; }
+  html[data-bb-v09-shell] body #bbInventory .bb-card-name { font-size:clamp(11px,1.5vw,15px)!important; letter-spacing:0!important; }
+  html[data-bb-v09-shell] body #bbInventory :is(.bb-card-meta,.bb-card-rarity,.bb-card-resonance) {font-size:9px!important; letter-spacing:0!important;}
+  html[data-bb-v09-shell] body #bbInventory .bb-card-foot {padding:15px 7px 7px!important;}
+  /* Formation: three pairs in rows, right-hand roster independently scrolls. */
+  html[data-bb-v09-shell] body #teamScreen .teamBody {
+    width:100%!important; max-width:1400px!important; min-height:0!important;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr) 44px!important; gap:6px 12px!important;
+    padding:6px max(8px,var(--wide-safe-right)) var(--wide-safe-bottom) max(8px,var(--wide-safe-left))!important;
+    height:calc(var(--bb-wide-height,100dvh) - 55px)!important;
+    overflow:auto!important;
+  }
+  html[data-bb-v09-shell] body #teamScreen .teamIntro { color:var(--bb-ui-muted)!important; font-size:10px!important; max-height:30px; overflow:auto; }
+  html[data-bb-v09-shell] body #teamScreen .teamRosterTitle { color:var(--bb-ui-gold)!important; font:750 12px system-ui,sans-serif!important; }
+  html[data-bb-v09-shell] body #teamScreen #teamSlots { display:grid!important; grid-template-columns:1fr!important; grid-template-rows:repeat(3,minmax(44px,1fr))!important; align-self:stretch!important; gap:5px!important; min-height:0!important; }
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair {
+    display:grid!important; grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr)!important; align-items:center!important; gap:2px 5px!important;
+    padding:4px!important; border:1px solid var(--bb-ui-line)!important;
+    background:var(--bb-ui-panel)!important; border-radius:var(--bb-ui-radius)!important; box-shadow:none!important;
+  }
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair>strong {grid-area:1/1/3/2!important; color:var(--bb-ui-gold)!important; font:700 10px system-ui,sans-serif!important;}
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair>span {grid-row:1!important; color:var(--bb-ui-muted)!important; font-size:9px!important;}
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair>span:nth-child(2) {grid-column:2!important;}
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair>span:nth-child(4) {grid-column:3!important;}
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot[data-team-slot] {
+    grid-row:2!important; height:100%!important; min-height:44px!important; max-height:90px!important;
+    aspect-ratio:auto!important; transform:none!important; border-radius:6px 2px!important;
+  }
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot:nth-child(3) {grid-column:2!important;}
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot:nth-child(5) {grid-column:3!important;}
+  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot img {object-position:center 26%!important;}
+  html[data-bb-v09-shell] body #teamScreen .teamSlotName {font:700 11px/1 system-ui,sans-serif!important; bottom:3px!important;}
+  html[data-bb-v09-shell] body #teamScreen #teamCandidates { grid-template-columns:repeat(auto-fill,minmax(82px,1fr))!important; gap:6px!important; max-height:none!important; min-height:0!important; align-self:stretch!important; padding:2px!important; }
+  html[data-bb-v09-shell] body #teamScreen #teamCandidates .teamCandidate { aspect-ratio:1.1!important; border-radius:6px 2px!important; min-height:68px!important; }
+  html[data-bb-v09-shell] body #teamScreen .teamCandidate span {font-size:10px!important;}
+  html[data-bb-v09-shell] body #teamScreen .teamActions {display:flex!important; align-items:center!important; justify-content:flex-end!important; padding:0!important; background:transparent!important; box-shadow:none!important; border:none!important;}
+  html[data-bb-v09-shell] body #teamScreen #saveTeamBtn {min-height:44px!important; width:100%!important; color:#101519!important; background:linear-gradient(100deg,#d4b47a,#a58752)!important; border:1px solid #dfc78c!important; border-radius:var(--bb-ui-radius)!important; font:800 13px system-ui,sans-serif!important;}
+  /* Detail split: art stays still while stats and abilities scroll independently. */
+  html[data-bb-v09-shell] body #bbUnitDetails {
+    --bbud-ink:var(--bb-ui-ivory); --bbud-muted:var(--bb-ui-muted); --bbud-accent:var(--bb-ui-gold);
+  }
+  html[data-bb-v09-shell] body #bbUnitDetails .bbud-shell {
+    width:100%!important; max-width:1280px!important; height:var(--bb-wide-height,100dvh)!important; min-height:0!important;
+    padding:var(--wide-safe-top) max(10px,var(--wide-safe-right)) var(--wide-safe-bottom) max(10px,var(--wide-safe-left))!important;
+    grid-template-columns:minmax(175px,.9fr) minmax(0,1.35fr)!important;
+    grid-template-rows:48px 44px minmax(0,1fr)!important; gap:7px 14px!important;
+  }
+  html[data-bb-v09-shell] body #bbUnitDetails .bbud-hero {grid-area:2/1/4/2!important; height:100%!important; min-height:0!important; aspect-ratio:auto!important; align-self:stretch!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails .bbud-art {height:100%!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails .bbud-art img {object-fit:contain!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails .bbud-tabs {grid-area:2/2!important; margin:0!important; align-self:stretch!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails .bbud-tabs button {min-height:44px!important; color:var(--bb-ui-ivory)!important; background:#192329!important; font-size:12px!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails .bbud-tabs button.is-active {background:linear-gradient(100deg,#52452d,#2f2c25)!important; border-color:var(--bb-ui-gold)!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails .bbud-panels {grid-area:3/2!important; min-height:0!important; overflow:auto!important; padding:3px 4px 10px!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails :is(.bbud-progression-card,.bbud-stat,.bbud-stat-note,.bbud-ability,.bbud-identity-strip>span) {background:var(--bb-ui-panel)!important; color:var(--bb-ui-ivory)!important; border-color:var(--bb-ui-line)!important; box-shadow:none!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails :is(.bbud-progression-top strong,.bbud-stat-note strong,.bbud-ability h3,.bbud-identity-strip>span) {color:var(--bb-ui-ivory)!important;}
+  html[data-bb-v09-shell] body #bbUnitDetails :is(.bbud-progression-card p,.bbud-progression-top strong small,.bbud-stat-note p,.bbud-ability-copy,.bbud-identity-strip small) {color:var(--bb-ui-muted)!important;}
+  /* Summon keeps actual banners, odds and spending controls. Accessible below fold. */
+  html[data-bb-v09-shell] body #summonScreen .bb-summon-lobby.bb-legacy-lobby {
+    width:100%!important; max-width:1360px!important; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto auto auto!important; gap:8px 12px!important; padding:8px 0 14px!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-banner {grid-area:1/1/4/2!important; min-height:clamp(180px,63dvh,470px)!important; border-color:var(--bb-ui-line)!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-pool {grid-area:1/2!important;}
+  html[data-bb-v09-shell] body #summonScreen #bbSummonActions {grid-area:2/2!important; align-self:start!important; padding:6px!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-summon-secondary {grid-area:3/2!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-resonance-path {grid-area:4/1/5/3!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-treasury-banner {grid-area:5/1/6/3!important;}
+  html[data-bb-v09-shell] body #summonScreen :is(.bb-legacy-pool,#bbSummonActions,.bb-summon-secondary,.bb-resonance-path,.bb-treasury-banner) {
+    background:var(--bb-ui-panel)!important; color:var(--bb-ui-ivory)!important; border-color:var(--bb-ui-line)!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen :is(.bigSummonBtn,.bb-forge-launch,.bb-banner-details summary,#treasurySummonOne,#treasurySummonTen) { min-height:44px!important; }
+  html[data-bb-v09-shell] body #summonPullScreen .pullResultsPanel {background:var(--bb-ui-panel)!important; color:var(--bb-ui-ivory)!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullResultsGrid {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #returnToSummonsBtn {min-height:44px!important;}
+  /* Forge: keep the current economic rules and card art; no forced portrait stack. */
+  html[data-bb-v09-shell] body .forgeShell {width:100%!important; max-width:1380px!important; padding:var(--wide-safe-top) max(10px,var(--wide-safe-right)) var(--wide-safe-bottom) max(10px,var(--wide-safe-left))!important;}
+  html[data-bb-v09-shell] body .forgeBody {grid-template-columns:minmax(160px,.85fr) minmax(0,1.4fr)!important; gap:12px!important;}
+  html[data-bb-v09-shell] body :is(.forgeCard,.forgePanel) {background:var(--bb-ui-panel)!important; border-color:var(--bb-ui-line)!important; border-radius:var(--bb-ui-radius)!important;}
+  html[data-bb-v09-shell] body .forgeActions button {min-height:44px!important;}
+  html[data-bb-v09-shell] body .forgeRoster {padding:6px 0!important;}
+  html[data-bb-v09-shell] body .forgePanel h2 {color:var(--bb-ui-ivory)!important;}
+  @media(max-height:360px) {
+    html[data-bb-v09-shell] body #teamScreen .teamBody {grid-template-rows:auto minmax(177px,1fr) 44px!important;}
+    html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock { top:calc(var(--bb-hub-top) + 55px)!important; bottom:calc(var(--bb-hub-bottom) + 48px)!important; }
+    html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v9-legacy-banner { bottom:calc(var(--bb-hub-bottom) + 47px)!important;}
+  }
+}
