@@ -115,7 +115,10 @@ export async function createIronveilEntry(landscape) {
       file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: map.worldGroundY ?? cinematic.worldGroundY, atmosphereRevision: cinematic.atmosphereRevision, edges:{...atlas,file:cinematicDir+atlas.file,rects:map.edgeRects},
     });
   }
+  // Keep the arena's active map catalog landscape-only. Legacy campaign
+  // maps use separate authored coordinates and must never be auto-imported.
   for (const map of config.alternatives) {
+    if (!(map.width > map.height)) throw Error('Portrait asset is not an active landscape arena: ' + map.id);
     await fs.access('dist/assets/maps/experiments/' + map.file);
     if (map.wide) await fs.access('dist/assets/maps/experiments/' + map.wide.file);
   }
@@ -290,3 +293,4 @@ export async function createIronveilEntry(landscape) {
 `;
   return addJohnnyQa(html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>'));
 }
+

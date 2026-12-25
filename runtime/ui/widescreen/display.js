@@ -14,10 +14,10 @@
   const displayControls = `${arena ? '' : '<button type="button" data-display-toggle>Enter fullscreen</button>'}
     <p id="bbDisplayStatus" role="status"></p>
     <p class="bb-standalone-help">On iPhone, you can also use Safari’s Share → Add to Home Screen and launch from there to play without Safari’s toolbar.</p>`;
-  const previewControls = `<p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. All playable units are unlocked and summons are unlimited. Nio is available in the Arena QA test.</p>
+  const previewControls = `<p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. Available roster units are unlocked and summons are unlimited. The Arena QA has the newer combat and map picker.</p>
     <a id="bbPreviewQaToggle" href="${arena ? (qa ? 'ironveil-layered.html' : 'ironveil-qa.html') : (qa ? 'widescreen.html' : 'widescreen-qa.html')}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
-    ${arena ? '' : `<a href="${arenaRoute}">Ironveil layered battlefield</a>`}
-    <a href="landscape.html">Original Ironveil test</a>`;
+    ${arena ? '' : `<a href="${arenaRoute}">${qa ? "Arena QA — select battlefield" : "Ironveil layered battlefield"}</a>`}
+    ${arena && qa ? '<a href="widescreen-qa.html">Full-game QA menu</a>' : ''}`;
   settings.innerHTML = `
     <form method="dialog">
       <button class="collectionBack" aria-label="Close settings">×</button>
@@ -91,7 +91,18 @@
 
   function attachHomeControls() {
     const home = document.getElementById('bbHomeApproved');
-    if (!home || home.querySelector('#bbHomeDisplay') || (arena && !qa)) return;
+    if (!home || (arena && !qa)) return;
+    const modes = home.querySelector('.bb-home-v4-modes');
+    if (qa && !arena && root.hasAttribute('data-bb-v09-shell') && modes && !modes.querySelector('[data-qa-arena]')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'bb-home-v4-mode bb-home-v4-mode--arena';
+      button.dataset.qaArena = '';
+      button.innerHTML = '<small>COMBAT QA</small><strong>SELECT MAP</strong><span>Choose a landscape battlefield and test team.</span>';
+      button.addEventListener('click', () => location.assign(arenaRoute));
+      modes.append(button);
+    }
+    if (home.querySelector('#bbHomeDisplay')) return;
     const controls = document.createElement('div');
     controls.id = 'bbHomeDisplay';
     if (!arena) controls.innerHTML = '<button type="button" data-display-toggle></button>';

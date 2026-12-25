@@ -43,3 +43,6 @@ The checkpoint is a reproducible source snapshot, not a claim that all QA featur
 ## V0.9 landscape integration (in progress)
 
 [Landscape integration audit and staged roadmap](docs/V090_LANDSCAPE_INTEGRATION.md). Work on `experiment/v090-landscape-integration`; the V0.8 frozen checkpoint and Johnny QA branch are preserved. Normal widescreen remains `/widescreen.html`; experimental arena remains separate.
+
+
+**V0.9 QA:** [Full-game QA menu](https://experiment-v090-landscape-integration-blazing-battle-game.blazingbattle.workers.dev/widescreen-qa.html) → Battle → Select Map opens the [Arena QA](https://experiment-v090-landscape-integration-blazing-battle-game.blazingbattle.workers.dev/ironveil-qa.html). Old portrait maps are excluded from this landscape picker; campaign-dependent files are retained until migration. See the V0.9 integration notes for the archive policy.

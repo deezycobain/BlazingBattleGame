@@ -683,6 +683,7 @@ html[data-bb-widescreen] {
   outline: 2px solid #fff3d4; outline-offset: 2px;
 }
 #bbIronveilLauncher a { color: #f1d8ab }
+#bbIronveilLauncher .bb-arena-qa-menu { margin-inline-end: 12px; }
 @media (orientation: landscape) {
   #bbIronveilLauncher .bb-ironveil-rotate { display: none }
 }
@@ -699,4 +700,5 @@ html[data-bb-widescreen] {
 [data-bb-ironveil] #teamScreen .teamSlot img[data-bb-team-unit="nio"] {
   object-position: center 8% !important;
 }
+
 

@@ -32,6 +32,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await capture('setup');
     await tap('#bbHomeProfileGate button');
     await capture('home');
+    // Normal campaign menus must not expose the QA-only map selector.
+    assert.equal(await page.locator('[data-qa-arena]').count(), 0);
     // V0.9: the Home layout is native landscape, with the same route buttons.
     assert.equal(await page.locator('html[data-bb-v09-shell]').count(), 1);
     for (const size of [{width:667,height:320},{width:844,height:390},{width:932,height:430}]) {
@@ -382,6 +384,27 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await tap('[data-pause-action="exit"]');
     await waitHome();
     assert.deepEqual(errors, []);
+    // Dedicated QA route opens the existing arena selector, not campaign mode.
+    const qaPage = await context.newPage();
+    await qaPage.goto(new URL('widescreen-qa.html', url).href, {waitUntil:'domcontentloaded'});
+    await qaPage.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:45000});
+    await qaPage.locator('#bbHomeProfileGate input').fill('Map QA');
+    await qaPage.locator('#bbHomeProfileGate button').tap();
+    await qaPage.locator('#bbHomeApproved [data-nav="battle"]').tap();
+    const mapEntry = qaPage.locator('[data-qa-arena]');
+    await mapEntry.waitFor({state:'visible'});
+    assert.ok(await mapEntry.evaluate(el => el.getBoundingClientRect().height>=44));
+    await mapEntry.tap();
+    await qaPage.waitForURL(/\/ironveil-qa(?:\.html)?$/);
+    await qaPage.locator('#bbArenaSelect [data-arena-map="moonveil"]').waitFor({state:'visible'});
+    assert.deepEqual(await qaPage.locator('#bbArenaSelect [data-arena-map]').evaluateAll(els => els.map(el=>el.dataset.arenaMap)), [
+      'ironveil','moonveil','ashline','crimson-beast-domain','valley-of-the-titans','devastation','iron-court','eclipse-of-the-dunes'
+    ]);
+    await qaPage.locator('#bbArenaSelect [data-arena-map="moonveil"]').tap();
+    await qaPage.locator('[data-arena-map="moonveil"][aria-pressed="true"]').waitFor({state:'visible'});
+    assert.equal(await qaPage.evaluate(()=>window.BlazingIronveil.selectedMap.id), 'moonveil');
+    assert.ok(await qaPage.locator('.bb-arena-qa-menu').isVisible());
+    await qaPage.close();
     console.log(`${name} widescreen journey PASS, fullscreen support=${fullscreen}`);
   } finally {
     await browser.close();

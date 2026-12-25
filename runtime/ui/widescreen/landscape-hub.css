@@ -271,6 +271,18 @@ html[data-bb-v09-shell] {
     background:linear-gradient(0deg,#101019 0%,#191327a8 55%,#15152815),url('../../../assets/maps/experiments/moonveil-shrine-wide.webp') center/cover!important;
   }
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode { justify-content:end!important; }
+  html[data-bb-v09-shell][data-bb-preview-qa] body #bbHomeApproved.bb-home-v9 .bb-home-v4-modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-bb-v09-shell][data-bb-preview-qa] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode {
+    min-width: 0; padding: clamp(10px, 1.5vw, 20px) !important;
+  }
+  html[data-bb-v09-shell][data-bb-preview-qa] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode strong {
+    font-size: clamp(16px, 2.5vw, 30px) !important; overflow-wrap: anywhere;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode--arena {
+    background: linear-gradient(0deg,#10171c 0%,#14262ba8 55%,#151d2815),url('../../../assets/maps/experiments/moonveil-shrine-wide.webp') center/cover !important;
+  }
   /* Shared menu canvas and headers. Existing art and rarity accents stay intact. */
   html[data-bb-v09-shell] body :is(#bbInventory,#bbUnitDetails,#teamScreen,#summonScreen,#summonPullScreen,.forgeScreen) {
     color:var(--bb-ui-ivory)!important;

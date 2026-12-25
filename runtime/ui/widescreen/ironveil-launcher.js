@@ -40,6 +40,11 @@
     const qaLink = launcher.querySelector('[data-ironveil-qa]');
     qaLink.href = 'ironveil-layered.html';
     qaLink.textContent = 'Exit QA mode';
+    const menu = document.createElement('a');
+    menu.href = 'widescreen-qa.html';
+    menu.textContent = 'Full-game QA menu';
+    menu.className = 'bb-arena-qa-menu';
+    qaLink.before(menu);
     const edit = launcher.querySelector('[data-ironveil-team]');
     edit.hidden = false;
     edit.addEventListener('click', () => window.showTeamScreen());
@@ -103,4 +108,5 @@
   });
   sync();
 })();
+
 
