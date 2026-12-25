@@ -143,6 +143,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await tap('#bbUnitDetails [data-action="back"]');
     await page.getByRole('button', { name: 'EDIT TEAM', exact: true }).tap();
     await page.locator('#teamScreen .teamBody').waitFor({ state: 'visible' });
+    await page.locator('#bbNavTransition.is-running').waitFor({state:'hidden'});
     const formation = await page.locator('#teamSlots').evaluate(el=>[...el.querySelectorAll('.bb-team-pair')].map(pair=>[...pair.querySelectorAll('.teamSlot')].map(slot=>slot.getBoundingClientRect().toJSON())));
     assert.equal(formation.length,3);
     for(const [front,partner] of formation) assert.ok(front.right<=partner.left+1 && front.height>=44 && partner.height>=44,JSON.stringify({front,partner}));
