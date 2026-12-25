@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
 import { addNioQa } from './nio-ironveil-qa.mjs';
 import { addJohnnyQa, johnBodyScale } from './johnny-fore-qa.mjs';
+import { withArenaEncounters } from './arena-encounter-entry.mjs';
 import { withArenaFighterPolish } from './arena-fighter-polish.mjs';
 import { withArenaPremiumHud } from './arena-premium-hud.mjs';
 import { withMagneticMoveCancel, withArenaBasicChain, withDeferredConfiguredReturn } from './ironveil-combat-flow.mjs';
@@ -291,6 +292,6 @@ export async function createIronveilEntry(landscape) {
   </div>
 </section>
 `;
-  return addJohnnyQa(html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>'));
+  return withArenaEncounters(await addJohnnyQa(html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>')));
 }
 

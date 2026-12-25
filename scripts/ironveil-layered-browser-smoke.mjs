@@ -13,6 +13,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
   const browser = await engine.launch();
   try {
     const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
+    await context.addInitScript(()=>{window.__BB_ARENA_CLASSIC_FIXTURE=true});
     await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
     const page = await context.newPage();
     const errors = [];
@@ -186,6 +187,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.equal(await page.locator('[data-display-toggle], #bbIronveilFullscreen').count(), 0);
 
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await desktop.addInitScript(()=>{window.__BB_ARENA_CLASSIC_FIXTURE=true});
     try {
       await desktop.goto(arena);
       await desktop.locator('#bbIronveilStart').click();

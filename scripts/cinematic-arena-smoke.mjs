@@ -12,6 +12,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   try{
     for(const mobile of [true,false]){
       const context=await browser.newContext({viewport:mobile?{width:932,height:430}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile});
+      await context.addInitScript(()=>{window.__BB_ARENA_CLASSIC_FIXTURE=true});
       try{
         const page=await context.newPage();
         const errors=[],retiredRequests=[];

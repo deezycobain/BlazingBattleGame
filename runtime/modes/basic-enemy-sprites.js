@@ -133,6 +133,15 @@ function ensure(value){
 
 function preload(value){return !!ensure(value);}
 function preloadMany(values){for(const value of values||[])ensure(value);}
+async function prepareMany(values){
+ const images=new Set();
+ for(const value of values||[]){
+  const record=ensure(value);if(!record)throw Error('Unknown enemy art: '+value);
+  if(!record.def.idleFallback)images.add(record.idle);
+  if(!record.def.attackFallback)images.add(record.attack);
+ }
+ await Promise.all([...images].map(async img=>{await img.decode();if(!ready(img))throw Error('Invalid enemy sheet: '+img.src)}));
+}
 
 function attackProgress(attackState){
   const duration=Math.max(1,Number(attackState?.duration)||400);
@@ -242,6 +251,6 @@ function draw(ctx,name,{attackState=null,idlePhase=0,sizeScale=1,unitRenderScale
 }
 
 window.BlazingBasicEnemySprites=Object.freeze({
-  DEFINITIONS,FRAME_WIDTH,FRAME_HEIGHT,FRAME_COUNT,resolve,preload,preloadMany,draw
+  DEFINITIONS,FRAME_WIDTH,FRAME_HEIGHT,FRAME_COUNT,resolve,preload,preloadMany,prepareMany,draw
 });
 })();

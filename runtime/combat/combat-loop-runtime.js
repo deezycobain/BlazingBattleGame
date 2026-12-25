@@ -58,7 +58,7 @@ function queue(state,{limit=6}={}){
 function outcome(state){
  const players=state?.bbRunMode==='road'?(roadTeamAlive(state)?1:0):(state?.pairs||[]).filter(pair=>livingPair(pair,state)).length;
  const enemies=(state?.enemies||[]).filter(livingUnit).length;
- if(enemies===0&&players>0)return 'victory';
+ if(enemies===0&&players>0&&!window.BlazingArenaEncounters?.hasNext(state))return 'victory';
  if(players===0)return 'defeat';
  return 'ongoing';
 }
@@ -66,6 +66,7 @@ function phase(state){
  const result=outcome(state);
  if(result==='victory')return {key:'victory',label:'VICTORY',tone:'victory'};
  if(result==='defeat')return {key:'defeat',label:'DEFEAT',tone:'defeat'};
+ if(window.BlazingArenaEncounters?.hasNext(state)&&!(state.enemies||[]).some(livingUnit))return {key:'resolve',label:'WAVE CLEAR',tone:'resolve'};
  const ready=readyEntry(state);
  if(state?.phase==='player'||ready?.kind==='pair')return {key:'player',label:'YOUR TURN',tone:'player'};
  if(state?.phase==='cpu'||ready?.kind==='enemy')return {key:'enemy',label:'ENEMY TURN',tone:'enemy'};

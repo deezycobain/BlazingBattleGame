@@ -8,6 +8,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
  const browser=await engine.launch();
  try{
   const context=await browser.newContext({viewport:{width:932,height:430},isMobile:true,hasTouch:true});
+  await context.addInitScript(()=>{window.__BB_ARENA_CLASSIC_FIXTURE=true});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/ironveil-qa.html',{waitUntil:'domcontentloaded'});

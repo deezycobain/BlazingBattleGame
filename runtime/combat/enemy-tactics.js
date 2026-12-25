@@ -13,9 +13,10 @@ const ROLES=Object.freeze({
 const blend=(a,b,t)=>a+(b-a)*t;
 function profile(enemy){
  const role=ROLES[enemy?.bbBasicEnemyId];
- if(!role||enemy.boss||!Number.isFinite(enemy.bbRoadStage))return null;
+ const stage=enemy?.bbArenaStage??enemy?.bbRoadStage;
+ if(!role||enemy.boss||!Number.isFinite(stage))return null;
  // Stage 1 favors nearby opponents; stages 2-6 gradually unlock tactics.
- const t=Math.min(1,Math.max(0,(enemy.bbRoadStage-1)/5));
+ const t=Math.min(1,Math.max(0,(stage-1)/5));
  return {name:role.name,distance:blend(1.35,role.distance,t),cluster:blend(0,role.cluster,t),
    hits:blend(92,role.hits,t),support:blend(38,role.support,t),jitter:blend(12,4,t)};
 }
