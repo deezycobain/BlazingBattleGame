@@ -166,7 +166,10 @@ assert.deepEqual(contact1,impacts[0]);
 drive(contact1,second,true);
 assert.equal(live.bbArenaChainHeld.Nio,true);
 assert.equal(impacts.length,2);
-assert.ok(live.positions.Nio.y>contact1.y+60,'second contact must be at the second enemy, not home');
+const secondContact=live.positions.Nio;
+assert.ok(Math.abs(Math.hypot(second.x-secondContact.x,second.y-secondContact.y)-47)<.001,'second contact uses the approved radial melee standoff');
+assert.ok(Math.hypot(secondContact.x-contact1.x,secondContact.y-contact1.y)>1,'chain advances from first contact');
+assert.ok(Math.hypot(secondContact.x-home.x,secondContact.y-home.y)>1,'chain does not return home');
 assert.equal(live.attackPose.Nio,undefined);
 drive(home,first,false);
 assert.equal(live.positions.Nio,undefined);
@@ -186,3 +189,4 @@ assert.ok(Math.abs(arenaDragDesired({x:800,y:180},grab,origin,true).x-635.84)<.0
 assert.ok(Math.abs(arenaDragDesired({x:400,y:180},grab,origin,true).x-164.16)<.001);
 for(let x=510;x<890;x++)assert.ok(arenaDragDesired({x:x+1,y:180},grab,origin,true).x>arenaDragDesired({x,y:180},grab,origin,true).x);
 console.log('Touch movement PASS: continuous symmetric long-swipe boost, short precision, exact origin and mouse mapping.');
+

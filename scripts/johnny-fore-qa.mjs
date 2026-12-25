@@ -3,8 +3,8 @@ import { replaceOne } from './widescreen-preview-entry.mjs';
 
 const assets='assets/characters/johnny_fore';
 const paths=(action,count)=>Array.from({length:count},(_,i)=>action+'/frame_'+String(i+1).padStart(2,'0')+'.webp');
-const idle=paths('idle',12),run=paths('run',8),basic=paths('attack',16),jutsu=paths('jutsu',25),vfx=paths('vfx',12);
-const allPaths=Object.fromEntries(Object.entries({idle,run,basic,jutsu,vfx}).map(([k,a])=>[k,a.map(p=>assets+'/'+p)]));
+const idle=paths('idle',12),run=paths('run',8),basic=paths('attack',16),jutsu=paths('jutsu',25),vfx=paths('vfx',12),recoil=paths('recoil',6);
+const allPaths=Object.fromEntries(Object.entries({idle,run,basic,jutsu,vfx,recoil}).map(([k,a])=>[k,a.map(p=>assets+'/'+p)]));
 // Source coordinates in the approved 256-square sheet. Every cell receives
 // the same 423/256 transform and (+44,+61) registration in the 512 canvas.
 export const johnTimings=Object.freeze({frameMs:75,release:525,kick:900,flight:370,impact:1270,total:1875});
@@ -78,6 +78,7 @@ export function withJohnnyQa(html){
     idle:{frames:${JSON.stringify(idle)},frame_ms:120,loop:true,events:[]},
     run:{frames:${JSON.stringify(run)},frame_ms:60,loop:true,events:[]},
     basic_attack:{frames:${JSON.stringify(basic)},frame_ms:70,loop:false,events:[{frame:8,event:'apply_melee'}]},
+    recoil:{frames:${JSON.stringify(recoil)},frame_ms:60,loop:false,events:[]},
     jutsu:{frames:${JSON.stringify(jutsu)},frame_ms:75,loop:false,events:[{frame:13,event:'release_projectile'}]}}},
    assets:{art:'card-art.webp',card:'card-art.webp',summon_art:'card-art.webp',team_art_clean:'card-art.webp',jutsu_art:'jutsu-art.webp'}};
  }
@@ -95,12 +96,20 @@ export function withJohnnyQa(html){
  patch("if(name!=='Nio'&&name!=='Lebee'","if(name!=='Johnny Fore'&&name!=='Nio'&&name!=='Lebee'");
  patch("let frameIndex=name==='Nio'?","let frameIndex=name==='Johnny Fore'?Math.floor(elapsedMs/(idleFrames===JOHN_ART.run?60:120))%idleFrames.length:name==='Nio'?");
  patch("h=bbApprovedBody.height;w=bbApprovedBody.width;spriteY=bbApprovedBody.y;","h=bbApprovedBody.height;w=bbApprovedBody.width;spriteY=bbApprovedBody.y;\n   if(!bbShadowPass&&name==='Johnny Fore')johnRegisterSocket(directionalFlip,x,y-lift,scale*activePulse*bbRoadDepthScale*bbRoadCameraCompensation*bbFighterVisualScale,w,h,spriteY);");
+
+ patch("duration:name==='Sadao Maou'?600:strong?230:180","duration:name==='Johnny Fore'?360:name==='Sadao Maou'?600:strong?230:180");
+ patch("       let t=elapsed/fx.duration;\n       let bump=Math.sin(t*Math.PI);","       let t=elapsed/fx.duration;\n       let bump=name==='Johnny Fore'?0:Math.sin(t*Math.PI);");
+ patch(" if(!visual&&name==='Sadao Maou'&&fx?.kind==='hit'){",` if(name==='Johnny Fore'&&fx?.kind==='hit'){
+   const age=window.BlazingArenaShadows.frameTime-fx.start;
+   if(age>=0&&age<fx.duration){const f=JOHN_ART.recoil[Math.min(5,Math.floor(age/fx.duration*6))];if(f?.complete&&f.naturalWidth>0)sprite=f;}
+ }
+ if(!visual&&name==='Sadao Maou'&&fx?.kind==='hit'){`);
  patch("const basic=actor?.name?((actor.name==='Nio'||(BB_NIO_QA&&actor.name==='Itachi'))","const basic=actor?.name?((actor.name==='Johnny Fore'||actor.name==='Nio'||(BB_NIO_QA&&actor.name==='Itachi'))");
  patch("if(useJutsu&&u.name==='Nio')targets=targets.filter(e=>e===proxy.nioBeamTarget);","if(useJutsu&&u.name==='Johnny Fore')targets=targets.sort((a,b)=>d(p,a)-d(p,b)).slice(0,1);\n if(useJutsu&&u.name==='Nio')targets=targets.filter(e=>e===proxy.nioBeamTarget);");
  patch("const runActiveJutsu=u.name==='Nio'?","const runActiveJutsu=u.name==='Johnny Fore'?bbJohnnyBicycle:u.name==='Nio'?");
  patch("const activeTarget=(u.name==='Nio'||","const activeTarget=(u.name==='Johnny Fore'||u.name==='Nio'||");
  patch("   if(f.kind==='nioEnergyBeam'){","   if(f.kind==='johnBicycleBall'){if(actionTokenAlive(f.actionToken))johnDrawBall(ctx,f,performance.now());\n   }else if(f.kind==='nioEnergyBeam'){");
- patch("...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[])","...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[]),...(unit.name==='Johnny Fore'?[...JOHN_ART.idle,...JOHN_ART.run,...JOHN_ART.jutsu,...JOHN_ART.vfx]:[])");
+ patch("...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[])","...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[]),...(unit.name==='Johnny Fore'?[...JOHN_ART.idle,...JOHN_ART.run,...JOHN_ART.jutsu,...JOHN_ART.vfx,...JOHN_ART.recoil]:[])");
  return html;
 }
 export async function addJohnnyQa(html){
