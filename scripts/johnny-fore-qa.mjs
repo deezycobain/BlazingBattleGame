@@ -8,11 +8,19 @@ const allPaths=Object.fromEntries(Object.entries({idle,run,basic,jutsu,vfx,recoi
 // Source coordinates in the approved 256-square sheet. Every cell receives
 // the same 423/256 transform and (+44,+61) registration in the 512 canvas.
 export const johnBodyScale=1.28;
+export const johnJutsuShape=Object.freeze({type:'rect',w:430,h:48,offset_x:215});
 export const johnTimings=Object.freeze({frameMs:75,release:525,kick:900,flight:370,impact:1270,total:1875});
 export const johnRuntime=`
 const JOHN_TIMING=${JSON.stringify(johnTimings)};
 const JOHN_BODY_SCALE=${johnBodyScale};
 const JOHN_ART=window.BlazingPreview.qa?Object.fromEntries(Object.entries(${JSON.stringify(allPaths)}).map(([k,p])=>[k,window.BlazingFrameRuntime.loadFrames(p)])):{};
+// Aim the narrow forward lane at exactly one living enemy, using its collision radius.
+function johnAim(origin,unit,shape,enemies){
+ const distance=e=>Math.hypot(e.x-origin.x,e.y-origin.y);
+ const target=enemies.filter(e=>e&&e.hp>0&&distance(e)<=shape.offset_x+shape.w/2+(e.r||20))
+  .sort((a,b)=>distance(a)-distance(b))[0]||null;
+ return {...unit,shape,rotation:target?Math.atan2(target.y-origin.y,target.x-origin.x):unit.rotation||0,johnTarget:target};
+}
 function johnRunning(){return !!((S?.drag&&S.dragUnitName==='Johnny Fore'&&!S.bbArenaMagnet?.engaged)||(S?.anim?.positions?.['Johnny Fore']&&!S.anim.attackPose?.['Johnny Fore']&&!S.anim.bbArenaChainHeld?.['Johnny Fore']));}
 function johnReady(frames){return !!frames?.length&&frames.every(f=>f.complete&&f.naturalWidth>0)}
 function johnRegisterSocket(flip,x,y,scale,w,h,spriteY){
@@ -59,8 +67,39 @@ function johnGlow(ctx,x,y,r,a){
  g.addColorStop(1,'rgba(0,176,73,0)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
 }
+const JOHN_CONTACT_MS=150;
+function johnContactBeat(f,t){
+ const age=t-JOHN_TIMING.kick;
+ if(!f.kickPoint||age<0||age>=JOHN_CONTACT_MS)return null;
+ return {point:f.kickPoint,progress:age/JOHN_CONTACT_MS,fade:1-age/JOHN_CONTACT_MS};
+}
+function johnKickCamera(f,now,view,reduced){
+ if(reduced)return null;
+ const beat=johnContactBeat(f,now-f.start);if(!beat)return null;
+ const {left,width,height}=view,age=beat.progress*JOHN_CONTACT_MS;
+ // A tiny overscan keeps the map edges covered during the damped impulse.
+ const zoom=1+.025*beat.fade,limitX=width/2*(1-1/zoom),limitY=height/2*(1-1/zoom);
+ const clamp=(n,m)=>Math.max(-m,Math.min(m,n));
+ return {zoom,x:left+width/2+clamp(Math.sin(age*.083)*4*beat.fade,limitX),y:height/2+clamp(Math.sin(age*.11)*2*beat.fade,limitY),darken:0};
+}
+function johnDrawContact(ctx,f,t){
+ const beat=johnContactBeat(f,t);if(!beat)return;
+ const {point:{x,y},progress:p,fade}=beat;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ johnGlow(ctx,x,y,22+25*p,.95*fade);
+ ctx.strokeStyle='rgba(165,255,194,'+(.9*fade)+')';ctx.lineWidth=2.5*fade;
+ ctx.beginPath();ctx.arc(x,y,5+30*p,0,Math.PI*2);ctx.stroke();
+ const angle=Math.atan2(f.to.y-y,f.to.x-x);
+ ctx.strokeStyle='rgba(245,255,246,'+fade+')';ctx.lineWidth=2.2*fade;ctx.lineCap='round';
+ for(let i=0;i<7;i++){
+  const a=angle+i*Math.PI*2/7,r=7+12*p,outer=r+(i%2?10:21)*fade;
+  ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.lineTo(x+Math.cos(a)*outer,y+Math.sin(a)*outer);ctx.stroke();
+ }
+ ctx.restore();
+}
 function johnDrawBall(ctx,f,now){
  const t=now-f.start;if(t<150||t>JOHN_TIMING.total)return;
+ johnDrawContact(ctx,f,t);
  const p=johnBallPoint(f,t),frames=JOHN_ART.vfx||[];
  const age=t-JOHN_TIMING.kick,hit=t>=JOHN_TIMING.impact;
  const index=hit?Math.min(11,8+Math.floor((t-JOHN_TIMING.impact)/100)):age>=0?4+Math.min(3,Math.floor(age/95)):Math.min(3,Math.floor((t-150)/125));
@@ -106,7 +145,7 @@ export function withJohnnyQa(html){
  patch('const UNIT_NAME_TO_ID=Object.freeze',`if(BB_NIO_QA){
   const base=UNIT_DATA.nio;
   UNIT_DATA.johnny_fore={...base,id:'johnny_fore',display_name:'Johnny Fore',title:'Emerald Striker',element:'Wind',
-   combat:{...base.combat,mark:'J',basic_shape:{type:'circle',r:60},jutsu_shape:{type:'circle',r:230},chakra_start:4,chakra_max:8},
+   combat:{...base.combat,mark:'J',basic_shape:{type:'circle',r:60},jutsu_shape:${JSON.stringify(johnJutsuShape)},chakra_start:4,chakra_max:8},
    abilities:{basic:{...base.abilities.basic,id:'golf_drive',name:'Golf Drive',delivery:'melee',target_mode:'single',single_target_selector:'nearest_in_shape'},
     jutsu:{...base.abilities.jutsu,id:'emerald_bicycle',name:'Emerald Bicycle Kick',cost:4,delivery:'projectile',target_mode:'single',single_target_selector:'nearest_in_shape',presentation:{...base.abilities.jutsu.presentation,runtime_driver:'bbJohnnyBicycle',body_facing_mode:'target_locked',projectile_origin_mode:'forward_facing'}}},
    render:{size_class:'standard',frame_registration:'fixed_canvas'},
@@ -141,7 +180,20 @@ export function withJohnnyQa(html){
  }
  if(!visual&&name==='Sadao Maou'&&fx?.kind==='hit'){`);
  patch("const basic=actor?.name?((actor.name==='Nio'||(BB_NIO_QA&&actor.name==='Itachi'))","const basic=actor?.name?((actor.name==='Johnny Fore'||actor.name==='Nio'||(BB_NIO_QA&&actor.name==='Itachi'))");
- patch("if(useJutsu&&u.name==='Nio')targets=targets.filter(e=>e===proxy.nioBeamTarget);","if(useJutsu&&u.name==='Johnny Fore')targets=targets.sort((a,b)=>d(p,a)-d(p,b)).slice(0,1);\n if(useJutsu&&u.name==='Nio')targets=targets.filter(e=>e===proxy.nioBeamTarget);");
+ patch('function attackProxy(u){',`function attackProxy(u){
+  if(u.name==='Johnny Fore'&&S.action==='jutsu'){
+    const pair=S.ready?.kind==='pair'?S.ready.ref:null,pos=pair?actorPos(pair,u):null;
+    if(pos)return johnAim(pos,u,attackShape(u),S.enemies||[]);
+  }`);
+ patch('function previewHits(a,u,b){',`function previewHits(a,u,b){
+  if(u.name==='Johnny Fore'&&S.action==='jutsu'){
+    const target=u.johnTarget;
+    return !!target&&hits(a,u,b)&&(b===target||(Math.abs(b.x-target.x)<.01&&Math.abs(b.y-target.y)<.01));
+  }`);
+ patch("['Nio','Itachi'].includes(activeUnit.name)?0:-22","(['Nio','Itachi'].includes(activeUnit.name)||(activeUnit.name==='Johnny Fore'&&jutsu))?0:-22");
+ patch(" const bbNioShot=S.floaters?.find", " const bbJohnShot=S.floaters?.find(f=>f.kind==='johnBicycleBall'&&actionTokenAlive(f.actionToken));\n const bbNioShot=S.floaters?.find");
+ patch("bbArenaMaouShot(bbMaouShot,performance.now(),bbShotView,bbReduced):null);","bbArenaMaouShot(bbMaouShot,performance.now(),bbShotView,bbReduced):bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null);");
+ patch("if(useJutsu&&u.name==='Nio')targets=targets.filter(e=>e===proxy.nioBeamTarget);","if(useJutsu&&u.name==='Johnny Fore')targets=targets.filter(e=>e===proxy.johnTarget);\n if(useJutsu&&u.name==='Nio')targets=targets.filter(e=>e===proxy.nioBeamTarget);");
  patch("const runActiveJutsu=u.name==='Nio'?","const runActiveJutsu=u.name==='Johnny Fore'?bbJohnnyBicycle:u.name==='Nio'?");
  patch("const activeTarget=(u.name==='Nio'||","const activeTarget=(u.name==='Johnny Fore'||u.name==='Nio'||");
  patch("   if(f.kind==='nioEnergyBeam'){","   if(f.kind==='johnBicycleBall'){if(actionTokenAlive(f.actionToken))johnDrawBall(ctx,f,performance.now());\n   }else if(f.kind==='nioEnergyBeam'){");

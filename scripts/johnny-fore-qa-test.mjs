@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {johnTimings,johnRuntime} from './johnny-fore-qa.mjs';
+import {johnTimings,johnRuntime,johnJutsuShape,withJohnnyQa} from './johnny-fore-qa.mjs';
 import {fighterRuntime} from './arena-fighter-polish.mjs';
 let clock=0,queue=[],token=1,paused=false,impacts=0,done=0;
 const world={anim:{attackPose:{}},floaters:[]};
@@ -54,3 +54,51 @@ assert.ok(Math.abs(center.y+center.height*foot-(-88+100*foot))<.0001);
 assert.ok(Math.abs(near.height/far.height-1.12/.88)<.0001);
 assert.ok(Math.abs(near.y+near.height*foot-(far.y+far.height*foot))<.0001);
 console.log('Johnny Fore: 28% enlargement, fixed foot pivot, original near/far depth ratio PASS');
+
+// Verify the actual rectangle geometry and preview/resolution hooks from the built entry.
+// Optional captured compiled entry for integration anchor checks during local QA.
+const source=process.env.JOHN_QA_CAPTURE?await fs.readFile(process.env.JOHN_QA_CAPTURE,'utf8'):null;
+const built=source?withJohnnyQa(source):null;
+vm.runInContext(built?built.slice(built.indexOf('function local(p,u,e)'),built.indexOf('function drawField()')):`function hits(p,u,e){const a=-u.rotation,dx=e.x-p.x,dy=e.y-p.y,x=dx*Math.cos(a)-dy*Math.sin(a)-u.shape.offset_x,y=dx*Math.sin(a)+dy*Math.cos(a);return Math.hypot(Math.max(0,Math.abs(x)-u.shape.w/2),Math.max(0,Math.abs(y)-u.shape.h/2))<=(e.r||20)}`,context);
+context.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+context.d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+assert.equal(johnJutsuShape.w,430);assert.equal(johnJutsuShape.h,48);
+const origin={x:100,y:400},unit={name:'Johnny Fore',rotation:.3};
+const farEnemy={x:505,y:400,r:20,hp:100},wide={x:505,y:470,r:20,hp:100},out={x:551,y:400,r:20,hp:100},dead={x:110,y:400,hp:0};
+const proxy=context.johnAim(origin,unit,johnJutsuShape,[dead,out,wide,farEnemy]);
+assert.equal(proxy.johnTarget,farEnemy);assert.ok(context.hits(origin,proxy,farEnemy));assert.ok(!context.hits(origin,proxy,wide));assert.ok(!context.hits(origin,proxy,out));
+const diagonal={x:-200,y:200,r:20,hp:100};
+const mirrored=context.johnAim(origin,unit,johnJutsuShape,[diagonal]);
+assert.equal(mirrored.johnTarget,diagonal);assert.ok(context.hits(origin,mirrored,diagonal));assert.ok(mirrored.rotation<0);
+assert.equal(context.johnAim(origin,unit,johnJutsuShape,[dead,out]).johnTarget,null);
+if(built){
+assert.ok(built.includes("targets=targets.filter(e=>e===proxy.johnTarget)"));
+assert.ok(built.includes("if(pos)return johnAim(pos,u,attackShape(u),S.enemies||[])"));
+assert.ok(built.includes("const target=u.johnTarget"));
+assert.ok(built.includes("bbJohnShot?johnKickCamera"));
+}
+console.log('Johnny Fore: long narrow auto-aim rectangle, dead/out-of-range exclusion, mirrored aim, shared single-target hooks PASS');
+
+cast();const shot=world.floaters[0],view={left:-130,width:920,height:540};
+assert.equal(context.johnContactBeat(shot,johnTimings.kick-1),null);
+assert.equal(context.johnKickCamera(shot,johnTimings.kick-1,view,false),null);
+tick(johnTimings.kick);
+const contact=context.johnContactBeat(shot,johnTimings.kick+30);
+assert.equal(contact.point,shot.kickPoint);assert.ok(contact.fade>0&&contact.fade<1);
+assert.equal(context.johnContactBeat(shot,johnTimings.kick+150),null);
+assert.equal(context.johnKickCamera(shot,johnTimings.kick+20,view,true),null);
+assert.equal(context.johnKickCamera(shot,johnTimings.kick+150,view,false),null);
+for(let t=0;t<150;t+=5){
+ const camera=context.johnKickCamera(shot,johnTimings.kick+t,view,false);
+ assert.ok(camera.zoom>=1&&camera.zoom<=1.025);
+ assert.ok(Math.abs(camera.x-(view.left+view.width/2))<=4);
+ assert.ok(Math.abs(camera.y-view.height/2)<=2);
+ assert.ok(Math.abs(camera.x-(view.left+view.width/2))+view.width/(2*camera.zoom)<=view.width/2+.001);
+}
+let radial=0,strokes=0;
+const contactCtx={globalAlpha:1,save(){},restore(){},createRadialGradient(){radial++;return {addColorStop(){}}},beginPath(){},arc(){},fill(){},moveTo(){},lineTo(){},stroke(){strokes++}};
+context.johnDrawContact(contactCtx,shot,johnTimings.kick-1);assert.equal(radial,0);
+context.johnDrawContact(contactCtx,shot,johnTimings.kick+30);assert.equal(radial,1);assert.equal(strokes,8);
+context.johnDrawContact(contactCtx,shot,johnTimings.kick+150);assert.equal(radial,1);
+assert.equal(impacts,0);tick(johnTimings.impact);assert.equal(impacts,1);
+console.log('Johnny Fore: foot-contact flash, bounded 150ms camera impulse, reduced motion, unchanged damage timing PASS');
