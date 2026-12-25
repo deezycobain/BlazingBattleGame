@@ -48,11 +48,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const menu = root.querySelector('.bb-home-v4-dock');
         const buttons = [...menu.querySelectorAll('[data-nav]')];
         const rect = el => el.getBoundingClientRect().toJSON();
-        return {viewport:[innerWidth,innerHeight], deck:rect(menu),
+        return {viewport:[innerWidth,innerHeight], deck:rect(menu), logo:rect(root.querySelector('.bb-main-logo-slot')), hud:rect(root.querySelector('.bb-home-v5-hud')),
           bg:getComputedStyle(document.getElementById('menuScreen'),'::before').backgroundImage,
           controls:buttons.map(el=>({id:el.dataset.nav, label:el.querySelector('.bb-home-v4-sr')?.textContent,
-            labelWidth:el.querySelector('.bb-home-v4-sr')?.getBoundingClientRect().width, art:getComputedStyle(el).backgroundImage, rect:rect(el)}))};
+            labelWidth:el.querySelector('.bb-home-v4-sr')?.getBoundingClientRect().width, labelRect:rect(el.querySelector('.bb-home-v4-sr')), art:getComputedStyle(el).backgroundImage, rect:rect(el)}))};
       });
+      assert.ok(hub.logo.top>=hub.hud.bottom-1 && hub.logo.bottom<=hub.deck.top-3,JSON.stringify({size,hub}));
       assert.match(hub.bg, /iron-court\/panorama\.webp/);
       assert.deepEqual(hub.controls.map(c=>c.id), ['battle','summon','units','forge']);
       assert.equal(new Set(hub.controls.map(c=>Math.round(c.rect.top))).size,1,'single horizontal destination deck');
@@ -60,6 +61,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.ok(hub.controls.every(c=>c.art.includes('url(')),'all destinations use existing artwork');
       for(const c of hub.controls) {
         assert.ok(c.rect.width>=44&&c.rect.height>=44&&c.labelWidth>20&&c.label, JSON.stringify({size,c}));
+        assert.ok(c.labelRect.right<=c.rect.right-19,JSON.stringify({size,c}));
         assert.ok(c.rect.left>=47&&c.rect.right<=hub.viewport[0]-47+1&&c.rect.bottom<=hub.viewport[1]-21+1, JSON.stringify({size,c}));
       }
       for(const [i,a] of hub.controls.entries()) for(const b of hub.controls.slice(i+1)) {
@@ -157,6 +159,20 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await capture('reveal');
     await tap('#bbSkipReveal');
     await page.locator('#pullResultsPanel.active .pullCard').waitFor({ state: 'visible' });
+    const checkResultFooters = async () => {
+      const bounds = await page.locator('#pullResultsGrid .pullCard').evaluateAll(cards=>cards.map(card=>{
+        const names = ['.rarity','.charName','.bb-pull-progress'];
+        return {card:card.getBoundingClientRect().toJSON(),parts:names.map(name=>{
+          const el=card.querySelector(name);
+          return {name,rect:el.getBoundingClientRect().toJSON(),scroll:el.scrollHeight,client:el.clientHeight};
+        })};
+      }));
+      for(const {card,parts} of bounds) for(const [i,part] of parts.entries()){
+        assert.ok(part.rect.height>0 && part.scroll<=part.client+1 && part.rect.bottom<=card.bottom+1,JSON.stringify({card,parts}));
+        if(i)assert.ok(parts[i-1].rect.bottom<=part.rect.top+1,JSON.stringify({card,parts}));
+      }
+    };
+    await checkResultFooters();
     const singleResult=await page.locator('#pullResultsGrid').evaluate(grid=>{const card=grid.querySelector('.pullCard').getBoundingClientRect(),r=grid.getBoundingClientRect();return {cardCenter:(card.left+card.right)/2,gridCenter:(r.left+r.right)/2}});
     assert.ok(Math.abs(singleResult.cardCenter-singleResult.gridCenter)<=2,JSON.stringify(singleResult));
     assert.equal(await page.evaluate(() => window.BlazingEconomy.emberBalance()), embers - 1);
@@ -173,6 +189,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }), [5, 5]);
     assert.equal(await page.evaluate(() => window.BlazingEconomy.emberBalance()), 0);
     await page.locator('#pullResultsGrid .pullCard').last().evaluate(card => Promise.all(card.getAnimations().map(animation => animation.finished)));
+    await checkResultFooters();
     const resultBounds=await page.locator('#pullScene').evaluate(el=>({scene:el.getBoundingClientRect().toJSON(),back:el.querySelector('#returnToSummonsBtn').getBoundingClientRect().toJSON(),viewport:innerHeight}));
     assert.ok(resultBounds.scene.height<=resultBounds.viewport+1 && resultBounds.back.bottom<=resultBounds.viewport+1 && resultBounds.back.height>=44,JSON.stringify(resultBounds));
     await capture('ten-pull');
@@ -439,6 +456,20 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await qaPage.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:45000});
     await qaPage.locator('#bbHomeProfileGate input').fill('Map QA');
     await qaPage.locator('#bbHomeProfileGate button').tap();
+    await qaPage.locator('#bbHomeApproved [data-nav="summon"]').tap();
+    await qaPage.locator('.bb-banner-tab[data-banner="treasury"]').tap();
+    await qaPage.locator('#treasurySummonOne').tap();
+    await qaPage.locator('#pullScene[data-bb-special-reveal="treasury"][data-bb-reveal-stage="flip"]').waitFor({state:'visible',timeout:15000});
+    const treasuryStage=await qaPage.locator('#pullScene').evaluate(scene=>{
+      const rect=s=>scene.querySelector(s).getBoundingClientRect().toJSON();
+      return {stage:rect('#pullTapArea'),flip:rect('.bb-treasury-flip'),seal:rect('.bb-treasury-seal')};
+    });
+    for(const effect of [treasuryStage.flip,treasuryStage.seal])assert.ok(effect.height>0 && effect.top>=treasuryStage.stage.top-1 && effect.bottom<=treasuryStage.stage.bottom+1,JSON.stringify(treasuryStage));
+    await qaPage.screenshot({path:'test-artifacts/widescreen-'+name+'-treasury-flip.png'});
+    await qaPage.locator('#bbSkipReveal').tap();
+    await qaPage.locator('#pullResultsPanel.active .pullCard').waitFor({state:'visible'});
+    await qaPage.locator('#returnToSummonsBtn').tap();
+    await qaPage.locator('#summonBackBtn').tap();
     await qaPage.locator('#bbHomeApproved [data-nav="battle"]').tap();
     const mapEntry = qaPage.locator('[data-qa-arena]');
     await mapEntry.waitFor({state:'visible'});
