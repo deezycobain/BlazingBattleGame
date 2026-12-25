@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
 import { addNioQa } from './nio-ironveil-qa.mjs';
+import { addJohnnyQa } from './johnny-fore-qa.mjs';
 import { withArenaFighterPolish } from './arena-fighter-polish.mjs';
 import { withArenaPremiumHud } from './arena-premium-hud.mjs';
 import { withMagneticMoveCancel, withArenaBasicChain, withDeferredConfiguredReturn } from './ironveil-combat-flow.mjs';
@@ -15,8 +16,8 @@ export function withArenaBodyScale(controller) {
   // The controller owns encounter readiness; include both sequences only for Nio.
   controller = replaceOne(controller, 'flattenImages(actor?.attack,images)}',
     "flattenImages(actor?.attack,images);if(actor?.name==='Nio')flattenImages(window.BB_NIO_QA_ACTION_FRAMES,images)}");
-  controller = replaceOne(controller, "if(phase==='approach'){const t=", "if(phase==='approach'){if(unitName==='Nio')lockFacing(live,unitName,from,contact);const t=");
-  controller = replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if(unitName==='Nio')lockFacing(live,unitName,contact,from);if(live.attackPose)");
+  controller = replaceOne(controller, "if(phase==='approach'){const t=", "if(phase==='approach'){if(['Nio','Johnny Fore'].includes(unitName))lockFacing(live,unitName,from,contact);const t=");
+  controller = replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if(['Nio','Johnny Fore'].includes(unitName))lockFacing(live,unitName,contact,from);if(live.attackPose)");
   return withDeferredConfiguredReturn(controller);
 }
 
@@ -283,5 +284,5 @@ export async function createIronveilEntry(landscape) {
   </div>
 </section>
 `;
-  return html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>');
+  return addJohnnyQa(html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>'));
 }

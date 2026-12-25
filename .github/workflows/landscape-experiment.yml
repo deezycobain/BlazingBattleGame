@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa]
+    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
       - run: node scripts/validate-nio-arena-qa.mjs
       - run: node scripts/nio-energy-beam-test.mjs
       - run: node scripts/arena-fighter-polish-test.mjs
+      - run: node scripts/johnny-fore-qa-test.mjs
       - run: npm run build:landscape
       - name: Start game and verify landscape entry
         run: |
