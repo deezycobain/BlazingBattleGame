@@ -218,7 +218,10 @@ export function withJohnnyQa(html){
    if(linkState.linked)window.BlazingBattlefieldRenderer.drawOverheadLinkIcon(ctx,{x:pos.x,y:playerSpriteTopY(p,selected)-10,strength:linkVisualStrength(p)});`);
  patch(' // BODY PASS — depth sorted.',` // RESOURCE PASS — beneath every depth-sorted body, never across a front actor.
  for(const item of scene){
-   if(item.kind==='player'&&item.unit.hp>0)drawPlayerResources(item.pos,item.unit);
+   if(item.kind==='player'&&item.unit.hp>0){
+     window.BlazingBattleDock?.drawArenaSwapPulse(ctx,item.pair,item.pos);
+     drawPlayerResources(item.pos,item.unit);
+   }
  }
  ${enemyResources.replaceAll('pos.y+29','pos.y+13')}
  // BODY PASS — depth sorted.`);

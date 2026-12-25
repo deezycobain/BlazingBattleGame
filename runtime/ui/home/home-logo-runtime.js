@@ -21,7 +21,7 @@ const WIDE_WALLPAPERS=[
 let homeWallpaper;
 function syncWideBrand(slot){
   if(!slot.querySelector('.bb-cinematic-wordmark')){
-    slot.innerHTML='<img class="bb-cinematic-wordmark" src="assets/ui/home/branding/blazing-battle-cinematic-v1.webp" alt="Blazing Battle" draggable="false">';
+    slot.innerHTML='<img class="bb-cinematic-wordmark" src="assets/ui/home/branding/blazing-battle-cinematic-v2.webp" alt="Blazing Battle" draggable="false">';
     slot.setAttribute('role','img');
   }
   if(!homeWallpaper){

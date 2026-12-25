@@ -118,6 +118,7 @@ if(built){
  assert.ok(resource>0&&body>resource&&overhead>body);
  const pass=built.slice(resource,body);
  assert.ok(pass.includes('drawPlayerResources(item.pos,item.unit)')&&pass.includes('drawEnemyHealth(ctx'));
+ assert.ok(pass.includes('drawArenaSwapPulse(ctx,item.pair,item.pos)'), 'swap pulse uses the rendered actor position in the world pass');
  assert.ok(!built.slice(body,overhead).includes('drawPlayerResources('));
  assert.ok(!built.slice(overhead,built.indexOf(' S.floaters.forEach(f=>{',overhead)).includes('drawPlayerResources('));
  assert.ok(built.includes('src="runtime/rendering/blazing-archive-hud-ironveil.js"'));
@@ -138,3 +139,17 @@ boxes.length=0;images.length=0;
 hudWindow.BlazingArchiveBattleHud.drawEnemyHealth(hudCtx,{x:200,y:baseY,hp:50,maxHp:100});
 assert.equal(boxes[0].y,baseY+13);
 console.log('Arena resource rows: health retained, duplicate battlefield chakra removed, enemy health PASS');
+
+// The arena pulse is attached to the current render-space actor position, not a DOM box.
+const dockCode=await fs.readFile('runtime/ui/battle/battle-dock.js','utf8');
+const pulseCode=dockCode.slice(dockCode.indexOf('const arenaSwapTimes='),dockCode.indexOf('function swapPair('));
+const pulseContext={reducedMotion:{matches:false},performance:{now:()=>1000}};
+vm.createContext(pulseContext);vm.runInContext(pulseCode+';globalThis.record=(pair,t)=>arenaSwapTimes.set(pair,t);globalThis.draw=drawArenaSwapPulse;',pulseContext);
+const activePair={},otherPair={},ellipses=[];
+const pulseCtx={save(){},restore(){},beginPath(){},stroke(){},ellipse(...args){ellipses.push(args)}};
+pulseContext.record(activePair,1000);
+pulseContext.draw(pulseCtx,otherPair,{x:100,y:100},1200);assert.equal(ellipses.length,0);
+pulseContext.draw(pulseCtx,activePair,{x:250,y:340},1200);assert.equal(ellipses.length,2);assert.deepEqual(ellipses.map(e=>e.slice(0,2)),[[250,343],[250,343]]);
+pulseContext.draw(pulseCtx,activePair,{x:520,y:210},1300);assert.deepEqual(ellipses.at(-1).slice(0,2),[520,213]);
+pulseContext.draw(pulseCtx,activePair,{x:520,y:210},1650);assert.equal(ellipses.length,4);pulseContext.reducedMotion.matches=true;pulseContext.draw(pulseCtx,activePair,{x:520,y:210},1400);assert.equal(ellipses.length,4);
+console.log('Arena swap pulse: actual moving actor pivot, pair isolation, expiry and reduced motion PASS');

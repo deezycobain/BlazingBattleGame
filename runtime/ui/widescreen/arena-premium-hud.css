@@ -302,13 +302,7 @@
  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait::after {
    inset:-6px;pointer-events:auto;
  }
- [data-bb-ironveil] #bbBattleField .bb-arena-swap-pulse {
-   position:absolute;z-index:6;pointer-events:none;width:clamp(42px,8vw,90px);aspect-ratio:2/1;
-   border:2px solid #fae4b0;border-radius:50%;box-shadow:0 0 17px #fbcf77,inset 0 0 11px #fbcf77;
-   background:radial-gradient(ellipse,#fef4cd66,transparent 65%);
-   transform:translate(-50%,-50%);animation:bbArenaSwapPulse .65s ease-out both;
- }
- @keyframes bbArenaSwapPulse {from{opacity:1;transform:translate(-50%,-50%) scale(.55)}to{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
+
 }
 
 

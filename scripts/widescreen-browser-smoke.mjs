@@ -59,6 +59,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.ok(hub.logo.top>=hub.hud.bottom-1 && hub.logo.bottom<=hub.deck.top-3,JSON.stringify({size,hub}));
       assert.match(hub.bg, /(?:iron-court\/panorama|valley-of-the-titans\/panorama|moonveil-shrine-wide|ashline-foundry)\.webp/);
       assert.equal(hub.wordmark,'Blazing Battle');
+      assert.ok(hub.logo.width<=hub.viewport[0]*.58,'cinematic logo leaves side breathing room');
       assert.deepEqual(hub.controls.map(c=>c.id), ['battle','summon','units','forge']);
       assert.equal(new Set(hub.controls.map(c=>Math.round(c.rect.top))).size,1,'single horizontal destination deck');
       assert.equal(new Set(hub.controls.map(c=>c.art)).size,4,'distinct destination art');

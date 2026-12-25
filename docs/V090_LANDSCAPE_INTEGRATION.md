@@ -116,3 +116,13 @@ User phone captures showed V0.9.4's system-font wordmark looked generic and the 
 Sadao's art references previously all pointed to the full-body approved animation master. A new original dedicated card illustration uses that master as the reference, with dark energy and a face-first composition. Route card, summon, portrait and team art to the new WebP; do not alter his approved sprite masters, animation registration or preview-only readiness. Two image generations authorized by Rich.
 
 The native arena reserve moves from the active portrait overlay into a dedicated 44px grid cell in the seat. Its integrated arrow indicates swapping and the existing confirmation effect remains; keep turn/chakra behavior intact. Smaller chakra pips breathe gently over 2.8 seconds, with reduced-motion support. The arena-specific field HUD now draws health without redundant chakra; old Road/portrait presentation is preserved. Extend browser assertions for reserved space, art loading and absence of battlefield chakra. Local Johnny resource tests passed; hosted mobile checks pending.
+
+## V0.9.6 — Spatially restrained branding and grounded swap VFX
+
+New original thin, spaced champagne-gold title art (one generation explicitly approved); retain the V0.9.5 engraved asset. Cap the landscape logo at 57% viewport width / 700px and use only 68% of available branding height. Keep existing backgrounds and navigation. Remove the bounded dark gradient behind the summon reveal information rather than inventing another placeholder panel. The existing premium gilded frame has transparent outer margins; remove its flat beige CSS backing on standard cards, retaining the frame/art and restrained silhouette shadow. Treasury artwork intentionally retains its own printed design.
+
+The successful arena swap now records a timestamp for its exact pair. Draw the brief two-ring gold pulse in the arena's existing resource pass at the actor's actual rendered foot position, under the same camera transform and before bodies; remove the DOM screen-coordinate approximation. Keep the reserve seat confirmation, engine eligibility, turn and chakra logic, and reduced-motion behavior unchanged.
+
+Art direction from Rich: new visible UI should use intentional, premium finished assets and cohesive styling, not basic placeholder rectangles. Reuse approved artwork where it satisfies the goal; seek approval before additional paid generations.
+
+Local Johnny/arena tests pass; prior V0.9.5 CI had a Treasury flip-stage timing timeout and a stale QA-exit selector timeout; WebKit landscape combat passed. Verify new build and phone presentation before marking these visual changes approved.

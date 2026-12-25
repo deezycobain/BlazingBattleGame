@@ -1145,8 +1145,8 @@ html[data-bb-v09-shell] #bbWidescreenSettings [data-display-toggle][hidden] {dis
 }
 @media (orientation:landscape) {
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-main-logo-slot {
-    width:min(76vw,920px)!important;
-    height:clamp(38px,calc(var(--bb-brand-room) - 2px),170px)!important;
+    width:min(57vw,700px)!important;
+    height:clamp(24px,calc(var(--bb-brand-room) * .68),126px)!important;
     filter:drop-shadow(0 3px 8px #000b)!important;
   }
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-main-logo-slot img.bb-cinematic-wordmark {
@@ -1159,25 +1159,30 @@ html[data-bb-v09-shell] #bbWidescreenSettings [data-display-toggle][hidden] {dis
     translate:calc(var(--stage-w) * .24) 0;
   }
   html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullCardWrap {
-    translate:0 0;filter:drop-shadow(0 10px 16px #000a) drop-shadow(0 0 15px #e4ad5755);
+    translate:0 0;filter:drop-shadow(0 10px 16px #000a) drop-shadow(0 0 12px #e4ad5744)!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullCardWrap::before {
+    display:none!important;content:none!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not([data-bb-special-reveal="treasury"]) .bb-card-front.bb-has-card-frame {
+    background:transparent!important;border:0!important;box-shadow:none!important;
   }
   html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullTapArea::after {
-    content:'';position:absolute;z-index:0;top:8%;bottom:8%;left:50%;right:1%;
-    background:radial-gradient(ellipse at 33% 50%,#050e18e0 0%,#081221b0 30%,transparent 73%);pointer-events:none;
+    content:none!important;display:none!important;
   }
   html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) :is(#pullMessage,#bbRevealActions) {
     width:min(84%,460px)!important;justify-self:center!important;z-index:1!important;
   }
   html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullMessage {
     padding:clamp(7px,1.7dvh,16px) 0 9px!important;display:flex!important;flex-direction:column;gap:clamp(2px,.8dvh,7px);
-    text-align:left!important;border-top:1px solid #e4c4886b;
+    text-align:left!important;border-top:0!important;background:transparent!important;box-shadow:none!important;
   }
   html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullMessage::before,
   html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-reveal-stage="done"]:not(.resultsMode) #pullMessage::after {
     content:none!important;display:none!important;
   }
   html[data-bb-v09-shell] #pullMessage .bb-reveal-rarity {
-    display:block;font:700 clamp(9px,1.15vw,14px)/1.15 system-ui,sans-serif;letter-spacing:.25em;color:#dcb67a;text-transform:uppercase;
+    display:block;font:700 clamp(9px,1.15vw,14px)/1.15 system-ui,sans-serif;letter-spacing:.25em;color:#dcb67a;text-transform:uppercase;text-shadow:0 2px 5px #000;
   }
   html[data-bb-v09-shell] #pullScene[data-bb-cinematic-rarity="legendary"] #pullMessage .bb-reveal-rarity {color:#f4d693;text-shadow:0 0 10px #f0b44f77;}
   html[data-bb-v09-shell] #pullMessage .bb-reveal-name {
@@ -1186,7 +1191,7 @@ html[data-bb-v09-shell] #bbWidescreenSettings [data-display-toggle][hidden] {dis
     text-shadow:0 2px 7px #000,0 0 14px #d3a55e35;
   }
   html[data-bb-v09-shell] #pullMessage .bb-reveal-status {
-    display:block;font:600 clamp(10px,min(1.4vw,3.1dvh),17px)/1.2 system-ui,sans-serif;letter-spacing:.07em;color:#c5b48d;
+    display:block;font:600 clamp(10px,min(1.4vw,3.1dvh),17px)/1.2 system-ui,sans-serif;letter-spacing:.07em;color:#c5b48d;text-shadow:0 2px 5px #000;
   }
   html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) #bbRevealActions button {
     background:linear-gradient(100deg,#1e252c,#101720 50%,#191d24)!important;position:relative;
