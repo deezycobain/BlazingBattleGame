@@ -403,7 +403,36 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await qaPage.locator('#bbArenaSelect [data-arena-map="moonveil"]').tap();
     await qaPage.locator('[data-arena-map="moonveil"][aria-pressed="true"]').waitFor({state:'visible'});
     assert.equal(await qaPage.evaluate(()=>window.BlazingIronveil.selectedMap.id), 'moonveil');
-    assert.ok(await qaPage.locator('.bb-arena-qa-menu').isVisible());
+    // The arena team editor uses the same landscape formation and roster
+    // geometry as the full game, with the additional QA fighters.
+    await qaPage.getByRole('button', {name:'Edit test team'}).tap();
+    await qaPage.locator('#teamScreen .teamBody').waitFor({state:'visible'});
+    await qaPage.locator('#bbNavTransition.is-running').waitFor({state:'hidden'});
+    const qaFormation=await qaPage.locator('#teamSlots').evaluate(el=>[...el.querySelectorAll('.bb-team-pair')].map(pair=>[...pair.querySelectorAll('.teamSlot')].map(slot=>slot.getBoundingClientRect().toJSON())));
+    assert.equal(qaFormation.length,3);
+    for(const [front,partner] of qaFormation) assert.ok(front.right<=partner.left+1&&front.height>=44&&partner.height>=44,JSON.stringify({front,partner}));
+    const qaCandidates=await qaPage.locator('#teamCandidates .teamCandidate').evaluateAll(els=>els.map(e=>({name:e.dataset.teamFighter,rect:e.getBoundingClientRect().toJSON()})));
+    for(const name of ['Nio','Johnny Fore','Sadao Maou']) assert.ok(qaCandidates.some(unit=>unit.name===name),name+' must be available in arena QA');
+    for(let i=0;i<qaCandidates.length;i++) for(let j=i+1;j<qaCandidates.length;j++){
+      const a=qaCandidates[i].rect,b=qaCandidates[j].rect;
+      assert.ok(a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1,'arena roster cards must not overlap');
+    }
+    await qaPage.screenshot({path:'test-artifacts/widescreen-'+name+'-arena-team.png'});
+    await qaPage.locator('#teamHomeBtn').tap();
+    // The exact return route must preserve both the full-game QA account
+    // and the arena's independently saved map across navigation.
+    const qaReturn = qaPage.locator('.bb-arena-qa-menu');
+    assert.ok(await qaReturn.isVisible());
+    assert.equal(await qaReturn.getAttribute('href'), 'widescreen-qa.html');
+    await qaReturn.tap();
+    await qaPage.waitForURL(/\/widescreen-qa(?:\.html)?$/);
+    await qaPage.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:45000});
+    await qaPage.locator('#bbHomeApproved .bb-home-v5-profile[aria-label="Player profile Map QA"]').waitFor({state:'visible'});
+    await qaPage.locator('#bbHomeApproved [data-nav="battle"]').tap();
+    await qaPage.locator('[data-qa-arena]').tap();
+    await qaPage.waitForURL(/\/ironveil-qa(?:\.html)?$/);
+    await qaPage.locator('[data-arena-map="moonveil"][aria-pressed="true"]').waitFor({state:'visible'});
+    assert.equal(await qaPage.evaluate(()=>window.BlazingIronveil.selectedMap.id), 'moonveil');
     await qaPage.close();
     console.log(`${name} widescreen journey PASS, fullscreen support=${fullscreen}`);
   } finally {

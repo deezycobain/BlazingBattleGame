@@ -13,7 +13,7 @@ export function withPreviewShell(html, arena = false) {
 <meta name="theme-color" content="#100c12">
 <link rel="manifest" href="widescreen.webmanifest">
 <link rel="stylesheet" href="runtime/ui/widescreen/layout.css">
-${arena ? '' : '<link rel="stylesheet" href="runtime/ui/widescreen/landscape-hub.css">'}
+<link rel="stylesheet" href="runtime/ui/widescreen/landscape-hub.css">
 <script src="runtime/ui/widescreen/preview-session.js"></script>
 <script defer src="runtime/ui/widescreen/display.js"></script>`;
   html = replaceOne(html, '<head>', head);

@@ -25,7 +25,11 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           await page.locator('[data-arena-map="'+id+'"][aria-pressed="true"]').waitFor();
           assert.deepEqual(await page.locator('[data-arena-map]').evaluateAll(items=>items.map(item=>item.dataset.arenaMap)),['ironveil','moonveil','ashline',...ids]);
           assert.equal(await page.locator('[data-display-toggle], #bbIronveilFullscreen').count(),0,'no fullscreen controls in the arena');
-          assert.equal(await page.locator('#bbIronveilLauncher a[href*="widescreen"], #bbIronveilLauncher a[href="landscape.html"]').count(),0,'no legacy portrait entry from the arena');
+          // The dedicated QA return is now intentional. Require that exact
+          // route and keep the ban on every other main/legacy entry.
+          const links=await page.locator('#bbIronveilLauncher a').evaluateAll(items=>items.map(item=>item.getAttribute('href')));
+          assert.deepEqual(links.sort(),['ironveil-layered.html','widescreen-qa.html'],'only QA return and explicit Exit QA links');
+          assert.equal(await page.locator('#bbIronveilLauncher .bb-arena-qa-menu[href="widescreen-qa.html"]').count(),1,'one full-game QA return');
           assert.equal(await page.evaluate(()=>window.BlazingIronveil.selectedMap.file),'cinematic-v4/'+id+'/background.webp');
           await page.waitForFunction(()=>window.BlazingIronveil?.snapshot().loadState==='cinematic');
           assert.ok(await page.evaluate(()=>window.BlazingIronveil.flatURL.startsWith('blob:')));

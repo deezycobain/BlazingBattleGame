@@ -1,6 +1,6 @@
-/* V0.9 landscape UI foundation. Ordinary full-game routes only; arena and
-   portrait builds retain their existing presentation and lifecycle. */
-html[data-bb-v09-shell] {
+/* V0.9 landscape UI foundation. Full-game menus and the arena team editor
+   share presentation; arena battle, launcher and portrait remain isolated. */
+html:is([data-bb-v09-shell],[data-bb-ironveil]) {
   --bb-ui-ink: #101114;
   --bb-ui-surface: #1a1b1e;
   --bb-ui-gold: #c8a76d;
@@ -188,7 +188,7 @@ html[data-bb-v09-shell] {
 /* V0.9 visual pass: unified lacquer / brushed brass interface. This layer
    changes presentation only, keeping all existing buttons and route handlers. */
 @media (orientation: landscape) {
-  html[data-bb-v09-shell] {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) {
     --bb-ui-ink: #0b1014;
     --bb-ui-surface: #151b20;
     --bb-ui-gold: #c5a46b;
@@ -284,20 +284,24 @@ html[data-bb-v09-shell] {
     background: linear-gradient(0deg,#10171c 0%,#14262ba8 55%,#151d2815),url('../../../assets/maps/experiments/moonveil-shrine-wide.webp') center/cover !important;
   }
   /* Shared menu canvas and headers. Existing art and rarity accents stay intact. */
+  html[data-bb-ironveil] body #teamScreen,
   html[data-bb-v09-shell] body :is(#bbInventory,#bbUnitDetails,#teamScreen,#summonScreen,#summonPullScreen,.forgeScreen) {
     color:var(--bb-ui-ivory)!important;
     background:radial-gradient(ellipse at 36% 5%,#2b343c 0%,#121b21 44%,#080d11 100%)!important;
   }
+  html[data-bb-ironveil] body #teamScreen .collectionHeader,
   html[data-bb-v09-shell] body :is(#bbInventory,#bbUnitDetails,#teamScreen,#summonScreen,#summonPullScreen) :is(.bb-inventory-head,.bbud-head,.collectionHeader,.summonShopHeader),
   html[data-bb-v09-shell] body .forgeHeader {
     min-height:48px!important; box-sizing:border-box!important; padding:4px 10px!important;
     background:linear-gradient(90deg,#161c20,#242c30,#11171c)!important; color:var(--bb-ui-ivory)!important;
     border-bottom:1px solid #bca06c88!important; clip-path:none!important; border-radius:0!important;
   }
+  html[data-bb-ironveil] body #teamScreen .collectionTitle,
   html[data-bb-v09-shell] body :is(.collectionTitle,.shopTitle,.forgeHeader h1,.bbud-name,#bbInventory .bb-inventory-heading h1) {
     color:var(--bb-ui-ivory)!important; font:800 clamp(18px,2.4vw,26px)/1.05 system-ui,sans-serif!important;
     text-shadow:none!important; letter-spacing:.06em!important;
   }
+  html[data-bb-ironveil] body #teamScreen :is(.collectionBack,.collectionHome),
   html[data-bb-v09-shell] body :is(.collectionBack,.collectionHome,.bb-inventory-nav,.bbud-back,.shopBackBtn,.forgeBack,.bbud-art-close) {
     min-width:44px!important; min-height:44px!important; color:var(--bb-ui-ivory)!important;
     background:#161c22!important; border:1px solid var(--bb-ui-line)!important; border-radius:var(--bb-ui-radius)!important; clip-path:none!important;
@@ -320,7 +324,7 @@ html[data-bb-v09-shell] {
   html[data-bb-v09-shell] body #bbInventory :is(.bb-card-meta,.bb-card-rarity,.bb-card-resonance) {font-size:9px!important; letter-spacing:0!important;}
   html[data-bb-v09-shell] body #bbInventory .bb-card-foot {padding:15px 7px 7px!important;}
   /* Formation: three pairs in rows, right-hand roster independently scrolls. */
-  html[data-bb-v09-shell] body #teamScreen .teamBody {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamBody {
     width:100%!important; max-width:1400px!important; min-height:0!important;
     grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;
     grid-template-rows:auto minmax(0,1fr) 44px!important; gap:6px 12px!important;
@@ -328,32 +332,32 @@ html[data-bb-v09-shell] {
     height:calc(var(--bb-wide-height,100dvh) - 55px)!important;
     overflow:auto!important;
   }
-  html[data-bb-v09-shell] body #teamScreen .teamIntro { color:var(--bb-ui-muted)!important; font-size:10px!important; max-height:30px; overflow:auto; }
-  html[data-bb-v09-shell] body #teamScreen .teamRosterTitle { color:var(--bb-ui-gold)!important; font:750 12px system-ui,sans-serif!important; }
-  html[data-bb-v09-shell] body #teamScreen #teamSlots { display:grid!important; grid-template-columns:1fr!important; grid-template-rows:repeat(3,minmax(44px,1fr))!important; align-self:stretch!important; gap:5px!important; min-height:0!important; }
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamIntro { color:var(--bb-ui-muted)!important; font-size:10px!important; max-height:30px; overflow:auto; }
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamRosterTitle { color:var(--bb-ui-gold)!important; font:750 12px system-ui,sans-serif!important; }
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamSlots { display:grid!important; grid-template-columns:1fr!important; grid-template-rows:repeat(3,minmax(44px,1fr))!important; align-self:stretch!important; gap:5px!important; min-height:0!important; }
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair {
     display:grid!important; grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)!important;
     grid-template-rows:auto minmax(0,1fr)!important; align-items:center!important; gap:2px 5px!important;
     padding:4px!important; border:1px solid var(--bb-ui-line)!important;
     background:var(--bb-ui-panel)!important; border-radius:var(--bb-ui-radius)!important; box-shadow:none!important;
   }
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair>strong {grid-area:1/1/3/2!important; color:var(--bb-ui-gold)!important; font:700 10px system-ui,sans-serif!important;}
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair>span {grid-row:1!important; color:var(--bb-ui-muted)!important; font-size:9px!important;}
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair>span:nth-child(2) {grid-column:2!important;}
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair>span:nth-child(4) {grid-column:3!important;}
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot[data-team-slot] {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair>strong {grid-area:1/1/3/2!important; color:var(--bb-ui-gold)!important; font:700 10px system-ui,sans-serif!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair>span {grid-row:1!important; color:var(--bb-ui-muted)!important; font-size:9px!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair>span:nth-child(2) {grid-column:2!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair>span:nth-child(4) {grid-column:3!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair .teamSlot[data-team-slot] {
     grid-row:2!important; height:100%!important; min-height:44px!important; max-height:90px!important;
     aspect-ratio:auto!important; transform:none!important; border-radius:6px 2px!important;
   }
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot:nth-child(3) {grid-column:2!important;}
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot:nth-child(5) {grid-column:3!important;}
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot img {object-position:center 26%!important;}
-  html[data-bb-v09-shell] body #teamScreen .teamSlotName {font:700 11px/1 system-ui,sans-serif!important; bottom:3px!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates { grid-template-columns:repeat(auto-fill,minmax(82px,1fr))!important; gap:6px!important; max-height:none!important; min-height:0!important; align-self:stretch!important; padding:2px!important; }
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates .teamCandidate { aspect-ratio:1.1!important; border-radius:6px 2px!important; min-height:68px!important; }
-  html[data-bb-v09-shell] body #teamScreen .teamCandidate span {font-size:10px!important;}
-  html[data-bb-v09-shell] body #teamScreen .teamActions {display:flex!important; align-items:center!important; justify-content:flex-end!important; padding:0!important; background:transparent!important; box-shadow:none!important; border:none!important;}
-  html[data-bb-v09-shell] body #teamScreen #saveTeamBtn {min-height:44px!important; width:100%!important; color:#101519!important; background:linear-gradient(100deg,#d4b47a,#a58752)!important; border:1px solid #dfc78c!important; border-radius:var(--bb-ui-radius)!important; font:800 13px system-ui,sans-serif!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair .teamSlot:nth-child(3) {grid-column:2!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair .teamSlot:nth-child(5) {grid-column:3!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair .teamSlot img {object-position:center 26%!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamSlotName {font:700 11px/1 system-ui,sans-serif!important; bottom:3px!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates { grid-template-columns:repeat(auto-fill,minmax(82px,1fr))!important; gap:6px!important; max-height:none!important; min-height:0!important; align-self:stretch!important; padding:2px!important; }
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates .teamCandidate { aspect-ratio:1.1!important; border-radius:6px 2px!important; min-height:68px!important; }
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamCandidate span {font-size:10px!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamActions {display:flex!important; align-items:center!important; justify-content:flex-end!important; padding:0!important; background:transparent!important; box-shadow:none!important; border:none!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #saveTeamBtn {min-height:44px!important; width:100%!important; color:#101519!important; background:linear-gradient(100deg,#d4b47a,#a58752)!important; border:1px solid #dfc78c!important; border-radius:var(--bb-ui-radius)!important; font:800 13px system-ui,sans-serif!important;}
   /* Detail split: art stays still while stats and abilities scroll independently. */
   html[data-bb-v09-shell] body #bbUnitDetails {
     --bbud-ink:var(--bb-ui-ivory); --bbud-muted:var(--bb-ui-muted); --bbud-accent:var(--bb-ui-gold);
@@ -400,7 +404,7 @@ html[data-bb-v09-shell] {
   html[data-bb-v09-shell] body .forgeRoster {padding:6px 0!important;}
   html[data-bb-v09-shell] body .forgePanel h2 {color:var(--bb-ui-ivory)!important;}
   @media(max-height:360px) {
-    html[data-bb-v09-shell] body #teamScreen .teamBody {grid-template-rows:auto minmax(177px,1fr) 44px!important;}
+    html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamBody {grid-template-rows:auto minmax(177px,1fr) 44px!important;}
     html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock { top:calc(var(--bb-hub-top) + 55px)!important; bottom:calc(var(--bb-hub-bottom) + 48px)!important; }
     html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v9-legacy-banner { bottom:calc(var(--bb-hub-bottom) + 47px)!important;}
   }
@@ -441,73 +445,74 @@ html[data-bb-v09-shell] {
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v5-currency-icon {display:grid!important; place-items:center!important; position:static!important; width:22px!important; height:22px!important;}
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v5-currency-copy {height:auto!important; inset:auto!important; grid-template-rows:auto auto!important; gap:2px!important;}
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v5-currency:after {content:none!important;}
-  html[data-bb-v09-shell] body #teamScreen {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen {
     --bb-team-ink:var(--bb-ui-ivory); --bb-team-muted:var(--bb-ui-muted); --bb-team-paper:#151b20;
     --bb-team-paper2:#101519; --bb-team-edge:#a78c58;
     padding-bottom:0!important;
   }
-  html[data-bb-v09-shell] body #teamScreen .teamBody {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamBody {
     background:transparent!important; border:0!important; box-shadow:none!important; margin:0 auto!important;
     border-radius:0!important; grid-template-rows:32px minmax(0,1fr) 48px!important;
     grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;
     height:calc(var(--bb-wide-height,100dvh) - 55px)!important; overflow:hidden!important;
   }
-  html[data-bb-v09-shell] body #teamScreen .teamIntro {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamIntro {
     background:none!important; border:0!important; box-shadow:none!important; padding:0!important; margin:0!important;
     max-height:none!important; overflow:auto!important; color:var(--bb-ui-muted)!important;
   }
-  html[data-bb-v09-shell] body #teamScreen .teamIntro b {color:var(--bb-ui-ivory)!important;}
-  html[data-bb-v09-shell] body #teamScreen #bbTeamPerks {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamIntro b {color:var(--bb-ui-ivory)!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #bbTeamPerks {
     grid-area:3/2!important; color:var(--bb-ui-muted)!important; font-size:11px!important; padding:4px 0!important; margin:0!important; overflow:auto!important;
   }
-  html[data-bb-v09-shell] body #teamScreen #teamSlots.bb-team-pairs {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamSlots.bb-team-pairs {
     align-items:stretch!important; align-content:start!important; overflow:auto!important;
     grid-template-rows:repeat(3,clamp(64px,calc((var(--bb-wide-height,100dvh) - 150px) / 3),124px))!important;
   }
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair {align-self:stretch!important; height:100%!important; box-sizing:border-box!important;}
-  html[data-bb-v09-shell] body #teamScreen .bb-team-pair .teamSlot[data-team-slot] {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair {align-self:stretch!important; height:100%!important; box-sizing:border-box!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .bb-team-pair .teamSlot[data-team-slot] {
     height:100%!important; min-height:46px!important; max-height:none!important;
     background:#161d23!important; color:var(--bb-ui-ivory)!important; border:1px solid #bfa3706d!important;
   }
-  html[data-bb-v09-shell] body #teamScreen .teamSlot[data-team-slot] img {padding:0!important; object-position:center 24%!important; object-fit:cover!important; filter:none!important;}
-  html[data-bb-v09-shell] body #teamScreen .teamSlot[data-team-slot] img[data-bb-team-art="body"] {padding:1px!important; object-fit:contain!important;}
-  html[data-bb-v09-shell] body #teamScreen .teamSlot[data-team-slot]::after {inset:30% 0 0!important;}
-  html[data-bb-v09-shell] body #teamScreen .teamSlot[data-team-slot].selected::before {display:none!important;}
-  html[data-bb-v09-shell] body #teamScreen .teamSlot[data-team-slot].selected {outline:2px solid #f3cb77!important; outline-offset:-2px!important; animation:none!important; box-shadow:inset 0 0 12px #eac16c40!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates {grid-template-columns:repeat(auto-fill,minmax(clamp(76px,11vw,142px),1fr))!important; grid-auto-rows:auto!important; align-content:start!important; background:transparent!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates .teamCandidate {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamSlot[data-team-slot] img {padding:0!important; object-position:center 24%!important; object-fit:cover!important; filter:none!important;}
+  html[data-bb-ironveil] body #teamScreen .teamSlot[data-team-slot] img[data-bb-team-unit="nio"] {object-position:center 8%!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamSlot[data-team-slot] img[data-bb-team-art="body"] {padding:1px!important; object-fit:contain!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamSlot[data-team-slot]::after {inset:30% 0 0!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamSlot[data-team-slot].selected::before {display:none!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamSlot[data-team-slot].selected {outline:2px solid #f3cb77!important; outline-offset:-2px!important; animation:none!important; box-shadow:inset 0 0 12px #eac16c40!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates {grid-template-columns:repeat(auto-fill,minmax(clamp(76px,11vw,142px),1fr))!important; grid-auto-rows:auto!important; align-content:start!important; background:transparent!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates .teamCandidate {
     aspect-ratio:4/5!important; background:#12191f!important; color:var(--bb-ui-ivory)!important; border:1px solid var(--bb-ui-line)!important; box-shadow:none!important;
   }
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates .teamCandidate.inTeam {border-color:#e5bf73!important; box-shadow:inset 0 0 0 1px #d3a852!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates .teamCandidate img {padding:0!important; object-fit:cover!important; object-position:center 30%!important; filter:none!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates .teamCandidate span {color:var(--bb-ui-ivory)!important; text-shadow:0 1px 3px #000!important; font:700 11px system-ui,sans-serif!important; bottom:16px!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates .teamCandidate small {position:absolute!important; bottom:2px!important; left:2px!important; right:2px!important; color:var(--bb-ui-muted)!important; z-index:4!important; font-size:8px!important; text-align:center!important; padding:0!important;}
-  html[data-bb-v09-shell] body #teamScreen .teamActions {height:48px!important; min-height:0!important; flex-direction:row!important; gap:4px!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamSaved:empty {display:none!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamSaved {color:var(--bb-ui-gold)!important; min-width:65px!important; font-size:10px!important;}
-  html[data-bb-v09-shell] body #teamScreen #saveTeamBtn {flex:1 1 auto!important; width:auto!important; min-height:44px!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates .teamCandidate.inTeam {border-color:#e5bf73!important; box-shadow:inset 0 0 0 1px #d3a852!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates .teamCandidate img {padding:0!important; object-fit:cover!important; object-position:center 30%!important; filter:none!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates .teamCandidate span {color:var(--bb-ui-ivory)!important; text-shadow:0 1px 3px #000!important; font:700 11px system-ui,sans-serif!important; bottom:16px!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates .teamCandidate small {position:absolute!important; bottom:2px!important; left:2px!important; right:2px!important; color:var(--bb-ui-muted)!important; z-index:4!important; font-size:8px!important; text-align:center!important; padding:0!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamActions {height:48px!important; min-height:0!important; flex-direction:row!important; gap:4px!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamSaved:empty {display:none!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamSaved {color:var(--bb-ui-gold)!important; min-width:65px!important; font-size:10px!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #saveTeamBtn {flex:1 1 auto!important; width:auto!important; min-height:44px!important;}
 }
 /* Roster rows must own their height; intrinsic card ratios otherwise overflow
    the older stretched grid tracks on desktop and short landscape phones. */
 @media (orientation:landscape) {
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates.teamCandidates {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates.teamCandidates {
     grid-area:2/2/3/3!important; grid-template-rows:none!important; grid-auto-rows:clamp(85px,17vw,175px)!important;
     align-content:start!important; align-items:stretch!important; overflow:auto!important; scrollbar-width:thin!important;
   }
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates.teamCandidates button.teamCandidate {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates.teamCandidates button.teamCandidate {
     height:100%!important; max-height:100%!important; min-height:0!important; aspect-ratio:auto!important;
     width:100%!important; align-self:stretch!important; box-sizing:border-box!important; overflow:hidden!important;
     background-color:#12191f!important;
   }
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates.teamCandidates button.teamCandidate::after {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates.teamCandidates button.teamCandidate::after {
     content:''!important; position:absolute!important; inset:auto 0 0!important; height:45%!important;
     background:linear-gradient(transparent,#080d12f2)!important; z-index:2!important; pointer-events:none!important;
   }
-  html[data-bb-v09-shell] body #teamScreen #teamCandidates.teamCandidates button.teamCandidate span {z-index:4!important;}
-  html[data-bb-v09-shell] body #teamScreen #teamSlots.bb-team-pairs button.teamSlot[data-team-slot]:has(img[hidden]) {
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamCandidates.teamCandidates button.teamCandidate span {z-index:4!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamSlots.bb-team-pairs button.teamSlot[data-team-slot]:has(img[hidden]) {
     background:linear-gradient(125deg,#1b242b,#10171c)!important; background-image:linear-gradient(125deg,#1b242b,#10171c)!important;
     border:1px dashed #9c885c9c!important; color:var(--bb-ui-muted)!important;
   }
-  html[data-bb-v09-shell] body #teamScreen #teamSlots.bb-team-pairs button.teamSlot[data-team-slot] img[hidden] {display:none!important;}
-  html[data-bb-v09-shell] body #teamScreen .teamBody #bbTeamPerks {background:transparent!important; border:none!important; box-shadow:none!important; border-radius:0!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamSlots.bb-team-pairs button.teamSlot[data-team-slot] img[hidden] {display:none!important;}
+  html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamBody #bbTeamPerks {background:transparent!important; border:none!important; box-shadow:none!important; border-radius:0!important;}
 }
