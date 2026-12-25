@@ -940,3 +940,103 @@ html:is([data-bb-v09-shell],[data-bb-ironveil]) {
     max-height:calc(var(--stage-h) * .76)!important;max-width:calc(var(--stage-w) * .70)!important;object-fit:contain!important;
   }
 }
+
+/* V0.9.3: one stage origin; one Treasury card at a time; native results gallery. */
+@media (orientation:landscape) {
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-modes:has([data-landscape-arena]) {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-mode--arena {
+    min-height:clamp(110px,40dvh,280px)!important;border:1px solid #bc9e68!important;
+    border-radius:2px 16px!important;padding:clamp(14px,3vw,34px)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-mode--arena strong {
+    font:850 italic clamp(18px,3vw,36px)/1.1 system-ui,sans-serif!important;
+  }
+  /* Scaling this translated container moved its origin while other layers
+     remained centered. Enlarge individual images, not the stage transform. */
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) .bb-portal-stage-vfx {scale:none!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) .bb-summon-portal {width:100%!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) .bb-portal-ring-ornate {width:96%!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) .bb-portal-ring-outer {width:88%!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene:not(.resultsMode) .bb-portal-ring-energy {width:80%!important;}
+  /* The experimental and final atlas both contain a blank card. Never
+     composite either over the physical Treasury front/artwork. */
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-special-reveal="treasury"] .bb-treasury-stage-vfx :is(.bb-treasury-experimental,.bb-treasury-reveal) {display:none!important;animation:none!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-special-reveal="treasury"]:is([data-bb-reveal-stage="resolve"],[data-bb-reveal-stage="done"]) .bb-treasury-stage-vfx {display:none!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene[data-bb-special-reveal="treasury"][data-bb-reveal-stage="resolve"] .bb-card-flipper {
+    animation:bbTreasuryWideMaterialize .28s ease-out both!important;
+  }
+  @keyframes bbTreasuryWideMaterialize {
+    from {opacity:0;transform:rotateY(180deg) scale(.94);filter:brightness(1.5)}
+    to {opacity:1;transform:rotateY(180deg) scale(1);filter:none}
+  }
+  /* Result screen uses the real shrine, a restrained dark frame and the
+     same gold/charcoal style as the Home destinations. */
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode {
+    grid-template-rows:minmax(0,1fr)!important;
+    background:radial-gradient(ellipse at 32% 42%,#10233766,#060b13dc 78%),linear-gradient(0deg,#050a13ed,#0c202d55),url('../../../assets/maps/experiments/moonveil-shrine-wide.webp') center/cover!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode .summonShopHeader {display:none!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullTapArea {grid-area:1/1!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsPanel.active {
+    --bb-result-art:clamp(58px,calc((var(--bb-wide-height,100dvh) - 166px)/2),230px);
+    padding:clamp(5px,1.4dvh,16px)!important;gap:clamp(4px,1.4dvh,14px)!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode .pullResultsTitle {
+    width:100%!important;text-align:center!important;padding:5px 0 9px!important;
+    font:850 italic clamp(18px,2.9vw,35px)/1.05 system-ui,sans-serif!important;
+    letter-spacing:.08em!important;color:#ffe4b0!important;
+    background:linear-gradient(90deg,transparent,#0c1624d9 32%,#0c1624d9 68%,transparent)!important;
+    border-bottom:1px solid #caa66c55!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard {
+    background:linear-gradient(155deg,#283543e8,#101922f7 62%)!important;
+    border:1px solid #b89b68!important;border-bottom:2px solid #c29c5e!important;
+    border-radius:2px 12px!important;box-shadow:inset 0 0 0 2px #dfc18b16,0 6px 16px #0008!important;
+    color:#f8ead5!important;gap:3px!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard > .rarity {color:#edc681!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard > .charName {color:#fff0d5!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard > .bb-pull-progress {color:#b4d5df!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid .pullCard > :is(.resultTradingCard,.bb-legacy-result-frame) {background:#09121c!important;border-radius:2px 8px!important;}
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard:only-child) {
+    --bb-result-art:clamp(90px,calc(var(--bb-wide-height,100dvh) - var(--wide-safe-top) - var(--wide-safe-bottom) - 122px),390px);
+    grid-template-columns:minmax(0,min(720px,88%))!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard:only-child) .pullCard {
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr)!important;
+    align-items:center!important;column-gap:clamp(12px,3vw,36px)!important;row-gap:7px!important;
+    padding:clamp(7px,1.8dvh,16px)!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard:only-child) .pullCard > :is(.resultTradingCard,.bb-legacy-result-frame) {
+    grid-area:1/1/6/2!important;min-height:0!important;width:100%!important;height:var(--bb-result-art)!important;
+    object-fit:contain!important;align-self:center!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard:only-child) .pullCard > .rarity {
+    grid-area:2/2!important;font:850 clamp(10px,1.6vw,18px)/1.3 system-ui,sans-serif!important;text-align:left!important;letter-spacing:.14em!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard:only-child) .pullCard > .charName {
+    grid-area:3/2!important;font:850 italic clamp(18px,3vw,36px)/1.2 system-ui,sans-serif!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard:only-child) .pullCard > .bb-pull-progress {
+    grid-area:4/2!important;text-align:left!important;font:750 clamp(10px,1.6vw,16px)/1.3 system-ui,sans-serif!important;
+    border-top:1px solid #be9e6655;padding-top:8px!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard.bb-treasury-card:only-child) .pullCard {
+    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #pullResultsGrid:has(>.pullCard.bb-treasury-card:only-child) .pullCard > .resultTradingCard {
+    height:auto!important;max-height:var(--bb-result-art)!important;width:auto!important;max-width:100%!important;
+    aspect-ratio:3/2!important;justify-self:center!important;
+  }
+  html[data-bb-v09-shell] body #summonPullScreen #pullScene.resultsMode #returnToSummonsBtn {
+    border:1px solid #e3bd7e!important;border-radius:2px 12px!important;
+    background:linear-gradient(110deg,#f7dda8,#b88b49)!important;color:#151b24!important;
+    font:850 italic clamp(11px,1.45vw,16px)/1.1 system-ui,sans-serif!important;
+    box-shadow:inset 0 1px #fff6,0 4px 12px #0008!important;
+  }
+}
+
+html[data-bb-v09-shell] #bbWidescreenSettings [data-display-toggle][hidden] {display:none!important;}

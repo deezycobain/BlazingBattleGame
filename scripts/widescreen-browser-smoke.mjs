@@ -34,6 +34,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await capture('home');
     // Normal campaign menus must not expose the QA-only map selector.
     assert.equal(await page.locator('[data-qa-arena]').count(), 0);
+    assert.equal(await page.locator('#bbHomeDisplay').count(),0);
+    assert.equal(await page.locator('[data-mode=road],[data-mode=castle]').count(),0);
     // V0.9: the Home layout is native landscape, with the same route buttons.
     assert.equal(await page.locator('html[data-bb-v09-shell]').count(), 1);
     for (const size of [{width:667,height:320},{width:844,height:390},{width:932,height:430}]) {
@@ -74,22 +76,28 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.waitForFunction(()=>parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height'))===390);
     await tap('#bbHomeApproved [data-util="settings"]');
     const fullscreen = await page.evaluate(() => document.fullscreenEnabled === true && !!document.documentElement.requestFullscreen);
-    await tap('#bbWidescreenSettings [data-display-toggle]');
-    await page.waitForFunction(() => document.fullscreenElement || document.documentElement.hasAttribute('data-bb-immersive'));
-    if (!fullscreen) assert.equal(await page.evaluate(() => !!document.fullscreenElement), false);
-    await tap('#bbWidescreenSettings [data-display-toggle]');
+    const displayToggle=page.locator('#bbWidescreenSettings [data-display-toggle]');
+    if(fullscreen){
+      await displayToggle.tap();
+      await page.waitForFunction(()=>document.fullscreenElement || document.querySelector('#bbDisplayStatus').textContent.includes('unavailable'));
+      if(await page.evaluate(()=>Boolean(document.fullscreenElement)))await displayToggle.tap();
+    }else{
+      assert.equal(await displayToggle.isVisible(),false);
+      assert.match(await page.locator('#bbDisplayStatus').innerText(),/unavailable/);
+    }
     await tap('#bbWidescreenSettings .collectionBack');
-    // Explicitly cover unsupported and rejected requests in engines that support fullscreen.
     for (const supported of [false, true]) {
       await page.evaluate(supported => {
         Object.defineProperty(document, 'fullscreenEnabled', {configurable: true, value: supported});
         document.documentElement.requestFullscreen = () => Promise.reject(new DOMException('Denied', 'NotAllowedError'));
       }, supported);
       await tap('#bbHomeApproved [data-util="settings"]');
-      await tap('#bbWidescreenSettings [data-display-toggle]');
-      await page.waitForFunction(() => document.documentElement.hasAttribute('data-bb-immersive'));
+      if(supported){
+        await displayToggle.tap();
+        await page.waitForFunction(()=>document.querySelector('#bbDisplayStatus').textContent.includes('Your display has not changed'));
+      }else assert.equal(await displayToggle.isVisible(),false);
       assert.equal(await page.evaluate(() => Boolean(document.fullscreenElement)), false);
-      await tap('#bbWidescreenSettings [data-display-toggle]');
+      assert.equal(await page.locator('html[data-bb-immersive]').count(),0);
       await tap('#bbWidescreenSettings .collectionBack');
     }
     await page.evaluate(() => {
@@ -142,6 +150,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     const embers = await page.evaluate(() => window.BlazingEconomy.emberBalance());
     await tap('#singleSummonBtn');
     await page.locator('#summonPullScreen.active #bbSkipReveal').waitFor({ state: 'visible' });
+    await page.waitForFunction(()=>document.querySelector('#pullScene[data-bb-reveal-stage="circle-slow"],#pullScene[data-bb-special-reveal="itachi"]'),null,{timeout:15000});
+    const centers=await page.locator('#pullScene').evaluate(scene=>{
+      const center=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
+      return ['.bb-portal-stage-vfx','.bb-portal-charge-vfx','.bb-card-stage-vfx'].map(s=>center(scene.querySelector(s)));
+    });
+    for(const point of centers)assert.ok(Math.hypot(point[0]-centers[0][0],point[1]-centers[0][1])<=2,JSON.stringify(centers));
     await page.waitForFunction(() => document.querySelector('#pullScene.phase-reveal, #pullScene[data-bb-reveal-stage="done"]'), null, {timeout:15000});
     await page.locator('#pullScene[data-bb-reveal-stage="done"]').waitFor({state:'visible',timeout:20000});
     await page.locator('#pullCardWrap').evaluate(el=>Promise.all(el.getAnimations().filter(a=>a.transitionProperty==='translate').map(a=>a.finished)));
@@ -246,7 +260,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
 
     await tap('#bbHomeApproved [data-nav="battle"]');
     await capture('battle-select');
-    await tap('#bbHomeApproved [data-mode="road"]');
+    assert.equal(await page.locator('[data-mode=road],[data-mode=castle]').count(),0);
+    assert.ok(await page.locator('[data-landscape-arena]').isVisible());
+    await tap('#bbHomeApproved [data-close-battle]');
+    // Retained engine tests are internal only; the landscape Battle menu now
+    // routes exclusively to the native map catalog.
+    await page.evaluate(()=>window.BlazingBattleEntry.startRoad());
     await page.waitForFunction(() => eval('S.bbRunMode==="road"') && !window.BlazingRoadCamera?.isCombatLocked?.() && eval('S.phase==="player"'), null, {timeout: 45000}).catch(async error => {
       console.error(await page.evaluate(() => ({mode: eval('S.bbRunMode'), phase: eval('S.phase'), camera: window.BlazingRoadCamera?.snapshot?.(), view: document.querySelector('#battleScreen')?.className, rect: document.querySelector('#game')?.getBoundingClientRect().toJSON(), height: document.documentElement.style.getPropertyValue('--bb-wide-height')})));
       throw error;
@@ -443,13 +462,23 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await tap('#forgeBack');
     await waitHome();
     await tap('#bbHomeApproved [data-nav="battle"]');
-    await tap('#bbHomeApproved [data-mode="castle"]');
+    await tap('#bbHomeApproved [data-close-battle]');
+    await page.evaluate(()=>window.BlazingBattleEntry.startCastle());
     await page.waitForFunction(() => eval('S.bbRunMode==="castle"') && document.querySelector('#battleScreen.visible'));
     await capture('castle');
     await tap('#bbBattlePauseButton');
     await tap('[data-pause-action="exit"]');
     await waitHome();
     assert.deepEqual(errors, []);
+    // The normal landscape Battle menu also opens the native map catalog.
+    await tap('#bbHomeApproved [data-nav="battle"]');
+    await tap('[data-landscape-arena]');
+    await page.waitForURL(/\/ironveil-layered(?:\.html)?$/);
+    await page.locator('#bbArenaSelect [data-arena-map="moonveil"]').waitFor({state:'visible'});
+    assert.equal(await page.locator('#bbArenaSelect [data-arena-map]').count(),8);
+    await page.locator('.bb-arena-menu').tap();
+    await page.waitForURL(/\/widescreen(?:\.html)?$/);
+    await waitHome();
     // Dedicated QA route opens the existing arena selector, not campaign mode.
     const qaPage = await context.newPage();
     await qaPage.goto(new URL('widescreen-qa.html', url).href, {waitUntil:'domcontentloaded'});
@@ -466,7 +495,10 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     });
     for(const effect of [treasuryStage.flip,treasuryStage.seal])assert.ok(effect.height>0 && effect.top>=treasuryStage.stage.top-1 && effect.bottom<=treasuryStage.stage.bottom+1,JSON.stringify(treasuryStage));
     await qaPage.screenshot({path:'test-artifacts/widescreen-'+name+'-treasury-flip.png'});
-    await qaPage.locator('#bbSkipReveal').tap();
+    await qaPage.locator('#pullScene[data-bb-reveal-stage="resolve"]').waitFor({state:'visible'});
+    assert.equal(await qaPage.locator('.bb-treasury-stage-vfx').isVisible(),false,'no blank-card atlas may overlap the actual front');
+    await qaPage.locator('#pullScene[data-bb-reveal-stage="done"]').waitFor({state:'visible'});
+    await qaPage.locator('#nextPullBtn').tap();
     await qaPage.locator('#pullResultsPanel.active .pullCard').waitFor({state:'visible'});
     const treasuryResult=await qaPage.locator('#pullResultsGrid .pullCard.bb-treasury-card').evaluate(card=>{
       const image=card.querySelector('.resultTradingCard').getBoundingClientRect();

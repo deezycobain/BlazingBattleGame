@@ -36,15 +36,18 @@
   let artReady = false;
   let field;
 
-  if (window.BlazingPreview.qa) {
-    const qaLink = launcher.querySelector('[data-ironveil-qa]');
+  const qaLink = launcher.querySelector('[data-ironveil-qa]');
+  const qa = window.BlazingPreview.qa;
+  if (qa) {
     qaLink.href = 'ironveil-layered.html';
     qaLink.textContent = 'Exit QA mode';
-    const menu = document.createElement('a');
-    menu.href = 'widescreen-qa.html';
-    menu.textContent = 'Full-game QA menu';
-    menu.className = 'bb-arena-qa-menu';
-    qaLink.before(menu);
+  }
+  const menu = document.createElement('a');
+  menu.href = qa ? 'widescreen-qa.html' : 'widescreen.html';
+  menu.textContent = qa ? 'Full-game QA menu' : 'Main menu';
+  menu.className = qa ? 'bb-arena-qa-menu' : 'bb-arena-menu';
+  qaLink.before(menu);
+  if (qa) {
     const edit = launcher.querySelector('[data-ironveil-team]');
     edit.hidden = false;
     edit.addEventListener('click', () => window.showTeamScreen());

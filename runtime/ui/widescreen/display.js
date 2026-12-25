@@ -16,7 +16,7 @@
     <p class="bb-standalone-help">On iPhone, you can also use Safari’s Share → Add to Home Screen and launch from there to play without Safari’s toolbar.</p>`;
   const previewControls = `<p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. Available roster units are unlocked and summons are unlimited. The Arena QA has the newer combat and map picker.</p>
     <a id="bbPreviewQaToggle" href="${arena ? (qa ? 'ironveil-layered.html' : 'ironveil-qa.html') : (qa ? 'widescreen.html' : 'widescreen-qa.html')}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
-    ${arena ? '' : `<a href="${arenaRoute}">${qa ? "Arena QA — select battlefield" : "Ironveil layered battlefield"}</a>`}
+    ${arena ? '' : `<a href="${arenaRoute}">${qa ? "Arena QA — select battlefield" : "Landscape arena (separate preview save)"}</a>`}
     ${arena && qa ? '<a href="widescreen-qa.html">Full-game QA menu</a>' : ''}`;
   settings.innerHTML = `
     <form method="dialog">
@@ -37,47 +37,35 @@
 
   const status = settings.querySelector('#bbDisplayStatus');
   let fallbackMessage = '';
-  let immersive = false;
+
 
   function syncDisplay() {
     const fullscreen = Boolean(document.fullscreenElement);
-    const label = fullscreen ? 'Exit fullscreen'
-      : arena && !hasFullscreen() ? 'Home Screen options'
-      : immersive ? 'Exit Immersive View'
-      : hasFullscreen() ? 'Enter fullscreen' : 'Immersive View';
+    const supported = hasFullscreen() && !arena;
     for (const button of document.querySelectorAll('[data-display-toggle]')) {
-      button.textContent = label;
-      button.setAttribute('aria-pressed', String(fullscreen || immersive));
+      button.hidden = !supported && !fullscreen;
+      button.textContent = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
+      button.setAttribute('aria-pressed', String(fullscreen));
     }
-    root.toggleAttribute('data-bb-immersive', immersive || isStandalone());
+    root.toggleAttribute('data-bb-immersive', isStandalone());
     status.textContent = fullscreen ? 'Browser fullscreen is active.'
       : isStandalone() ? 'Running from the Home Screen.'
-      : fallbackMessage || (arena
-        ? 'Open Ironveil from your Home Screen for standalone play.'
-        : hasFullscreen() ? 'Use fullscreen to hide browser controls.'
-        : 'This browser does not offer page fullscreen. Immersive View expands the game layout. Browser controls may remain visible.');
+      : fallbackMessage || (supported
+        ? 'Use fullscreen to hide browser controls.'
+        : 'Fullscreen is unavailable in this browser. Use Add to Home Screen in Safari for standalone play.');
   }
 
   async function toggleDisplay() {
     fallbackMessage = '';
-    if (arena) return;
-    if (immersive) {
-      immersive = false;
-    } else {
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else if (hasFullscreen()) await root.requestFullscreen();
-        else immersive = true;
-      } catch {
-        immersive = !document.fullscreenElement;
-        fallbackMessage = immersive ? 'Fullscreen was unavailable. Immersive View is active. Browser controls may remain visible.'
-          : 'The browser could not exit fullscreen.';
-      }
+    if (arena || !hasFullscreen()) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await root.requestFullscreen();
+    } catch {
+      fallbackMessage = 'Fullscreen was unavailable. Your display has not changed.';
     }
     syncDisplay();
-    if (immersive && !settings.open && !document.fullscreenElement) {
-      settings.showModal();
-    }
+    fitViewport();
   }
 
   document.addEventListener('click', event => {
@@ -93,29 +81,25 @@
     const home = document.getElementById('bbHomeApproved');
     if (!home || (arena && !qa)) return;
     const modes = home.querySelector('.bb-home-v4-modes');
-    if (qa && !arena && root.hasAttribute('data-bb-v09-shell') && modes && !modes.querySelector('[data-qa-arena]')) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'bb-home-v4-mode bb-home-v4-mode--arena';
-      button.dataset.qaArena = '';
-      button.innerHTML = '<small>COMBAT QA</small><strong>SELECT MAP</strong><span>Choose a landscape battlefield and test team.</span>';
-      button.addEventListener('click', () => location.assign(arenaRoute));
-      modes.append(button);
+    if (!arena && root.hasAttribute('data-bb-v09-shell') && modes) {
+      // Legacy campaign coordinates remain archived in the canonical build;
+      // this landscape shell never exposes their launch buttons.
+      modes.querySelectorAll('[data-mode="road"],[data-mode="castle"]').forEach(button => button.remove());
+      if (!modes.querySelector('[data-landscape-arena]')) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'bb-home-v4-mode bb-home-v4-mode--arena';
+        button.dataset.landscapeArena = '';
+        if (qa) button.dataset.qaArena = '';
+        button.innerHTML = '<strong>LANDSCAPE BATTLEFIELDS</strong><span>' + (qa ? 'Select a map and test the current combat.' : 'Select a map • separate arena preview save.') + '</span>';
+        button.addEventListener('click', () => location.assign(arenaRoute));
+        modes.append(button);
+      }
     }
-    if (home.querySelector('#bbHomeDisplay')) return;
-    const controls = document.createElement('div');
-    controls.id = 'bbHomeDisplay';
-    if (!arena) controls.innerHTML = '<button type="button" data-display-toggle></button>';
-    if (qa) {
-      const link = document.createElement('a');
-      link.href = arena ? 'ironveil-layered.html' : 'widescreen.html';
-      link.textContent = 'Exit QA mode';
-      link.className = 'bb-qa-exit';
-      controls.append(link);
-    }
-    home.append(controls);
-    syncDisplay();
+    // Display and QA switches belong in Settings, never across the Home art.
+    home.querySelector('#bbHomeDisplay')?.remove();
   }
+
   document.addEventListener('click', event => {
     const trigger = event.target.closest('#bbHomeApproved [data-util="settings"]');
     if (!trigger) return;
