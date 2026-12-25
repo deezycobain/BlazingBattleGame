@@ -8,11 +8,13 @@ const allPaths=Object.fromEntries(Object.entries({idle,run,basic,jutsu,vfx,recoi
 // Source coordinates in the approved 256-square sheet. Every cell receives
 // the same 423/256 transform and (+44,+61) registration in the 512 canvas.
 export const johnBodyScale=1.28;
+export const johnRunScale=.98;
 export const johnJutsuShape=Object.freeze({type:'rect',w:430,h:48,offset_x:215});
 export const johnTimings=Object.freeze({frameMs:75,release:525,kick:900,flight:370,impact:1270,total:1875});
 export const johnRuntime=`
 const JOHN_TIMING=${JSON.stringify(johnTimings)};
 const JOHN_BODY_SCALE=${johnBodyScale};
+const JOHN_RUN_SCALE=${johnRunScale};
 const JOHN_ART=window.BlazingPreview.qa?Object.fromEntries(Object.entries(${JSON.stringify(allPaths)}).map(([k,p])=>[k,window.BlazingFrameRuntime.loadFrames(p)])):{};
 // Aim the narrow forward lane at exactly one living enemy, using its collision radius.
 function johnAim(origin,unit,shape,enemies){
@@ -22,6 +24,11 @@ function johnAim(origin,unit,shape,enemies){
  return {...unit,shape,rotation:target?Math.atan2(target.y-origin.y,target.x-origin.x):unit.rotation||0,johnTarget:target};
 }
 function johnRunning(){return !!((S?.drag&&S.dragUnitName==='Johnny Fore'&&!S.bbArenaMagnet?.engaged)||(S?.anim?.positions?.['Johnny Fore']&&!S.anim.attackPose?.['Johnny Fore']&&!S.anim.bbArenaChainHeld?.['Johnny Fore']));}
+// Apply one run-sequence correction, never per-frame scaling. Keep the pivot.
+function johnRunPlacement(body){
+ const {height,width,y}=body;
+ return {height:height*JOHN_RUN_SCALE,width:width*JOHN_RUN_SCALE,y:y+height*(700/768)*(1-JOHN_RUN_SCALE)};
+}
 function johnReady(frames){return !!frames?.length&&frames.every(f=>f.complete&&f.naturalWidth>0)}
 function johnRegisterSocket(flip,x,y,scale,w,h,spriteY){
  if(S?.anim?.attackPose?.['Johnny Fore']?.kind!=='john_bicycle')return;
@@ -168,9 +175,12 @@ export function withJohnnyQa(html){
  // Preserve existing test fronts and saved teams; new QA sessions get John as Nio's reserve.
  patch("BB_NIO_QA?['Nio',null,'Itachi',null,'Sadao Maou',null]","BB_NIO_QA?['Nio','Johnny Fore','Itachi',null,'Sadao Maou',null]");
  patch("if(name==='Nio'&&S.anim?.attackPose?.Nio?.kind==='nio_kamehameha')visual=null;","if(name==='Johnny Fore'&&S.anim?.attackPose?.['Johnny Fore']?.kind==='john_bicycle')visual=null;\n if(name==='Nio'&&S.anim?.attackPose?.Nio?.kind==='nio_kamehameha')visual=null;");
+ patch("let scale=visual?.scale||1,rot=visual?.rot||0,lift=visual?.lift||0;","let scale=name==='Johnny Fore'?1:(visual?.scale||1),rot=visual?.rot||0,lift=visual?.lift||0;");
+ patch("if(active && !visual){","if(active && !visual && name!=='Johnny Fore'){");
+ patch("const ghostFrames=name==='Itachi'?","const ghostFrames=name==='Johnny Fore'?JOHN_ART.idle:name==='Itachi'?");
  patch("if(name!=='Nio'&&name!=='Lebee'","if(name!=='Johnny Fore'&&name!=='Nio'&&name!=='Lebee'");
  patch("let frameIndex=name==='Nio'?","let frameIndex=name==='Johnny Fore'?Math.floor(elapsedMs/(idleFrames===JOHN_ART.run?60:120))%idleFrames.length:name==='Nio'?");
- patch("h=bbApprovedBody.height;w=bbApprovedBody.width;spriteY=bbApprovedBody.y;","h=bbApprovedBody.height;w=bbApprovedBody.width;spriteY=bbApprovedBody.y;\n   if(!bbShadowPass&&name==='Johnny Fore')johnRegisterSocket(directionalFlip,x,y-lift,scale*activePulse*bbRoadDepthScale*bbRoadCameraCompensation*bbFighterVisualScale,w,h,spriteY);");
+ patch("h=bbApprovedBody.height;w=bbApprovedBody.width;spriteY=bbApprovedBody.y;","const bbJohnnyBody=name==='Johnny Fore'&&JOHN_ART.run?.includes(sprite)?johnRunPlacement(bbApprovedBody):bbApprovedBody;h=bbJohnnyBody.height;w=bbJohnnyBody.width;spriteY=bbJohnnyBody.y;\n   if(!bbShadowPass&&name==='Johnny Fore')johnRegisterSocket(directionalFlip,x,y-lift,scale*activePulse*bbRoadDepthScale*bbRoadCameraCompensation*bbFighterVisualScale,w,h,spriteY);");
 
  patch("duration:name==='Sadao Maou'?600:strong?230:180","duration:name==='Johnny Fore'?360:name==='Sadao Maou'?600:strong?230:180");
  patch("       let t=elapsed/fx.duration;\n       let bump=Math.sin(t*Math.PI);","       let t=elapsed/fx.duration;\n       let bump=name==='Johnny Fore'?0:Math.sin(t*Math.PI);");
@@ -198,9 +208,36 @@ export function withJohnnyQa(html){
  patch("const activeTarget=(u.name==='Nio'||","const activeTarget=(u.name==='Johnny Fore'||u.name==='Nio'||");
  patch("   if(f.kind==='nioEnergyBeam'){","   if(f.kind==='johnBicycleBall'){if(actionTokenAlive(f.actionToken))johnDrawBall(ctx,f,performance.now());\n   }else if(f.kind==='nioEnergyBeam'){");
  patch("...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[])","...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[]),...(unit.name==='Johnny Fore'?[...JOHN_ART.idle,...JOHN_ART.run,...JOHN_ART.jutsu,...JOHN_ART.vfx,...JOHN_ART.recoil]:[])");
+ // Ground indicators are drawn once, after ground shadows and before ANY body.
+ const hpStart=html.indexOf(' S.enemies.forEach(e=>{\n   if(e.hp<=0)return;\n   if(renderWhileKO(e.name))return;');
+ const hpEnd=html.indexOf('\n S.floaters.forEach(f=>{',hpStart);
+ if(hpStart<0||hpEnd<0)throw Error('Arena resource pass anchor missing');
+ const enemyResources=html.slice(hpStart,hpEnd);
+ patch(enemyResources,'');
+ patch('   const linkState=playerLinkState(p);\n   drawPlayerResources(pos,u,linkState,selected,p);',`   const linkState=playerLinkState(p);
+   if(linkState.linked)window.BlazingBattlefieldRenderer.drawOverheadLinkIcon(ctx,{x:pos.x,y:playerSpriteTopY(p,selected)-10,strength:linkVisualStrength(p)});`);
+ patch(' // BODY PASS — depth sorted.',` // RESOURCE PASS — beneath every depth-sorted body, never across a front actor.
+ for(const item of scene){
+   if(item.kind==='player'&&item.unit.hp>0)drawPlayerResources(item.pos,item.unit);
+ }
+ ${enemyResources.replaceAll('pos.y+29','pos.y+13')}
+ // BODY PASS — depth sorted.`);
+ patch(' // HUD PASS — stays readable above the depth-sorted bodies.',' // OVERHEAD PASS — support/link cues only; foot resources already drawn.');
+ patch('src="runtime/rendering/blazing-archive-hud.js"','src="runtime/rendering/blazing-archive-hud-ironveil.js"');
  return html;
+}
+// Preserve existing archive artwork but fit the two rows below the foot pivot.
+export function withArenaResourceSpacing(code){
+ const patch=(a,b)=>{code=replaceOne(code,a,b)};
+ patch('const size=7,gap=1.5,start=', 'const size=5,gap=1.5,start=');
+ patch('y:args.y+20,ratio:hpRatio,width:34','y:args.y+13,ratio:hpRatio,width:34');
+ patch('y:args.y+25,chakra:', 'y:args.y+21,chakra:');
+ patch('y:y+20,ratio,width:34','y:y+13,ratio,width:34');
+ return code;
 }
 export async function addJohnnyQa(html){
  await fs.cp('_not_for_runtime/johnny-qa/runtime','dist/'+assets,{recursive:true});
+ const hud='dist/runtime/rendering/blazing-archive-hud';
+ await fs.writeFile(hud+'-ironveil.js',withArenaResourceSpacing(await fs.readFile(hud+'.js','utf8')));
  return withJohnnyQa(html);
 }

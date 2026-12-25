@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {johnTimings,johnRuntime,johnJutsuShape,withJohnnyQa} from './johnny-fore-qa.mjs';
+import {johnTimings,johnRuntime,johnJutsuShape,johnRunScale,withJohnnyQa,withArenaResourceSpacing} from './johnny-fore-qa.mjs';
 import {fighterRuntime} from './arena-fighter-polish.mjs';
 let clock=0,queue=[],token=1,paused=false,impacts=0,done=0;
 const world={anim:{attackPose:{}},floaters:[]};
@@ -102,3 +102,41 @@ context.johnDrawContact(contactCtx,shot,johnTimings.kick+30);assert.equal(radial
 context.johnDrawContact(contactCtx,shot,johnTimings.kick+150);assert.equal(radial,1);
 assert.equal(impacts,0);tick(johnTimings.impact);assert.equal(impacts,1);
 console.log('Johnny Fore: foot-contact flash, bounded 150ms camera impulse, reduced motion, unchanged damage timing PASS');
+
+// The same uniform run transform is used in both shadow and body passes;
+// the foot pivot and depth ratio do not move as the pose changes.
+const runCenter=context.johnRunPlacement(center),runNear=context.johnRunPlacement(near),runFar=context.johnRunPlacement(far);
+assert.equal(johnRunScale,.98);
+assert.ok(Math.abs(runCenter.height/center.height-.98)<.0001);
+assert.ok(Math.abs(runCenter.y+runCenter.height*foot-(center.y+center.height*foot))<.0001);
+assert.ok(Math.abs(runNear.height/runFar.height-near.height/far.height)<.0001);
+if(built){
+ assert.ok(built.includes("let scale=name==='Johnny Fore'?1:(visual?.scale||1)"));
+ assert.ok(built.includes("if(active && !visual && name!=='Johnny Fore')"));
+ assert.ok(built.includes("JOHN_ART.run?.includes(sprite)?johnRunPlacement(bbApprovedBody)"));
+ const resource=built.indexOf(' // RESOURCE PASS'),body=built.indexOf(' // BODY PASS',resource),overhead=built.indexOf(' // OVERHEAD PASS',body);
+ assert.ok(resource>0&&body>resource&&overhead>body);
+ const pass=built.slice(resource,body);
+ assert.ok(pass.includes('drawPlayerResources(item.pos,item.unit)')&&pass.includes('drawEnemyHealth(ctx'));
+ assert.ok(!built.slice(body,overhead).includes('drawPlayerResources('));
+ assert.ok(!built.slice(overhead,built.indexOf(' S.floaters.forEach(f=>{',overhead)).includes('drawPlayerResources('));
+ assert.ok(built.includes('src="runtime/rendering/blazing-archive-hud-ironveil.js"'));
+}
+console.log('Johnny Fore: constant movement scale, uniform run correction, preserved floor pivot/depth, resource pass before bodies PASS');
+
+const archive=await fs.readFile('runtime/rendering/blazing-archive-hud.js','utf8');
+const hudWindow={};
+vm.runInNewContext(withArenaResourceSpacing(archive),{window:hudWindow,Image:class{constructor(){this.complete=true;this.naturalWidth=64}}});
+const boxes=[],images=[];
+const hudCtx={save(){},restore(){},fillRect(x,y,w,h){boxes.push({x,y,w,h})},strokeRect(){},beginPath(){},rect(){},clip(){},drawImage(img,x,y,w,h){images.push({src:img.src,x,y,w,h})}};
+const baseY=512;
+hudWindow.BlazingArchiveBattleHud.drawUnitResources(hudCtx,{x:200,y:baseY,hp:100,maxHp:100,chakra:4,maxChakra:8});
+const health=boxes[0],pips=images.filter(i=>i.src.includes('chakra-'));
+assert.equal(health.y,baseY+13);assert.equal(health.h,6);assert.equal(pips.length,8);
+assert.ok(pips.every(p=>p.y>=health.y+health.h+2&&p.y+p.h<=baseY+28));
+assert.equal(pips.filter(p=>p.src.includes('chakra-active')).length,4);
+assert.ok(Math.abs((pips[0].x+pips[7].x+pips[7].w)/2-200)<1);
+boxes.length=0;images.length=0;
+hudWindow.BlazingArchiveBattleHud.drawEnemyHealth(hudCtx,{x:200,y:baseY,hp:50,maxHp:100});
+assert.equal(boxes[0].y,baseY+13);
+console.log('Arena resource rows: centered 4/8 pips, 2-unit gap below health, bottom-safe footprint, enemy health PASS');
