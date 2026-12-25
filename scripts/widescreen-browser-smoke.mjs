@@ -51,10 +51,13 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         return {viewport:[innerWidth,innerHeight], deck:rect(menu),
           bg:getComputedStyle(document.getElementById('menuScreen'),'::before').backgroundImage,
           controls:buttons.map(el=>({id:el.dataset.nav, label:el.querySelector('.bb-home-v4-sr')?.textContent,
-            labelWidth:el.querySelector('.bb-home-v4-sr')?.getBoundingClientRect().width, rect:rect(el)}))};
+            labelWidth:el.querySelector('.bb-home-v4-sr')?.getBoundingClientRect().width, art:getComputedStyle(el).backgroundImage, rect:rect(el)}))};
       });
       assert.match(hub.bg, /iron-court\/panorama\.webp/);
       assert.deepEqual(hub.controls.map(c=>c.id), ['battle','summon','units','forge']);
+      assert.equal(new Set(hub.controls.map(c=>Math.round(c.rect.top))).size,1,'single horizontal destination deck');
+      assert.equal(new Set(hub.controls.map(c=>c.art)).size,4,'distinct destination art');
+      assert.ok(hub.controls.every(c=>c.art.includes('url(')),'all destinations use existing artwork');
       for(const c of hub.controls) {
         assert.ok(c.rect.width>=44&&c.rect.height>=44&&c.labelWidth>20&&c.label, JSON.stringify({size,c}));
         assert.ok(c.rect.left>=47&&c.rect.right<=hub.viewport[0]-47+1&&c.rect.bottom<=hub.viewport[1]-21+1, JSON.stringify({size,c}));
@@ -104,6 +107,30 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       throw error;
     });
     await page.locator('#summonScreen.active #singleSummonBtn').waitFor({ state: 'visible' });
+    for(const size of [{width:667,height:320},{width:844,height:390},{width:932,height:430}]){
+      await page.setViewportSize(size);
+      await page.waitForFunction(({width,height})=>parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-width'))===width && parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height'))===height,size);
+      const geometry=await page.locator('#summonScreen .summonShopShell').evaluate(el=>{
+        const rect=s=>el.querySelector(s).getBoundingClientRect().toJSON();
+        return {shell:el.getBoundingClientRect().toJSON(),tabs:rect('.bb-banner-switcher'),art:rect('.bb-legacy-banner'),controls:rect('.bb-wide-summon-controls'),single:rect('#singleSummonBtn'),ten:rect('#multiSummonBtn'),scroll:[el.scrollHeight,el.clientHeight]};
+      });
+      assert.ok(geometry.shell.height<=size.height+1 && geometry.scroll[0]<=geometry.scroll[1]+1, JSON.stringify({size,geometry}));
+      assert.ok(geometry.tabs.bottom<=geometry.art.top+1 && geometry.art.right<=geometry.controls.left+1 && geometry.art.height>100,JSON.stringify({size,geometry}));
+      for(const button of [geometry.single,geometry.ten])assert.ok(button.height>=44 && button.bottom<=geometry.controls.bottom+1 && button.right<=geometry.controls.right+1,JSON.stringify({size,geometry}));
+      await capture('summon-'+size.width+'x'+size.height);
+    }
+    await tap('.bb-banner-tab[data-banner="treasury"]');
+    await page.locator('#treasurySummonOne').waitFor({state:'visible'});
+    await page.locator('#singleSummonBtn').waitFor({state:'hidden'});
+    await capture('treasury');
+    await tap('.bb-banner-tab[data-banner="itachi"]');
+    await page.locator('.bb-itachi-dev-summon').waitFor({state:'visible'});
+    await page.locator('#treasurySummonOne').waitFor({state:'hidden'});
+    await capture('summon-itachi');
+    await tap('.bb-banner-tab[data-banner="legacy"]');
+    await page.locator('#singleSummonBtn').waitFor({state:'visible'});
+    await page.setViewportSize({width:667,height:375});
+    await page.waitForFunction(()=>parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height'))===375);
     await capture('summon');
     const embers = await page.evaluate(() => window.BlazingEconomy.emberBalance());
     await tap('#singleSummonBtn');

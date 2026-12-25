@@ -516,3 +516,136 @@ html:is([data-bb-v09-shell],[data-bb-ironveil]) {
   html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen #teamSlots.bb-team-pairs button.teamSlot[data-team-slot] img[hidden] {display:none!important;}
   html:is([data-bb-v09-shell],[data-bb-ironveil]) body #teamScreen .teamBody #bbTeamPerks {background:transparent!important; border:none!important; box-shadow:none!important; border-radius:0!important;}
 }
+
+/* V0.9.1: cinematic destination deck and single-stage summon hall.
+   Landscape only; the existing route buttons and pull handlers own behavior. */
+@media (orientation:landscape) {
+  html[data-bb-v09-shell] body #menuScreen.bb-home-theme.bb-home-v4::after {
+    background:linear-gradient(0deg,#090e16 0%,#090e16cb 25%,#090e1622 56%,#090e1610 76%,#090e16aa 100%)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-main-logo-slot {
+    top:calc(var(--bb-hub-top) + 54px + clamp(20px,12dvh,90px))!important;
+    left:50%!important; width:clamp(170px,29vw,430px)!important;
+    height:clamp(50px,21dvh,180px)!important;
+    transform:translate(-50%,-25%)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock {
+    inset:auto var(--bb-hub-right) calc(var(--bb-hub-bottom) + 48px) var(--bb-hub-left)!important;
+    width:auto!important; height:clamp(84px,33dvh,260px)!important;
+    max-width:none!important; transform:none!important;
+    grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr)!important; gap:clamp(5px,1.1vw,16px)!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock .bb-home-v4-nav[data-nav] {
+    --tile-shade:linear-gradient(0deg,#080c12fa 0%,#101823c9 20%,#12182030 65%,#12182010 100%);
+    grid-area:auto!important; grid-row:1!important; align-items:flex-end!important; justify-content:space-between!important;
+    border:1px solid #ad936b9e!important; border-bottom:3px solid #b9a078!important;
+    border-radius:4px 18px 4px 12px!important; padding:clamp(7px,1.2vw,18px)!important;
+    box-shadow:0 6px 25px #0009,inset 0 0 0 2px #ffffff0b!important;
+    background-size:cover!important; background-repeat:no-repeat!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock .bb-home-v4-nav[data-nav="battle"] {
+    grid-column:1!important; background-image:var(--tile-shade),url('../../../assets/maps/experiments/cinematic-v4/valley-of-the-titans/panorama.webp')!important; background-position:center!important; border-color:#f0c17b!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock .bb-home-v4-nav[data-nav="summon"] {
+    grid-column:2!important; background-image:var(--tile-shade),url('../../../assets/characters/kakashi/cards/legacy_summon_art.png')!important; background-position:center 25%!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock .bb-home-v4-nav[data-nav="units"] {
+    grid-column:3!important; background-image:var(--tile-shade),url('../../../assets/characters/lebee/cards/unit_details_cosmic_wish.jpeg')!important; background-position:center 28%!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock .bb-home-v4-nav[data-nav="forge"] {
+    grid-column:4!important; background-image:var(--tile-shade),url('../../../assets/maps/experiments/cinematic-v4/crimson-beast-domain/panorama.webp')!important; background-position:center!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock .bb-home-v4-nav[data-nav] .bb-home-v4-sr {
+    font:850 clamp(13px,2.05vw,29px)/1.05 system-ui,sans-serif!important; letter-spacing:.025em!important; white-space:nowrap!important;
+    text-shadow:0 2px 8px #000,0 1px 2px #000!important;
+  }
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock .bb-home-v4-nav[data-nav]::after {font-size:clamp(15px,2vw,24px)!important;margin-left:2px!important;}
+  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v9-legacy-banner {display:none!important;}
+  @media (hover:hover) {
+    html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-dock .bb-home-v4-nav[data-nav]:hover {filter:brightness(1.17)!important;border-color:#f0d3a0!important;}
+  }
+
+  /* The shell never scrolls as a page. Only the right-hand action pane scrolls
+     when expanded odds or the exchange need additional space on short phones. */
+  html[data-bb-v09-shell] body #summonScreen .summonShopShell {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-template-rows:48px minmax(0,1fr)!important;
+    height:var(--bb-wide-height,100dvh)!important;min-height:0!important;max-height:var(--bb-wide-height,100dvh)!important;
+    box-sizing:border-box!important;overflow:hidden!important;gap:0!important;
+    padding:var(--wide-safe-top) max(8px,var(--wide-safe-right)) var(--wide-safe-bottom) max(8px,var(--wide-safe-left))!important;
+    background:radial-gradient(ellipse at 29% 15%,#34313b,#14202a 45%,#080e16 100%)!important;
+    color:var(--bb-ui-ivory)!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .summonShopShell .summonShopHeader {
+    position:static!important;grid-area:1/1!important;min-height:48px!important;height:48px!important;
+    box-shadow:none!important;background:linear-gradient(90deg,#202a31,#151e27)!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .summonShopShell .bb-legacy-lobby {
+    display:grid!important;grid-area:2/1!important;flex:none!important;box-sizing:border-box!important;
+    height:100%!important;min-height:0!important;width:100%!important;max-width:1440px!important;
+    margin:0 auto!important;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)!important;
+    grid-template-rows:44px minmax(0,1fr)!important;gap:8px 12px!important;
+    padding:8px 0!important;align-items:stretch!important;overflow:hidden!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-switcher {grid-area:1/1/2/3!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:0!important;gap:6px!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-tab {
+    min-height:44px!important;height:44px!important;padding:4px 6px!important;
+    border:1px solid #a68b593e!important;border-radius:5px 11px 5px 5px!important;
+    background:linear-gradient(100deg,#28343f,#141d27)!important;color:#e3d9c8!important;box-shadow:none!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-tab.active {border-color:#e5be77!important;background:linear-gradient(105deg,#55402c,#25262a)!important;box-shadow:inset 0 -3px #d3aa6a!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-tab strong {font-size:clamp(11px,1.5vw,17px)!important;letter-spacing:.025em!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-tab span {font-size:9px!important;letter-spacing:0!important;margin-top:2px!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby :is(.bb-legacy-banner,.bb-treasury-banner) {
+    grid-area:2/1/3/2!important;height:100%!important;min-height:0!important;width:100%!important;
+    box-sizing:border-box!important;margin:0!important;align-self:stretch!important;border:1px solid #c6a36a88!important;
+    border-radius:5px 18px 5px 5px!important;box-shadow:0 8px 24px #0005!important;overflow:hidden!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-legacy-banner-copy {
+    padding:clamp(12px,2.4vw,35px)!important;width:76%!important;position:absolute!important;inset:auto auto 0 0!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-legacy-banner-copy h1 {font-size:clamp(23px,4.3vw,58px)!important;line-height:.95!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-kicker,
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-legacy-banner-stamp {font-size:clamp(9px,1.2vw,12px)!important;letter-spacing:.07em!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-legacy-banner-stamp {margin-top:10px!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-legacy-banner::after {background:linear-gradient(0deg,#080b10f2,#080b1044 54%,transparent 80%),linear-gradient(90deg,#080b107c,transparent 68%)!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-wide-summon-controls {
+    grid-area:2/2/3/3!important;min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;
+    overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 2px 4px;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-wide-summon-controls > * {flex:none;order:initial!important;width:100%!important;box-sizing:border-box!important;margin:0!important;min-width:0;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby #bbSummonActions {padding:0!important;gap:6px!important;background:transparent!important;border:none!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby #bbSummonActions > button {
+    min-height:clamp(58px,15dvh,108px)!important;border:1px solid #eed094!important;border-radius:5px 12px 5px 5px!important;
+    background:linear-gradient(145deg,#f2dba5,#b18b49)!important;color:#171d20!important;box-shadow:inset 0 1px #fff8!important;
+    padding:6px 3px!important;text-shadow:none!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby #bbSummonActions > button strong {font-size:clamp(16px,2.6vw,28px)!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby #bbSummonActions > button :is(span,em) {font-size:clamp(9px,1vw,12px)!important;letter-spacing:0!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-summon-secondary {order:2!important;padding:0!important;gap:6px!important;background:none!important;border:0!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby :is(.bb-forge-launch,.bb-banner-details) {
+    border:1px solid #a58e656c!important;border-radius:5px 10px 5px 5px!important;background:#1b2834!important;color:#eee2cc!important;box-shadow:none!important;
+    font:700 11px/1.15 system-ui,sans-serif!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-details summary {font-size:11px!important;letter-spacing:0!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-details[open] {grid-column:1/-1!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-summon-secondary:has(.bb-banner-details[open]) .bb-forge-launch {grid-column:1/-1!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-banner-details p {font-size:11px!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby #bbEmberExchange {
+    order:3!important;grid-template-columns:minmax(0,1fr) auto!important;margin:0!important;padding:8px!important;gap:6px!important;
+    border:1px solid #a58e654d!important;border-radius:5px!important;background:#121d27!important;color:#f5edda!important;filter:none!important;
+  }
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby #bbEmberExchange #bbBuyEmber {grid-column:1/-1!important;min-height:44px!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby #bbEmberExchange :is(small,p) {font-size:10px!important;line-height:1.3!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby:not([data-bb-banner-mode="treasury"]) :is(.bb-treasury-banner,.bb-treasury-actions,.bb-treasury-roster) {display:none!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby[data-bb-banner-mode="treasury"] :is(.bb-legacy-banner,#bbSummonActions,.bb-banner-details) {display:none!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby[data-bb-banner-mode="treasury"] .bb-treasury-banner {display:grid!important;place-items:center!important;background:#121822!important;padding:3px!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-treasury-banner img {width:100%!important;height:100%!important;min-height:0!important;object-fit:contain!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-treasury-actions {display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-treasury-actions span {grid-column:1/-1;font-size:11px;color:#e5c58c;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-treasury-actions button {min-height:50px!important;background:linear-gradient(145deg,#f2dba5,#b18b49)!important;color:#111!important;border:1px solid #e7c887!important;border-radius:6px;font-weight:800;font-size:12px;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-treasury-roster {display:flex;flex-wrap:wrap;gap:4px;color:#e0d6c6;font:600 10px system-ui,sans-serif;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby .bb-treasury-roster b {padding:4px 6px;background:#20303b;border-radius:4px;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby[data-bb-banner-mode="itachi"] .bb-banner-details {display:none!important;}
+  html[data-bb-v09-shell] body #summonScreen .bb-legacy-lobby[data-bb-banner-mode]:not([data-bb-banner-mode="legacy"]) .bb-forge-launch {grid-column:1/-1!important;}
+}

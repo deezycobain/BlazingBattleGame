@@ -115,6 +115,7 @@ const CSS=`
 
 const BANNERS={
  legacy:{kicker:'FEATURED SUMMON',title:'LEGACY OF THE<br><span>SHINOBI</span>',stamp:'12 UNIT EVENT POOL',label:'Legacy of the Shinobi featured summon banner'},
+ treasury:{kicker:'TREASURY COLLECTION',title:'LEGENDS OF THE<br><span>LEAF</span>',stamp:'COLLECTION I',label:'Treasury Collection I'},
  itachi:{kicker:'LEGENDARY CINEMATIC',title:'LEGENDARY<br><span>ITACHI</span>',stamp:'SPECIAL FEATURED SUMMON',label:'Legendary Itachi special summon banner'}
 };
 
@@ -125,7 +126,7 @@ function ensureStyle(){
 function setBannerMode(mode){
  const lobby=document.querySelector('#summonScreen .bb-summon-lobby');if(!lobby)return;
  const config=BANNERS[mode]||BANNERS.legacy;lobby.dataset.bbBannerMode=mode in BANNERS?mode:'legacy';
- lobby.querySelectorAll('.bb-banner-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.banner===lobby.dataset.bbBannerMode));
+ lobby.querySelectorAll('.bb-banner-tab').forEach(btn=>{const active=btn.dataset.banner===lobby.dataset.bbBannerMode;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});
  const banner=lobby.querySelector('.bb-legacy-banner'),kicker=lobby.querySelector('.bb-banner-kicker'),title=lobby.querySelector('.bb-legacy-banner-copy h1'),stamp=lobby.querySelector('.bb-legacy-banner-stamp');
  if(banner)banner.setAttribute('aria-label',config.label);if(kicker)kicker.textContent=config.kicker;if(title)title.innerHTML=config.title;if(stamp)stamp.textContent=config.stamp;
 }
@@ -135,6 +136,16 @@ function ensureStructure(){
   const switcher=document.createElement('nav');switcher.className='bb-banner-switcher';switcher.setAttribute('aria-label','Summon banners');
   switcher.innerHTML='<button class="bb-banner-tab active" type="button" data-banner="legacy"><strong>Legacy Shinobi</strong><span>12 Fighter Event</span></button><button class="bb-banner-tab" type="button" data-banner="itachi"><strong>Legendary Itachi</strong><span>Cinematic Summon</span></button><button class="bb-banner-tab" type="button" disabled><strong>Next Banner</strong><span>Coming Soon</span></button>';
   lobby.prepend(switcher);switcher.addEventListener('click',ev=>{const btn=ev.target.closest('[data-banner]');if(btn&&!btn.disabled)setBannerMode(btn.dataset.banner)});
+ }
+ // Keep the portrait layout intact. Landscape has one banner stage and
+ // a single independent control pane; move existing nodes, never duplicate them.
+ if(document.documentElement.hasAttribute('data-bb-v09-shell')&&!lobby.querySelector('.bb-wide-summon-controls')){
+  const next=lobby.querySelector('.bb-banner-tab[disabled]');
+  if(next){next.disabled=false;next.dataset.banner='treasury';next.innerHTML='<strong>Treasury</strong><span>Collection I</span>'}
+  const controls=document.createElement('div');controls.className='bb-wide-summon-controls';lobby.append(controls);
+  for(const selector of ['#bbSummonActions','.bb-treasury-actions','.bb-treasury-roster','#bbEmberExchange','.bb-summon-secondary']){
+   const node=lobby.querySelector(selector);if(node)controls.append(node);
+  }
  }
  const details=lobby.querySelector('.bb-banner-details'),pool=lobby.querySelector('.bb-legacy-pool');
  if(details&&pool&&pool.parentElement!==details)details.append(pool);
