@@ -497,6 +497,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await qaPage.screenshot({path:'test-artifacts/widescreen-'+name+'-treasury-flip.png'});
     await qaPage.locator('#pullScene[data-bb-reveal-stage="resolve"]').waitFor({state:'visible'});
     assert.equal(await qaPage.locator('.bb-treasury-stage-vfx').isVisible(),false,'no blank-card atlas may overlap the actual front');
+    assert.equal(await qaPage.locator('#pullCardWrap .bb-card-back').isVisible(),false,'standard card back must not appear at Treasury handoff');
     await qaPage.locator('#pullScene[data-bb-reveal-stage="done"]').waitFor({state:'visible'});
     await qaPage.locator('#nextPullBtn').tap();
     await qaPage.locator('#pullResultsPanel.active .pullCard').waitFor({state:'visible'});
