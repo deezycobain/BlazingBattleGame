@@ -95,7 +95,7 @@
  }
  function impactBloom(ctx,x,y,w,alpha){
   if(!(w>0)||!(alpha>0))return;
-  const r=w*1.55;
+  const r=w*1.72;
   const g=ctx.createRadialGradient(x,y,0,x,y,r);
   g.addColorStop(0,'rgba(255,255,255,1)');
   g.addColorStop(.15,'rgba(225,255,255,.95)');
@@ -107,8 +107,15 @@
  }
  function envelope(ctx,x,y,dx,dy,ux,uy,width,color,t,reduced,alpha,tipStart){
   if(width<.1||Math.hypot(dx,dy)<.01)return;
-  const segments=12;
-  const half=(k)=>width*.5*(.42+.58*smooth(k/.28))*(reduced?1:1+.105*Math.sin(k*TAU*2-t*.024));
+  const segments=24;
+  // Each envelope closes at a single rounded nose, NOT a transverse edge.
+  // The longitudinal transparency and the radial cap overlap this geometry
+  // throughout travel, including the brief interval before hitCount updates.
+  const half=(k)=>{
+   const q=clamp((k-tipStart)/(1-tipStart));
+   const rounded=Math.sqrt(Math.max(0,1-q*q));
+   return width*.5*(.42+.58*smooth(k/.28))*(reduced?1:1+.105*Math.sin(k*TAU*2-t*.024))*rounded;
+  };
   ctx.globalAlpha=alpha;ctx.fillStyle=tipGradient(ctx,x,y,x+dx,y+dy,color,tipStart);ctx.beginPath();
   for(let i=0;i<=segments;i++){
    const k=i/segments,w=half(k);
@@ -151,7 +158,7 @@
    ctx.beginPath();
    for(let j=0;j<=16;j++){
     const k=j/16,angle=k*TAU*2+i*TAU/3-(reduced?0:t*.021);
-    const offset=Math.sin(angle)*w*(.34+.27*smooth(k/.3));
+    const offset=Math.sin(angle)*w*(.34+.27*smooth(k/.3))*Math.sqrt(tipVisibility(k));
     const px=x+ex*k-uy*offset,py=y+ey*k+ux*offset;
     if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
    }

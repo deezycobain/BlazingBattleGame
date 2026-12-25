@@ -162,3 +162,7 @@ The pre-defended full Jutsu result is divided into four near-equal integer HP am
 ### Nio beam contact feather (Johnny QA)
 - All six beam envelopes and three flowing strands now feather to zero alpha near the current tip, with a shared cyan-white radial bloom instead of the opaque terminal disk. The fade length adapts to beam width and travel distance; waves and sparks also soften near the endpoint. Four damage beats, target, range, camera, hand socket and body art are unchanged.
 - Targeted beam regression and local before/after Canvas rendering passed. Phone visual QA pending. No main or dev merge.
+
+### Rounded beam contact cap (follow-up)
+- Recording showed the pre-hit rectangular cut before the first accepted impact. All envelope polygons now close at one point using a 24-segment rounded taper, with feathered radial illumination during travel as well as hit; strands converge and fade. Versioned renderer URL avoids a stale cached script. No gameplay or timing changes.
+- Local Canvas comparison at close range before/after the first accepted hit and regression tests passed. Previous CI build passed but browser smoke failed on target recoil on every pulse; full phone QA still required.

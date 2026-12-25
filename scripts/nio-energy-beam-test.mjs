@@ -145,3 +145,27 @@ for(const to of [{x:300,y:320},{x:-25,y:240},{x:126,y:470},{x:144,y:290}]){
  }
 }
 console.log('Nio beam endpoint PASS: six envelopes + three strands feather to transparent, moving radial cap, mirrored/vertical/short/fading casts, no hard terminal disk.');
+
+// Before the first accepted damage callback, the beam nose is already
+// rounded and luminous. Every polygon closes at one point (not a flat end).
+for(const to of [{x:300,y:320},{x:65,y:345},{x:132,y:430}]){
+ for(const t of [710,840,899,900,925,1700]){
+  const paths=[],blooms=[],fx={...f,to,hitCount:0};
+  let points=[];
+  const g=()=>({addColorStop(){}});
+  const c={...canvas,beginPath(){points=[]},moveTo(x,y){points.push({x,y})},lineTo(x,y){points.push({x,y})},
+   createLinearGradient(){return g()},createRadialGradient(...args){blooms.push(args);return g()},closePath(){paths.push(points.slice())}};
+  beam.draw(c,fx,t);
+  const extension=beam.sample(t).extension;
+  const endX=f.from.x+(to.x-f.from.x)*extension,endY=f.from.y+(to.y-f.from.y)*extension;
+  assert.equal(paths.length,6);
+  for(const path of paths){
+   assert.equal(path.length,50);
+   // Top and bottom vertices at the nose are coincident. There is no
+   // straight vertical seam regardless of the angle or callback timing.
+   for(const nose of [path[24],path[25]])assert.ok(Math.hypot(nose.x-endX,nose.y-endY)<.0001);
+  }
+  assert.ok(blooms.some(b=>Math.hypot(b[0]-endX,b[1]-endY)<.0001&&b[5]>0));
+ }
+}
+console.log('Nio rounded nose PASS: all six polygons meet at a single point, with a radial bloom even before accepted impact callbacks.');
