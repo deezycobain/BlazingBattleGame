@@ -118,7 +118,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
             shadows:window.BlazingArenaShadows.snapshot()
           }));
           assert.ok(geometry.nio);
-          assert.equal(geometry.itachiRadius,150,'QA Itachi range expanded');
+          assert.equal(geometry.itachiRadius,180,'QA Itachi range expanded');
           assert.deepEqual(geometry.perspective,[.88,1.12]);
           assert.ok(geometry.startingChakra.length>=3&&geometry.startingChakra.every(([,value,max])=>value===4&&max===8),'all playable QA units start half-charged: '+JSON.stringify(geometry.startingChakra));
           assert.ok(geometry.shadows.projected>=actorCount,'live player and enemy sprite silhouettes must cast shadows');

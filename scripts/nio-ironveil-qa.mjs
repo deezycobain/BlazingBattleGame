@@ -19,7 +19,15 @@ export async function addNioQa(entry) {
   patch('const UNIT_DATA=window.BLAZING_UNIT_DATA||{};', `const UNIT_DATA=window.BLAZING_UNIT_DATA||{};
 const BB_NIO_QA=window.BlazingPreview.qa;
 if(BB_NIO_QA){
- if(UNIT_DATA.itachi?.combat)UNIT_DATA.itachi={...UNIT_DATA.itachi,combat:{...UNIT_DATA.itachi.combat,basic_shape:{type:'circle',r:150}}};
+ if(UNIT_DATA.itachi?.combat){
+  const itachi=UNIT_DATA.itachi;
+  const {single_target_selector,...basic}=itachi.abilities.basic;
+  UNIT_DATA.itachi={...itachi,combat:{...itachi.combat,basic_shape:{type:'circle',r:180}},abilities:{...itachi.abilities,basic:{...basic,target_mode:'area'}}};
+ }
+ if(UNIT_DATA.sadao_maou_mgronald?.abilities?.jutsu){
+  const maou=UNIT_DATA.sadao_maou_mgronald;
+  UNIT_DATA.sadao_maou_mgronald={...maou,abilities:{...maou.abilities,jutsu:{...maou.abilities.jutsu,name:"Demon King’s Awakening"}}};
+ }
  const {schema_version,role,archetype,element,rarity,stats,combat,abilities}=UNIT_DATA.crimson;
  UNIT_DATA.nio={
   schema_version,id:'nio',display_name:'Nio',role,archetype,element,rarity,stats,

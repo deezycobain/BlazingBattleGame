@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {chromium,webkit} from 'playwright';
+const base=(process.env.BB_SMOKE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
+await fs.mkdir('test-artifacts',{recursive:true});
+for(const [name,engine] of Object.entries({chromium,webkit})){
+ if(process.env.BB_SMOKE_BROWSER&&process.env.BB_SMOKE_BROWSER!==name)continue;
+ const browser=await engine.launch();
+ try{
+  const context=await browser.newContext({viewport:{width:932,height:430},isMobile:true,hasTouch:true});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/ironveil-qa.html',{waitUntil:'domcontentloaded'});
+  await page.locator('[data-arena-map="ashline"]').tap({timeout:15000});
+  await page.locator('#bbIronveilStart').tap({timeout:15000});
+  await page.waitForFunction(()=>eval('S.phase==="player"'));
+  const setup=async(fighter,action)=>page.evaluate(({fighter,action})=>{
+   eval('invalidateActions()');
+   const s=eval('S'),pair=s.pairs.find(p=>p.units.some(u=>u.name===fighter));
+   pair.active=pair.units.findIndex(u=>u.name===fighter);
+   const unit=pair.units[pair.active];
+   Object.assign(pair,{x:420,y:420});
+   for(const ally of s.pairs.filter(p=>p!==pair))Object.assign(ally,{x:80,y:285});
+   const [one,two,...others]=s.enemies;
+   Object.assign(one,{x:550,y:400,hp:100000,maxHp:100000,defense:37});
+   Object.assign(two,{x:575,y:450,hp:100000,maxHp:100000,defense:37});
+   for(const enemy of others)Object.assign(enemy,{x:870,y:285,hp:100000,maxHp:100000});
+   s.ready={kind:'pair',ref:pair};s.phase='player';s.action=action;s.anim=null;
+   unit.chakra=4;
+   const proxy=eval('attackProxy')(unit),preview=eval('previewHits');
+   const marks=[one,two,...others].map(e=>preview(pair,proxy,e));
+   const raw=action==='jutsu'?unit.jutsuDamage:eval('buffedNormalDamage')(pair).damage;
+   const damage=window.BlazingCombatRuntime.mitigatedDamage(raw,one.defense).damage;
+   window.__fighterPolish={pair,unit,one,two,others,damage,home:{x:pair.x,y:pair.y}};
+   return {marks,shape:proxy.shape,damage};
+  },{fighter,action});
+  const itachi=await setup('Itachi','normal');
+  assert.deepEqual(itachi.shape,{type:'circle',r:180});
+  assert.deepEqual(itachi.marks.slice(0,2),[true,true]);
+  assert.ok(itachi.marks.slice(2).every(v=>!v));
+  await page.evaluate(()=>eval('resolvePlayer()'));
+  await page.waitForFunction(()=>eval('S.floaters.filter(f=>f.kind==="itachiCrowStrike"&&f.bbCrowTarget).length')===2);
+  await page.screenshot({path:'test-artifacts/ironveil-itachi-flocks-'+name+'.png'});
+  await page.waitForFunction(()=>{const a=window.__fighterPolish;return a.one.hp<100000&&a.two.hp<100000});
+  const crow=await page.evaluate(()=>{const a=window.__fighterPolish;return {one:a.one.hp,two:a.two.hp,others:a.others.map(e=>e.hp),pos:{x:a.pair.x,y:a.pair.y},home:a.home}});
+  assert.equal(crow.one,100000-itachi.damage);
+  assert.equal(crow.two,100000-itachi.damage);
+  assert.ok(crow.others.every(hp=>hp===100000));
+  assert.deepEqual(crow.pos,crow.home);
+  await page.waitForFunction(()=>eval('S.phase!=="resolve"'));
+  const maou=await setup('Sadao Maou','jutsu');
+  await page.evaluate(()=>eval('resolvePlayer()'));
+  await page.waitForFunction(()=>eval('S.floaters.some(f=>f.kind==="bbMaouAwakening")'));
+  await page.waitForFunction(()=>window.BlazingIronveil.snapshot().camera?.zoom>1.18);
+  assert.equal(await page.evaluate(()=>window.__fighterPolish.unit.chakra),0,'one four-chakra cost');
+  await page.waitForFunction(()=>window.__fighterPolish.one.hp<100000);
+  await page.screenshot({path:'test-artifacts/ironveil-maou-awakening-'+name+'.png'});
+  await page.waitForFunction(()=>!eval('S.floaters.some(f=>f.kind==="bbMaouAwakening")')&&window.BlazingIronveil.snapshot().camera===null);
+  const burst=await page.evaluate(()=>{const a=window.__fighterPolish;return {one:a.one.hp,two:a.two.hp,others:a.others.map(e=>e.hp),pos:{x:a.pair.x,y:a.pair.y},home:a.home}});
+  assert.equal(burst.one,100000-maou.damage);
+  assert.equal(burst.two,100000);
+  assert.ok(burst.others.every(hp=>hp===100000));
+  assert.deepEqual(burst.pos,burst.home);
+  assert.deepEqual(errors,[]);
+  console.log(name+': Itachi simultaneous independent target strikes and Maou cinematic single-target awakening PASS');
+ }finally{await browser.close()}
+}

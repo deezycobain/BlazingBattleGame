@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { replaceOne, withPreviewShell } from './widescreen-preview-entry.mjs';
 import { addNioQa } from './nio-ironveil-qa.mjs';
+import { withArenaFighterPolish } from './arena-fighter-polish.mjs';
 import { withArenaPremiumHud } from './arena-premium-hud.mjs';
 import { withMagneticMoveCancel, withArenaBasicChain, withDeferredConfiguredReturn } from './ironveil-combat-flow.mjs';
 
@@ -124,7 +125,7 @@ export async function createIronveilEntry(landscape) {
       throw Error('Ironveil master must contain the centered 2× combat plate');
     }
   }
-  let html = withArenaBasicChain(withMagneticMoveCancel(withRelativeBattlefieldInput(await addNioQa(withPreviewShell(landscape, true)))));
+  let html = withArenaFighterPolish(withArenaBasicChain(withMagneticMoveCancel(withRelativeBattlefieldInput(await addNioQa(withPreviewShell(landscape, true))))));
   const patch = (before, after) => { html = replaceOne(html, before, after); };
   patch('href="widescreen.webmanifest"', 'href="ironveil.webmanifest"');
   // Arena-only presentation sibling: preserve the existing body/feet registration
@@ -161,9 +162,9 @@ export async function createIronveilEntry(landscape) {
  try{
  window.BlazingIronveil.fit(ctx,S,BATTLE_BOUNDS,RENDER_DPR);
  const bbNioShot=S.floaters?.find(f=>f.kind==='nioEnergyBeam'&&actionTokenAlive(f.actionToken));
- const bbArena=window.BlazingIronveil;
- bbArena.setCinematicCamera(ctx,bbNioShot?window.BlazingNioBeam.camera(bbNioShot,performance.now(),
-  {left:bbArena.left,width:bbArena.width,height:H},window.matchMedia('(prefers-reduced-motion: reduce)').matches):null);`);
+ const bbMaouShot=S.floaters?.find(f=>f.kind==='bbMaouAwakening'&&actionTokenAlive(f.actionToken));
+ const bbArena=window.BlazingIronveil,bbShotView={left:bbArena.left,width:bbArena.width,height:H},bbReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ bbArena.setCinematicCamera(ctx,bbNioShot?window.BlazingNioBeam.camera(bbNioShot,performance.now(),bbShotView,bbReduced):bbMaouShot?bbArenaMaouShot(bbMaouShot,performance.now(),bbShotView,bbReduced):null);`);
   patch(' let r=cvs.getBoundingClientRect();\n return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};',
     ' return window.BlazingIronveil.inputPoint(cvs,ev,S);');
   patch('ctx.fillRect(0,0,W,H);ctx.restore()}',
