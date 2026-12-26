@@ -25,7 +25,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
       assert.deepEqual(await page.evaluate(()=>window.BlazingIronveil.walkBounds),map.walkBounds);
       assert.equal(await page.locator('#bbArenaLightToggle').isVisible(),true);
       const scene=await page.evaluate(()=>window.BlazingIronveil.snapshot());
-      if(map.wide){assert.equal(scene.flatMaster?.worldWidth,1440);assert.equal(scene.lighting.worldLeft,-240);assert.equal(scene.flatMaster.file,map.wide.file);}
+      if(map.wide){const span=map.wide.width/map.wide.height*540;assert.equal(scene.flatMaster?.worldWidth,span);assert.equal(scene.lighting.worldLeft,(960-span)/2);assert.equal(scene.flatMaster.file,map.wide.file);}
       else assert.equal(scene.flatMaster,null);
     }
     // Tokyo's large shadow crosses the actual playable surface.
@@ -38,9 +38,10 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     await page.locator('#bbIronveilStart').tap({timeout:45000});
     await page.waitForFunction(()=>eval('S.phase==="player"&&S.bbArenaEncounter?.plan.waves.length===3'),null,{timeout:60000});
     const state=await page.evaluate(()=>{
-      const s=eval('S'),b=eval('BATTLE_BOUNDS');return {bounds:{...b},actors:[...s.pairs,...s.enemies].map(a=>({x:a.x,y:a.y})),lit:window.BlazingArenaLighting.shadeAt(480,352),shadow:window.BlazingArenaLighting.shadeAt(770,432)};
+      const s=eval('S'),b=eval('BATTLE_BOUNDS');return {bounds:{...b},encounterBounds:window.BlazingIronveil.encounterBounds,actors:[...s.pairs,...s.enemies].map(a=>({x:a.x,y:a.y})),lit:window.BlazingArenaLighting.shadeAt(480,352),shadow:window.BlazingArenaLighting.shadeAt(770,432)};
     });
-    assert.deepEqual(state.bounds,maps.find(m=>m.id==='tokyo-beyond').wide.walkBounds);
+    assert.deepEqual(state.bounds,state.encounterBounds);
+    assert.ok(state.bounds.left<30&&state.bounds.right>930,'Tokyo usable sides are wider than original floor');
     assert.ok(state.actors.every(a=>a.x>=state.bounds.left&&a.x<=state.bounds.right&&a.y>=state.bounds.top&&a.y<=state.bounds.bottom));
     assert.ok(state.lit<.2&&state.shadow>.8);
     // Move real pair roots for a deterministic visual cross-shadow comparison;

@@ -152,6 +152,8 @@
     const visible = viewport?.scale === 1 ? viewport : window;
     document.documentElement.style.setProperty('--bb-ironveil-viewport-width',
       Math.floor(visible.width ?? visible.innerWidth) + 'px');
+    document.documentElement.style.setProperty('--bb-ironveil-viewport-height',
+      Math.floor(visible.height ?? visible.innerHeight) + 'px');
   }
 
   const resize = new ResizeObserver(([{ contentRect }]) => {

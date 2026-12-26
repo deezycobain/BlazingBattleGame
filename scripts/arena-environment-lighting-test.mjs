@@ -46,7 +46,8 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
     await page.setContent('<canvas id="field" width="960" height="540"></canvas>');
     await page.addScriptTag({content:runtime});
     for(const map of maps)for(const art of [map,...(map.wide?[map.wide]:[])]){
-      const data='data:image/webp;base64,'+(await fs.readFile(folder+art.file)).toString('base64');
+      const mime=art.file.endsWith('.jpeg')?'image/jpeg':art.file.endsWith('.png')?'image/png':'image/webp';
+      const data='data:'+mime+';base64,'+(await fs.readFile(folder+art.file)).toString('base64');
       const result=await page.evaluate(async ({data,map,art})=>{
         const image=new Image();image.src=data;await image.decode();
         const lighting=window.BlazingArenaLighting;

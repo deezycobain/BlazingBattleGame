@@ -2,7 +2,20 @@
    The artwork can extend to the horizontal viewport edges; the interactive
    islands remain inside the device safe area. Legacy skin is opt-in. */
 @media (orientation:landscape) {
-  [data-bb-floating-tactical] #battleScreen .wrap { position:relative; padding-inline:0!important; }
+  /* Art is full bleed. Only the interactive HUD respects device insets. */
+  html[data-bb-floating-tactical][data-bb-ironveil] #battleScreen.active {
+    height:var(--bb-ironveil-viewport-height,100dvh)!important;
+    max-height:none!important;
+  }
+  html[data-bb-floating-tactical][data-bb-ironveil] #battleScreen .wrap {
+    position:relative; padding:0!important;
+    height:var(--bb-ironveil-viewport-height,100dvh)!important;
+    max-height:none!important;
+  }
+  html[data-bb-floating-tactical][data-bb-ironveil] #battleScreen #bbBattleField {
+    height:100%!important; width:100%!important; flex:1 1 auto!important;
+    min-height:0!important; max-height:none!important;
+  }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock {
     position:absolute; inset:var(--wide-safe-top) var(--wide-safe-right) var(--wide-safe-bottom) var(--wide-safe-left);
     width:auto; height:auto; min-height:0; margin:0; padding:0!important;
@@ -124,7 +137,7 @@
   [data-bb-floating-tactical] #bbBattleField #bbArenaWave {
     /* Reuse the existing original lacquer-and-ripple UI art. Small rolled
        scroll ends, a muted ink surface, restrained gold lettering. */
-    left:calc(var(--wide-safe-left) + 3px); top:3px; min-width:0; padding:3px 9px 4px;
+    left:calc(var(--wide-safe-left) + 3px); top:calc(var(--wide-safe-top) + 3px); min-width:0; padding:3px 9px 4px;
     font:700 8px/1 system-ui,sans-serif; letter-spacing:.045em;
     color:#decaa3; background:linear-gradient(#0c1018bd,#10141bdd),
       url('../../../assets/ui/combat/lacquer-rail-v1/lacquer.png') center/cover;

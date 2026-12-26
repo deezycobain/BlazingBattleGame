@@ -21,13 +21,13 @@ function browser({arena = true, dedicated = false, floating = false, search = ''
   const sessionStorage = new Storage();
   const manifest={href:arena?'ironveil.webmanifest':'widescreen.webmanifest'};
   const config={logicalSize:[960,540],walkBounds:{left:30,right:930,top:275,bottom:512},foreground:[],base:{file:'base.webp'},master:{width:5400,height:1080,file:'master.webp',directory:'master'},alternatives:[
-    {id:'moonveil',title:'Moonveil Shrine',file:'moonveil-shrine.webp',width:1600,height:900,...(wide?{wide:{file:'moonveil-panorama.webp',width:3072,height:1152,walkBounds:{left:-110,right:1060,top:275,bottom:512}},lighting:{thresholds:[50,120,0,20]}}:{})},
+    {id:'moonveil',title:'Moonveil Shrine',file:'moonveil-shrine.webp',width:1600,height:900,...(wide?{wide:{file:'moonveil-panorama.webp',width:3072,height:wide==='app'?1414:1152,walkBounds:{left:wide==='app'?-65:-110,right:wide==='app'?1025:1060,top:275,bottom:512}},lighting:{thresholds:[50,120,0,20]}}:{})},
     {id:'ashline',title:'Ashline Foundry',file:'ashline-foundry.webp',width:1600,height:900}
   ]};
   const location={search,href:'https://test.example/'+(arena?'ironveil-layered.html':'widescreen.html')+search,replaced:null,reloaded:false,replace(url){this.replaced=url},reload(){this.reloaded=true}};
   const attrs=new Set([...(arena?['data-bb-ironveil']:[]),...(dedicated?['data-bb-preview-qa']:[]),...(floating?['data-bb-floating-tactical']:[])]);
   const document={documentElement:{hasAttribute:key=>attrs.has(key)},querySelector:()=>manifest,getElementById:id=>id==='bbIronveilManifest'?{textContent:JSON.stringify(config)}:null,addEventListener(){}};
-  class Image { set src(value){this._src=value;this.naturalWidth=1600;this.naturalHeight=900;if(value.includes('master.webp')){this.naturalWidth=5400;this.naturalHeight=1080}if(value.includes('panorama.webp')){this.naturalWidth=3072;this.naturalHeight=1152}} get src(){return this._src} async decode(){}}
+  class Image { set src(value){this._src=value;this.naturalWidth=1600;this.naturalHeight=900;if(value.includes('master.webp')){this.naturalWidth=5400;this.naturalHeight=1080}if(value.includes('panorama.webp')){this.naturalWidth=3072;this.naturalHeight=wide==='app'?1414:1152}} get src(){return this._src} async decode(){}}
   const sandbox={window:{},URL,URLSearchParams,Storage,localStorage,sessionStorage,location,document,Image,matchMedia:()=>({matches:false})};
   vm.createContext(sandbox);
   vm.runInContext(sessionSource,sandbox);
@@ -133,16 +133,43 @@ assert.ok(wideArena.snapshot().framing.visibleTop<1,'native 2.67:1 plate keeps f
 assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<2);
 wideArena.measure(field,{width:1536,height:707});
 wideArena.fit(ctx,{pairs:[],enemies:[]},wideBounds,2);
-assert.equal(wideArena.snapshot().view.width,1440);
-assert.equal(wideArena.snapshot().framing.mode,'native-panorama');
-assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-576)<.01);
+const appSpan=1536/707*540;
+assert.ok(Math.abs(wideArena.snapshot().view.width-appSpan)<.01);
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-707)<.01);
 assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<.01);
 assert.equal(wideArena.actorScale(275),.84);
 assert.ok(Math.abs(wideArena.actorScale(512)-1.16)<1e-9);
-const appRect={left:0,top:65.5,width:1536,height:576};
-const edge=wideArena.inputPoint({getBoundingClientRect:()=>appRect},{clientX:(1060+240)*1536/1440,clientY:65.5+420*576/540},{});
-assert.ok(Math.abs(edge.x-1060)<.01&&Math.abs(edge.y-420)<.01);
-console.log('New panoramic plate PASS: app-mode full native width, deeper perspective, calibrated lateral movement, aligned lighting origin.');
+assert.deepEqual({...wideArena.encounterBounds},wideBounds);
+assert.ok(wideArena.snapshot().framing.visibleWidthRatio>.80&&wideArena.snapshot().framing.visibleWidthRatio<.83,'old 8:3 plate requires horizontal crop in a 2.17:1 viewport');
+const appRect={left:0,top:0,width:1536,height:707};
+const edge=wideArena.inputPoint({getBoundingClientRect:()=>appRect},{clientX:(wideBounds.right-wideArena.left)*1536/appSpan,clientY:420*707/540},{});
+assert.ok(Math.abs(edge.x-wideBounds.right)<.01&&Math.abs(edge.y-420)<.01);
+const appMaster=browser({dedicated:true,floating:true,map:'moonveil',wide:'app'});
+appMaster.sandbox.window.innerWidth=1536;appMaster.sandbox.window.innerHeight=707;
+vm.runInContext(renderer,appMaster.sandbox);
+const appArena=appMaster.sandbox.window.BlazingIronveil;
+assert.equal(await appArena.ready,'flat');
+const spawn=appArena.encounterBounds;
+appArena.measure(field,appRect);
+const actual={};appArena.fit(ctx,{pairs:[],enemies:[]},actual,2);
+assert.deepEqual({...spawn},actual,'initial formation uses real visible floor before first render');
+assert.ok(actual.left<0&&actual.right>960);
+assert.ok(Math.abs(appArena.snapshot().framing.visibleWidthRatio-1)<.001,'native app master has zero horizontal crop');
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-707)<.01);
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<.01);
+console.log('Panoramic plate PASS: old source minimal cover; 3072x1414 source full-screen without crop; initial formation, input and lighting registered.');
+const iron=browser({dedicated:true,floating:true,map:'ironveil'});
+iron.sandbox.window.innerWidth=1536;iron.sandbox.window.innerHeight=707;
+vm.runInContext(renderer,iron.sandbox);
+const bridge=iron.sandbox.window.BlazingIronveil;await bridge.ready;
+const bridgeSpawn=bridge.encounterBounds;
+bridge.measure(field,appRect);
+const bridgeBounds={};bridge.fit(ctx,{pairs:[],enemies:[]},bridgeBounds,2);
+assert.deepEqual({...bridgeSpawn},bridgeBounds);
+assert.equal(bridgeBounds.top,235);assert.equal(bridgeBounds.bottom,516);
+assert.ok(bridgeBounds.left<0&&bridgeBounds.right>960);
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-707)<.01);
+console.log('Ironveil full-bleed and wider floor/formation PASS.');
 console.log('Nio Arena QA targeted validation PASS: dedicated launch, legacy canonicalization, QA storage isolation, adaptive map floor and persistent map selection.');
 
 const controller = await fs.readFile('runtime/combat/combat-presentation-controller.js','utf8');
