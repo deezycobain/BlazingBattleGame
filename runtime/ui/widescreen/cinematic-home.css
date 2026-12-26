@@ -16,15 +16,15 @@
     left:50%; top:50%; transform:translate(-50%,-50%);
     width:max(100%,calc(var(--bb-wide-height,100dvh)*1.7768));
     height:max(100%,calc(var(--bb-wide-width,100vw)*.5628));
-    background:url('../../../assets/ui/home/backgrounds/obsidian-ember-sanctuary.webp') center/100% 100% no-repeat;
-    isolation:isolate;
+    background:none;
+    contain:layout paint;
   }
   .bb-ember-scene i {position:absolute;display:block;background:var(--texture) center/contain no-repeat;pointer-events:none;}
-  .bb-ember-bloom {left:49%;top:-9%;width:33%;height:52%;mix-blend-mode:screen;opacity:.09;animation:bbBloom 13s ease-in-out infinite alternate;}
-  .bb-ember-mist {width:70%;height:22%;mix-blend-mode:screen;opacity:.13;animation:bbMist 22s ease-in-out infinite alternate;}
+  .bb-ember-bloom {left:49%;top:-9%;width:33%;height:52%;background:radial-gradient(ellipse,rgba(255,170,100,.14),transparent 68%);opacity:.8;animation:none;}
+  .bb-ember-mist {width:70%;height:22%;background:radial-gradient(ellipse,rgba(220,210,200,.16),transparent 70%);opacity:.55;animation:bbMist 22s ease-in-out infinite alternate;}
   .bb-ember-mist-a {left:4%;top:60%;}
   .bb-ember-mist-b {left:45%;top:52%;opacity:.09;animation-delay:-13s;animation-direction:alternate-reverse;}
-  .bb-ember-ripple {width:19%;height:12%;mix-blend-mode:screen;animation:bbRipple 7s linear infinite;}
+  .bb-ember-ripple {width:19%;height:12%;background:radial-gradient(ellipse,transparent 48%,rgba(230,200,170,.35) 51%,transparent 55%);animation:bbRipple 7s linear infinite;}
   .bb-ember-ripple-a {top:78%;left:47%;animation-delay:-2s;}
   .bb-ember-ripple-b {top:82%;left:24%;animation-delay:-5s;}
   .bb-ember-branch {width:28%;height:48%;top:-10%;animation:bbBranch 8s ease-in-out infinite alternate;}
@@ -66,4 +66,9 @@
 @media (prefers-reduced-motion:reduce) {
   .bb-ember-scene i {animation:none!important;}
   .bb-ember-scene :is(.bb-ember-leaf,.bb-ember-spark,.bb-ember-ripple) {display:none!important;}
+}
+
+/* V0.10.3 performance budget: no animated blend surfaces; fewer mobile particles. */
+@media (orientation:landscape) and (pointer:coarse) {
+  .bb-ember-scene :is(.bb-ember-mist-b,.bb-ember-ripple-b,.bb-ember-leaf-3,.bb-ember-leaf-4,.bb-ember-leaf-5,.bb-ember-spark-3,.bb-ember-spark-4,.bb-ember-spark-5,.bb-ember-spark-6,.bb-ember-spark-7) {display:none;animation:none;}
 }
