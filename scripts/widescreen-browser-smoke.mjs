@@ -561,7 +561,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await qaPage.waitForURL(/\/ironveil-qa(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await qaPage.locator('#bbArenaSelect [data-arena-map="moonveil"]').waitFor({state:'visible'});
     assert.deepEqual(await qaPage.locator('#bbArenaSelect [data-arena-map]').evaluateAll(els => els.map(el=>el.dataset.arenaMap)), [
-      'ironveil','moonveil','ashline','crimson-beast-domain','valley-of-the-titans','devastation','iron-court','eclipse-of-the-dunes'
+      'ironveil','moonveil','ashline','crimson-beast-domain','valley-of-the-titans','devastation','iron-court','eclipse-of-the-dunes',
+      'crimson-colossus','arcane-academy','absolute-zero','tokyo-beyond','petrified-kingdom','nether-court','hollow-village','ashen-expanse'
     ]);
     await qaPage.locator('#bbArenaSelect [data-arena-map="moonveil"]').tap();
     await qaPage.locator('[data-arena-map="moonveil"][aria-pressed="true"]').waitFor({state:'visible'});
