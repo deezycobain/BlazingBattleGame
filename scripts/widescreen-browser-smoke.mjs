@@ -102,7 +102,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.setViewportSize({width:844,height:390});
     await page.waitForFunction(()=>parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height'))===390);
     await tap('#bbHomeApproved [data-util="settings"]');
-    assert.equal(await scene.isVisible(),false,'atmospheric scene hidden outside Home');
+    assert.equal(await scene.locator('.bb-ember-branch').first().evaluate(el=>getComputedStyle(el).animationPlayState),'paused','pause atmosphere under settings modal');
     const fullscreen = await page.evaluate(() => document.fullscreenEnabled === true && !!document.documentElement.requestFullscreen);
     const displayToggle=page.locator('#bbWidescreenSettings [data-display-toggle]');
     if(fullscreen){
@@ -240,6 +240,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     const owned = await page.evaluate(() => window.BlazingCollection.load().owned);
     assert.ok(owned.length > 3);
     await tap('#returnToSummonsBtn');
+    assert.equal(await scene.isVisible(),false,'atmospheric scene hidden outside Home');
     await tap('#summonBackBtn');
     await waitHome();
 

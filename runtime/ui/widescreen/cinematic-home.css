@@ -52,7 +52,8 @@
   @keyframes bbBranch {from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
   @keyframes bbLeaf {0%{transform:translate(0,-20px) rotate(0);opacity:0} 10%{opacity:.8} 60%{transform:translate(24px,34dvh) rotate(155deg)} 100%{transform:translate(-16px,70dvh) rotate(320deg);opacity:0}}
   @keyframes bbSpark {0%{transform:translateY(0);opacity:0} 25%{opacity:.55} 100%{transform:translate(12px,-90px);opacity:0}}
-  html[data-bb-menu-paused] .bb-ember-scene i {animation-play-state:paused!important;}
+  html[data-bb-menu-paused] .bb-ember-scene i,
+  html[data-bb-v09-shell] body:has(#bbWidescreenSettings[open]) .bb-ember-scene i {animation-play-state:paused!important;}
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-main-logo-slot::before {
     background:radial-gradient(ellipse,#0b0e13a0,transparent 72%)!important;
   }
