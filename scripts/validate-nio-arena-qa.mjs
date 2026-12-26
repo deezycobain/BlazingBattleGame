@@ -144,6 +144,31 @@ assert.ok(wideArena.snapshot().framing.visibleWidthRatio>.80&&wideArena.snapshot
 const appRect={left:0,top:0,width:1536,height:707};
 const edge=wideArena.inputPoint({getBoundingClientRect:()=>appRect},{clientX:(wideBounds.right-wideArena.left)*1536/appSpan,clientY:420*707/540},{});
 assert.ok(Math.abs(edge.x-wideBounds.right)<.01&&Math.abs(edge.y-420)<.01);
+// Explicit full-map QA projection: preserve every source pixel while only
+// the environmental plate is compressed horizontally. Actors stay isotropic.
+const fullMap=browser({dedicated:true,floating:true,map:'moonveil',wide:true,search:'?fit=full'});
+fullMap.sandbox.window.innerWidth=1536;fullMap.sandbox.window.innerHeight=707;
+let projectedLight;
+fullMap.sandbox.window.BlazingArenaLighting={prepare(){},setProjection(...args){projectedLight=args},snapshot(){return {ready:true}}};
+vm.runInContext(renderer,fullMap.sandbox);
+const fullArena=fullMap.sandbox.window.BlazingIronveil;
+await fullArena.ready;
+const fullSpawn=fullArena.encounterBounds, fullBounds={};
+fullArena.measure(field,appRect);
+fullArena.fit(ctx,{pairs:[],enemies:[]},fullBounds,2);
+assert.deepEqual({...fullSpawn},fullBounds);
+assert.equal(fullArena.snapshot().framing.mode,'full-projection');
+assert.equal(fullArena.snapshot().framing.visibleWidthRatio,1);
+assert.ok(Math.abs(fullArena.snapshot().framing.artHorizontalScale-appSpan/1440)<.001);
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-flat-art-width'))-1536)<.01);
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-707)<.01);
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<.01);
+assert.ok(Math.abs(projectedLight[0]-appSpan)<.01&&Math.abs(projectedLight[2]-fullArena.left)<.01);
+assert.ok(Math.abs(transform[0]-transform[3])<.003,'actor world transform remains isotropic');
+const fullPoint=fullArena.inputPoint({getBoundingClientRect:()=>appRect},{clientX:768,clientY:353.5},{});
+assert.ok(Math.abs(fullPoint.x-480)<.01&&Math.abs(fullPoint.y-270)<.01);
+assert.ok(Math.abs(fullBounds.left-(480+(-110-480)*appSpan/1440))<.01);
+console.log('Full-map projection PASS: complete art, edge-to-edge, projected lighting and floor, uniform actors and input.');
 const appMaster=browser({dedicated:true,floating:true,map:'moonveil',wide:'app'});
 appMaster.sandbox.window.innerWidth=1536;appMaster.sandbox.window.innerHeight=707;
 vm.runInContext(renderer,appMaster.sandbox);

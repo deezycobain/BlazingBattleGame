@@ -99,7 +99,7 @@
     });
   }
   window.BlazingArenaLighting=Object.freeze({
-    prepare,shadeAt,draw,capture,setEnabled(value){enabled=Boolean(value);},
+    prepare,shadeAt,draw,capture,setProjection(w,h,left){worldWidth=w;worldHeight=h;worldLeft=left;},setEnabled(value){enabled=Boolean(value);},
     get cast(){return profile?.cast;},
     snapshot(){return {ready:Boolean(mask),enabled,columns:COLUMNS,rows:ROWS,worldLeft,worldWidth,worldHeight,pixels,hits,misses};}
   });
