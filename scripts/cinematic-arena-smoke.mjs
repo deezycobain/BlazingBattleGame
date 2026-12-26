@@ -24,7 +24,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
           await choose('[data-arena-map="'+id+'"]');
           await page.waitForFunction(id=>window.BlazingIronveil?.selectedMap.id===id,id);
           await page.locator('[data-arena-map="'+id+'"][aria-pressed="true"]').waitFor();
-          assert.deepEqual(await page.locator('[data-arena-map]').evaluateAll(items=>items.map(item=>item.dataset.arenaMap)),['ironveil','moonveil','ashline',...ids]);
+          assert.deepEqual(await page.locator('[data-arena-map]').evaluateAll(items=>items.map(item=>item.dataset.arenaMap)),['ironveil','moonveil','ashline',...ids,'crimson-colossus','arcane-academy','absolute-zero','tokyo-beyond','petrified-kingdom','nether-court','hollow-village','ashen-expanse']);
           assert.equal(await page.locator('[data-display-toggle], #bbIronveilFullscreen').count(),0,'no fullscreen controls in the arena');
           // The dedicated QA return is now intentional. Require that exact
           // route and keep the ban on every other main/legacy entry.

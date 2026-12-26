@@ -116,6 +116,15 @@ export async function createIronveilEntry(landscape) {
       file: layers.background.file, layers, visualGroundStartY: map.visualGroundStartY, worldGroundY: map.worldGroundY ?? cinematic.worldGroundY, atmosphereRevision: cinematic.atmosphereRevision, edges:{...atlas,file:cinematicDir+atlas.file,rects:map.edgeRects},
     });
   }
+  const v5 = JSON.parse(await fs.readFile('dist/assets/maps/experiments/cinematic-v5/manifest.json', 'utf8'));
+  if(v5.version!==1||v5.maps.length!==8)throw Error('Invalid V5 map catalog');
+  for(const map of v5.maps){
+    const b=map.walkBounds,l=map.lighting;
+    if(config.alternatives.some(m=>m.id===map.id)||map.file!=='cinematic-v5/'+map.id+'.webp'||map.width!==2048||map.height!==1152
+       ||!b||b.left<0||b.right>960||b.top<0||b.bottom>540||b.right-b.left<600||b.bottom-b.top<150
+       ||!l||l.thresholds.length!==4||l.thresholds[0]>=l.thresholds[1]||l.thresholds[2]>=l.thresholds[3])throw Error('Invalid V5 arena: '+map.id);
+    config.alternatives.push(map);
+  }
   // Keep the arena's active map catalog landscape-only. Legacy campaign
   // maps use separate authored coordinates and must never be auto-imported.
   for (const map of config.alternatives) {
@@ -165,6 +174,7 @@ export async function createIronveilEntry(landscape) {
   patch('</head>', `${kitPreloads}
 <link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
+<script src="runtime/rendering/experiments/arena-environment-lighting.js"></script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
 <script src="runtime/rendering/experiments/arena-actor-shadows.js"></script>
 <script src="runtime/rendering/experiments/nio-energy-beam.js?v=rounded-contact-v2"></script>
@@ -235,11 +245,11 @@ export async function createIronveilEntry(landscape) {
   bodyPatch('if(!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){',
     'if(!bbShadowPass&&!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){');
   bodyPatch('window.BlazingBasicEnemySprites?.draw?.(ctx,name,',
-    'window.BlazingBasicEnemySprites?.draw?.(bbShadowPass?window.BlazingArenaShadows.capture(ctx,{x,y,lift}):ctx,name,');
+    'window.BlazingBasicEnemySprites?.draw?.(bbShadowPass?window.BlazingArenaShadows.capture(ctx,{x,y,lift}):window.BlazingArenaLighting.capture(ctx,{x,y}),name,');
   bodyPatch("if(active && !visual && !(name==='Sadao Maou'&&attackState?.kind==='special')){",
     "if(!bbShadowPass&&active && !visual && !(name==='Sadao Maou'&&attackState?.kind==='special')){");
   bodyPatch('   ctx.globalAlpha=1;\n   ctx.drawImage(spriteRef,-w/2,spriteY,w,h);',
-    '   ctx.globalAlpha=1;\n   if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else ctx.drawImage(spriteRef,-w/2,spriteY,w,h);');
+    '   ctx.globalAlpha=1;\n   if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);');
   bodyPatch(' } else if(window.BlazingCombatPresentation.allowFallbackToken()) {',
     ' } else if(bbShadowPass) {\n   window.BlazingArenaShadows.fallback(ctx,{x,y,lift});\n } else if(window.BlazingCombatPresentation.allowFallbackToken()) {');
   patch(originalBody,body);
@@ -292,6 +302,7 @@ export async function createIronveilEntry(landscape) {
     <button type="button" id="bbIronveilStart" disabled>Start test battle</button>
     <button type="button" data-ironveil-team hidden>Edit test team</button>
     <label class="bb-ironveil-steam"><input type="checkbox" checked> <span id="bbArenaEffectsLabel">Steam effects</span></label>
+    <label class="bb-ironveil-steam" id="bbArenaLightControl" hidden><input id="bbArenaLightToggle" type="checkbox" checked> Adaptive lighting</label>
     <p id="bbIronveilStatus" role="status">Loading battlefield art…</p>
     <a data-ironveil-qa href="ironveil-qa.html">Enter QA mode</a>
   </div>

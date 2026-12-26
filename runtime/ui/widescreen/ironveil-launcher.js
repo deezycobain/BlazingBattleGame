@@ -39,6 +39,18 @@
 
   const qaLink = launcher.querySelector('[data-ironveil-qa]');
   const qa = window.BlazingPreview.qa;
+  const lightControl=document.getElementById('bbArenaLightControl');
+  const lightToggle=document.getElementById('bbArenaLightToggle');
+  if(arena.selectedMap.lighting&&lightControl&&lightToggle){
+    lightControl.hidden=!qa;
+    lightToggle.checked=!qa||localStorage.getItem('bbArenaLighting')!=='off';
+    window.BlazingArenaLighting.setEnabled(lightToggle.checked);
+    lightToggle.addEventListener('change',()=>{
+      window.BlazingArenaLighting.setEnabled(lightToggle.checked);
+      localStorage.setItem('bbArenaLighting',lightToggle.checked?'on':'off');
+    });
+  }
+
   if (qa) {
     qaLink.href = 'ironveil-layered.html';
     qaLink.textContent = 'Exit QA mode';

@@ -5,7 +5,7 @@ import {replaceOne} from './widescreen-preview-entry.mjs';
 export function withArenaEncounters(html){
  const patch=(a,b)=>{html=replaceOne(html,a,b)};
  patch('</head>', '<script src="runtime/combat/arena-encounters.js"></script><script src="runtime/combat/arena-tactics.js"></script>\n</head>');
- const helpers=`function bbArenaSpawnBounds(){return {left:30,right:930,top:275,bottom:512}}
+ const helpers=`function bbArenaSpawnBounds(){return window.BlazingIronveil.walkBounds}
 function bbArenaSyncWave(){
  const encounter=S?.bbArenaEncounter,field=document.getElementById('bbBattleField');
  if(!field)return;

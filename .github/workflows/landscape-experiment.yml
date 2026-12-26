@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration, feature/obsidian-ember-menu]
+    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration, feature/obsidian-ember-menu, feature/v5-arena-lighting-qa]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,10 +25,11 @@ jobs:
       - run: node scripts/johnny-fore-qa-test.mjs
       - run: node scripts/arena-encounter-test.mjs
       - run: node scripts/arena-tactics-test.mjs
+      - run: node scripts/arena-environment-lighting-test.mjs
       - run: npm run build:landscape
         id: landscape_build
       - name: Measure mobile menu and native arena frame pacing
-        if: always() && steps.landscape_build.outcome == 'success' && github.ref == 'refs/heads/feature/obsidian-ember-menu'
+        if: always() && steps.landscape_build.outcome == 'success' && (github.ref == 'refs/heads/feature/obsidian-ember-menu' || github.ref == 'refs/heads/feature/v5-arena-lighting-qa')
         run: |
           node scripts/serve-dist.mjs >/tmp/performance-server.log 2>&1 &
           server=$!
@@ -58,7 +59,7 @@ jobs:
             sleep 1
           done
           failed=0
-          for test in arena-encounter-browser-smoke arena-fighter-polish-browser-smoke nio-jutsu-browser-smoke cinematic-arena-smoke ironveil-relative-input-smoke; do
+          for test in v5-arena-browser-smoke arena-encounter-browser-smoke arena-fighter-polish-browser-smoke nio-jutsu-browser-smoke cinematic-arena-smoke ironveil-relative-input-smoke; do
             node "scripts/$test.mjs" || failed=1
           done
           npm run smoke:landscape || failed=1

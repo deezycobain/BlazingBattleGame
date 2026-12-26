@@ -24,7 +24,7 @@
   function begin(ctx, id, now, groundY = 263) {
     base = ctx.getTransform();
     inverse = base.inverse();
-    profile = profiles[id] || profiles.ironveil;
+    profile = window.BlazingArenaLighting?.cast || profiles[id] || profiles.ironveil;
     floor = groundY;
     frameTime = now;
     projected = contacts = 0;
@@ -175,7 +175,10 @@
       ctx.shadowBlur = 0;
       clipGround(ctx);
       ctx.save();
-      ctx.globalAlpha = profile.alpha * (1 - .20 * Math.min(1, lift / 25));
+      const shade=window.BlazingArenaLighting?.shadeAt(footX,groundY)||0;
+      // Keep contact anchoring; if direct sunlight is already blocked, reduce
+      // the projected silhouette rather than drawing a shadow on a shadow.
+      ctx.globalAlpha = profile.alpha * (1 - .72*shade) * (1 - .20 * Math.min(1, lift / 25));
       ctx.transform(a, b, c, d, e, f);
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(mask.canvas, dx, dy, dw, dh);

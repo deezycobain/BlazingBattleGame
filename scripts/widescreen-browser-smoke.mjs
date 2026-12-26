@@ -520,7 +520,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await tap('[data-landscape-arena]');
     await page.waitForURL(/\/ironveil-layered(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await page.locator('#bbArenaSelect [data-arena-map="moonveil"]').waitFor({state:'visible'});
-    assert.equal(await page.locator('#bbArenaSelect [data-arena-map]').count(),8);
+    assert.equal(await page.locator('#bbArenaSelect [data-arena-map]').count(),16);
     await page.locator('.bb-arena-menu').tap();
     await page.waitForURL(/\/widescreen(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await waitHome();

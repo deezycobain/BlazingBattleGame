@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "maps": [
+    {
+      "id": "crimson-colossus",
+      "title": "Crimson Colossus",
+      "file": "cinematic-v5/crimson-colossus.webp",
+      "width": 2048,
+      "height": 1152,
+      "walkBounds": {
+        "left": 125,
+        "right": 900,
+        "top": 275,
+        "bottom": 512
+      },
+      "lighting": {
+        "thresholds": [
+          65,
+          125,
+          0,
+          18
+        ],
+        "cast": {
+          "x": -0.52,
+          "y": 0.23,
+          "alpha": 0.43,
+          "color": "#283047"
+        },
+        "tint": "#18263f",
+        "ambient": 0,
+        "amount": 0.32
+      }
+    },
+    {
+      "id": "arcane-academy",
+      "title": "Arcane Academy",
+      "file": "cinematic-v5/arcane-academy.webp",
+      "width": 2048,
+      "height": 1152,
+      "walkBounds": {
+        "left": 105,
+        "right": 855,
+        "top": 318,
+        "bottom": 512
+      },
+      "lighting": {
+        "thresholds": [
+          72,
+          125,
+          -4,
+          18
+        ],
+        "cast": {
+          "x": -0.65,
+          "y": 0.28,
+          "alpha": 0.45,
+          "color": "#262744"
+        },
+        "tint": "#25284b",
+        "ambient": 0,
+        "amount": 0.34
+      }
+    },
+    {
+      "id": "absolute-zero",
+      "title": "Absolute Zero",
+      "file": "cinematic-v5/absolute-zero.webp",
+      "width": 2048,
+      "height": 1152,
+      "walkBounds": {
+        "left": 45,
+        "right": 915,
+        "top": 325,
+        "bottom": 512
+      },
+      "lighting": {
+        "thresholds": [
+          45,
+          75,
+          36,
+          60
+        ],
+        "cast": {
+          "x": 0.55,
+          "y": 0.22,
+          "alpha": 0.33,
+          "color": "#102542"
+        },
+        "tint": "#142e4f",
+        "ambient": 0.1,
+        "amount": 0.25
+      }
+    },
+    {
+      "id": "tokyo-beyond",
+      "title": "Tokyo Beyond",
+      "file": "cinematic-v5/tokyo-beyond.webp",
+      "width": 2048,
+      "height": 1152,
+      "walkBounds": {
+        "left": 30,
+        "right": 930,
+        "top": 337,
+        "bottom": 512
+      },
+      "lighting": {
+        "thresholds": [
+          80,
+          132,
+          0,
+          24
+        ],
+        "cast": {
+          "x": 0.68,
+          "y": 0.28,
+          "alpha": 0.46,
+          "color": "#172c42"
+        },
+        "tint": "#102d48",
+        "ambient": 0,
+        "amount": 0.38
+      }
+    },
+    {
+      "id": "petrified-kingdom",
+      "title": "Petrified Kingdom",
+      "file": "cinematic-v5/petrified-kingdom.webp",
+      "width": 2048,
+      "height": 1152,
+      "walkBounds": {
+        "left": 110,
+        "right": 850,
+        "top": 320,
+        "bottom": 512
+      },
+      "lighting": {
+        "thresholds": [
+          72,
+          132,
+          -2,
+          27
+        ],
+        "cast": {
+          "x": 0.59,
+          "y": 0.25,
+          "alpha": 0.43,
+          "color": "#17293e"
+        },
+        "tint": "#162b43",
+        "ambient": 0,
+        "amount": 0.34
+      }
+    },
+    {
+      "id": "nether-court",
+      "title": "Nether Court",
+      "file": "cinematic-v5/nether-court.webp",
+      "width": 2048,
+      "height": 1152,
+      "walkBounds": {
+        "left": 40,
+        "right": 875,
+        "top": 275,
+        "bottom": 512
+      },
+      "lighting": {
+        "thresholds": [
+          65,
+          100,
+          -6,
+          15
+        ],
+        "cast": {
+          "x": -0.54,
+          "y": 0.25,
+          "alpha": 0.4,
+          "color": "#19192d"
+        },
+        "tint": "#25213c",
+        "ambient": 0.07,
+        "amount": 0.28
+      }
+    },
+    {
+      "id": "hollow-village",
+      "title": "Hollow Village",
+      "file": "cinematic-v5/hollow-village.webp",
+      "width": 2048,
+      "height": 1152,
+      "walkBounds": {
+        "left": 130,
+        "right": 830,
+        "top": 318,
+        "bottom": 512
+      },
+      "lighting": {
+        "thresholds": [
+          75,
+          125,
+          -42,
+          -12
+        ],
+        "cast": {
+          "x": 0.52,
+          "y": 0.24,
+          "alpha": 0.43,
+          "color": "#2e2c30"
+        },
+        "tint": "#26334b",
+        "ambient": 0,
+        "amount": 0.28
+      }
+    },
+    {
+      "id": "ashen-expanse",
+      "title": "Ashen Expanse",
+      "file": "cinematic-v5/ashen-expanse.webp",
+      "width": 2048,
+      "height": 1152,
+      "walkBounds": {
+        "left": 45,
+        "right": 920,
+        "top": 275,
+        "bottom": 512
+      },
+      "lighting": {
+        "thresholds": [
+          65,
+          110,
+          -2,
+          15
+        ],
+        "cast": {
+          "x": -0.58,
+          "y": 0.24,
+          "alpha": 0.46,
+          "color": "#252937"
+        },
+        "tint": "#222f48",
+        "ambient": 0,
+        "amount": 0.3
+      }
+    }
+  ]
+}

@@ -13,6 +13,7 @@
   let savedMap;
   try { savedMap = readMap('bbArenaMap'); } catch {}
   const selectedMap = maps.find(map => map.id === savedMap) || maps[0];
+  const walkBounds = selectedMap.walkBounds || config.walkBounds;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const base = new Image();
   const cinematic = selectedMap.layers ? selectedMap : null;
@@ -20,7 +21,7 @@
   let edgeReady = false;
   // Presentation-only perspective: clamp to the walk plane; no collision or input changes.
   function actorScale(y) {
-    const top=config.walkBounds.top,bottom=config.walkBounds.bottom;
+    const top=walkBounds.top,bottom=walkBounds.bottom;
     const depth=Math.max(0,Math.min(1,(y-top)/(bottom-top)));
     return .88+.24*depth;
   }
@@ -220,6 +221,7 @@
       if (supplied) flatMaster = panoramic;
       if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
+        if(selectedMap.lighting)window.BlazingArenaLighting?.prepare(base,selectedMap.lighting,width,height);
         if(edgeArt) edgeReady=await load(edgeArt,artRoot+cinematic.edges.file,cinematic.edges);
         if (cinematic) {
           for (const layer of scenicLayers) layer.ready = Boolean(weather);
@@ -284,8 +286,10 @@
     view.width = span;
     view.left = (width - span) / 2;
     view.right = view.left + span;
-    bounds.left = config.walkBounds.left + (wideArt() ? view.left : 0);
-    bounds.right = config.walkBounds.right + (wideArt() ? view.right - width : 0);
+    bounds.left = walkBounds.left + (wideArt() ? view.left : 0);
+    bounds.right = walkBounds.right + (wideArt() ? view.right - width : 0);
+    bounds.top = walkBounds.top;
+    bounds.bottom = walkBounds.bottom;
 
     field.style.setProperty('--bb-ironveil-width', width * scale + 'px');
     field.style.setProperty('--bb-flat-art-width', flatWorldWidth() * scale + 'px');
@@ -488,6 +492,7 @@
     get masterURL() { return masterURL; },
     get flatURL() { return flatURL; },
     maps, selectedMap,
+    get walkBounds(){return {...walkBounds};},
     chooseMap(id) {
       if (!maps.some(map => map.id === id) || id === selectedMap.id) return;
       try {
@@ -502,7 +507,7 @@
     setAtmosphere(enabled) { atmosphere = Boolean(enabled); },
     snapshot() {
       return {
-        loadState, map: selectedMap.id, view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
+        loadState, map: selectedMap.id, walkBounds:{...walkBounds}, lighting:window.BlazingArenaLighting?.snapshot(), view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
         flatMaster: flatMaster?{...flatMaster,worldWidth:flatWorldWidth()}:null,
         edgeReady, edgeCameraOffset:motion.matches?0:-cameraDisplacementX()*.40, profile:weather?.kind??null,
         scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),

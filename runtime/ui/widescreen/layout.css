@@ -670,6 +670,7 @@ html[data-bb-widescreen] {
 #bbIronveilLauncher .bb-arena-picker {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   gap: 6px; margin: 8px 0; position: relative; pointer-events: auto;
+  max-height: min(175px, 37dvh); overflow-y: auto; overscroll-behavior: contain; padding: 2px;
 }
 #bbIronveilLauncher .bb-arena-picker button {
   flex: 1 1 116px; min-height: 44px; margin: 0; padding: 4px 9px;
