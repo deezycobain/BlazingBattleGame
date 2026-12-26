@@ -20,7 +20,8 @@ console.log('Panoramic lighting projection PASS: left wing dark, center lit.');
 const engine=await fs.readFile('runtime/combat/arena-encounters.js','utf8');
 const sandbox={window:{}};vm.runInNewContext(engine,sandbox);
 const director=sandbox.window.BlazingArenaEncounters;
-for(const map of maps){
+for(const original of maps){
+  for(const map of [original,...(original.wide?[{...original,walkBounds:original.wide.walkBounds}]:[])]){
   for(let seed=0;seed<150;seed++){
     const state={pairs:Array.from({length:3},()=>({units:[{hp:1}]}))};
     const plan=director.generate({seed,mapId:map.id,forceWaves:3});
@@ -35,7 +36,8 @@ for(const map of maps){
     }
   }
 }
-console.log('V5 bounds: 1,200 seeded encounters / 3,600 waves pass');
+}
+console.log('V5 original and panoramic bounds: 2,250 seeded encounters / 6,750 waves pass');
 for (const [name,engine] of Object.entries({chromium,webkit})) {
   if(process.env.BB_SMOKE_BROWSER&&process.env.BB_SMOKE_BROWSER!==name)continue;
   const browser=await engine.launch(name==='chromium'&&process.env.BB_CHROMIUM_PATH?{executablePath:process.env.BB_CHROMIUM_PATH,args:['--no-sandbox']}:undefined);

@@ -40,7 +40,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     const state=await page.evaluate(()=>{
       const s=eval('S'),b=eval('BATTLE_BOUNDS');return {bounds:{...b},actors:[...s.pairs,...s.enemies].map(a=>({x:a.x,y:a.y})),lit:window.BlazingArenaLighting.shadeAt(480,352),shadow:window.BlazingArenaLighting.shadeAt(770,432)};
     });
-    assert.deepEqual(state.bounds,maps.find(m=>m.id==='tokyo-beyond').walkBounds);
+    assert.deepEqual(state.bounds,maps.find(m=>m.id==='tokyo-beyond').wide.walkBounds);
     assert.ok(state.actors.every(a=>a.x>=state.bounds.left&&a.x<=state.bounds.right&&a.y>=state.bounds.top&&a.y<=state.bounds.bottom));
     assert.ok(state.lit<.2&&state.shadow>.8);
     // Move real pair roots for a deterministic visual cross-shadow comparison;

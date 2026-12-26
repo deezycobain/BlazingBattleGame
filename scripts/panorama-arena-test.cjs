@@ -12,10 +12,10 @@ module.exports=(async()=>{for(const map of manifest.maps)for(const rejectWide of
  vm.runInNewContext(runtime,sandbox);const a=window.BlazingIronveil;assert.equal(await a.ready,'cinematic');const field={style:{setProperty(k,v){styles[k]=v}}},bounds={};
  a.measure(field,{width:900,height:300});a.fit(ctx,{pairs:[],enemies:[]},bounds,2);
  if(floating){
-  const closer=Math.floor(1620/1.012);
+  const closer=1620;
   assert.equal(a.width,closer);
   assert.ok(Math.abs(parseFloat(styles['--bb-ironveil-canvas-width'])-900)<.001,'native panorama still fills screen');
-  assert.ok(a.snapshot().framing.visibleTop>0&&a.snapshot().framing.visibleTop<10,'restrained panoramic zoom');
+  assert.ok(a.snapshot().framing.visibleTop===0,'full original panorama at its native ratio');
   assert.equal(a.snapshot().framing.fighterScale,1);
   const edgeEnemy={hp:1,x:a.left+a.width-30};
   a.measure(field,{width:720,height:300});a.fit(ctx,{pairs:[],enemies:[edgeEnemy]},bounds,2);

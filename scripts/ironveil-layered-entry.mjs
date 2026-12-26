@@ -127,6 +127,9 @@ export async function createIronveilEntry(landscape) {
       const {file,width,height}=map.wide;
       if(file!=='cinematic-v5/'+map.id+'-panorama.webp'||!((width===3072&&height===1152)||(width===1536&&height===576)))
         throw Error('Invalid V5 panoramic master (8:3): '+map.id);
+      const wb=map.wide.walkBounds;
+      if(!wb||wb.left< -206||wb.right>1166||wb.left>b.left||wb.right<b.right||wb.top!==b.top||wb.bottom!==b.bottom)
+        throw Error('Invalid V5 panoramic floor bounds: '+map.id);
     }
     config.alternatives.push(map);
   }
@@ -177,7 +180,7 @@ export async function createIronveilEntry(landscape) {
   for(const name of kitArt)await fs.access('dist/'+kitDirectory+name+'.png');
   const kitPreloads=kitArt.map(name=>'<link rel="preload" as="image" fetchpriority="low" href="'+kitDirectory+name+'.png">').join('\n');
   patch('</head>', `${kitPreloads}
-<script>if(!window.__BB_LEGACY_HUD&&new URLSearchParams(location.search).get('hud')!=='legacy'){document.documentElement.setAttribute('data-bb-floating-tactical','');document.title='Blazing Battle V0.10.9 · Arena';}</script>
+<script>if(!window.__BB_LEGACY_HUD&&new URLSearchParams(location.search).get('hud')!=='legacy'){document.documentElement.setAttribute('data-bb-floating-tactical','');document.title='Blazing Battle V0.10.10 · Arena';}</script>
 <link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
 <link rel="stylesheet" href="runtime/ui/widescreen/floating-tactical-hud.css">
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>

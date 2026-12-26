@@ -45,13 +45,13 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.waitForFunction(()=>window.BlazingIronveil.snapshot().flatMaster?.worldWidth===1440);
   const layout=await inspect();
   assert.ok(layout.full&&Math.abs(layout.width-layout.fieldWidth)<2&&Math.abs(layout.fieldWidth-layout.viewportWidth)<1,'true full-width battle art and field');
-  assert.ok(Math.abs(layout.ratio-layout.view.width/540)<.01&&layout.framing.visibleTop<2&&Math.abs(layout.canvasBottom-layout.fieldBottom)<2,'native panoramic plate, no significant vertical clipping');
+  assert.ok(Math.abs(layout.ratio-layout.view.width/540)<.01&&layout.framing.visibleTop<2&&Math.abs((layout.canvasBottom+layout.canvasTop)-(layout.fieldBottom+layout.fieldTop))<2,'native panoramic plate, no significant vertical clipping');
   assert.ok(!layout.art.includes('linear-gradient')&&layout.art.includes('tokyo-beyond-panorama.webp'),'no fabricated surround, aligned original map');
   assert.ok(Math.abs(layout.point.x-480)<.01&&Math.abs(layout.point.y-420)<.01,'input and lighting preserve original world coordinates');
   assert.ok(layout.teamWidth<layout.fieldWidth*.22&&layout.cardWidth>=44&&layout.cardHeight>=44&&layout.ringVisible&&layout.ringSegments>0,'small seals, real chakra and full touch targets');
   assert.ok(layout.queueTop>=0&&layout.queueTop<12&&layout.queueHeight<36&&layout.chipWidth<=24&&layout.chipRadius==='2px'&&layout.chipTransform!=='none'&&layout.sealClip.startsWith('polygon')&&layout.portraits>0);
   assert.ok(layout.waveWidth<85&&layout.pause.w>=44&&layout.pause.h>=44&&Math.abs(layout.pause.right)<2&&Math.abs(layout.pause.top)<2&&layout.hidden==='none');
-  assert.ok(Math.abs(layout.framing.fighterScale-1)<.001,'Tokyo native framing preserves fighter presentation');
+  assert.ok(Math.abs(layout.framing.fighterScale-1)<.001&&layout.framing.depthScale[0]<.86&&layout.framing.depthScale[1]>1.14,'Tokyo native framing strengthens depth without changing combat');
   assert.equal(layout.passthrough,'game','empty overlay areas pass touch to the actual arena');
   await page.setViewportSize({width:932,height:330});
   await page.waitForFunction(()=>{const c=document.getElementById('game').getBoundingClientRect(),f=document.getElementById('bbBattleField').getBoundingClientRect();return Math.abs(c.width-932)<1&&Math.abs(c.bottom-f.bottom)<1&&window.BlazingIronveil.snapshot().framing.visibleTop<40});

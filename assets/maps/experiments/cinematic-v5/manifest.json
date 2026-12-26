@@ -33,7 +33,13 @@
       "wide": {
         "file": "cinematic-v5/crimson-colossus-panorama.webp",
         "width": 3072,
-        "height": 1152
+        "height": 1152,
+        "walkBounds": {
+          "left": 125,
+          "right": 980,
+          "top": 275,
+          "bottom": 512
+        }
       }
     },
     {
@@ -68,7 +74,13 @@
       "wide": {
         "file": "cinematic-v5/arcane-academy-panorama.webp",
         "width": 1536,
-        "height": 576
+        "height": 576,
+        "walkBounds": {
+          "left": 30,
+          "right": 930,
+          "top": 318,
+          "bottom": 512
+        }
       }
     },
     {
@@ -103,7 +115,13 @@
       "wide": {
         "file": "cinematic-v5/absolute-zero-panorama.webp",
         "width": 3072,
-        "height": 1152
+        "height": 1152,
+        "walkBounds": {
+          "left": 15,
+          "right": 945,
+          "top": 325,
+          "bottom": 512
+        }
       }
     },
     {
@@ -138,7 +156,13 @@
       "wide": {
         "file": "cinematic-v5/tokyo-beyond-panorama.webp",
         "width": 3072,
-        "height": 1152
+        "height": 1152,
+        "walkBounds": {
+          "left": -110,
+          "right": 1060,
+          "top": 337,
+          "bottom": 512
+        }
       }
     },
     {
@@ -173,7 +197,13 @@
       "wide": {
         "file": "cinematic-v5/petrified-kingdom-panorama.webp",
         "width": 1536,
-        "height": 576
+        "height": 576,
+        "walkBounds": {
+          "left": 65,
+          "right": 895,
+          "top": 320,
+          "bottom": 512
+        }
       }
     },
     {
@@ -238,7 +268,13 @@
       "wide": {
         "file": "cinematic-v5/hollow-village-panorama.webp",
         "width": 1536,
-        "height": 576
+        "height": 576,
+        "walkBounds": {
+          "left": 85,
+          "right": 875,
+          "top": 318,
+          "bottom": 512
+        }
       }
     },
     {
@@ -273,7 +309,13 @@
       "wide": {
         "file": "cinematic-v5/ashen-expanse-panorama.webp",
         "width": 1536,
-        "height": 576
+        "height": 576,
+        "walkBounds": {
+          "left": -130,
+          "right": 1090,
+          "top": 275,
+          "bottom": 512
+        }
       }
     }
   ]

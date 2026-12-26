@@ -23,7 +23,7 @@
   function actorScale(y) {
     const top=walkBounds.top,bottom=walkBounds.bottom;
     const depth=Math.max(0,Math.min(1,(y-top)/(bottom-top)));
-    return (.88+.24*depth)*fighterPresentationScale();
+    return (floatingCamera ? .84+.32*depth : .88+.24*depth)*fighterPresentationScale();
   }
   const scenicLayers = cinematic ? ['atmosphere', 'foreground'].map(key => ({
     key, ...cinematic.layers[key], ready: false, x: 0, y: 0,
@@ -41,7 +41,7 @@
   const cameraProfile=Object.freeze({
     balancedBlend:intimateMaps.has(selectedMap.id)?.62:.78,
     fighterScale:intimateMaps.has(selectedMap.id)?.93:.95,
-    panoramicZoom:cinematic?1.012:1
+    panoramicZoom:cinematic?.92:1
   });
   function fighterPresentationScale(){
     if(!preferFullWidth)return 1;
@@ -294,7 +294,12 @@
     // genuine scenery. The existing actor/animation guard below prevents clipping
     // a live formation on resize; 16:9 maps never get an invented world span.
     if(preferFullWidth&&cinematic&&flatMaster&&span>width&&fieldWidth/fieldHeight>width/height)
-      span=Math.max(width,Math.floor(span/cameraProfile.panoramicZoom));
+      span=Math.min(maxWidth,Math.max(width,Math.floor(span/cameraProfile.panoramicZoom)));
+    // App-mode phone viewports are taller than 8:3. Reveal the entire
+    // authored plate at its natural aspect, not a height-fitted center crop.
+    // Dark vertical breathing room preserves real pixels and full width.
+    if(preferFullWidth&&flatMaster&&selectedMap.lighting&&fieldWidth/fieldHeight>=2)
+      span=maxWidth;
 
     // Keep the wider framing while a preview, animation or fighter still uses it.
     // A narrower viewport changes the camera scale, never the actors' coordinates.
@@ -318,7 +323,7 @@
     const coverScale=fieldWidth/span;
     const balanced=cover&&fitPreference==='balanced'&&!flatMaster;
     const scale=cover?(balanced?fitScale+(coverScale-fitScale)*cameraProfile.balancedBlend:coverScale):fitScale;
-    framingMode=cover?(balanced?'balanced':'width-cover'):'contain';
+    framingMode=cover?(balanced?'balanced':'width-cover'):(preferFullWidth&&flatMaster&&selectedMap.lighting&&span===maxWidth?'native-panorama':'contain');
     const cropTop=cover?Math.max(0,height-fieldHeight/scale):0;
     if (span === view.width && scale === previousScale && authored === previousMaster && cropTop===previousVisibleTop) return;
     previousScale = scale;
@@ -329,13 +334,15 @@
     view.width = span;
     view.left = (width - span) / 2;
     view.right = view.left + span;
-    // New panoramic plates add scenic wings, not automatically approved
-    // combat floor. Keep V5's known safe central bounds until each map is QA'd.
+    // V5 panoramas have explicitly calibrated safe floor rectangles, not
+    // automatic scenery-as-floor. Clip the rectangle to the actual view.
+    // Legacy/contain layouts retain their previous floor contract.
+    const calibrated=preferFullWidth&&flatMaster?.walkBounds;
     const extendWalk=wideArt()&&!(flatMaster&&!cinematic&&selectedMap.lighting);
-    bounds.left = walkBounds.left + (extendWalk ? view.left : 0);
-    bounds.right = walkBounds.right + (extendWalk ? view.right - width : 0);
-    bounds.top = walkBounds.top;
-    bounds.bottom = walkBounds.bottom;
+    bounds.left = calibrated ? Math.max(calibrated.left,view.left+34) : walkBounds.left + (extendWalk ? view.left : 0);
+    bounds.right = calibrated ? Math.min(calibrated.right,view.right-34) : walkBounds.right + (extendWalk ? view.right - width : 0);
+    bounds.top = calibrated?.top??walkBounds.top;
+    bounds.bottom = calibrated?.bottom??walkBounds.bottom;
 
     field.style.setProperty('--bb-ironveil-width', width * scale + 'px');
     field.style.setProperty('--bb-flat-art-width', flatWorldWidth() * scale + 'px');
@@ -553,7 +560,7 @@
     setAtmosphere(enabled) { atmosphere = Boolean(enabled); },
     snapshot() {
       return {
-        loadState, map: selectedMap.id, walkBounds:{...walkBounds}, framing:{mode:framingMode,visibleTop,visibleBottom:height,profile:cameraProfile,fighterScale:fighterPresentationScale()}, lighting:window.BlazingArenaLighting?.snapshot(), view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
+        loadState, map: selectedMap.id, walkBounds:{...walkBounds}, framing:{mode:framingMode,visibleTop,visibleBottom:height,profile:cameraProfile,fighterScale:fighterPresentationScale(),depthScale:[actorScale(walkBounds.top),actorScale(walkBounds.bottom)]}, lighting:window.BlazingArenaLighting?.snapshot(), view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
         flatMaster: flatMaster?{...flatMaster,worldWidth:flatWorldWidth()}:null,
         edgeReady, edgeCameraOffset:motion.matches?0:-cameraDisplacementX()*.40, profile:weather?.kind??null,
         scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),

@@ -21,7 +21,7 @@ function browser({arena = true, dedicated = false, floating = false, search = ''
   const sessionStorage = new Storage();
   const manifest={href:arena?'ironveil.webmanifest':'widescreen.webmanifest'};
   const config={logicalSize:[960,540],walkBounds:{left:30,right:930,top:275,bottom:512},foreground:[],base:{file:'base.webp'},master:{width:5400,height:1080,file:'master.webp',directory:'master'},alternatives:[
-    {id:'moonveil',title:'Moonveil Shrine',file:'moonveil-shrine.webp',width:1600,height:900,...(wide?{wide:{file:'moonveil-panorama.webp',width:3072,height:1152},lighting:{thresholds:[50,120,0,20]}}:{})},
+    {id:'moonveil',title:'Moonveil Shrine',file:'moonveil-shrine.webp',width:1600,height:900,...(wide?{wide:{file:'moonveil-panorama.webp',width:3072,height:1152,walkBounds:{left:-110,right:1060,top:275,bottom:512}},lighting:{thresholds:[50,120,0,20]}}:{})},
     {id:'ashline',title:'Ashline Foundry',file:'ashline-foundry.webp',width:1600,height:900}
   ]};
   const location={search,href:'https://test.example/'+(arena?'ironveil-layered.html':'widescreen.html')+search,replaced:null,reloaded:false,replace(url){this.replaced=url},reload(){this.reloaded=true}};
@@ -127,11 +127,22 @@ assert.deepEqual(lightProjection,[1440,540,-240]);
 wideArena.measure(field,{width:1536,height:579});
 const wideBounds={};
 wideArena.fit(ctx,{pairs:[],enemies:[]},wideBounds,2);
-assert.deepEqual(wideBounds,normalBounds,'new scenic edges are not automatically walkable');
+assert.deepEqual(wideBounds,{left:-110,right:1060,top:275,bottom:512},'explicit calibrated panorama floor');
 assert.equal(wideArena.snapshot().flatMaster.worldWidth,1440);
 assert.ok(wideArena.snapshot().framing.visibleTop<1,'native 2.67:1 plate keeps full vertical composition');
 assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<2);
-console.log('New panoramic plate PASS: original floor bounds, full width, no vertical crop, aligned lighting origin.');
+wideArena.measure(field,{width:1536,height:707});
+wideArena.fit(ctx,{pairs:[],enemies:[]},wideBounds,2);
+assert.equal(wideArena.snapshot().view.width,1440);
+assert.equal(wideArena.snapshot().framing.mode,'native-panorama');
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-576)<.01);
+assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<.01);
+assert.equal(wideArena.actorScale(275),.84);
+assert.ok(Math.abs(wideArena.actorScale(512)-1.16)<1e-9);
+const appRect={left:0,top:65.5,width:1536,height:576};
+const edge=wideArena.inputPoint({getBoundingClientRect:()=>appRect},{clientX:(1060+240)*1536/1440,clientY:65.5+420*576/540},{});
+assert.ok(Math.abs(edge.x-1060)<.01&&Math.abs(edge.y-420)<.01);
+console.log('New panoramic plate PASS: app-mode full native width, deeper perspective, calibrated lateral movement, aligned lighting origin.');
 console.log('Nio Arena QA targeted validation PASS: dedicated launch, legacy canonicalization, QA storage isolation, adaptive map floor and persistent map selection.');
 
 const controller = await fs.readFile('runtime/combat/combat-presentation-controller.js','utf8');
