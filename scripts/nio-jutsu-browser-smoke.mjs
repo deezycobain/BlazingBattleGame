@@ -115,7 +115,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    const beat=result.samples.filter(s=>s.hitCount===i);
    assert.ok(beat.length>0,'each pulse is sampled');
    assert.ok(beat.some(s=>Math.abs(s.hitTime-(900+(i-1)*205))<100),'impact aligns with visual beat');
-   assert.ok(beat.some(s=>s.recoil>1),'target reacts to every pulse');
+   assert.ok(beat.some(s=>s.recoil>1),'target reacts to every pulse: '+JSON.stringify({browser:name,beat:i,samples:beat.map(s=>({elapsed:Math.round(s.elapsed),hitTime:Math.round(s.hitTime),recoil:s.recoil}))}));
   }
   assert.ok(result.samples.every(p=>p.horizontal),'beam axis remains horizontal during thrust and release');
   assert.ok(result.samples.every(p=>Math.abs(p.x-result.home.x)<2&&Math.abs(p.y-result.home.y)<2),'caster remains planted');

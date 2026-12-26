@@ -518,11 +518,11 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     // The normal landscape Battle menu also opens the native map catalog.
     await tap('#bbHomeApproved [data-nav="battle"]');
     await tap('[data-landscape-arena]');
-    await page.waitForURL(/\/ironveil-layered(?:\.html)?$/);
+    await page.waitForURL(/\/ironveil-layered(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await page.locator('#bbArenaSelect [data-arena-map="moonveil"]').waitFor({state:'visible'});
     assert.equal(await page.locator('#bbArenaSelect [data-arena-map]').count(),8);
     await page.locator('.bb-arena-menu').tap();
-    await page.waitForURL(/\/widescreen(?:\.html)?$/);
+    await page.waitForURL(/\/widescreen(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await waitHome();
     // Dedicated QA route opens the existing arena selector, not campaign mode.
     const qaPage = await context.newPage();
@@ -558,7 +558,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await mapEntry.waitFor({state:'visible'});
     assert.ok(await mapEntry.evaluate(el => el.getBoundingClientRect().height>=44));
     await mapEntry.tap();
-    await qaPage.waitForURL(/\/ironveil-qa(?:\.html)?$/);
+    await qaPage.waitForURL(/\/ironveil-qa(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await qaPage.locator('#bbArenaSelect [data-arena-map="moonveil"]').waitFor({state:'visible'});
     assert.deepEqual(await qaPage.locator('#bbArenaSelect [data-arena-map]').evaluateAll(els => els.map(el=>el.dataset.arenaMap)), [
       'ironveil','moonveil','ashline','crimson-beast-domain','valley-of-the-titans','devastation','iron-court','eclipse-of-the-dunes'
@@ -588,12 +588,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.ok(await qaReturn.isVisible());
     assert.equal(await qaReturn.getAttribute('href'), 'widescreen-qa.html');
     await qaReturn.tap();
-    await qaPage.waitForURL(/\/widescreen-qa(?:\.html)?$/);
+    await qaPage.waitForURL(/\/widescreen-qa(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await qaPage.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:45000});
     await qaPage.locator('#bbHomeApproved .bb-home-v5-profile[aria-label="Player profile Map QA"]').waitFor({state:'visible'});
     await qaPage.locator('#bbHomeApproved [data-nav="battle"]').tap();
     await qaPage.locator('[data-qa-arena]').tap();
-    await qaPage.waitForURL(/\/ironveil-qa(?:\.html)?$/);
+    await qaPage.waitForURL(/\/ironveil-qa(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await qaPage.locator('[data-arena-map="moonveil"][aria-pressed="true"]').waitFor({state:'visible'});
     assert.equal(await qaPage.evaluate(()=>window.BlazingIronveil.selectedMap.id), 'moonveil');
     await qaPage.close();

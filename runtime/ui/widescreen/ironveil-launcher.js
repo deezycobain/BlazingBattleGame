@@ -34,6 +34,7 @@
   }
   const steamKey = 'steam';
   let artReady = false;
+  let battleArtFailed = false;
   let field;
 
   const qaLink = launcher.querySelector('[data-ironveil-qa]');
@@ -79,8 +80,16 @@
     }
   }
 
+  window.addEventListener('bb:arena-assets-failed', () => {
+    battleArtFailed = true;
+    status.textContent = 'Required battle art failed to load. Reload to retry this battlefield.';
+    start.textContent = 'Reload to retry';
+    sync();
+  });
   start.addEventListener('click', () => {
-    if (!start.disabled) window.BlazingBattleEntry.startRoad();
+    if (start.disabled) return;
+    if (battleArtFailed) location.reload();
+    else window.BlazingBattleEntry.startRoad();
   });
   const observer = new MutationObserver(sync);
   observer.observe(battle, { attributes: true, attributeFilter: ['class'] });

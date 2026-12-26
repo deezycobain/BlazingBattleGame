@@ -36,7 +36,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.equal(before.economy.embers, 3);
     await tap('#bbHomeApproved [data-util="settings"]');
     await page.getByRole('link', { name: 'Enter QA mode' }).tap();
-    await page.waitForURL(/\/widescreen-qa(?:\.html)?$/);
+    await page.waitForURL(/\/widescreen-qa(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await home();
     await page.locator('#bbHomeProfileGate input').fill('Ironveil QA');
     await tap('#bbHomeProfileGate button');
@@ -62,14 +62,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await home();
     await tap('#bbHomeApproved [data-util="settings"]');
     await page.getByRole('link', { name: 'Exit QA mode', exact: true }).tap();
-    await page.waitForURL(/\/widescreen(?:\.html)?$/);
+    await page.waitForURL(/\/widescreen(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await home();
     assert.deepEqual(await normalSave(), before);
     assert.match(await page.locator('#bbHomeApproved .bb-home-v5-profile-copy').innerText(), /Ironveil normal/i);
 
     await tap('#bbHomeApproved [data-util="settings"]');
     await page.getByRole('link', { name: 'Landscape arena (separate preview save)', exact: true }).tap();
-    await page.waitForURL(/\/ironveil-layered(?:\.html)?$/);
+    await page.waitForURL(/\/ironveil-layered(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     if (process.env.BB_EXPECT_COMMIT) {
       assert.equal(await page.evaluate(() => window.BB_BUILD_META.commit), process.env.BB_EXPECT_COMMIT);
     }
@@ -324,7 +324,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     // Legacy QA URLs canonicalize to a static install target. Simulate an
     // installed relaunch directly from the manifest path, WITHOUT search params.
     await page.goto(arena + '?qa=1', { waitUntil: 'domcontentloaded' });
-    await page.waitForURL(/\/ironveil-qa(?:\.html)?$/);
+    await page.waitForURL(/\/ironveil-qa(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     const qaManifest = await (await context.request.get(base + '/ironveil-qa.webmanifest')).json();
     assert.equal(qaManifest.start_url, './ironveil-qa.html');
     assert.equal(qaManifest.id, './ironveil-qa.html');

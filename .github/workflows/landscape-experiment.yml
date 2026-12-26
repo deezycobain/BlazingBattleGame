@@ -57,13 +57,13 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/landscape.html >/dev/null; then break; fi
             sleep 1
           done
-          node scripts/arena-encounter-browser-smoke.mjs
-          node scripts/arena-fighter-polish-browser-smoke.mjs
-          node scripts/nio-jutsu-browser-smoke.mjs
-          node scripts/cinematic-arena-smoke.mjs
-          node scripts/ironveil-relative-input-smoke.mjs
-          npm run smoke:landscape
-          node scripts/ironveil-layered-browser-smoke.mjs
+          failed=0
+          for test in arena-encounter-browser-smoke arena-fighter-polish-browser-smoke nio-jutsu-browser-smoke cinematic-arena-smoke ironveil-relative-input-smoke; do
+            node "scripts/$test.mjs" || failed=1
+          done
+          npm run smoke:landscape || failed=1
+          node scripts/ironveil-layered-browser-smoke.mjs || failed=1
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

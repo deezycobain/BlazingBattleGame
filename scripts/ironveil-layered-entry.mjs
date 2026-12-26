@@ -137,6 +137,11 @@ export async function createIronveilEntry(landscape) {
   let html = withArenaFighterPolish(withArenaBasicChain(withMagneticMoveCancel(withRelativeBattlefieldInput(await addNioQa(withPreviewShell(landscape, true))))));
   const patch = (before, after) => { html = replaceOne(html, before, after); };
   patch('href="widescreen.webmanifest"', 'href="ironveil.webmanifest"');
+  // The inherited readiness gate correctly blocks missing sprite art, but its
+  // failure path leaves the active screen invisible. On this arena only, return
+  // to the launcher and let the player reload rather than fight invisible units.
+  patch("}catch(error){menuTransitioning=false;gameStarted=false;S.log='Battle assets failed to load. Retry the encounter.';updateUI();return}",
+    "}catch(error){menuTransitioning=false;gameStarted=false;S.log='Battle assets failed to load. Retry the encounter.';battleScreen.classList.remove('active','visible');menuScreen.classList.remove('leaving');btn.classList.remove('selected');updateUI();window.dispatchEvent(new Event('bb:arena-assets-failed'));return}");
   // Arena-only presentation sibling: preserve the existing body/feet registration
   // and leave the canonical portrait game, action range and world coordinates unchanged.
   const controllerPath = 'runtime/combat/combat-presentation-controller.js';

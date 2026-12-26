@@ -36,6 +36,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   const browser=await engine.launch();
   try{
     const page=await browser.newPage({viewport,isMobile:true,hasTouch:true});
+    // Match the real first-login route. The legacy profile runtime auto-creates
+    // Player when navigator.webdriver is true, which hides the input.
+    await page.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(base+'/widescreen.html',{waitUntil:'domcontentloaded'});
@@ -81,6 +84,22 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     if(activeMenuFps<28||activeMenuFps<pausedMenu.fps*.8||Math.max(menu.p95ms,resumedMenu.p95ms)>65)
       failures.push(name+': cinematic menu missed pacing budget');
     if(arena.fps<28||arena.p95ms>65)failures.push(name+': live arena missed pacing budget');
+
+    // Reproduce a transient sprite fetch failure in a fresh browser context.
+    // Do not allow a failed readiness gate to strand the user on a black screen.
+    const recovery=await browser.newPage({viewport,isMobile:true,hasTouch:true});
+    await recovery.route('**/assets/characters/nio/idle/frame_01.png',route=>route.abort());
+    await recovery.goto(base+'/ironveil-qa.html',{waitUntil:'domcontentloaded'});
+    await recovery.locator('#bbIronveilStart').tap({timeout:45000});
+    await recovery.locator('#bbIronveilStatus').filter({hasText:'Required battle art failed to load'}).waitFor({state:'visible',timeout:60000});
+    assert.equal(await recovery.locator('#battleScreen.active').count(),0);
+    assert.equal(await recovery.locator('#bbIronveilStart').textContent(),'Reload to retry');
+    await recovery.unroute('**/assets/characters/nio/idle/frame_01.png');
+    await Promise.all([recovery.waitForEvent('framenavigated', {predicate:frame=>frame===recovery.mainFrame()}),recovery.locator('#bbIronveilStart').tap()]);
+    await recovery.locator('#bbIronveilStart').tap({timeout:45000});
+    await recovery.waitForFunction(()=>eval('S.phase==="player"')&&document.querySelector('#battleScreen.visible'),null,{timeout:60000});
+    console.log(name+' arena sprite failure recovery PASS: returned to launcher, reload, active player turn');
+    await recovery.close();
   }catch(error){
     failures.push(name+': '+error.stack);
     console.error(name+' performance smoke failed',error);
