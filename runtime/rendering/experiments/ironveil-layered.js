@@ -30,6 +30,25 @@
   })) : [];
   let masterURL = '';
   let flatURL = '';
+  let mapSurround = null;
+  // One tiny readback at map load; never sample in the frame loop. Preserve
+  // the exact 16:9 plate; the colour-only outside area is not a walk plane.
+  function sampleSurround(image) {
+    try {
+      const sample=document.createElement('canvas');
+      sample.width=2;sample.height=9;
+      const ctx=sample.getContext('2d',{willReadFrequently:true});
+      const strip=Math.max(1,Math.round(image.naturalWidth*.018));
+      ctx.drawImage(image,0,0,strip,image.naturalHeight,0,0,1,9);
+      ctx.drawImage(image,image.naturalWidth-strip,0,strip,image.naturalHeight,1,0,1,9);
+      const data=ctx.getImageData(0,0,2,9).data;
+      const edge=col=>'linear-gradient(to bottom,'+Array.from({length:9},(_,row)=>{
+        const i=(row*2+col)*4;
+        return 'rgb('+[data[i],data[i+1],data[i+2]].join(' ')+') '+Math.round((row+.5)*100/9)+'%';
+      }).join(',')+')';
+      return {left:edge(0),right:edge(1)};
+    } catch { return null; }
+  }
   // Only a decoded authored panoramic master can extend the playable span.
   let flatMaster = null;
   const flatWorldWidth = () => flatMaster ? flatMaster.width / flatMaster.height * height : width;
@@ -221,6 +240,7 @@
       if (supplied) flatMaster = panoramic;
       if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
+        if(!flatMaster&&!cinematic&&document.documentElement.hasAttribute('data-bb-floating-tactical'))mapSurround=sampleSurround(base);
         if(selectedMap.lighting)window.BlazingArenaLighting?.prepare(base,selectedMap.lighting,width,height);
         if(edgeArt) edgeReady=await load(edgeArt,artRoot+cinematic.edges.file,cinematic.edges);
         if (cinematic) {
@@ -491,6 +511,7 @@
     ready, actorScale, measure, fit, setCinematicCamera, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
     get masterURL() { return masterURL; },
     get flatURL() { return flatURL; },
+    get mapSurround() { return mapSurround; },
     maps, selectedMap,
     get walkBounds(){return {...walkBounds};},
     chooseMap(id) {

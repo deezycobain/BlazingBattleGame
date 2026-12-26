@@ -1,0 +1,146 @@
+/* V0.10.5 — floating tactical HUD. The battle canvas owns the full safe
+   viewport; UI islands never reserve a full-width row. Legacy skin is opt-in. */
+@media (orientation:landscape) {
+  [data-bb-floating-tactical] #battleScreen .wrap { position:relative; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock {
+    position:absolute; inset:var(--wide-safe-top) var(--wide-safe-right) var(--wide-safe-bottom) var(--wide-safe-left);
+    width:auto; height:auto; min-height:0; margin:0; padding:0!important;
+    display:block!important; background:none; border:0; border-radius:0;
+    box-shadow:none; pointer-events:none; isolation:auto;
+    --float-card:clamp(55px,8.8vw,80px);
+    --float-portrait:clamp(44px,6.5vw,60px);
+    --float-gap:clamp(4px,.8vw,8px);
+    --portrait-width:var(--float-portrait); --portrait-height:var(--float-portrait);
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock::before { content:none; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-worn-jutsu { display:none!important; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-team {
+    position:absolute; bottom:5px; left:7px; width:max-content; max-width:calc(100% - 14px);
+    display:flex; align-items:flex-end; gap:var(--float-gap); margin:0; padding:0;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit,
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit:has(>.bb-reserve-portrait:not([hidden])) {
+    display:grid; grid-template-columns:var(--float-card); grid-template-rows:var(--float-portrait) 10px;
+    justify-items:center; align-items:center; align-content:center;
+    position:relative; width:var(--float-card); height:calc(var(--float-portrait) + 14px);
+    min-height:44px; padding:2px; gap:2px; background:none; border:0; border-radius:5px;
+    box-shadow:none; pointer-events:none; filter:none; animation:none;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.active:not(:disabled) {
+    pointer-events:auto; cursor:pointer;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit .bb-dock-portrait,
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit:has(>.bb-reserve-portrait:not([hidden])) .bb-dock-portrait {
+    grid-area:1/1; width:var(--float-portrait); height:var(--float-portrait); max-width:none;
+    border:1.5px solid #9b8a70; border-radius:9px 3px 9px 3px;
+    overflow:hidden; background:#141b23; box-shadow:0 2px 5px #0009; margin:0;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-portrait > .bb-active-art {
+    mask:none; -webkit-mask:none; border-radius:0; object-position:50% 14%; 
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-portrait::after { content:none; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.active .bb-dock-portrait {
+    border-color:#ffdc91; box-shadow:0 0 0 1px #e4bb64,0 0 9px #e7b85770;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.armed .bb-dock-portrait {
+    border-color:#85eaf5; box-shadow:0 0 0 1px #78d9e5,0 0 10px #67d7e7b0;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit small { display:none; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-count {
+    grid-area:2/1; position:static; display:flex; width:var(--float-portrait); height:9px; min-height:0;
+    align-self:center; justify-self:center; justify-content:center; margin:0; padding:1px 3px;
+    background:#0a1119ce; border-radius:3px; box-sizing:border-box;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-rail {
+    width:100%; flex:1; max-width:none; gap:2px; justify-content:center;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-rail>span { max-width:5px; animation:none; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit .bb-dock-element { top:2px; right:2px; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit .bb-dock-statuses {
+    inset:auto 0 calc(100% + 3px) auto; max-width:52px; 
+  }
+  /* Swap sits above the active portrait only. Keep the full 44px hit target,
+     rather than making a tiny badge overlap a neighbouring fighter. */
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit>.bb-reserve-portrait:not([hidden]) {
+    display:none!important; pointer-events:none;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-can-swap]:not(:disabled)>.bb-reserve-portrait:not([hidden]) {
+    display:grid!important; position:absolute; inset:auto auto calc(100% + 4px) 50%; translate:-50% 0;
+    width:44px; height:44px; grid-area:auto; pointer-events:auto;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-dock-statuses { right:auto; left:100%; bottom:100%; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-turns {
+    position:absolute; top:5px; left:50%; translate:-50% 0; width:max-content; height:auto;
+    max-width:calc(100% - 175px); border:0; padding:0; margin:0;
+    display:flex; flex-direction:column; align-items:center; gap:2px; overflow:visible;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-turns[hidden] { display:none; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-label {
+    flex:none; padding:0; color:#fff0c8; background:none; font:700 8px/1 system-ui,sans-serif;
+    letter-spacing:.10em; text-shadow:0 1px 2px #000,0 0 4px #000;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-label[data-tone="enemy"] { color:#ffc1b8; background:none; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-queue {
+    display:flex; flex:none; gap:4px; height:auto; width:max-content; overflow:visible;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip,
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy),
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.enemy.current {
+    display:grid; flex:none; place-items:center; box-sizing:border-box; width:clamp(22px,3.5vw,32px); height:clamp(22px,3.5vw,32px);
+    min-width:0; padding:0; gap:0; border:1px solid #a8a097; border-radius:5px 2px;
+    background:#111923d9; box-shadow:0 1px 3px #0009; color:#e9deb9; font:700 11px/1 system-ui,sans-serif; overflow:hidden;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.enemy { border-color:#d48780; color:#ffc4ba; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) { border-color:#ffdc90; box-shadow:0 0 4px #eec571; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.enemy.current { border-color:#ff9b8e; box-shadow:0 0 4px #f98d7d; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip::after { content:none!important; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip :is(b,em) { display:none!important; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip .bb-turn-face { position:absolute; inset:0; display:grid; place-items:center; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-face img { width:100%; height:100%; object-fit:cover; object-position:50% 12%; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-team-health {
+    position:absolute; top:39px; left:7px; width:clamp(92px,17vw,155px); height:11px;
+    margin:0; background:#261e2399; border:1px solid #b39579; pointer-events:none;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock #bbTeamHealthText { font-size:8px; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock #bbBattlePauseButton {
+    top:4px!important; right:5px!important; bottom:auto!important; transform:none!important; pointer-events:auto;
+  }
+  [data-bb-floating-tactical] #bbBattleField #bbArenaWave {
+    left:7px; top:6px; min-width:0; padding:5px 8px;
+    font-size:10px; letter-spacing:.04em; background:#111820b5; border:1px solid #b39579; border-radius:4px; box-shadow:none;
+  }
+  [data-bb-floating-tactical] #bbBattleField #bbArenaWave::after { content:none; }
+  /* Solid, per-map sampled side colours are atmospheric framing only, never
+     hit-testable expanded ground or repeated/zoomed photographs. */
+  [data-bb-floating-tactical] #battleScreen[data-ironveil-flat][data-bb-map-surround] #bbBattleField {
+    background:var(--bb-ironveil-plate) center / var(--bb-flat-art-width, var(--bb-ironveil-width)) var(--bb-ironveil-height) no-repeat,
+      var(--bb-map-edge-left) left center / 50% 100% no-repeat,
+      var(--bb-map-edge-right) right center / 50% 100% no-repeat, #151316;
+  }
+}
+/* Scroll-snap map wheel; one map per row, native touch scroll. */
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker {
+  --map-row:44px;
+  display:block; width:min(100%,320px); height:calc(var(--map-row) * 3); max-height:none;
+  margin:5px auto; padding:0; scroll-snap-type:y mandatory; scroll-padding-block:var(--map-row);
+  touch-action:pan-y; overscroll-behavior:contain; scrollbar-width:thin; box-sizing:border-box;
+}
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker::before,
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker::after { content:''; display:block; height:var(--map-row); }
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker button {
+  display:block; box-sizing:border-box; width:100%; height:var(--map-row); min-height:var(--map-row);
+  margin:0; padding:4px 8px; scroll-snap-align:center; touch-action:pan-y;
+  border:1px solid #786044; border-radius:0; background:#211c21; color:#eadac1;
+}
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker button[aria-pressed="true"] { background:#d9bc84; color:#191519; }
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker button[data-preview="true"]:not([aria-pressed="true"]) { border-color:#e5c68d; background:#47382a; }
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-ironveil-panel { width:min(360px,90vw); box-sizing:border-box; padding:7px 12px; }
+[data-bb-floating-tactical] #bbIronveilLauncher h1 { font-size:clamp(18px,5dvh,28px); }
+[data-bb-floating-tactical] #bbIronveilLauncher p { font-size:12px; }
+[data-bb-floating-tactical] #bbIronveilLauncher :is(button,label) { margin:3px 2px 0; min-height:36px; }
+[data-bb-floating-tactical] #bbIronveilLauncher #bbIronveilStart { min-height:44px; }
+@media (orientation:landscape) and (max-height:350px) {
+  [data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker { height:calc(var(--map-row) * 2); scroll-padding-block:22px; }
+  [data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker::before,
+  [data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker::after { height:22px; }
+}

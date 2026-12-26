@@ -11,7 +11,24 @@
   const steam = launcher.querySelector('input');
   const picker = document.getElementById('bbArenaSelect');
   const arena = window.BlazingIronveil;
-  document.getElementById('bbIronveilTitle').textContent = arena.selectedMap.title;
+  const floating=document.documentElement.hasAttribute('data-bb-floating-tactical');
+  const title=document.getElementById('bbIronveilTitle');
+  title.textContent=arena.selectedMap.title;
+  let focusedMap=arena.selectedMap,previewTimer,mapNavigating=false;
+  const mapArt=map=>map.file?'assets/maps/experiments/'+map.file:'assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp';
+  function selectMap(map){
+    if(mapNavigating)return;
+    if(map.id===arena.selectedMap.id){
+      focusedMap=map;title.textContent=map.title;
+      launcher.style.setProperty('--bb-arena-launcher-art',`url("${arena.flatURL||mapArt(map)}")`);
+      sync();return;
+    }
+    mapNavigating=true;start.disabled=true;
+    status.textContent='Loading '+map.title+'…';
+    arena.chooseMap(map.id);
+    // Storage denial must not permanently lock the launcher.
+    setTimeout(()=>{mapNavigating=false;sync()},1000);
+  }
   for (const map of arena.maps) {
     // A real touch button avoids native select popovers, which may not open
     // reliably in iOS standalone landscape mode.
@@ -21,11 +38,43 @@
     option.textContent = map.title;
     option.setAttribute('aria-pressed', String(map.id === arena.selectedMap.id));
     option.addEventListener('click', () => {
-      if (map.id === arena.selectedMap.id) return;
-      status.textContent = 'Loading ' + map.title + '…';
-      arena.chooseMap(map.id);
+      clearTimeout(previewTimer);
+      selectMap(map);
     });
     picker.append(option);
+  }
+  if(floating){
+    picker.setAttribute('aria-label','Scroll to preview; tap a battlefield to select');
+    const options=[...picker.querySelectorAll('button')];
+    function previewMap(map){
+      if(!map||map.id===focusedMap.id)return;
+      focusedMap=map;
+      title.textContent=map.title;
+      options.forEach(button=>button.dataset.preview=String(button.dataset.arenaMap===map.id));
+      const url=map.id===arena.selectedMap.id?(arena.flatURL||mapArt(map)):mapArt(map);
+      launcher.style.setProperty('--bb-arena-launcher-art',`url("${url}")`);
+      sync();
+    }
+    function previewCentered(){
+      if(mapNavigating||launcher.hidden)return;
+      const rect=picker.getBoundingClientRect(),center=(rect.top+rect.bottom)/2;
+      const closest=options.reduce((best,button)=>{
+        const r=button.getBoundingClientRect(),distance=Math.abs((r.top+r.bottom)/2-center);
+        return !best||distance<best.distance?{button,distance}:best;
+      },null);
+      previewMap(arena.maps.find(map=>map.id===closest?.button.dataset.arenaMap));
+    }
+    picker.addEventListener('scroll',()=>{
+      clearTimeout(previewTimer);
+      previewTimer=setTimeout(previewCentered,220);
+    },{passive:true});
+    // Center the committed map on reload; no navigation is triggered by scrolling.
+    requestAnimationFrame(()=>{
+      const active=options.find(button=>button.dataset.arenaMap===arena.selectedMap.id);
+      if(!active)return;
+      const r=active.getBoundingClientRect(),p=picker.getBoundingClientRect();
+      picker.scrollTop+=(r.top+r.bottom-p.top-p.bottom)/2;
+    });
   }
   if (arena.selectedMap.layers) {
     document.getElementById('bbArenaEffectsLabel').textContent = 'Atmosphere effects';
@@ -85,7 +134,9 @@
   });
   function sync() {
     launcher.hidden = battle.classList.contains('active') || team.style.display === 'block';
-    start.disabled = !artReady || !landscape.matches || !window.BlazingBattleEntry?.startRoad;
+    const pending=floating&&focusedMap.id!==arena.selectedMap.id;
+    start.disabled=mapNavigating||!landscape.matches||(!pending&&(!artReady||!window.BlazingBattleEntry?.startRoad));
+    if(!battleArtFailed)start.textContent=pending?'Load '+focusedMap.title:'Start test battle';
     if (!field) {
       field = document.getElementById('bbBattleField');
       if (field) resize.observe(field);
@@ -100,6 +151,7 @@
   });
   start.addEventListener('click', () => {
     if (start.disabled) return;
+    if(floating&&focusedMap.id!==arena.selectedMap.id){selectMap(focusedMap);return;}
     if (battleArtFailed) location.reload();
     else window.BlazingBattleEntry.startRoad();
   });
@@ -116,8 +168,13 @@
     const { masterURL, flatURL } = window.BlazingIronveil;
     if (flatURL) {
       battle.style.setProperty('--bb-flat-arena-plate', `url("${flatURL}")`);
-      launcher.style.setProperty('--bb-arena-launcher-art', `url("${flatURL}")`);
+      if(focusedMap.id===arena.selectedMap.id)launcher.style.setProperty('--bb-arena-launcher-art', `url("${flatURL}")`);
       battle.setAttribute('data-ironveil-flat', '');
+      if(arena.mapSurround){
+        battle.style.setProperty('--bb-map-edge-left',arena.mapSurround.left);
+        battle.style.setProperty('--bb-map-edge-right',arena.mapSurround.right);
+        battle.setAttribute('data-bb-map-surround','');
+      }
     }
     if (masterURL) {
       battle.style.setProperty('--bb-ironveil-master', `url("${masterURL}")`);

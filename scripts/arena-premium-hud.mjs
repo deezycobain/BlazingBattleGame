@@ -21,5 +21,16 @@ export function withArenaPremiumHud(source) {
  const detail=button.querySelector('.bb-jutsu-cost');
  if(detail.textContent!==label)detail.textContent=label;
  button.title='Jutsu · '+label+(button.disabled?' · unavailable':'');`);
+  // Build the compact queue from the very same turn snapshot; portraits are
+  // existing approved card assets, and enemies without art get an initial.
+  source=replaceOne(source,'function syncTurnStrip(dock,s){',`function floatingTurnFace(item){
+ const name=String(item.name||'?'),initial=name[0].toUpperCase();
+ if(!document.documentElement.hasAttribute('data-bb-floating-tactical'))return '';
+ const art=portrait({name});
+ const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ return '<span aria-hidden="true" class="bb-turn-face">'+(art?'<img alt="" src="'+safe(art)+'">':safe(initial))+'</span>';
+}
+function syncTurnStrip(dock,s){`);
+  source=replaceOne(source,'<b>${tag}</b><em>${item.name}</em>','${floatingTurnFace(item)}<b>${tag}</b><em>${item.name}</em>');
   return source;
 }

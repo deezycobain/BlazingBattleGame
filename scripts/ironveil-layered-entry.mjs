@@ -172,7 +172,9 @@ export async function createIronveilEntry(landscape) {
   for(const name of kitArt)await fs.access('dist/'+kitDirectory+name+'.png');
   const kitPreloads=kitArt.map(name=>'<link rel="preload" as="image" fetchpriority="low" href="'+kitDirectory+name+'.png">').join('\n');
   patch('</head>', `${kitPreloads}
+<script>if(!window.__BB_LEGACY_HUD&&new URLSearchParams(location.search).get('hud')!=='legacy')document.documentElement.setAttribute('data-bb-floating-tactical','');</script>
 <link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
+<link rel="stylesheet" href="runtime/ui/widescreen/floating-tactical-hud.css">
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
 <script src="runtime/rendering/experiments/arena-environment-lighting.js"></script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
