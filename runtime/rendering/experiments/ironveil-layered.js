@@ -41,7 +41,7 @@
   const cameraProfile=Object.freeze({
     balancedBlend:intimateMaps.has(selectedMap.id)?.62:.78,
     fighterScale:intimateMaps.has(selectedMap.id)?.93:.95,
-    panoramicZoom:1.035
+    panoramicZoom:cinematic?1.012:1
   });
   function fighterPresentationScale(){
     if(!preferFullWidth)return 1;
@@ -242,7 +242,10 @@
       if (supplied) flatMaster = panoramic;
       if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
-        if(selectedMap.lighting)window.BlazingArenaLighting?.prepare(base,selectedMap.lighting,width,height);
+        if(selectedMap.lighting){
+          const artWidth=flatWorldWidth();
+          window.BlazingArenaLighting?.prepare(base,selectedMap.lighting,artWidth,height,(width-artWidth)/2);
+        }
         if(edgeArt) edgeReady=await load(edgeArt,artRoot+cinematic.edges.file,cinematic.edges);
         if (cinematic) {
           for (const layer of scenicLayers) layer.ready = Boolean(weather);
@@ -290,7 +293,7 @@
     // True older panoramic maps can come slightly closer while still revealing
     // genuine scenery. The existing actor/animation guard below prevents clipping
     // a live formation on resize; 16:9 maps never get an invented world span.
-    if(preferFullWidth&&flatMaster&&span>width&&fieldWidth/fieldHeight>width/height)
+    if(preferFullWidth&&cinematic&&flatMaster&&span>width&&fieldWidth/fieldHeight>width/height)
       span=Math.max(width,Math.floor(span/cameraProfile.panoramicZoom));
 
     // Keep the wider framing while a preview, animation or fighter still uses it.
@@ -326,8 +329,11 @@
     view.width = span;
     view.left = (width - span) / 2;
     view.right = view.left + span;
-    bounds.left = walkBounds.left + (wideArt() ? view.left : 0);
-    bounds.right = walkBounds.right + (wideArt() ? view.right - width : 0);
+    // New panoramic plates add scenic wings, not automatically approved
+    // combat floor. Keep V5's known safe central bounds until each map is QA'd.
+    const extendWalk=wideArt()&&!(flatMaster&&!cinematic);
+    bounds.left = walkBounds.left + (extendWalk ? view.left : 0);
+    bounds.right = walkBounds.right + (extendWalk ? view.right - width : 0);
     bounds.top = walkBounds.top;
     bounds.bottom = walkBounds.bottom;
 

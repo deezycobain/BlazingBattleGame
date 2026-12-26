@@ -5,12 +5,12 @@
   // from dark red leaves, warm soil, and regular floor texture. The sampled map
   // is identical to the static CSS plate and the cinematic camera source.
   const COLUMNS = 256, ROWS = 144, LEVELS = 8, MAX_PIXELS = 3_000_000;
-  let mask = null, profile = null, enabled = true, worldWidth = 960, worldHeight = 540;
+  let mask = null, profile = null, enabled = true, worldWidth = 960, worldHeight = 540, worldLeft = 0;
   let cache = new Map(), pixels = 0, hits = 0, misses = 0;
   const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
   const smooth = t => { t=clamp(t); return t*t*(3-2*t); };
 
-  function prepare(image, lighting, width, height) {
+  function prepare(image, lighting, width, height, left=0) {
     mask=null; profile=null; cache.clear(); pixels=hits=misses=0;
     if (!lighting || !image?.naturalWidth || !image.naturalHeight) return false;
     const sample = document.createElement('canvas');
@@ -27,7 +27,7 @@
         const shade=smooth((light-luma)/(light-dark))*smooth((b-r-warm)/(cool-warm));
         result[i]=Math.round(shade*255);
       }
-      mask=result; profile=lighting; worldWidth=width; worldHeight=height;
+      mask=result; profile=lighting; worldWidth=width; worldHeight=height; worldLeft=left;
       return true;
     } catch(error) {
       console.warn('Arena environmental lighting unavailable; retaining original sprite lighting.',error);
@@ -39,7 +39,7 @@
     if(!enabled||!mask||!Number.isFinite(x)||!Number.isFinite(y))return 0;
     // World coordinates before device scale, viewport centering and shot zoom.
     // Ground foot position stays constant during jump/lift and camera transforms.
-    const px=clamp(x/worldWidth*(COLUMNS-1),0,COLUMNS-1);
+    const px=clamp((x-worldLeft)/worldWidth*(COLUMNS-1),0,COLUMNS-1);
     const py=clamp(y/worldHeight*(ROWS-1),0,ROWS-1);
     const x0=Math.floor(px), y0=Math.floor(py), x1=Math.min(x0+1,COLUMNS-1), y1=Math.min(y0+1,ROWS-1);
     const tx=px-x0,ty=py-y0;
@@ -101,6 +101,6 @@
   window.BlazingArenaLighting=Object.freeze({
     prepare,shadeAt,draw,capture,setEnabled(value){enabled=Boolean(value);},
     get cast(){return profile?.cast;},
-    snapshot(){return {ready:Boolean(mask),enabled,columns:COLUMNS,rows:ROWS,pixels,hits,misses};}
+    snapshot(){return {ready:Boolean(mask),enabled,columns:COLUMNS,rows:ROWS,worldLeft,worldWidth,worldHeight,pixels,hits,misses};}
   });
 })();

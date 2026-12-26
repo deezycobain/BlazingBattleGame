@@ -6,6 +6,17 @@ const folder='assets/maps/experiments/';
 const {maps}=JSON.parse(await fs.readFile(folder+'cinematic-v5/manifest.json','utf8'));
 assert.equal(maps.length,8);
 const runtime=await fs.readFile('runtime/rendering/experiments/arena-environment-lighting.js','utf8');
+// Deterministic strip: only the leftmost 25% is blue/dark. The original
+// central world origin is 240 units into the new 1440-wide panoramic plate.
+const strip=new Uint8ClampedArray(256*144*4);
+for(let n=0;n<256*144;n++)strip.set(n%256<64?[10,24,65,255]:[200,180,140,255],n*4);
+const maskSandbox={window:{},document:{createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>({data:strip})})})}};
+vm.runInNewContext(runtime,maskSandbox);
+const maskApi=maskSandbox.window.BlazingArenaLighting;
+assert.ok(maskApi.prepare({naturalWidth:3072,naturalHeight:1152},{thresholds:[60,120,0,20]},1440,540,-240));
+assert.ok(maskApi.shadeAt(-200,400)>.9&&maskApi.shadeAt(200,400)<.1,'panoramic shade uses the actual centered art origin');
+assert.equal(maskApi.snapshot().worldLeft,-240);
+console.log('Panoramic lighting projection PASS: left wing dark, center lit.');
 const engine=await fs.readFile('runtime/combat/arena-encounters.js','utf8');
 const sandbox={window:{}};vm.runInNewContext(engine,sandbox);
 const director=sandbox.window.BlazingArenaEncounters;

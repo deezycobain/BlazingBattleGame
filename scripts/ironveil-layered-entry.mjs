@@ -123,6 +123,11 @@ export async function createIronveilEntry(landscape) {
     if(config.alternatives.some(m=>m.id===map.id)||map.file!=='cinematic-v5/'+map.id+'.webp'||map.width!==2048||map.height!==1152
        ||!b||b.left<0||b.right>960||b.top<0||b.bottom>540||b.right-b.left<600||b.bottom-b.top<150
        ||!l||l.thresholds.length!==4||l.thresholds[0]>=l.thresholds[1]||l.thresholds[2]>=l.thresholds[3])throw Error('Invalid V5 arena: '+map.id);
+    if(map.wide){
+      const {file,width,height}=map.wide;
+      if(file!=='cinematic-v5/'+map.id+'-panorama.webp'||width!==3072||height!==1152)
+        throw Error('Invalid V5 panoramic master (3072×1152): '+map.id);
+    }
     config.alternatives.push(map);
   }
   // Keep the arena's active map catalog landscape-only. Legacy campaign
@@ -172,7 +177,7 @@ export async function createIronveilEntry(landscape) {
   for(const name of kitArt)await fs.access('dist/'+kitDirectory+name+'.png');
   const kitPreloads=kitArt.map(name=>'<link rel="preload" as="image" fetchpriority="low" href="'+kitDirectory+name+'.png">').join('\n');
   patch('</head>', `${kitPreloads}
-<script>if(!window.__BB_LEGACY_HUD&&new URLSearchParams(location.search).get('hud')!=='legacy'){document.documentElement.setAttribute('data-bb-floating-tactical','');document.title='Blazing Battle V0.10.7 · Arena';}</script>
+<script>if(!window.__BB_LEGACY_HUD&&new URLSearchParams(location.search).get('hud')!=='legacy'){document.documentElement.setAttribute('data-bb-floating-tactical','');document.title='Blazing Battle V0.10.8 · Arena';}</script>
 <link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
 <link rel="stylesheet" href="runtime/ui/widescreen/floating-tactical-hud.css">
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
