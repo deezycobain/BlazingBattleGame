@@ -331,7 +331,7 @@
     view.right = view.left + span;
     // New panoramic plates add scenic wings, not automatically approved
     // combat floor. Keep V5's known safe central bounds until each map is QA'd.
-    const extendWalk=wideArt()&&!(flatMaster&&!cinematic);
+    const extendWalk=wideArt()&&!(flatMaster&&!cinematic&&selectedMap.lighting);
     bounds.left = walkBounds.left + (extendWalk ? view.left : 0);
     bounds.right = walkBounds.right + (extendWalk ? view.right - width : 0);
     bounds.top = walkBounds.top;

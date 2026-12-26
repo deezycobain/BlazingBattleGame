@@ -24,6 +24,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
       assert.equal(await page.locator('#bbArenaSelect [data-arena-map]').count(),16);
       assert.deepEqual(await page.evaluate(()=>window.BlazingIronveil.walkBounds),map.walkBounds);
       assert.equal(await page.locator('#bbArenaLightToggle').isVisible(),true);
+      const scene=await page.evaluate(()=>window.BlazingIronveil.snapshot());
+      if(map.wide){assert.equal(scene.flatMaster?.worldWidth,1440);assert.equal(scene.lighting.worldLeft,-240);assert.equal(scene.flatMaster.file,map.wide.file);}
+      else assert.equal(scene.flatMaster,null);
     }
     // Tokyo's large shadow crosses the actual playable surface.
     await page.locator('[data-arena-map="tokyo-beyond"]').tap({timeout:45000});

@@ -15,7 +15,7 @@
   const title=document.getElementById('bbIronveilTitle');
   title.textContent=arena.selectedMap.title;
   let focusedMap=arena.selectedMap,previewTimer,mapNavigating=false;
-  const mapArt=map=>map.file?'assets/maps/experiments/'+map.file:'assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp';
+  const mapArt=map=>map.file?'assets/maps/experiments/'+(map.lighting&&map.wide?map.wide.file:map.file):'assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp';
   function selectMap(map){
     if(mapNavigating)return;
     if(map.id===arena.selectedMap.id){

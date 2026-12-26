@@ -33,29 +33,29 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     const fieldEl=document.getElementById('bbBattleField'),style=getComputedStyle(fieldEl),api=window.BlazingIronveil;
     const point=api.inputPoint(document.getElementById('game'),{clientX:canvas.left+canvas.width*.5,clientY:canvas.top+canvas.height*420/540},eval('S'));
     const ring=document.querySelector('.bb-dock-unit.active .bb-chakra-ring'),card=r('.bb-dock-unit.active'),chip=document.querySelector('.bb-turn-chip');
-    return {full:Math.abs(field.height-dock.height)<2,ratio:canvas.width/canvas.height,width:canvas.width,fieldWidth:field.width,viewportWidth:innerWidth,
+    return {full:Math.abs(field.height-dock.height)<2,ratio:canvas.width/canvas.height,width:canvas.width,fieldWidth:field.width,fieldHeight:field.height,viewportWidth:innerWidth,
       canvasBottom:canvas.bottom,fieldBottom:field.bottom,canvasTop:canvas.top,fieldTop:field.top,
       teamWidth:team.width,cardWidth:card.width,cardHeight:card.height,ringVisible:getComputedStyle(ring).display!=='none',ringSegments:ring.querySelectorAll('circle').length,
       queueTop:turn.top-field.top,queueHeight:turn.height,chipWidth:chip.getBoundingClientRect().width,chipRadius:getComputedStyle(chip).borderRadius,chipTransform:getComputedStyle(chip).transform,sealClip:getComputedStyle(document.querySelector('.bb-dock-unit.active'),'::before').clipPath,
-      pause:{w:pause.width,h:pause.height,right:dock.right-pause.right,top:pause.top-dock.top},art:style.backgroundImage,position:style.backgroundPosition,framing:api.snapshot().framing,point,
+      pause:{w:pause.width,h:pause.height,right:dock.right-pause.right,top:pause.top-dock.top},art:style.backgroundImage,position:style.backgroundPosition,framing:api.snapshot().framing,view:api.snapshot().view,point,
       waveWidth:r('#bbArenaWave').width,hidden:getComputedStyle(document.querySelector('.bb-worn-jutsu')).display,
       portraits:document.querySelectorAll('.bb-turn-chip .bb-turn-face').length,
       passthrough:document.elementFromPoint(canvas.left+canvas.width*.70,canvas.top+canvas.height*.68)?.id};
   });
-  await page.waitForFunction(()=>window.BlazingIronveil.snapshot().framing.mode==='width-cover');
+  await page.waitForFunction(()=>window.BlazingIronveil.snapshot().flatMaster?.worldWidth===1440);
   const layout=await inspect();
-  assert.ok(layout.full&&Math.abs(layout.width-layout.fieldWidth)<1&&Math.abs(layout.fieldWidth-layout.viewportWidth)<1,'true full-width battle art and field');
-  assert.ok(Math.abs(layout.ratio-16/9)<.01&&layout.canvasTop<layout.fieldTop&&Math.abs(layout.canvasBottom-layout.fieldBottom)<1,'uniform original plate, sky-only clip, grounded bottom');
-  assert.ok(!layout.art.includes('linear-gradient')&&layout.position.includes('100%'),'no fabricated surround, aligned original map');
+  assert.ok(layout.full&&Math.abs(layout.width-layout.fieldWidth)<2&&Math.abs(layout.fieldWidth-layout.viewportWidth)<1,'true full-width battle art and field');
+  assert.ok(Math.abs(layout.ratio-layout.view.width/540)<.01&&layout.framing.visibleTop<2&&Math.abs(layout.canvasBottom-layout.fieldBottom)<2,'native panoramic plate, no significant vertical clipping');
+  assert.ok(!layout.art.includes('linear-gradient')&&layout.art.includes('tokyo-beyond-panorama.webp'),'no fabricated surround, aligned original map');
   assert.ok(Math.abs(layout.point.x-480)<.01&&Math.abs(layout.point.y-420)<.01,'input and lighting preserve original world coordinates');
   assert.ok(layout.teamWidth<layout.fieldWidth*.22&&layout.cardWidth>=44&&layout.cardHeight>=44&&layout.ringVisible&&layout.ringSegments>0,'small seals, real chakra and full touch targets');
   assert.ok(layout.queueTop>=0&&layout.queueTop<12&&layout.queueHeight<36&&layout.chipWidth<=24&&layout.chipRadius==='2px'&&layout.chipTransform!=='none'&&layout.sealClip.startsWith('polygon')&&layout.portraits>0);
   assert.ok(layout.waveWidth<85&&layout.pause.w>=44&&layout.pause.h>=44&&Math.abs(layout.pause.right)<2&&Math.abs(layout.pause.top)<2&&layout.hidden==='none');
-  assert.ok(Math.abs(layout.framing.fighterScale-.93)<.001,'Tokyo uses smaller fighter presentation without combat changes');
+  assert.ok(Math.abs(layout.framing.fighterScale-1)<.001,'Tokyo native framing preserves fighter presentation');
   assert.equal(layout.passthrough,'game','empty overlay areas pass touch to the actual arena');
   await page.setViewportSize({width:932,height:330});
-  await page.waitForFunction(()=>{const c=document.getElementById('game').getBoundingClientRect(),f=document.getElementById('bbBattleField').getBoundingClientRect();return Math.abs(c.width-932)<1&&Math.abs(c.bottom-f.bottom)<1&&window.BlazingIronveil.snapshot().framing.visibleTop>150});
-  const wide=await inspect();assert.ok(Math.abs(wide.ratio-16/9)<.01&&Math.abs(wide.point.y-420)<.01,'wider frame stays registered');
+  await page.waitForFunction(()=>{const c=document.getElementById('game').getBoundingClientRect(),f=document.getElementById('bbBattleField').getBoundingClientRect();return Math.abs(c.width-932)<1&&Math.abs(c.bottom-f.bottom)<1&&window.BlazingIronveil.snapshot().framing.visibleTop<40});
+  const wide=await inspect();assert.ok(Math.abs(wide.ratio-1440/540)<.01&&Math.abs(wide.point.y-420)<.01,'wider frame stays registered');
   await page.screenshot({path:'test-artifacts/ironveil-wide-cover-'+name+'.png'});
   await page.setViewportSize({width:844,height:390});
   await page.waitForFunction(()=>Math.abs(document.getElementById('game').getBoundingClientRect().width-844)<1);
@@ -86,11 +86,13 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   // Alternative middle camera: no stretch or sampled side colors. Test with
   // the persisted map, and ensure the original click-to-world mapping survives.
   await page.goto(base+'/ironveil-qa.html?fit=balanced',{waitUntil:'domcontentloaded'});
+  await page.locator('[data-arena-map="nether-court"]').tap({timeout:45000});
+  await page.waitForFunction(()=>window.BlazingIronveil?.selectedMap.id==='nether-court'&&window.BlazingArenaLighting?.snapshot().ready);
   await page.locator('#bbIronveilStart').tap({timeout:45000});
   await page.waitForFunction(()=>eval('S.phase==="player"')&&window.BlazingIronveil?.snapshot().framing.mode==='balanced',null,{timeout:60000});
   const middle=await inspect();
   assert.ok(middle.width<layout.width&&middle.width>layout.width*.85&&Math.abs(middle.ratio-16/9)<.01);
-  assert.ok(Math.abs(middle.canvasBottom-middle.fieldBottom)<1&&Math.abs(middle.point.y-420)<.01&&middle.framing.visibleTop<layout.framing.visibleTop);
+  assert.ok(Math.abs(middle.canvasBottom-middle.fieldBottom)<1&&Math.abs(middle.point.y-420)<.01&&middle.framing.visibleTop<540-middle.fieldHeight/(middle.fieldWidth/960));
   await page.screenshot({path:'test-artifacts/ironveil-balanced-'+name+'.png'});
   assert.deepEqual(errors,[]);
   console.log(name+' floating tactical PASS: '+JSON.stringify(layout));

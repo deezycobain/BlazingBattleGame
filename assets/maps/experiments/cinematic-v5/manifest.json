@@ -29,6 +29,11 @@
         "tint": "#18263f",
         "ambient": 0,
         "amount": 0.32
+      },
+      "wide": {
+        "file": "cinematic-v5/crimson-colossus-panorama.webp",
+        "width": 3072,
+        "height": 1152
       }
     },
     {
@@ -59,6 +64,11 @@
         "tint": "#25284b",
         "ambient": 0,
         "amount": 0.34
+      },
+      "wide": {
+        "file": "cinematic-v5/arcane-academy-panorama.webp",
+        "width": 1536,
+        "height": 576
       }
     },
     {
@@ -89,6 +99,11 @@
         "tint": "#142e4f",
         "ambient": 0.1,
         "amount": 0.25
+      },
+      "wide": {
+        "file": "cinematic-v5/absolute-zero-panorama.webp",
+        "width": 3072,
+        "height": 1152
       }
     },
     {
@@ -119,6 +134,11 @@
         "tint": "#102d48",
         "ambient": 0,
         "amount": 0.38
+      },
+      "wide": {
+        "file": "cinematic-v5/tokyo-beyond-panorama.webp",
+        "width": 3072,
+        "height": 1152
       }
     },
     {
@@ -149,6 +169,11 @@
         "tint": "#162b43",
         "ambient": 0,
         "amount": 0.34
+      },
+      "wide": {
+        "file": "cinematic-v5/petrified-kingdom-panorama.webp",
+        "width": 1536,
+        "height": 576
       }
     },
     {
@@ -209,6 +234,11 @@
         "tint": "#26334b",
         "ambient": 0,
         "amount": 0.28
+      },
+      "wide": {
+        "file": "cinematic-v5/hollow-village-panorama.webp",
+        "width": 1536,
+        "height": 576
       }
     },
     {
@@ -239,6 +269,11 @@
         "tint": "#222f48",
         "ambient": 0,
         "amount": 0.3
+      },
+      "wide": {
+        "file": "cinematic-v5/ashen-expanse-panorama.webp",
+        "width": 1536,
+        "height": 576
       }
     }
   ]

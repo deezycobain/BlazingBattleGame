@@ -43,12 +43,13 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
     const page=await browser.newPage({viewport:{width:844,height:390}});
     await page.setContent('<canvas id="field" width="960" height="540"></canvas>');
     await page.addScriptTag({content:runtime});
-    for(const map of maps){
-      const data='data:image/webp;base64,'+(await fs.readFile(folder+map.file)).toString('base64');
-      const result=await page.evaluate(async ({data,map})=>{
+    for(const map of maps)for(const art of [map,...(map.wide?[map.wide]:[])]){
+      const data='data:image/webp;base64,'+(await fs.readFile(folder+art.file)).toString('base64');
+      const result=await page.evaluate(async ({data,map,art})=>{
         const image=new Image();image.src=data;await image.decode();
         const lighting=window.BlazingArenaLighting;
-        const ready=lighting.prepare(image,map.lighting,960,540);
+        const worldWidth=art.width/art.height*540;
+        const ready=lighting.prepare(image,map.lighting,worldWidth,540,(960-worldWidth)/2);
         const sprite=document.createElement('canvas');sprite.width=80;sprite.height=120;
         const s=sprite.getContext('2d');s.fillStyle='#eee8db';s.fillRect(10,10,60,100);
         const frame=new Image();frame.src=sprite.toDataURL();await frame.decode();
@@ -67,8 +68,9 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
         const transparent=ctx.getImageData(0,0,1,1).data[3];
         lighting.setEnabled(true);
         return {ready,width:image.naturalWidth,height:image.naturalHeight,lightSample,darkSample,lit,dark,off,offShade,transparent,cached};
-      },{data,map});
-      assert.ok(result.ready&&result.width===2048&&result.height===1152,map.id);
+      },{data,map,art});
+      assert.ok(result.ready&&result.width===art.width&&result.height===art.height,map.id);
+      assert.equal(result.cached.worldLeft,(960-art.width/art.height*540)/2);
       assert.equal(result.offShade,0);
       assert.deepEqual(result.off,[238,232,219,255]);
       assert.equal(result.transparent,0);
