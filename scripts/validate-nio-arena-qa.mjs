@@ -93,7 +93,7 @@ vm.runInContext(renderer,relaunch.sandbox);
 assert.equal(relaunch.sandbox.window.BlazingIronveil.selectedMap.id,'ashline');
 // Verify the same flat artwork uses the entire width at a phone aspect ratio,
  // without changing world bounds or input's inverse projection.
-for (const search of ['', '?fit=contain']) {
+for (const search of ['', '?fit=balanced', '?fit=contain']) {
   const full=browser({dedicated:true,floating:true,map:'moonveil',search});
   vm.runInContext(renderer,full.sandbox);
   const camera=full.sandbox.window.BlazingIronveil;
@@ -101,17 +101,21 @@ for (const search of ['', '?fit=contain']) {
   camera.measure(field,{width:900,height:320});
   const testBounds={};
   camera.fit(ctx,{pairs:[],enemies:[]},testBounds,2);
-  const cover=!search;
-  assert.equal(fieldAttrs.has('data-bb-width-cover'),cover);
-  assert.equal(camera.snapshot().framing.mode,cover?'width-cover':'contain');
-  assert.equal(camera.snapshot().framing.visibleTop,cover?540-320/(900/960):0);
-  assert.equal(fieldStyles.get('--bb-ironveil-canvas-width'),cover?'900px':960*(320/540)+'px');
+  const contain=search.includes('contain'),balanced=search.includes('balanced');
+  const fit=320/540,cover=900/960;
+  const scale=contain?fit:balanced?fit+(cover-fit)*.78:cover;
+  assert.equal(fieldAttrs.has('data-bb-width-cover'),!contain);
+  assert.equal(camera.snapshot().framing.mode,contain?'contain':balanced?'balanced':'width-cover');
+  assert.ok(Math.abs(camera.snapshot().framing.visibleTop-(contain?0:540-320/scale))<.001);
+  assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-960*scale)<.001);
+  assert.ok(Math.abs(camera.snapshot().framing.fighterScale-(contain?1:balanced?.98:.95))<.001);
+  assert.ok(Math.abs(camera.actorScale(393.5)-camera.snapshot().framing.fighterScale)<.001);
   assert.deepEqual(testBounds,normalBounds,'cover retains authored combat bounds');
-  const rect=cover?{left:0,top:320-540*(900/960),width:900,height:540*(900/960)}:{left:(900-960*(320/540))/2,top:0,width:960*(320/540),height:320};
+  const rect={left:(900-960*scale)/2,top:320-540*scale,width:960*scale,height:540*scale};
   const pt=camera.inputPoint({getBoundingClientRect:()=>rect},{clientX:rect.left+rect.width*.25,clientY:rect.top+rect.height*.75},{});
   assert.ok(Math.abs(pt.x-240)<.01&&Math.abs(pt.y-405)<.01,'input stays registered with the plate');
 }
-console.log('Floating camera PASS: uniform width cover, contain comparison, unchanged bounds and input transform.');
+console.log('Floating camera PASS: uniform width cover, balanced and contain comparison, unchanged bounds and input transform.');
 console.log('Nio Arena QA targeted validation PASS: dedicated launch, legacy canonicalization, QA storage isolation, adaptive map floor and persistent map selection.');
 
 const controller = await fs.readFile('runtime/combat/combat-presentation-controller.js','utf8');

@@ -184,3 +184,61 @@
   [data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker::before,
   [data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker::after { height:22px; }
 }
+
+/* V0.10.7 — cast-metal shuriken seals. A circular portrait and real chakra
+   segments remain legible inside the four-point silhouette. No new art assets. */
+@media (orientation:landscape) {
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock { --float-card:clamp(48px,6vw,56px); --float-gap:4px; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit {
+    isolation:isolate; --seal-metal:#947955; --seal-edge:#e0c69a;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.active {
+    --seal-metal:#9c7136; --seal-edge:#ffe3a0;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.armed {
+    --seal-metal:#236678; --seal-edge:#a4f4ef;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit::before {
+    content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    clip-path:polygon(50% 0%,62% 24%,100% 50%,76% 62%,50% 100%,38% 76%,0% 50%,24% 38%);
+    background:conic-gradient(from 0deg,var(--seal-edge),#20232a 16%,var(--seal-metal) 25%,var(--seal-edge) 28%,#20232a 41%,var(--seal-metal) 50%,var(--seal-edge) 53%,#20232a 66%,var(--seal-metal) 75%,var(--seal-edge) 78%,#20232a 91%,var(--seal-metal));
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-portrait { position:relative; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring { inset:-5px; width:calc(100% + 10px); height:calc(100% + 10px); }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.active .bb-chakra-ring circle.filled { stroke:#b2eff0; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.armed .bb-chakra-ring circle.filled { stroke:#d4fffb; filter:drop-shadow(0 0 3px #75dce0); }
+
+  /* Small rotated seals keep the faces readable (counter-rotate image). */
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-turns { gap:4px; top:4px; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-queue { gap:8px; padding:2px 4px; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip,
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy),
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.enemy.current {
+    width:clamp(15px,2vw,19px); height:clamp(15px,2vw,19px); border-radius:2px;
+    position:relative; transform:rotate(45deg); outline:none; background:#141a22d9;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip .bb-turn-face {
+    inset:-3px; transform:rotate(-45deg); font-size:7px;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.enemy::before { content:none; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) { border-color:#ffe0a0; box-shadow:0 0 5px #edc57e; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock #bbBattlePauseButton {
+    top:0!important; right:0!important; left:auto!important; bottom:auto!important;
+    margin:0!important; translate:none!important; transform:none!important;
+  }
+  [data-bb-floating-tactical] #bbBattleField #bbArenaWave {
+    padding:3px 7px 4px; font-size:7px; letter-spacing:.09em;
+    border-color:#766248; border-inline:3px double #a58a61; color:#d5bd94;
+    border-radius:1px 3px 3px 1px;
+    background:linear-gradient(#16151bd9,#0d1017d9),url('../../../assets/ui/combat/lacquer-rail-v1/lacquer.png') center/cover;
+  }
+}
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker button[data-wheel-centered] {
+  border-color:#bda074;
+  background:linear-gradient(115deg,#55432e,#242228 38%,#29252a 62%,#55432e);
+  box-shadow:inset 0 1px #edc98c6b,inset 0 -1px #a78e6244;
+}
+[data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker button[aria-pressed="true"][data-wheel-centered] {
+  background:linear-gradient(115deg,#665135,#2f2926 35%,#3e3228 65%,#76603e);
+  color:#ffe5ac; border-color:#e9c382; box-shadow:inset 0 1px #ffe2a382,inset 0 -1px #9a815a;
+}

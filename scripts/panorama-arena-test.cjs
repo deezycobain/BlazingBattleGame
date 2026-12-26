@@ -1,16 +1,27 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const manifest=JSON.parse(fs.readFileSync('assets/maps/experiments/cinematic-v4/manifest.json'));
 const runtime=fs.readFileSync('runtime/rendering/experiments/ironveil-layered.js','utf8');
-module.exports=(async()=>{for(const map of manifest.maps)for(const rejectWide of [false,true]){
+module.exports=(async()=>{for(const map of manifest.maps)for(const rejectWide of [false,true])for(const floating of (rejectWide?[false]:[false,true])){
  const dims=map.wide;
  const ctx={canvas:{width:0,height:0},draws:[],ellipses:[],createRadialGradient(){return {addColorStop(){}}},save(){},restore(){},translate(){},scale(x,y){assert.ok(x>0&&y>0,'no mirror')},drawImage(...args){this.draws.push(args)},setTransform(){},clearRect(){},fillRect(){},beginPath(){},ellipse(...args){this.ellipses.push(args)},fill(){}};
  const config={logicalSize:[960,540],walkBounds:{left:30,right:930,top:275,bottom:512},master:{width:5400},foreground:[],alternatives:[{...map,...manifest.canvas,title:map.name,file:'background.webp',worldGroundY:map.worldGroundY??manifest.worldGroundY,layers:map.layers,edges:{...manifest.edgeAtlas,rects:map.edgeRects}}]};
  const motion={matches:false},window={BlazingBattlePause:{isPaused:()=>false}},styles={};
- const document={hidden:false,getElementById:id=>id==='bbIronveilManifest'?{textContent:JSON.stringify(config)}:{classList:{contains:()=>true}},createElement:()=>({width:0,height:0,getContext:()=>ctx,toBlob:fn=>fn({})}),addEventListener(){}};
+ const document={documentElement:{hasAttribute:()=>floating},hidden:false,getElementById:id=>id==='bbIronveilManifest'?{textContent:JSON.stringify(config)}:{classList:{contains:()=>true}},createElement:()=>({width:0,height:0,getContext:()=>ctx,toBlob:fn=>fn({})}),addEventListener(){}};
  class Image{set src(url){this.url=url;this.naturalWidth=url.includes('edge-props')?1536:url.includes('panorama')?dims.width:1672;this.naturalHeight=url.includes('edge-props')?1024:url.includes('panorama')?dims.height:941} get src(){return this.url} async decode(){if(rejectWide&&this.url.includes('panorama'))throw Error('missing art')}}
- const sandbox={window,document,Image,URL:{createObjectURL:()=> 'blob:test'},localStorage:{getItem:()=>map.id,setItem(){}},matchMedia:()=>motion,console};
+ const sandbox={window,document,Image,URLSearchParams,location:{search:''},URL:{createObjectURL:()=> 'blob:test'},localStorage:{getItem:()=>map.id,setItem(){}},matchMedia:()=>motion,console};
  vm.runInNewContext(runtime,sandbox);const a=window.BlazingIronveil;assert.equal(await a.ready,'cinematic');const field={style:{setProperty(k,v){styles[k]=v}}},bounds={};
  a.measure(field,{width:900,height:300});a.fit(ctx,{pairs:[],enemies:[]},bounds,2);
+ if(floating){
+  const closer=Math.floor(1620/1.035);
+  assert.equal(a.width,closer);
+  assert.ok(Math.abs(parseFloat(styles['--bb-ironveil-canvas-width'])-900)<.001,'native panorama still fills screen');
+  assert.ok(a.snapshot().framing.visibleTop>0&&a.snapshot().framing.visibleTop<30,'restrained panoramic zoom');
+  assert.equal(a.snapshot().framing.fighterScale,1);
+  const edgeEnemy={hp:1,x:a.left+a.width-30};
+  a.measure(field,{width:720,height:300});a.fit(ctx,{pairs:[],enemies:[edgeEnemy]},bounds,2);
+  assert.equal(a.width,closer,'a live actor at the edge protects the visible world span');
+  console.log(map.id+' calibrated full-width panorama PASS');continue;
+ }
  assert.equal(a.width,rejectWide?960:1620);assert.equal(a.left,rejectWide?0:-330);assert.equal(bounds.left,rejectWide?30:-300);assert.equal(bounds.right,rejectWide?930:1260);
  assert.equal(a.snapshot().flatMaster?.worldWidth,rejectWide?undefined:1620);
  ctx.draws=[];ctx.ellipses=[];a.drawBackground(ctx);let dt=a.drawForeground(ctx,10);a.drawAtmosphere(ctx,dt);
@@ -38,3 +49,4 @@ module.exports=(async()=>{for(const map of manifest.maps)for(const rejectWide of
  motion.matches=true;ctx.ellipses=[];a.drawBackground(ctx);dt=a.drawForeground(ctx,100);a.drawAtmosphere(ctx,dt);assert.equal(ctx.ellipses.length,0);assert.ok(a.snapshot().scenicLayers.every(l=>l.x===0&&l.y===0));
  console.log(map.id+' '+(rejectWide?'missing-wide fallback':'native 3:1 panorama')+' PASS');
 }})().catch(e=>{console.error(e);process.exitCode=1});
+

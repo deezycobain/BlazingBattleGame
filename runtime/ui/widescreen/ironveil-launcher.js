@@ -62,9 +62,9 @@
         const offset=(button.offsetTop+button.offsetHeight/2-center)/row;
         const depth=Math.min(2.5,Math.abs(offset));
         if(depth<distance){nearest=button;distance=depth;}
-        button.style.setProperty('--wheel-scale',String(reduce.matches?1:Math.max(.72,1-depth*.13)));
-        button.style.setProperty('--wheel-tilt',reduce.matches?'0deg':Math.max(-44,Math.min(44,-offset*24))+'deg');
-        button.style.setProperty('--wheel-opacity',String(Math.max(.25,1-depth*.35)));
+        button.style.setProperty('--wheel-scale',String(reduce.matches?1:Math.max(.72,1-depth*.15)));
+        button.style.setProperty('--wheel-tilt',reduce.matches?'0deg':Math.max(-44,Math.min(44,-offset*28))+'deg');
+        button.style.setProperty('--wheel-opacity',String(Math.max(.25,1-depth*.30)));
       }
       options.forEach(button=>button.toggleAttribute('data-wheel-centered',button===nearest));
       return nearest;

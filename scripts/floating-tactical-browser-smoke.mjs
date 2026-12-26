@@ -9,7 +9,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
  try{
   const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'/ironveil-qa.html?waves=3&encounterSeed=floating-v106',{waitUntil:'domcontentloaded'});
+  await page.goto(base+'/ironveil-qa.html?waves=3&encounterSeed=floating-v107',{waitUntil:'domcontentloaded'});
   await page.locator('#bbArenaSelect [data-arena-map]').first().waitFor();
   assert.equal(await page.locator('html[data-bb-floating-tactical]').count(),1);
   const picker=page.locator('#bbArenaSelect');
@@ -36,8 +36,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     return {full:Math.abs(field.height-dock.height)<2,ratio:canvas.width/canvas.height,width:canvas.width,fieldWidth:field.width,viewportWidth:innerWidth,
       canvasBottom:canvas.bottom,fieldBottom:field.bottom,canvasTop:canvas.top,fieldTop:field.top,
       teamWidth:team.width,cardWidth:card.width,cardHeight:card.height,ringVisible:getComputedStyle(ring).display!=='none',ringSegments:ring.querySelectorAll('circle').length,
-      queueTop:turn.top-field.top,queueHeight:turn.height,chipWidth:chip.getBoundingClientRect().width,chipRadius:getComputedStyle(chip).borderRadius,
-      pause:{w:pause.width,h:pause.height},art:style.backgroundImage,position:style.backgroundPosition,framing:api.snapshot().framing,point,
+      queueTop:turn.top-field.top,queueHeight:turn.height,chipWidth:chip.getBoundingClientRect().width,chipRadius:getComputedStyle(chip).borderRadius,chipTransform:getComputedStyle(chip).transform,sealClip:getComputedStyle(document.querySelector('.bb-dock-unit.active'),'::before').clipPath,
+      pause:{w:pause.width,h:pause.height,right:dock.right-pause.right,top:pause.top-dock.top},art:style.backgroundImage,position:style.backgroundPosition,framing:api.snapshot().framing,point,
       waveWidth:r('#bbArenaWave').width,hidden:getComputedStyle(document.querySelector('.bb-worn-jutsu')).display,
       portraits:document.querySelectorAll('.bb-turn-chip .bb-turn-face').length,
       passthrough:document.elementFromPoint(canvas.left+canvas.width*.70,canvas.top+canvas.height*.68)?.id};
@@ -49,8 +49,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   assert.ok(!layout.art.includes('linear-gradient')&&layout.position.includes('100%'),'no fabricated surround, aligned original map');
   assert.ok(Math.abs(layout.point.x-480)<.01&&Math.abs(layout.point.y-420)<.01,'input and lighting preserve original world coordinates');
   assert.ok(layout.teamWidth<layout.fieldWidth*.22&&layout.cardWidth>=44&&layout.cardHeight>=44&&layout.ringVisible&&layout.ringSegments>0,'small seals, real chakra and full touch targets');
-  assert.ok(layout.queueTop>=0&&layout.queueTop<12&&layout.queueHeight<36&&layout.chipWidth<=24&&layout.chipRadius==='50%'&&layout.portraits>0);
-  assert.ok(layout.waveWidth<85&&layout.pause.w>=44&&layout.pause.h>=44&&layout.hidden==='none');
+  assert.ok(layout.queueTop>=0&&layout.queueTop<12&&layout.queueHeight<36&&layout.chipWidth<=24&&layout.chipRadius==='2px'&&layout.chipTransform!=='none'&&layout.sealClip.startsWith('polygon')&&layout.portraits>0);
+  assert.ok(layout.waveWidth<85&&layout.pause.w>=44&&layout.pause.h>=44&&Math.abs(layout.pause.right)<2&&Math.abs(layout.pause.top)<2&&layout.hidden==='none');
+  assert.ok(Math.abs(layout.framing.fighterScale-.93)<.001,'Tokyo uses smaller fighter presentation without combat changes');
   assert.equal(layout.passthrough,'game','empty overlay areas pass touch to the actual arena');
   await page.setViewportSize({width:932,height:330});
   await page.waitForFunction(()=>{const c=document.getElementById('game').getBoundingClientRect(),f=document.getElementById('bbBattleField').getBoundingClientRect();return Math.abs(c.width-932)<1&&Math.abs(c.bottom-f.bottom)<1&&window.BlazingIronveil.snapshot().framing.visibleTop>150});
@@ -82,6 +83,15 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.waitForFunction(()=>!window.BlazingBattlePause.isPaused());
   assert.equal(await page.evaluate(()=>window.BlazingArenaLighting.snapshot().enabled),true);
   await page.screenshot({path:'test-artifacts/ironveil-floating-'+name+'.png'});
+  // Alternative middle camera: no stretch or sampled side colors. Test with
+  // the persisted map, and ensure the original click-to-world mapping survives.
+  await page.goto(base+'/ironveil-qa.html?fit=balanced',{waitUntil:'domcontentloaded'});
+  await page.locator('#bbIronveilStart').tap({timeout:45000});
+  await page.waitForFunction(()=>eval('S.phase==="player"')&&window.BlazingIronveil?.snapshot().framing.mode==='balanced',null,{timeout:60000});
+  const middle=await inspect();
+  assert.ok(middle.width<layout.width&&middle.width>layout.width*.85&&Math.abs(middle.ratio-16/9)<.01);
+  assert.ok(Math.abs(middle.canvasBottom-middle.fieldBottom)<1&&Math.abs(middle.point.y-420)<.01&&middle.framing.visibleTop<layout.framing.visibleTop);
+  await page.screenshot({path:'test-artifacts/ironveil-balanced-'+name+'.png'});
   assert.deepEqual(errors,[]);
   console.log(name+' floating tactical PASS: '+JSON.stringify(layout));
  }finally{await browser.close()}
