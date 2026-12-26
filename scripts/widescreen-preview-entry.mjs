@@ -14,10 +14,12 @@ export function withPreviewShell(html, arena = false) {
 <link rel="manifest" href="widescreen.webmanifest">
 <link rel="stylesheet" href="runtime/ui/widescreen/layout.css">
 <link rel="stylesheet" href="runtime/ui/widescreen/landscape-hub.css">
+<link rel="stylesheet" href="runtime/ui/widescreen/cinematic-home.css">
 <script src="runtime/ui/widescreen/preview-session.js"></script>
 <script defer src="runtime/ui/widescreen/display.js"></script>`;
   html = replaceOne(html, '<head>', head);
   html = html.replace('<html', '<html' + attributes);
+  if (!arena) html = replaceOne(html, 'version:"v0.8.0"', 'version:"v0.10.2"');
   html = html.replace(',user-scalable=no,viewport-fit=cover', ',viewport-fit=cover');
   html = replaceOne(html, 'src="runtime/core/starter-collection.js"', 'src="runtime/core/starter-collection-preview.js"');
   html = replaceOne(html, 'src="runtime/modes/battle-economy.js"', 'src="runtime/modes/battle-economy-preview.js"');

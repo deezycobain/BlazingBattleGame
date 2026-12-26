@@ -32,6 +32,30 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await capture('setup');
     await tap('#bbHomeProfileGate button');
     await capture('home');
+    const scene = page.locator('#menuScreen > .bb-ember-scene');
+    assert.equal(await scene.count(),1);
+    assert.equal(await scene.locator('.bb-ember-leaf').count(),6);
+    assert.equal(await scene.locator('.bb-ember-branch').count(),2);
+    assert.equal(await scene.getAttribute('aria-hidden'),'true');
+    assert.equal(await scene.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    assert.match(await home.locator('.bb-cinematic-wordmark').getAttribute('src'), /obsidian-ember/);
+    assert.equal(await page.evaluate(()=>window.BB_BUILD_META.version),'v0.10.2');
+    assert.ok(await scene.evaluate(el=>el.getAnimations({subtree:true}).length>=12));
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await scene.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+    assert.equal(await scene.locator('.bb-ember-leaf').first().isVisible(),false);
+    await capture('reduced-motion');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    // Report frame pacing, not physical-phone GPU/thermal performance.
+    const pacing=await page.evaluate(()=>new Promise(resolve=>{
+      const times=[];let start;
+      function sample(t){start??=t;times.push(t);if(t-start<1500)requestAnimationFrame(sample);else{
+        const gaps=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
+        resolve({frames:times.length,fps:Math.round((times.length-1)*1000/(t-start)),p95ms:gaps[Math.floor(gaps.length*.95)]});
+      }}requestAnimationFrame(sample);
+    }));
+    console.log('Cinematic menu frame pacing ('+name+'): '+JSON.stringify(pacing));
+
     // Normal campaign menus must not expose the QA-only map selector.
     assert.equal(await page.locator('[data-qa-arena]').count(), 0);
     assert.equal(await page.locator('#bbHomeDisplay').count(),0);
@@ -57,7 +81,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
             labelWidth:el.querySelector('.bb-home-v4-sr')?.getBoundingClientRect().width, labelRect:rect(el.querySelector('.bb-home-v4-sr')), art:getComputedStyle(el).backgroundImage, rect:rect(el)}))};
       });
       assert.ok(hub.logo.top>=hub.hud.bottom-1 && hub.logo.bottom<=hub.deck.top-3,JSON.stringify({size,hub}));
-      assert.match(hub.bg, /(?:iron-court\/panorama|valley-of-the-titans\/panorama|moonveil-shrine-wide|ashline-foundry)\.webp/);
+      assert.match(hub.bg, /obsidian-ember-sanctuary\.webp/);
       assert.equal(hub.wordmark,'Blazing Battle');
       assert.ok(hub.logo.width<=hub.viewport[0]*.58,'cinematic logo leaves side breathing room');
       assert.deepEqual(hub.controls.map(c=>c.id), ['battle','summon','units','forge']);
@@ -78,6 +102,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.setViewportSize({width:844,height:390});
     await page.waitForFunction(()=>parseFloat(document.documentElement.style.getPropertyValue('--bb-wide-height'))===390);
     await tap('#bbHomeApproved [data-util="settings"]');
+    assert.equal(await scene.isVisible(),false,'atmospheric scene hidden outside Home');
     const fullscreen = await page.evaluate(() => document.fullscreenEnabled === true && !!document.documentElement.requestFullscreen);
     const displayToggle=page.locator('#bbWidescreenSettings [data-display-toggle]');
     if(fullscreen){

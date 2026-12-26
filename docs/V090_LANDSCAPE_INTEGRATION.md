@@ -144,3 +144,10 @@ Local generator tests cover 1,200 seeded plans across all maps, type/count/forma
 - Six role profiles choose bounded 178–249 world-unit moves, prefer legal separated landings and attack angles; scouts/skirmishers/flankers seek gaps, sweepers seek multi-hit opportunities, formation fighters retain nearby combos. Wounded skirmishers/flankers can spend a turn retreating (no consecutive retreat). Approach-only turns spend initiative, not damage. No new ranged attacks, healing, map obstacles, or difficulty settings yet.
 - Player releases settle to a legal unoccupied point (54-world-unit gap) without moving other actors. Magnetic cancel and classic QA fixtures retained. Attack and damage authority remains the existing combat engine. No new artwork or UI changes.
 - Tests: seeded movement/spacing, off-lane Nio targeting, existing encounter lifecycle and combat-loop validation; existing Nio pulse and asset tests; browser smoke expanded for an approach-only enemy turn.
+
+### V0.10.2 — Cinematic Identity (feature/obsidian-ember-menu)
+- Fixed sanctuary background and approved single-line wordmark replace the random battlefield artwork in the full widescreen home only.
+- Independent foliage, six falling leaf sprites, two mist bands, two screen-blended lake ripples, bloom and eight procedural embers are decorative, pointer-transparent and hidden with Home. CSS honors reduced motion; tab visibility pauses animation.
+- Runtime art recovered from the previous workspace and the user's prepared foliage/VFX packs. No new generation. Keep the original masters in Library.
+- Existing route controls, preview account separation and battle systems unchanged. The cinematic home smoke now checks layer counts, non-interception, reduced motion, frame pacing and existing navigation/safe-area contracts in Chromium/WebKit.
+- Local full build and source validation passed; browser/hosted QA and physical device review remain required.

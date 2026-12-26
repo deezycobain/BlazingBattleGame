@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration]
+    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration, feature/obsidian-ember-menu]
   workflow_dispatch:
 permissions:
   contents: read

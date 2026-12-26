@@ -12,23 +12,35 @@ const ART=Object.freeze({
   forge:'assets/ui/home/navigation/forge-scroll-v2.png'
 });
 const LOGO=ART.logo;
-const WIDE_WALLPAPERS=[
-  'assets/maps/experiments/cinematic-v4/iron-court/panorama.webp',
-  'assets/maps/experiments/cinematic-v4/valley-of-the-titans/panorama.webp',
-  'assets/maps/experiments/moonveil-shrine-wide.webp',
-  'assets/maps/experiments/ashline-foundry.webp'
-];
-let homeWallpaper;
+const WIDE_WALLPAPER='assets/ui/home/backgrounds/obsidian-ember-sanctuary.webp';
+const WIDE_LOGO='assets/ui/home/branding/blazing-battle-obsidian-ember.png';
 function syncWideBrand(slot){
   if(!slot.querySelector('.bb-cinematic-wordmark')){
-    slot.innerHTML='<img class="bb-cinematic-wordmark" src="assets/ui/home/branding/blazing-battle-cinematic-v2.webp" alt="Blazing Battle" draggable="false">';
+    slot.innerHTML='<img class="bb-cinematic-wordmark" src="'+WIDE_LOGO+'" alt="Blazing Battle" draggable="false">';
     slot.setAttribute('role','img');
   }
-  if(!homeWallpaper){
-    homeWallpaper=WIDE_WALLPAPERS[Math.floor(Math.random()*WIDE_WALLPAPERS.length)];
-    document.documentElement.style.setProperty('--bb-home-wallpaper','url("'+new URL(homeWallpaper,document.baseURI).href+'")');
+  document.documentElement.style.setProperty('--bb-home-wallpaper','url("'+new URL(WIDE_WALLPAPER,document.baseURI).href+'")');
+  const menu=document.getElementById('menuScreen');
+  if(menu&&!menu.querySelector('.bb-ember-scene')){
+    const scene=document.createElement('div');
+    scene.className='bb-ember-scene';
+    scene.setAttribute('aria-hidden','true');
+    const layer=(cls,name)=>'<i class="'+cls+'"'+(name?' style="--texture:url(assets/ui/home/atmosphere/'+name+')"':'')+'></i>';
+    scene.innerHTML=layer('bb-ember-bloom','light-bloom.png')+
+      layer('bb-ember-mist bb-ember-mist-a','atmospheric-mist.png')+
+      layer('bb-ember-mist bb-ember-mist-b','atmospheric-mist.png')+
+      layer('bb-ember-ripple bb-ember-ripple-a','water-ripple.png')+
+      layer('bb-ember-ripple bb-ember-ripple-b','water-ripple.png')+
+      layer('bb-ember-branch bb-ember-left','maple-left.webp')+
+      layer('bb-ember-branch bb-ember-right','maple-right.webp')+
+      Array.from({length:6},(_,i)=>layer('bb-ember-leaf bb-ember-leaf-'+i,'leaf-0'+(i+1)+'.png')).join('')+
+      Array.from({length:8},(_,i)=>layer('bb-ember-spark bb-ember-spark-'+i)).join('');
+    menu.prepend(scene);
   }
 }
+document.addEventListener('visibilitychange',()=>{
+  document.documentElement.toggleAttribute('data-bb-menu-paused',document.hidden);
+});
 
 function ensureStyle(){
   if(document.getElementById(STYLE_ID))return;
@@ -103,7 +115,7 @@ function install(){
     if(img&&img.getAttribute('src')!==LOGO)img.setAttribute('src',LOGO);
   }
   syncNav(shell);
-  shell.dataset.bbMainLogo=wide?'cinematic-asset-v1':'scroll-v2';
+  shell.dataset.bbMainLogo=wide?'obsidian-ember-v102':'scroll-v2';
   shell.dataset.bbMainMenuArt='scroll-v2';
   return true;
 }
