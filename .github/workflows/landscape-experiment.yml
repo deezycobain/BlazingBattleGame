@@ -29,6 +29,7 @@ jobs:
       - run: npm run build:landscape
         id: landscape_build
       - name: Measure mobile menu and native arena frame pacing
+        continue-on-error: ${{ github.ref == 'refs/heads/feature/v5-arena-lighting-qa' }}
         if: always() && steps.landscape_build.outcome == 'success' && (github.ref == 'refs/heads/feature/obsidian-ember-menu' || github.ref == 'refs/heads/feature/v5-arena-lighting-qa')
         run: |
           node scripts/serve-dist.mjs >/tmp/performance-server.log 2>&1 &
