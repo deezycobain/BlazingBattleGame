@@ -27,7 +27,19 @@ jobs:
       - run: node scripts/arena-tactics-test.mjs
       - run: npm run build:landscape
         id: landscape_build
+      - name: Measure mobile menu and native arena frame pacing
+        if: always() && steps.landscape_build.outcome == 'success' && github.ref == 'refs/heads/feature/obsidian-ember-menu'
+        run: |
+          node scripts/serve-dist.mjs >/tmp/performance-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/widescreen.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/landscape-performance-smoke.mjs
       - name: Verify widescreen menu and account routes
+        if: always() && steps.landscape_build.outcome == 'success'
         run: |
           node scripts/serve-dist.mjs >/tmp/menu-server.log 2>&1 &
           server=$!
@@ -58,6 +70,7 @@ jobs:
           name: landscape-browser-screenshots
           path: |
             test-artifacts/landscape-*.png
+            test-artifacts/landscape-frame-pacing.json
             test-artifacts/widescreen-*.png
             test-artifacts/ironveil-*.png
           if-no-files-found: ignore

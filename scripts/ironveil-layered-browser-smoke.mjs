@@ -60,14 +60,15 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }
     await tap('#summonBackBtn');
     await home();
-    await tap('#bbHomeDisplay .bb-qa-exit');
+    await tap('#bbHomeApproved [data-util="settings"]');
+    await page.getByRole('link', { name: 'Exit QA mode', exact: true }).tap();
     await page.waitForURL(/\/widescreen(?:\.html)?$/);
     await home();
     assert.deepEqual(await normalSave(), before);
     assert.match(await page.locator('#bbHomeApproved .bb-home-v5-profile-copy').innerText(), /Ironveil normal/i);
 
     await tap('#bbHomeApproved [data-util="settings"]');
-    await page.getByRole('link', { name: 'Ironveil layered battlefield' }).tap();
+    await page.getByRole('link', { name: 'Landscape arena (separate preview save)', exact: true }).tap();
     await page.waitForURL(/\/ironveil-layered(?:\.html)?$/);
     if (process.env.BB_EXPECT_COMMIT) {
       assert.equal(await page.evaluate(() => window.BB_BUILD_META.commit), process.env.BB_EXPECT_COMMIT);

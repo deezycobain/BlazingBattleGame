@@ -135,10 +135,21 @@
     lastBattleArt = art;
   }
   if (canvas) new MutationObserver(syncBattleBackdrop).observe(canvas, {attributes: true, attributeFilter: ['style']});
-  new MutationObserver(() => {
-    attachHomeControls();
-    syncBattleBackdrop();
-  }).observe(document.body, {childList: true, subtree: true});
+  const menu = document.getElementById('menuScreen');
+  if (menu) new MutationObserver(records => {
+    if (menu.style.display !== 'none' && records.some(record => record.type === 'childList' || record.target === menu)) attachHomeControls();
+  }).observe(menu, {childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']});
+  // The backdrop may be created after the canvas. Watch its own battle
+  // subtree for field insertion instead of every menu/HUD change on the page.
+  const battle = document.getElementById('battleScreen');
+  if (battle && !arena) new MutationObserver(records => {
+    if (records.some(record => [...record.addedNodes].some(node =>
+      node.nodeType === 1 && (node.id === 'bbBattleField' || node.querySelector?.('#bbBattleField'))))) {
+      lastBattleArt = undefined;
+      syncBattleBackdrop();
+    }
+  }).observe(battle, {childList: true, subtree: true});
+  syncBattleBackdrop();
   attachHomeControls();
   syncDisplay();
 })();

@@ -1,4 +1,4 @@
-/* V0.10.2 Obsidian Ember. Decorative scene only; existing home owns input and routes.
+/* V0.10.3 Obsidian Ember. Decorative scene only; existing home owns input and routes.
    Background and scene use the same cover geometry so effects stay attached to the lake. */
 .bb-ember-scene {display:none}
 @media (orientation:landscape) {
@@ -20,13 +20,13 @@
     contain:layout paint;
   }
   .bb-ember-scene i {position:absolute;display:block;background:var(--texture) center/contain no-repeat;pointer-events:none;}
-  .bb-ember-bloom {left:49%;top:-9%;width:33%;height:52%;background:radial-gradient(ellipse,rgba(255,170,100,.14),transparent 68%);opacity:.8;animation:none;}
-  .bb-ember-mist {width:70%;height:22%;background:radial-gradient(ellipse,rgba(220,210,200,.16),transparent 70%);opacity:.55;animation:bbMist 22s ease-in-out infinite alternate;}
-  .bb-ember-mist-a {left:4%;top:60%;}
-  .bb-ember-mist-b {left:45%;top:52%;opacity:.09;animation-delay:-13s;animation-direction:alternate-reverse;}
-  .bb-ember-ripple {width:19%;height:12%;background:radial-gradient(ellipse,transparent 48%,rgba(230,200,170,.35) 51%,transparent 55%);animation:bbRipple 7s linear infinite;}
-  .bb-ember-ripple-a {top:78%;left:47%;animation-delay:-2s;}
-  .bb-ember-ripple-b {top:82%;left:24%;animation-delay:-5s;}
+  .bb-ember-scene .bb-ember-bloom {left:49%;top:-9%;width:33%;height:52%;background:radial-gradient(ellipse,rgba(255,170,100,.14),transparent 68%);opacity:.8;animation:none;}
+  .bb-ember-scene .bb-ember-mist {width:70%;height:22%;background:radial-gradient(ellipse,rgba(220,210,200,.16),transparent 70%);opacity:.55;animation:bbMist 22s ease-in-out infinite alternate;}
+  .bb-ember-scene .bb-ember-mist-a {left:4%;top:60%;}
+  .bb-ember-scene .bb-ember-mist-b {left:45%;top:52%;opacity:.42;animation-delay:-13s;animation-direction:alternate-reverse;}
+  .bb-ember-scene .bb-ember-ripple {width:19%;height:12%;background:radial-gradient(ellipse,transparent 48%,rgba(230,200,170,.35) 51%,transparent 55%);animation:bbRipple 7s linear infinite;}
+  .bb-ember-scene .bb-ember-ripple-a {top:78%;left:47%;animation-delay:-2s;}
+  .bb-ember-scene .bb-ember-ripple-b {top:82%;left:24%;animation-delay:-5s;}
   .bb-ember-branch {width:28%;height:48%;top:-10%;animation:bbBranch 8s ease-in-out infinite alternate;}
   .bb-ember-left {left:-6%;transform-origin:0 0;}
   .bb-ember-right {right:-7%;transform-origin:100% 0;animation-delay:-4s;}
@@ -46,8 +46,7 @@
   .bb-ember-spark-5 {--x:76%;--y:48%;--delay:-5s;}
   .bb-ember-spark-6 {--x:88%;--y:64%;--delay:-8s;}
   .bb-ember-spark-7 {--x:93%;--y:80%;--delay:-3s;}
-  @keyframes bbBloom {to{opacity:.14;transform:scale(1.04)}}
-  @keyframes bbMist {to{transform:translateX(9%);opacity:.17}}
+  @keyframes bbMist {to{transform:translateX(9%);opacity:.72}}
   @keyframes bbRipple {0%{transform:scale(.25);opacity:0} 22%{opacity:.2} 100%{transform:scale(1.35);opacity:0}}
   @keyframes bbBranch {from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
   @keyframes bbLeaf {0%{transform:translate(0,-20px) rotate(0);opacity:0} 10%{opacity:.8} 60%{transform:translate(24px,34dvh) rotate(155deg)} 100%{transform:translate(-16px,70dvh) rotate(320deg);opacity:0}}

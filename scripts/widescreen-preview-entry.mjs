@@ -19,7 +19,7 @@ export function withPreviewShell(html, arena = false) {
 <script defer src="runtime/ui/widescreen/display.js"></script>`;
   html = replaceOne(html, '<head>', head);
   html = html.replace('<html', '<html' + attributes);
-  if (!arena) html = replaceOne(html, 'version:"v0.8.0"', 'version:"v0.10.2"');
+  if (!arena) html = replaceOne(html, 'version:"v0.8.0"', 'version:"v0.10.3"');
   html = html.replace(',user-scalable=no,viewport-fit=cover', ',viewport-fit=cover');
   html = replaceOne(html, 'src="runtime/core/starter-collection.js"', 'src="runtime/core/starter-collection-preview.js"');
   html = replaceOne(html, 'src="runtime/modes/battle-economy.js"', 'src="runtime/modes/battle-economy-preview.js"');

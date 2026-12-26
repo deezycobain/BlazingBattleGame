@@ -1,6 +1,7 @@
 # Known Issues — widescreen development checkpoint
 
 ## Open / release gates
+- **V0.10.3 performance gate:** previous headless V0.10.2 WebKit menu was 14 RAF FPS versus Chromium 59. Candidate eliminates blend/duplicate surfaces and bounds mobile animation count. Require fresh CI, verified preview and actual iPhone landscape playtest before promotion. Headless RAF is not phone GPU output; native arena player-turn pacing is not an attack/thermal stress test.
 - **Moonveil Shrine:** a 2231×705 naturally extended master is registered for QA, with original 1600×900 fallback retained. Device testing of coverage, scale, and camera shots remains open.
 - **Viewport resize intermittency:** prior CI 51734190955 failed waiting for 932×430 (layout remained 1366×631). Baseline CI [51741041401](https://github.com/deezycobain/BlazingBattleGame/actions/runs/51741041401) passed the complete landscape suite. Retain strict regression and verify real phone orientation/standalone behavior.
 - **Intermittent recoil risk:** preceding run 51733603906 failed "target reacts to every pulse"; latest exact runtime run passed Nio four ticks/four recoils in both browsers. Retest, don't claim all intermittency resolved.

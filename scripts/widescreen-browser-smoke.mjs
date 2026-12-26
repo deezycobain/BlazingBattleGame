@@ -16,6 +16,21 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     page.on('pageerror', error => errors.push(error.message));
     const home = page.locator('#bbHomeApproved');
     const tap = selector => page.locator(selector).tap({ timeout: 15000 });
+    const tapPause = async () => {
+      const button=page.locator('#bbBattlePauseButton');
+      await button.waitFor({state:'visible'});
+      const hit=await button.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const x=r.left+r.width/2,y=r.top+r.height/2;
+        const target=document.elementFromPoint(x,y);
+        return {x,y,enabled:!el.disabled,inside:x>=0&&x<innerWidth&&y>=0&&y<innerHeight,
+          hittable:!!target&&el.contains(target),target:target?.id||target?.className,rect:r.toJSON()};
+      });
+      assert.ok(hit.enabled&&hit.inside&&hit.hittable,JSON.stringify(hit));
+      await page.touchscreen.tap(hit.x,hit.y);
+      await page.waitForFunction(()=>window.BlazingBattlePause?.isPaused()===true);
+      await page.locator('#bbBattlePause.active').waitFor({state:'visible'});
+    };
     const capture = async label => {
       await page.locator('#bbNavTransition.is-running').waitFor({state:'hidden'});
       await page.screenshot({path: `test-artifacts/widescreen-${name}-${label}.png`});
@@ -39,23 +54,17 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.equal(await scene.getAttribute('aria-hidden'),'true');
     assert.equal(await scene.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
     assert.match(await home.locator('.bb-cinematic-wordmark').getAttribute('src'), /obsidian-ember/);
-    assert.equal(await page.evaluate(()=>window.BB_BUILD_META.version),'v0.10.2');
-    assert.ok(await scene.evaluate(el=>el.getAnimations({subtree:true}).length>=12));
+    assert.equal(await page.evaluate(()=>window.BB_BUILD_META.version),'v0.10.3');
+    assert.equal(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches),true);
+    assert.equal(await scene.evaluate(el=>el.getAnimations({subtree:true}).length),10,'mobile cinematic animation budget');
+    assert.equal(await scene.evaluate(el=>getComputedStyle(el).backgroundImage),'none','no duplicate full-screen background');
+    assert.ok(await scene.evaluate(el=>[...el.children].every(node=>getComputedStyle(node).mixBlendMode==='normal')),'no blend surfaces');
+    assert.ok(await scene.locator('.bb-ember-mist-a').evaluate(el=>getComputedStyle(el).backgroundImage.startsWith('radial-gradient')),'cheap mist layer is actually applied');
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await scene.evaluate(el=>el.getAnimations({subtree:true}).length),0);
     assert.equal(await scene.locator('.bb-ember-leaf').first().isVisible(),false);
     await capture('reduced-motion');
     await page.emulateMedia({reducedMotion:'no-preference'});
-    // Report frame pacing, not physical-phone GPU/thermal performance.
-    const pacing=await page.evaluate(()=>new Promise(resolve=>{
-      const times=[];let start;
-      function sample(t){start??=t;times.push(t);if(t-start<1500)requestAnimationFrame(sample);else{
-        const gaps=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
-        resolve({frames:times.length,fps:Math.round((times.length-1)*1000/(t-start)),p95ms:gaps[Math.floor(gaps.length*.95)]});
-      }}requestAnimationFrame(sample);
-    }));
-    console.log('Cinematic menu frame pacing ('+name+'): '+JSON.stringify(pacing));
-
     // Normal campaign menus must not expose the QA-only map selector.
     assert.equal(await page.locator('[data-qa-arena]').count(), 0);
     assert.equal(await page.locator('#bbHomeDisplay').count(),0);
@@ -301,6 +310,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       console.error(await page.evaluate(() => ({mode: eval('S.bbRunMode'), phase: eval('S.phase'), camera: window.BlazingRoadCamera?.snapshot?.(), view: document.querySelector('#battleScreen')?.className, rect: document.querySelector('#game')?.getBoundingClientRect().toJSON(), height: document.documentElement.style.getPropertyValue('--bb-wide-height')})));
       throw error;
     });
+    assert.equal(await scene.isVisible(),false,'Home atmosphere is hidden during combat');
+    assert.equal(await scene.evaluate(el=>el.getAnimations({subtree:true}).length),0,'Home animation must not run during battle');
     const dock = page.locator('#bbBattleDock');
     const jutsu = dock.getByRole('button', { name: 'Jutsu', exact: true });
     await dock.locator('.bb-dock-unit.active').waitFor({ state: 'visible' });
@@ -433,7 +444,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.equal(swapped.queueName, reserveName);
     assert.equal(swapped.chipName, reserveName);
     await capture('road');
-    await tap('#bbBattlePauseButton');
+    await tapPause();
     await tap('[data-pause-action="resume"]');
     const moved = await page.evaluate(() => {
       const state = eval('S');
@@ -489,6 +500,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await capture('victory');
     await page.getByRole('button', { name: 'MAIN MENU', exact: true }).tap();
     await waitHome();
+    assert.equal(await scene.evaluate(el=>el.getAnimations({subtree:true}).length),10,'menu atmosphere resumes after combat');
     await tap('#bbHomeApproved [data-nav="forge"]');
     await page.locator('#resonanceScreen.active .forgeBody').waitFor({state:'visible'});
     await capture('forge');
@@ -499,7 +511,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.evaluate(()=>window.BlazingBattleEntry.startCastle());
     await page.waitForFunction(() => eval('S.bbRunMode==="castle"') && document.querySelector('#battleScreen.visible'));
     await capture('castle');
-    await tap('#bbBattlePauseButton');
+    await tapPause();
     await tap('[data-pause-action="exit"]');
     await waitHome();
     assert.deepEqual(errors, []);

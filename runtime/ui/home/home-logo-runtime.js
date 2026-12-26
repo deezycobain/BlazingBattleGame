@@ -19,18 +19,20 @@ function syncWideBrand(slot){
     slot.innerHTML='<img class="bb-cinematic-wordmark" src="'+WIDE_LOGO+'" alt="Blazing Battle" draggable="false">';
     slot.setAttribute('role','img');
   }
-  document.documentElement.style.setProperty('--bb-home-wallpaper','url("'+new URL(WIDE_WALLPAPER,document.baseURI).href+'")');
+  const rootStyle=document.documentElement.style;
+  const wallpaper='url("'+new URL(WIDE_WALLPAPER,document.baseURI).href+'")';
+  if(rootStyle.getPropertyValue('--bb-home-wallpaper')!==wallpaper)rootStyle.setProperty('--bb-home-wallpaper',wallpaper);
   const menu=document.getElementById('menuScreen');
   if(menu&&!menu.querySelector('.bb-ember-scene')){
     const scene=document.createElement('div');
     scene.className='bb-ember-scene';
     scene.setAttribute('aria-hidden','true');
     const layer=(cls,name)=>'<i class="'+cls+'"'+(name?' style="--texture:url(assets/ui/home/atmosphere/'+name+')"':'')+'></i>';
-    scene.innerHTML=layer('bb-ember-bloom','light-bloom.png')+
-      layer('bb-ember-mist bb-ember-mist-a','atmospheric-mist.png')+
-      layer('bb-ember-mist bb-ember-mist-b','atmospheric-mist.png')+
-      layer('bb-ember-ripple bb-ember-ripple-a','water-ripple.png')+
-      layer('bb-ember-ripple bb-ember-ripple-b','water-ripple.png')+
+    scene.innerHTML=layer('bb-ember-bloom')+
+      layer('bb-ember-mist bb-ember-mist-a')+
+      layer('bb-ember-mist bb-ember-mist-b')+
+      layer('bb-ember-ripple bb-ember-ripple-a')+
+      layer('bb-ember-ripple bb-ember-ripple-b')+
       layer('bb-ember-branch bb-ember-left','maple-left.webp')+
       layer('bb-ember-branch bb-ember-right','maple-right.webp')+
       Array.from({length:6},(_,i)=>layer('bb-ember-leaf bb-ember-leaf-'+i,'leaf-0'+(i+1)+'.png')).join('')+
@@ -91,8 +93,8 @@ function syncNav(shell){
     const img=btn.querySelector('img');
     if(!src||!img)return;
     if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-    img.setAttribute('alt','');
-    img.setAttribute('draggable','false');
+    if(img.getAttribute('alt')!=='')img.setAttribute('alt','');
+    if(img.getAttribute('draggable')!=='false')img.setAttribute('draggable','false');
   });
 }
 
@@ -115,8 +117,9 @@ function install(){
     if(img&&img.getAttribute('src')!==LOGO)img.setAttribute('src',LOGO);
   }
   syncNav(shell);
-  shell.dataset.bbMainLogo=wide?'obsidian-ember-v102':'scroll-v2';
-  shell.dataset.bbMainMenuArt='scroll-v2';
+  const branding=wide?'obsidian-ember-v102':'scroll-v2';
+  if(shell.dataset.bbMainLogo!==branding)shell.dataset.bbMainLogo=branding;
+  if(shell.dataset.bbMainMenuArt!=='scroll-v2')shell.dataset.bbMainMenuArt='scroll-v2';
   return true;
 }
 
@@ -124,11 +127,28 @@ let queued=false;
 const queue=()=>{
   if(queued)return;
   queued=true;
-  requestAnimationFrame(()=>{queued=false;install();});
+  requestAnimationFrame(()=>{
+    queued=false;
+    if(document.documentElement.hasAttribute('data-bb-v09-shell')&&document.getElementById('menuScreen')?.style.display==='none')return;
+    install();
+  });
 };
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue,{once:true});
-else queue();
-const observer=new MutationObserver(queue);
-observer.observe(document.documentElement,{childList:true,subtree:true});
+function start(){
+  queue();
+  const menu=document.getElementById('menuScreen');
+  if(document.documentElement.hasAttribute('data-bb-v09-shell')&&menu){
+    // The widescreen menu is a persistent DOM root. Do not wake the branding
+    // installer for battle HUD mutations, summon reveals or unrelated screens.
+    new MutationObserver(records=>{
+      if(menu.style.display==='none')return;
+      if(records.some(record=>record.type==='childList'||record.target===menu))queue();
+    }).observe(menu,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+  }else{
+    // Preserve the existing portrait/legacy installation lifecycle.
+    new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+  }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+else start();
 window.BlazingMainLogo={install,syncNav,asset:LOGO,art:ART};
 })();
