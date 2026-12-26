@@ -30,25 +30,10 @@
   })) : [];
   let masterURL = '';
   let flatURL = '';
-  let mapSurround = null;
-  // One tiny readback at map load; never sample in the frame loop. Preserve
-  // the exact 16:9 plate; the colour-only outside area is not a walk plane.
-  function sampleSurround(image) {
-    try {
-      const sample=document.createElement('canvas');
-      sample.width=2;sample.height=9;
-      const ctx=sample.getContext('2d',{willReadFrequently:true});
-      const strip=Math.max(1,Math.round(image.naturalWidth*.018));
-      ctx.drawImage(image,0,0,strip,image.naturalHeight,0,0,1,9);
-      ctx.drawImage(image,image.naturalWidth-strip,0,strip,image.naturalHeight,1,0,1,9);
-      const data=ctx.getImageData(0,0,2,9).data;
-      const edge=col=>'linear-gradient(to bottom,'+Array.from({length:9},(_,row)=>{
-        const i=(row*2+col)*4;
-        return 'rgb('+[data[i],data[i+1],data[i+2]].join(' ')+') '+Math.round((row+.5)*100/9)+'%';
-      }).join(',')+')';
-      return {left:edge(0),right:edge(1)};
-    } catch { return null; }
-  }
+  // QA can still inspect the complete original plate with ?fit=contain.
+  // Only the new floating arena uses the floor-anchored full-width camera.
+  const preferFullWidth=document.documentElement.hasAttribute('data-bb-floating-tactical')&&new URLSearchParams(location.search).get('fit')!=='contain';
+  let visibleTop=0;
   // Only a decoded authored panoramic master can extend the playable span.
   let flatMaster = null;
   const flatWorldWidth = () => flatMaster ? flatMaster.width / flatMaster.height * height : width;
@@ -57,6 +42,7 @@
   let field, fieldWidth, fieldHeight;
   let previousScale = 0;
   let previousMaster = false;
+  let previousVisibleTop = -1;
   let cinematicCamera = null;
   let pointerFrame;
   const pipes = (selectedMap.id === 'ironveil' ? config.foreground : []).map(prop => ({ ...prop, image: new Image(), mask: [], opacity: 1 }));
@@ -240,7 +226,6 @@
       if (supplied) flatMaster = panoramic;
       if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
-        if(!flatMaster&&!cinematic&&document.documentElement.hasAttribute('data-bb-floating-tactical'))mapSurround=sampleSurround(base);
         if(selectedMap.lighting)window.BlazingArenaLighting?.prepare(base,selectedMap.lighting,width,height);
         if(edgeArt) edgeReady=await load(edgeArt,artRoot+cinematic.edges.file,cinematic.edges);
         if (cinematic) {
@@ -298,11 +283,22 @@
         || state.enemies.some(enemy => enemy.hp > 0 && outside(enemy))) span = view.width;
     }
 
-    const scale = Math.min(fieldWidth / span, fieldHeight / height);
     const authored = wideArt();
-    if (span === view.width && scale === previousScale && authored === previousMaster) return;
+    // A flat plate has no authored scenery beyond its edges. Fill available
+    // width at a uniform scale and clip only the top of that same plate.
+    // Existing true panoramas reveal real horizontal art before cropping.
+    // Keep all V5 floor coordinates, sprite transforms and lighting intact.
+    // Legacy and contain modes preserve the original non-cropped framing.
+    const fitScale=Math.min(fieldWidth/span,fieldHeight/height);
+    const cover=preferFullWidth&&Boolean(flatURL)&&fieldWidth/span>fitScale+.001;
+    const scale=cover?fieldWidth/span:fitScale;
+    const cropTop=cover?Math.max(0,height-fieldHeight/scale):0;
+    if (span === view.width && scale === previousScale && authored === previousMaster && cropTop===previousVisibleTop) return;
     previousScale = scale;
     previousMaster = authored;
+    previousVisibleTop=cropTop;
+    visibleTop=cropTop;
+    field.toggleAttribute('data-bb-width-cover',cover);
     view.width = span;
     view.left = (width - span) / 2;
     view.right = view.left + span;
@@ -350,7 +346,7 @@
     if (camera) {
       ctx.setTransform(sx*camera.zoom, 0, 0, sy*camera.zoom,
         ctx.canvas.width/2-camera.x*sx*camera.zoom,
-        ctx.canvas.height/2-camera.y*sy*camera.zoom);
+        (height+visibleTop)*sy/2-camera.y*sy*camera.zoom);
     } else {
       ctx.setTransform(sx,0,0,sy,-left*sx,0);
     }
@@ -511,7 +507,6 @@
     ready, actorScale, measure, fit, setCinematicCamera, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
     get masterURL() { return masterURL; },
     get flatURL() { return flatURL; },
-    get mapSurround() { return mapSurround; },
     maps, selectedMap,
     get walkBounds(){return {...walkBounds};},
     chooseMap(id) {
@@ -528,7 +523,7 @@
     setAtmosphere(enabled) { atmosphere = Boolean(enabled); },
     snapshot() {
       return {
-        loadState, map: selectedMap.id, walkBounds:{...walkBounds}, lighting:window.BlazingArenaLighting?.snapshot(), view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
+        loadState, map: selectedMap.id, walkBounds:{...walkBounds}, framing:{mode:visibleTop>0?'width-cover':'contain',visibleTop,visibleBottom:height}, lighting:window.BlazingArenaLighting?.snapshot(), view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
         flatMaster: flatMaster?{...flatMaster,worldWidth:flatWorldWidth()}:null,
         edgeReady, edgeCameraOffset:motion.matches?0:-cameraDisplacementX()*.40, profile:weather?.kind??null,
         scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),

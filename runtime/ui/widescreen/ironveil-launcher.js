@@ -44,8 +44,33 @@
     picker.append(option);
   }
   if(floating){
-    picker.setAttribute('aria-label','Scroll to preview; tap a battlefield to select');
+    picker.setAttribute('aria-label','Swipe or scroll to preview; tap a battlefield to select');
+    const instruction=launcher.querySelector('.bb-ironveil-panel > p');
+    if(instruction)instruction.textContent='Swipe to browse · tap to select';
     const options=[...picker.querySelectorAll('button')];
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    let wheelFrame=0;
+    // Measure untransformed row positions so visual perspective never affects
+    // selection, snap distances or the actual scroll target.
+    function paintWheel(){
+      wheelFrame=0;
+      if(launcher.hidden)return;
+      const center=picker.scrollTop+picker.clientHeight/2;
+      const row=options[0]?.offsetHeight||44;
+      let nearest=null,distance=Infinity;
+      for(const button of options){
+        const offset=(button.offsetTop+button.offsetHeight/2-center)/row;
+        const depth=Math.min(2.5,Math.abs(offset));
+        if(depth<distance){nearest=button;distance=depth;}
+        button.style.setProperty('--wheel-scale',String(reduce.matches?1:Math.max(.72,1-depth*.13)));
+        button.style.setProperty('--wheel-tilt',reduce.matches?'0deg':Math.max(-44,Math.min(44,-offset*24))+'deg');
+        button.style.setProperty('--wheel-opacity',String(Math.max(.25,1-depth*.35)));
+      }
+      options.forEach(button=>button.toggleAttribute('data-wheel-centered',button===nearest));
+      return nearest;
+    }
+    function queueWheelPaint(){if(!wheelFrame)wheelFrame=requestAnimationFrame(paintWheel);}
+
     function previewMap(map){
       if(!map||map.id===focusedMap.id)return;
       focusedMap=map;
@@ -57,14 +82,11 @@
     }
     function previewCentered(){
       if(mapNavigating||launcher.hidden)return;
-      const rect=picker.getBoundingClientRect(),center=(rect.top+rect.bottom)/2;
-      const closest=options.reduce((best,button)=>{
-        const r=button.getBoundingClientRect(),distance=Math.abs((r.top+r.bottom)/2-center);
-        return !best||distance<best.distance?{button,distance}:best;
-      },null);
-      previewMap(arena.maps.find(map=>map.id===closest?.button.dataset.arenaMap));
+      const closest=paintWheel();
+      previewMap(arena.maps.find(map=>map.id===closest?.dataset.arenaMap));
     }
     picker.addEventListener('scroll',()=>{
+      queueWheelPaint();
       clearTimeout(previewTimer);
       previewTimer=setTimeout(previewCentered,220);
     },{passive:true});
@@ -72,9 +94,13 @@
     requestAnimationFrame(()=>{
       const active=options.find(button=>button.dataset.arenaMap===arena.selectedMap.id);
       if(!active)return;
-      const r=active.getBoundingClientRect(),p=picker.getBoundingClientRect();
-      picker.scrollTop+=(r.top+r.bottom-p.top-p.bottom)/2;
+      picker.scrollTop=active.offsetTop+active.offsetHeight/2-picker.clientHeight/2;
+      paintWheel();
     });
+    const wheelResize=new ResizeObserver(queueWheelPaint);
+    wheelResize.observe(picker);
+    reduce.addEventListener('change',queueWheelPaint);
+
   }
   if (arena.selectedMap.layers) {
     document.getElementById('bbArenaEffectsLabel').textContent = 'Atmosphere effects';
@@ -170,11 +196,7 @@
       battle.style.setProperty('--bb-flat-arena-plate', `url("${flatURL}")`);
       if(focusedMap.id===arena.selectedMap.id)launcher.style.setProperty('--bb-arena-launcher-art', `url("${flatURL}")`);
       battle.setAttribute('data-ironveil-flat', '');
-      if(arena.mapSurround){
-        battle.style.setProperty('--bb-map-edge-left',arena.mapSurround.left);
-        battle.style.setProperty('--bb-map-edge-right',arena.mapSurround.right);
-        battle.setAttribute('data-bb-map-surround','');
-      }
+
     }
     if (masterURL) {
       battle.style.setProperty('--bb-ironveil-master', `url("${masterURL}")`);

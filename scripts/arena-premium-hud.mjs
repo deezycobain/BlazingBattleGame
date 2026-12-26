@@ -24,7 +24,7 @@ export function withArenaPremiumHud(source) {
   // Build the compact queue from the very same turn snapshot; portraits are
   // existing approved card assets, and enemies without art get an initial.
   source=replaceOne(source,'function syncTurnStrip(dock,s){',`function floatingTurnFace(item){
- const name=String(item.name||'?'),initial=name[0].toUpperCase();
+ const name=String(item.name||'?'),initial=name.replace(/\\d+$/,'').trim().split(/\\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()||'').join('')||'?';
  if(!document.documentElement.hasAttribute('data-bb-floating-tactical'))return '';
  const art=portrait({name});
  const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');

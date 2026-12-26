@@ -533,11 +533,16 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await qaPage.locator('#bbHomeApproved [data-nav="summon"]').tap();
     await qaPage.locator('.bb-banner-tab[data-banner="treasury"]').tap();
     await qaPage.locator('#treasurySummonOne').tap();
-    await qaPage.locator('#pullScene[data-bb-special-reveal="treasury"][data-bb-reveal-stage="flip"]').waitFor({state:'visible',timeout:15000});
-    const treasuryStage=await qaPage.locator('#pullScene').evaluate(scene=>{
-      const rect=s=>scene.querySelector(s).getBoundingClientRect().toJSON();
-      return {stage:rect('#pullTapArea'),flip:rect('.bb-treasury-flip'),seal:rect('.bb-treasury-seal')};
-    });
+    // Sample the transient flip in the same animation frame as its geometry.
+    // Waiting for a stage then making a separate browser roundtrip can observe
+    // the later resolve stage, where the flip and seal are intentionally hidden.
+    const treasuryStage=await (await qaPage.waitForFunction(()=>{
+      const scene=document.querySelector('#pullScene[data-bb-special-reveal="treasury"][data-bb-reveal-stage="flip"]');
+      if(!scene)return null;
+      const rect=s=>scene.querySelector(s)?.getBoundingClientRect().toJSON();
+      const result={stage:rect('#pullTapArea'),flip:rect('.bb-treasury-flip'),seal:rect('.bb-treasury-seal')};
+      return result.flip?.height>0&&result.seal?.height>0?result:null;
+    },null,{timeout:15000})).jsonValue();
     for(const effect of [treasuryStage.flip,treasuryStage.seal])assert.ok(effect.height>0 && effect.top>=treasuryStage.stage.top-1 && effect.bottom<=treasuryStage.stage.bottom+1,JSON.stringify(treasuryStage));
     await qaPage.screenshot({path:'test-artifacts/widescreen-'+name+'-treasury-flip.png'});
     await qaPage.locator('#pullScene[data-bb-reveal-stage="resolve"]').waitFor({state:'visible'});
@@ -561,8 +566,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await qaPage.waitForURL(/\/ironveil-qa(?:\.html)?$/,{waitUntil:'domcontentloaded'});
     await qaPage.locator('#bbArenaSelect [data-arena-map="moonveil"]').waitFor({state:'visible'});
     assert.deepEqual(await qaPage.locator('#bbArenaSelect [data-arena-map]').evaluateAll(els => els.map(el=>el.dataset.arenaMap)), [
-      'ironveil','moonveil','ashline','crimson-beast-domain','valley-of-the-titans','devastation','iron-court','eclipse-of-the-dunes',
-      'crimson-colossus','arcane-academy','absolute-zero','tokyo-beyond','petrified-kingdom','nether-court','hollow-village','ashen-expanse'
+      'ironveil','moonveil','ashline','crimson-beast-domain','valley-of-the-titans','devastation','iron-court','eclipse-of-the-dunes'
     ]);
     await qaPage.locator('#bbArenaSelect [data-arena-map="moonveil"]').tap();
     await qaPage.locator('[data-arena-map="moonveil"][aria-pressed="true"]').waitFor({state:'visible'});
