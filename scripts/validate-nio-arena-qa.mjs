@@ -8,7 +8,7 @@ import { arenaDragDesired } from './ironveil-combat-flow.mjs';
 const shared = new Map();
 const sessionSource = await fs.readFile('runtime/ui/widescreen/preview-session.js','utf8');
 const renderer = await fs.readFile('runtime/rendering/experiments/ironveil-layered.js','utf8');
-function browser({arena = true, dedicated = false, search = '', map} = {}) {
+function browser({arena = true, dedicated = false, floating = false, search = '', map} = {}) {
   class Storage {
     constructor(data = new Map()) {this.data=data;}
     getItem(k){return this.data.get(String(k))??null;}
@@ -25,7 +25,7 @@ function browser({arena = true, dedicated = false, search = '', map} = {}) {
     {id:'ashline',title:'Ashline Foundry',file:'ashline-foundry.webp',width:1600,height:900}
   ]};
   const location={search,href:'https://test.example/'+(arena?'ironveil-layered.html':'widescreen.html')+search,replaced:null,reloaded:false,replace(url){this.replaced=url},reload(){this.reloaded=true}};
-  const attrs=new Set([...(arena?['data-bb-ironveil']:[]),...(dedicated?['data-bb-preview-qa']:[])]);
+  const attrs=new Set([...(arena?['data-bb-ironveil']:[]),...(dedicated?['data-bb-preview-qa']:[]),...(floating?['data-bb-floating-tactical']:[])]);
   const document={documentElement:{hasAttribute:key=>attrs.has(key)},querySelector:()=>manifest,getElementById:id=>id==='bbIronveilManifest'?{textContent:JSON.stringify(config)}:null,addEventListener(){}};
   class Image { set src(value){this._src=value;this.naturalWidth=1600;this.naturalHeight=900;if(value.includes('master.webp')){this.naturalWidth=5400;this.naturalHeight=1080}} get src(){return this._src} async decode(){}}
   const sandbox={window:{},URL,URLSearchParams,Storage,localStorage,sessionStorage,location,document,Image,matchMedia:()=>({matches:false})};
@@ -60,7 +60,8 @@ const arena=qa.sandbox.window.BlazingIronveil;
 assert.equal(await arena.ready,'flat');
 assert.equal(arena.selectedMap.id,'moonveil');
 assert.equal(arena.snapshot().props.length,0);
-const field={style:{setProperty(){}}};
+const fieldAttrs=new Set(),fieldStyles=new Map();
+const field={style:{setProperty(k,v){fieldStyles.set(k,v)}},toggleAttribute(k,value){if(value)fieldAttrs.add(k);else fieldAttrs.delete(k);return Boolean(value);}};
 let transform=[],plateDraws=0;const transformStack=[];
 const ctx={canvas:{},setTransform(...args){transform=args},clearRect(){},save(){transformStack.push([...transform])},restore(){transform=transformStack.pop()},scale(){},translate(){},drawImage(){plateDraws++},fillRect(){}};
 arena.measure(field,{width:900,height:320});
@@ -90,6 +91,27 @@ assert.equal(qa.location.reloaded,true);
 const relaunch=browser({dedicated:true});
 vm.runInContext(renderer,relaunch.sandbox);
 assert.equal(relaunch.sandbox.window.BlazingIronveil.selectedMap.id,'ashline');
+// Verify the same flat artwork uses the entire width at a phone aspect ratio,
+ // without changing world bounds or input's inverse projection.
+for (const search of ['', '?fit=contain']) {
+  const full=browser({dedicated:true,floating:true,map:'moonveil',search});
+  vm.runInContext(renderer,full.sandbox);
+  const camera=full.sandbox.window.BlazingIronveil;
+  assert.equal(await camera.ready,'flat');
+  camera.measure(field,{width:900,height:320});
+  const testBounds={};
+  camera.fit(ctx,{pairs:[],enemies:[]},testBounds,2);
+  const cover=!search;
+  assert.equal(fieldAttrs.has('data-bb-width-cover'),cover);
+  assert.equal(camera.snapshot().framing.mode,cover?'width-cover':'contain');
+  assert.equal(camera.snapshot().framing.visibleTop,cover?540-320/(900/960):0);
+  assert.equal(fieldStyles.get('--bb-ironveil-canvas-width'),cover?'900px':960*(320/540)+'px');
+  assert.deepEqual(testBounds,normalBounds,'cover retains authored combat bounds');
+  const rect=cover?{left:0,top:320-540*(900/960),width:900,height:540*(900/960)}:{left:(900-960*(320/540))/2,top:0,width:960*(320/540),height:320};
+  const pt=camera.inputPoint({getBoundingClientRect:()=>rect},{clientX:rect.left+rect.width*.25,clientY:rect.top+rect.height*.75},{});
+  assert.ok(Math.abs(pt.x-240)<.01&&Math.abs(pt.y-405)<.01,'input stays registered with the plate');
+}
+console.log('Floating camera PASS: uniform width cover, contain comparison, unchanged bounds and input transform.');
 console.log('Nio Arena QA targeted validation PASS: dedicated launch, legacy canonicalization, QA storage isolation, adaptive map floor and persistent map selection.');
 
 const controller = await fs.readFile('runtime/combat/combat-presentation-controller.js','utf8');
