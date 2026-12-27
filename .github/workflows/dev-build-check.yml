@@ -21,6 +21,7 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
+        id: game_build
       - name: Verify Unified Landscape
         run: |
           PORT=4174 node scripts/serve-dist.mjs >/tmp/bb-unified-server.log 2>&1 &
@@ -32,6 +33,7 @@ jobs:
           done
           BB_SMOKE_URL=http://127.0.0.1:4174/ npm run smoke:unified
       - name: Start legacy entry for existing regression checks
+        if: always() && steps.game_build.outcome == 'success'
         run: |
           env -u RUNNER_TRACKING_ID BB_LEGACY_SMOKE=1 nohup node scripts/serve-dist.mjs > /tmp/bb-server.log 2>&1 </dev/null &
           server_pid=$!

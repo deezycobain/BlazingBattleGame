@@ -88,12 +88,8 @@ for (const name of browserNames) {
     const mapButtons = page.locator('#bbArenaSelect [data-arena-map]');
     await mapButtons.first().waitFor();
     assert.equal(await mapButtons.count(), 16);
-    const picker = page.locator('#bbArenaSelect');
-    await picker.evaluate(el => {
-      const map = el.querySelector('[data-arena-map="ashline"]');
-      el.scrollTop = map.offsetTop + map.offsetHeight / 2 - el.clientHeight / 2;
-    });
-    await page.getByRole('button', { name: 'Load Ashline Foundry', exact: true }).tap();
+    await page.waitForFunction(() => document.querySelector('#bbArenaSelect [data-wheel-centered]'));
+    await tap('[data-arena-map="ashline"]');
     await page.waitForFunction(() => window.BlazingIronveil?.selectedMap.id === 'ashline', null, { timeout: 45000 });
     await page.getByRole('button', { name: 'Start battle', exact: true }).tap({ timeout: 45000 });
     const battle = page.locator('#battleScreen.active.visible');
