@@ -2,7 +2,11 @@
 
 ## V0.11.0 Unified Landscape
 
-Promotion requires a successful unified build and targeted end-to-end verification. The [manifest](../MASTER_MANIFEST.json) tracks the release refs and verification status. GitHub source and deployed build metadata identify the running revision.
+V0.11.0 is the official complete-game baseline. Both `main` and `dev` start this release at the exact commit named by `checkpoint/v0.11.0-unified-landscape`. The [manifest](../MASTER_MANIFEST.json) records the runtime source commit, prior heads and verification. The served `BB_BUILD_META.commit` identifies each deployment.
+
+- [Full-game playtest](https://blazing-battle-game.blazingbattle.workers.dev/)
+- [Development preview](https://dev-blazing-battle-game.blazingbattle.workers.dev/)
+- [Chromium and WebKit hosted candidate verification](https://github.com/deezycobain/BlazingBattleGame/actions/runs/52038866814/job/160902648561)
 
 The default URL and standalone manifest start on Obsidian Ember Home. The shared account supports summon banners and reveals, collection and unit details, team editing, Forge, progression, Blazing Road, Phantom Castle and the selectable Arena. All combat modes render with the approved V0.10.14 arena. Road retains stage sequencing, encounters, shared HP, saved runs and rewards. Castle retains its existing boss encounter and rewards. The selected landscape map supplies the battlefield and movement geometry across modes.
 
@@ -19,7 +23,7 @@ The owner approved the battlefield on iPhone at `278a12c58e22ba78198294342633e1b
 ## Branches and recovery
 
 - `main` is the official complete production line and `dev` is the complete development line. The branches diverged historically. Main-only starter-account and QA fixtures remain recoverable in the old production ref.
-- Pre-promotion main `8f81696ab445ffc1d2715f8002c2609814762f82` is already frozen on `checkpoint/vertical-production-2026-12-24`. Pre-promotion dev `14ad3bc1afb7d4909cb875795942233779b25221` preceded the release work. Earlier V0.8 and vertical development checkpoints remain frozen.
+- Pre-promotion main `8f81696ab445ffc1d2715f8002c2609814762f82` is already frozen on `checkpoint/vertical-production-2026-12-24`. Pre-promotion dev `14ad3bc1afb7d4909cb875795942233779b25221` is preserved on `checkpoint/pre-v0.11.0-dev-2026-12-26`. Earlier V0.8 and vertical development checkpoints remain frozen.
 - `feature/v105-floating-tactical` remains the working approved battlefield preview. Obsidian Ember, the V0.9 integration line, and older landscape arena experiments are already in dev history.
 - All other refs remain available as historical references. Branches with commits outside pre-release dev include the two `assets/*` map branches, `chore/actions-artifact-retention`, the Scorpion frame/idle branches, `experiment/recovery-common-roster-2026-10-18`, the rig-recoil and Scorpion puppet experiments, `experiment/v1015-viewport-qa`, `experimental`, the Animation Lab and Motion Studio branches, `feature/combat-hud-v2`, `feature/landscape-foundation`, `feature/project-frontier`, the rig animation and Solar Naruto polish branches, `playtest/friend-full-game` and `studio/sprite-pipeline-pilot`. Their unique artwork, source, workflows and prototype functionality are retained on those refs.
 

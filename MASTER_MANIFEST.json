@@ -2,17 +2,20 @@
   "project": "Blazing Battle",
   "version": "0.11.0",
   "release": "Unified Landscape",
-  "status": "candidate",
+  "status": "official",
   "production": {
     "ref": "main",
     "previous_commit": "8f81696ab445ffc1d2715f8002c2609814762f82",
     "previous_checkpoint": "checkpoint/vertical-production-2026-12-24",
-    "url": "https://blazing-battle-game.blazingbattle.workers.dev/"
+    "url": "https://blazing-battle-game.blazingbattle.workers.dev/",
+    "release_commit_ref": "checkpoint/v0.11.0-unified-landscape"
   },
   "development": {
     "ref": "dev",
     "previous_commit": "14ad3bc1afb7d4909cb875795942233779b25221",
-    "url": "https://dev-blazing-battle-game.blazingbattle.workers.dev/"
+    "url": "https://dev-blazing-battle-game.blazingbattle.workers.dev/",
+    "release_commit_ref": "checkpoint/v0.11.0-unified-landscape",
+    "previous_checkpoint": "checkpoint/pre-v0.11.0-dev-2026-12-26"
   },
   "approved_battlefield": {
     "version": "0.10.14",
@@ -28,5 +31,12 @@
     "verify": "npm run smoke:unified"
   },
   "qa_policy": "QA privileges stay enabled on all release branches until the owner changes the policy. Existing account data is retained.",
-  "authority": "docs/PROJECT_MASTER_STATE.md"
+  "authority": "docs/PROJECT_MASTER_STATE.md",
+  "runtime_commit": "135695d0d7c01c9a2497bda5dd68b098ca12a18c",
+  "release_checkpoint": "checkpoint/v0.11.0-unified-landscape",
+  "verification": {
+    "development_candidate_commit": "0979bd7c3bdafc5f0263b2d080cd9ab7022022d8",
+    "development_candidate_check": "https://github.com/deezycobain/BlazingBattleGame/actions/runs/52038866814/job/160902648561",
+    "deployed_commit_field": "window.BB_BUILD_META.commit"
+  }
 }
