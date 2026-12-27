@@ -4,6 +4,11 @@
 
 Owner accepted the physical iPhone playtest after the fullscreen/letterbox correction. This is the development baseline, not a production release. Frozen runtime: `278a12c58e22ba78198294342633e1b8cb6e75e3`; archive: `checkpoint/v0.10.14-approved-2026-12-26`; working preview: `feature/v105-floating-tactical`. Battle QA: https://feature-v105-floating-tactical-blazing-battle-game.blazingbattle.workers.dev/ironveil-qa.html . Preserve approved camera, map proportions, floating HUD, movement, depth and lighting; no further exploratory viewport changes unless a new defect is demonstrated. Maps may have more battlefield and less scenery, never less than the established minimum. Main menu and summon are not part of the accepted battle preview; preserve existing implementations and integrate later. Next: new enemy sprite and roster/combat content. CI run 52030859075 built successfully; browser regression checks failed (including impact timing and menu assertions); performance gate emitted a warning. Owner accepts this checkpoint despite outstanding automated failures; do not describe as all-green. Main must remain untouched. Promote this baseline to dev, retaining history.
 
+
+## V0.11.0 unified baseline — owner requirements (December 26, 2026)
+
+V0.11.0 is the designated next baseline, pending integration and release verification. All builds (including main and dev) must retain existing QA privileges, including unlimited summons and unlocked test roster, until the owner explicitly changes this policy. This supersedes earlier QA isolation restrictions on privileges; do not conflate it with permission to overwrite saved accounts. Preserve the exact approved V0.10.14 battlefield behavior: map assets and original proportions, viewport coverage, camera, scaling, movement bounds, floating HUD and lighting. Integrate the latest menu and account routes around this runtime, not the reverse. Keep the frozen checkpoint intact. After unified verification, promote to main as authorized and treat experimental branches as reference only. No further exploratory map or camera work.
+
 ## Historical V0.8 checkpoint (superseded)
 
 **Current development checkpoint:** December 24, 2026 · v0.8.0 widescreen milestone  
