@@ -62,6 +62,7 @@
   let previousScale = 0;
   let previousMaster = false;
   let previousVisibleTop = -1;
+  let previousHudSafe = -1, previousFieldHeight = -1;
   let cinematicCamera = null;
   let pointerFrame;
   const pipes = (selectedMap.id === 'ironveil' ? config.foreground : []).map(prop => ({ ...prop, image: new Image(), mask: [], opacity: 1 }));
@@ -297,26 +298,42 @@
     const target=Math.max(width,w/scale);
     return Math.min(maxWidth, floatingCamera?target:Math.floor(target));
   }
-  function floorForSpan(span) {
+  // Rectangular combat bounds are shared by movement, targeting and spawn.
+  // Reserve the lower portrait strip conservatively, without changing camera scale.
+  function floorForSpan(span, scale=previousScale, h=fieldHeight, floorAnchored=previousVisibleTop>0) {
     const left=(width-span)/2,right=left+span;
     const calibrated=(preferFullWidth||nativePanorama())&&flatMaster?.walkBounds;
     const extendWalk=wideArt()&&!(flatMaster&&!cinematic&&selectedMap.lighting);
     const ironveil=preferFullWidth&&Boolean(masterURL)&&selectedMap.id==='ironveil';
-    return {
+    const floor = {
       left:calibrated?Math.max(calibrated.left,left+34):walkBounds.left+(extendWalk?left:0),
       right:calibrated?Math.min(calibrated.right,right-34):walkBounds.right+(extendWalk?right-width:0),
       top:calibrated?.top??(ironveil?235:walkBounds.top),
       bottom:calibrated?.bottom??(ironveil?516:walkBounds.bottom)
     };
+    if(floatingCamera && scale>0 && h>0){
+      // 54px maximum portrait card + ring/bottom gap + breathing room.
+      // Only feet are bounded; sprites extend upward from their world pivot.
+      const reserve=69+Math.max(6,window.BlazingViewport?.safeBottom||0);
+      const hudTop=floorAnchored?height-reserve/scale:height/2+(h/2-reserve)/scale;
+      // Keep formation placement viable on extreme short viewports.
+      floor.bottom=Math.min(floor.bottom,Math.max(floor.top+52,hudTop));
+    }
+    return floor;
   }
   function encounterBounds() {
     // A hidden battle field initially measures zero. The viewport is already
     // known at launch and is the same space the full-bleed battle uses.
     if(!floatingCamera)return {...walkBounds};
     if(previousScale>0) return floorForSpan(view.width);
-    const w=fieldWidth||window.visualViewport?.width||window.innerWidth||width;
-    const h=fieldHeight||window.visualViewport?.height||window.innerHeight||height;
-    return floorForSpan(cameraSpan(w,h));
+    const viewport=window.BlazingViewport?.current;
+    const w=fieldWidth||viewport?.width||window.innerWidth||width;
+    const h=fieldHeight||viewport?.height||window.innerHeight||height;
+    const span=cameraSpan(w,h),fitScale=Math.min(w/span,h/height);
+    const cover=preferFullWidth&&Boolean(flatURL||masterURL)&&w/span>fitScale+.001;
+    const balanced=cover&&fitPreference==='balanced'&&!flatMaster;
+    const scale=balanced?fitScale+(w/span-fitScale)*cameraProfile.balancedBlend:preferFullWidth?Math.max(w/span,h/height):fitScale;
+    return floorForSpan(span,scale,h,cover);
   }
 
   function fit(ctx, state, bounds, dpr) {
@@ -348,7 +365,13 @@
     const scale=balanced?fitScale+(coverScale-fitScale)*cameraProfile.balancedBlend:preferFullWidth?Math.max(fieldWidth/span,fieldHeight/height):fitScale;
     framingMode=cover?(balanced?'balanced':'width-cover'):(preferFullWidth&&flatMaster&&selectedMap.lighting?'native-panorama':'contain');
     const cropTop=cover?Math.max(0,height-fieldHeight/scale):0;
-    if (span === view.width && scale === previousScale && authored === previousMaster && cropTop===previousVisibleTop) return;
+    // Recalculate bounds only when geometry or the safe inset changes.
+    const hudSafe=window.BlazingViewport?.safeBottom||0;
+    if (span === view.width && scale === previousScale && authored === previousMaster && cropTop===previousVisibleTop
+      && hudSafe===previousHudSafe && fieldHeight===previousFieldHeight) return;
+    previousHudSafe=hudSafe;
+    previousFieldHeight=fieldHeight;
+    Object.assign(bounds,floorForSpan(span,scale,fieldHeight,cover));
     previousScale = scale;
     previousMaster = authored;
     previousVisibleTop=cropTop;
@@ -357,7 +380,6 @@
     view.width = span;
     view.left = (width - span) / 2;
     view.right = view.left + span;
-    Object.assign(bounds,floorForSpan(span));
 
     field.style.setProperty('--bb-ironveil-width', width * scale + 'px');
     const projectedWidth=flatWorldWidth();

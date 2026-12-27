@@ -539,7 +539,7 @@ html[data-bb-widescreen] {
 }
 @media (orientation: landscape) {
   [data-bb-ironveil] {
-    --bb-ironveil-viewport: min(var(--bb-wide-height, 100dvh), 100dvh);
+    --bb-ironveil-viewport: var(--bb-wide-height, 100dvh);
   }
   [data-bb-ironveil] :is(#battleScreen, #battleScreen .wrap) {
     width: var(--bb-ironveil-viewport-width, 100%) !important;

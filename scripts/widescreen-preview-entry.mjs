@@ -11,6 +11,7 @@ export function withPreviewShell(html, arena = false) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#100c12">
+<meta name="bb-build" content="V0.10.15-viewport-qa.1">
 <link rel="manifest" href="widescreen.webmanifest">
 <link rel="stylesheet" href="runtime/ui/widescreen/layout.css">
 <link rel="stylesheet" href="runtime/ui/widescreen/landscape-hub.css">

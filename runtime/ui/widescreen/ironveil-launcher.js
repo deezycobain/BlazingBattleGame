@@ -6,7 +6,6 @@
   const status = document.getElementById('bbIronveilStatus');
   const battle = document.getElementById('battleScreen');
   const team = document.getElementById('teamScreen');
-  const viewport = window.visualViewport;
   const landscape = matchMedia('(orientation: landscape)');
   const steam = launcher.querySelector('input');
   const picker = document.getElementById('bbArenaSelect');
@@ -148,16 +147,6 @@
     localStorage.setItem(steamKey, steam.checked ? 'on' : 'off');
   });
 
-  function fitViewport() {
-    const root=document.documentElement;
-    const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-    const visible=viewport?.scale===1?viewport:null;
-    const w=standalone?Math.max(window.innerWidth,root.clientWidth,visible?.width||0):visible?.width||window.innerWidth;
-    const h=standalone?Math.max(window.innerHeight,root.clientHeight,visible?.height||0):visible?.height||window.innerHeight;
-    root.style.setProperty('--bb-ironveil-viewport-width',Math.ceil(w)+'px');
-    root.style.setProperty('--bb-ironveil-viewport-height',Math.ceil(h)+'px');
-  }
-
   const resize = new ResizeObserver(([{ contentRect }]) => {
     window.BlazingIronveil.measure(field, contentRect);
     battle.style.setProperty('--bb-ironveil-field-height', contentRect.height + 'px');
@@ -188,19 +177,8 @@
   const observer = new MutationObserver(sync);
   observer.observe(battle, { attributes: true, attributeFilter: ['class'] });
   observer.observe(team, { attributes: true, attributeFilter: ['style', 'class'] });
-  let fitTimer;
-  function refreshViewport(){
-    fitViewport(); requestAnimationFrame(fitViewport);
-    clearTimeout(fitTimer);fitTimer=setTimeout(fitViewport,300);
-  }
-  landscape.addEventListener('change',()=>{refreshViewport();sync()});
-  window.addEventListener('orientationchange',refreshViewport);
-  window.addEventListener('pageshow',refreshViewport);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshViewport()});
-  window.addEventListener('resize', fitViewport, { passive: true });
-  viewport?.addEventListener('resize', fitViewport, { passive: true });
-  document.addEventListener('fullscreenchange', refreshViewport);
-  fitViewport();
+  landscape.addEventListener('change',sync);
+  window.addEventListener('bb:viewport-measured',sync);
   window.addEventListener('load', sync, { once: true });
   window.BlazingIronveil.ready.then(mode => {
     const { masterURL, flatURL } = window.BlazingIronveil;

@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration, feature/obsidian-ember-menu, feature/v5-arena-lighting-qa, feature/v105-floating-tactical]
+    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration, feature/obsidian-ember-menu, feature/v5-arena-lighting-qa, feature/v105-floating-tactical, experiment/v1015-viewport-qa]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,8 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/viewport-hud-floor-test.mjs
+      - run: node scripts/viewport-owner-qa-test.mjs
       - run: node scripts/validate-nio-arena-qa.mjs
       - run: node scripts/nio-energy-beam-test.mjs
       - run: node scripts/arena-fighter-polish-test.mjs

@@ -5,12 +5,9 @@
   /* Single edge-to-edge viewport for the launcher and battlefield. Safe areas
      apply to controls, not to scenic artwork or the application shell. */
   html[data-bb-floating-tactical][data-bb-ironveil] {
-    --bb-arena-viewport-height:max(100dvh,var(--bb-ironveil-viewport-height,100dvh));
+    --bb-arena-viewport-height:var(--bb-wide-height,100dvh);
     width:100%!important;height:var(--bb-arena-viewport-height)!important;
     max-height:none!important;overflow:hidden!important;
-  }
-  html[data-bb-floating-tactical][data-bb-ironveil][data-bb-immersive] {
-    --bb-arena-viewport-height:max(100dvh,100lvh,var(--bb-ironveil-viewport-height,100dvh));
   }
   html[data-bb-floating-tactical][data-bb-ironveil] body {
     width:100%!important;height:var(--bb-arena-viewport-height)!important;
@@ -278,8 +275,3 @@
   color:#ffe5ac; border-color:#e9c382; box-shadow:inset 0 1px #ffe2a382,inset 0 -1px #9a815a;
 }
 
-@media (orientation:landscape) and (display-mode:standalone) {
-  html[data-bb-floating-tactical][data-bb-ironveil] {
-    --bb-arena-viewport-height:max(100dvh,100lvh,var(--bb-ironveil-viewport-height,100dvh));
-  }
-}
