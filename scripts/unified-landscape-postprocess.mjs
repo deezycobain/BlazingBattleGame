@@ -97,5 +97,7 @@ await fs.writeFile('dist/blazing-battle.webmanifest', JSON.stringify({
   scope: '/'
 }, null, 2));
 await fs.writeFile('dist/legacy-portrait.html', source);
+await fs.copyFile('dist/widescreen.html', 'dist/legacy-widescreen.html');
+await fs.writeFile('dist/widescreen.html', html);
 await fs.writeFile(index, html);
 console.log(`V${version} Unified Landscape published as the default entry.`);

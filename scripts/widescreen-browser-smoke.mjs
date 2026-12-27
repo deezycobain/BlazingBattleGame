@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { chromium, webkit } from 'playwright';
 
-const url = process.env.BB_WIDESCREEN_URL || 'http://127.0.0.1:4173/widescreen.html';
+const url = process.env.BB_WIDESCREEN_URL || 'http://127.0.0.1:4173/legacy-widescreen.html';
 await fs.mkdir('test-artifacts', { recursive: true });
 
 for (const [name, engine] of Object.entries({ chromium, webkit })) {

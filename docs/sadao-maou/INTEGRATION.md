@@ -1,5 +1,7 @@
 # Sadao Maou isolated gameplay candidate
 
+This document records the original isolated candidate. V0.11.0 includes it in the main and dev QA sandbox under the [current project policy](../PROJECT_MASTER_STATE.md). Strict artwork approval remains pending.
+
 Use the deployed branch preview with `/?bbMaouTest=1`. Choose **Battle → Blazing Road**. Maou occupies the first front slot with Sub-Zero and Senku in the other front slots. The existing Road initiative determines turn order. Basic uses the normal movement/release controls; his four-chakra special is Minimum Wage Mayhem.
 
 This is an isolated test, not strict production approval. No main, dev, or friend-playtest merge/deployment is authorized. The build pass rejects those branch names. The existing Cloudflare Workers Builds Git integration publishes this feature branch as a preview version.
