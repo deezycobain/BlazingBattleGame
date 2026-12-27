@@ -7,16 +7,18 @@ const TYPES=Object.freeze({
  masked_scout:{name:'Masked Scout',hp:46,attack:31,defense:18,speed:67},
  rogue_kunoichi:{name:'Rogue Kunoichi',hp:52,attack:34,defense:19,speed:59},
  purple_scarf_kunoichi:{name:'Purple Scarf Kunoichi',hp:49,attack:28,defense:21,speed:66},
+ ashbound:{name:'Ashbound Foot Soldier',hp:58,attack:29,defense:24,speed:65},
+ cinder_brute:{name:'Cinder Brute',hp:85,attack:36,defense:38,speed:38},
  mist_rogue:{name:'Mist Rogue',hp:45,attack:32,defense:17,speed:72}
 });
 const MAP_POOLS=Object.freeze({
  ironveil:['road_rookie','blond_rookie','masked_scout','mist_rogue','rogue_kunoichi'],
  moonveil:['masked_scout','mist_rogue','purple_scarf_kunoichi','rogue_kunoichi','blond_rookie'],
- ashline:['road_rookie','blond_rookie','rogue_kunoichi','masked_scout','purple_scarf_kunoichi'],
- 'crimson-beast-domain':['road_rookie','rogue_kunoichi','masked_scout','blond_rookie','mist_rogue'],
+ ashline:['ashbound','cinder_brute','road_rookie','blond_rookie','rogue_kunoichi','masked_scout','purple_scarf_kunoichi'],
+ 'crimson-beast-domain':['ashbound','cinder_brute','road_rookie','rogue_kunoichi','masked_scout','blond_rookie','mist_rogue'],
  'valley-of-the-titans':['blond_rookie','masked_scout','purple_scarf_kunoichi','mist_rogue','road_rookie'],
- devastation:['mist_rogue','rogue_kunoichi','road_rookie','purple_scarf_kunoichi','masked_scout'],
- 'iron-court':['road_rookie','blond_rookie','masked_scout','rogue_kunoichi','purple_scarf_kunoichi'],
+ devastation:['ashbound','cinder_brute','mist_rogue','rogue_kunoichi','road_rookie','purple_scarf_kunoichi','masked_scout'],
+ 'iron-court':['ashbound','cinder_brute','road_rookie','blond_rookie','masked_scout','rogue_kunoichi','purple_scarf_kunoichi'],
  'eclipse-of-the-dunes':['mist_rogue','masked_scout','purple_scarf_kunoichi','rogue_kunoichi','blond_rookie']
 });
 const PLAYER_FORMATIONS=[
@@ -48,6 +50,9 @@ function generate({seed,mapId='ironveil',forceWaves}={}){
   const count=pick(counts.filter(n=>n!==lastCount),random);
   const formation=pick(FORMATIONS[count].filter(f=>f.id!==lastFormation),random);
   const ids=shuffled(pool,random).slice(0,count);
+  // Heavy frontline, with mobile units occupying flank slots.
+  const brute=ids.indexOf('cinder_brute');
+  if(brute>=0){const front=formation.slots.reduce((best,p,i)=>p[0]<formation.slots[best][0]?i:best,0);[ids[front],ids[brute]]=[ids[brute],ids[front]];}
   waves.push({formation:formation.id,slots:formation.slots.map(p=>[...p]),ids});
   lastCount=count;lastFormation=formation.id;
  }

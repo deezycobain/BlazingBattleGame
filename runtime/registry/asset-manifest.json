@@ -812,6 +812,56 @@
           "preview_only": true
         }
       }
+    },
+    "ashbound": {
+      "animations": {
+        "idle": {
+          "resource_id": "ashbound.animation.idle",
+          "path": "assets/characters/ashbound/idle",
+          "required_runtime_frames": 4
+        },
+        "run": {
+          "resource_id": "ashbound.animation.run",
+          "path": "assets/characters/ashbound/run",
+          "required_runtime_frames": 6
+        },
+        "basic_attack": {
+          "resource_id": "ashbound.animation.basic_attack",
+          "path": "assets/characters/ashbound/attack",
+          "required_runtime_frames": 6
+        },
+        "recoil": {
+          "resource_id": "ashbound.animation.recoil",
+          "path": "assets/characters/ashbound/recoil",
+          "required_runtime_frames": 3
+        }
+      },
+      "vfx": {}
+    },
+    "cinder_brute": {
+      "animations": {
+        "idle": {
+          "resource_id": "cinder_brute.animation.idle",
+          "path": "assets/characters/cinder_brute/idle",
+          "required_runtime_frames": 4
+        },
+        "run": {
+          "resource_id": "cinder_brute.animation.run",
+          "path": "assets/characters/cinder_brute/run",
+          "required_runtime_frames": 4
+        },
+        "basic_attack": {
+          "resource_id": "cinder_brute.animation.basic_attack",
+          "path": "assets/characters/cinder_brute/attack",
+          "required_runtime_frames": 6
+        },
+        "recoil": {
+          "resource_id": "cinder_brute.animation.recoil",
+          "path": "assets/characters/cinder_brute/recoil",
+          "required_runtime_frames": 4
+        }
+      },
+      "vfx": {}
     }
   }
 }

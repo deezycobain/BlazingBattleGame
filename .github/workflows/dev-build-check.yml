@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute]
   pull_request:
     branches: [main, dev]
 permissions:
@@ -22,6 +22,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
         id: game_build
+      - run: node scripts/common-fire-test.mjs
       - name: Verify Unified Landscape
         run: |
           PORT=4174 node scripts/serve-dist.mjs >/tmp/bb-unified-server.log 2>&1 &
@@ -31,7 +32,10 @@ jobs:
             if curl -fsS http://127.0.0.1:4174/ >/dev/null; then break; fi
             sleep 1
           done
-          BB_SMOKE_URL=http://127.0.0.1:4174/ npm run smoke:unified
+          status=0
+          BB_SMOKE_URL=http://127.0.0.1:4174/ npm run smoke:unified || status=$?
+          BB_SMOKE_URL=http://127.0.0.1:4174/ node scripts/common-fire-browser-smoke.mjs || status=$?
+          exit "$status"
       - name: Start legacy entry for existing regression checks
         if: always() && steps.game_build.outcome == 'success'
         run: |

@@ -3,6 +3,8 @@
 (()=>{
 'use strict';
 const ROLES=Object.freeze({
+ ashbound:{name:'mobile melee',distance:.7,cluster:12,hits:90,support:40},
+ cinder_brute:{name:'heavy bruiser',distance:1.4,cluster:36,hits:110,support:35},
  road_rookie:{name:'vanguard',distance:1.28,cluster:0,hits:92,support:30},
  blond_rookie:{name:'formation fighter',distance:.85,cluster:12,hits:85,support:60},
  masked_scout:{name:'formation scout',distance:.6,cluster:18,hits:75,support:76},

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "unit_id": "cinder_brute",
+  "source_unit_data": "assets/characters/cinder_brute/data/unit.json",
+  "states": {
+    "idle": "cinder_brute.animation.idle",
+    "run": "cinder_brute.animation.run",
+    "recoil": "cinder_brute.animation.recoil"
+  },
+  "abilities": {
+    "basic_strike": {
+      "slot": "basic",
+      "animation_id": "cinder_brute.animation.basic_attack",
+      "runtime_handler": "animateLunge",
+      "gameplay_actions": [
+        {
+          "event": "on_impact",
+          "action_id": "damage_target",
+          "parameters": {
+            "multiplier_source": "abilities.basic.damage_multiplier"
+          }
+        }
+      ]
+    },
+    "current_jutsu": {
+      "slot": "jutsu",
+      "animation_id": "cinder_brute.animation.basic_attack",
+      "runtime_handler": "animateLunge",
+      "gameplay_actions": [
+        {
+          "event": "on_impact",
+          "action_id": "damage_target",
+          "parameters": {
+            "multiplier_source": "abilities.jutsu.damage_multiplier"
+          }
+        }
+      ]
+    }
+  }
+}

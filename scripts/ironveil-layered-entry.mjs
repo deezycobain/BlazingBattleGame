@@ -12,13 +12,14 @@ export function withArenaBodyScale(controller) {
   controller = replaceOne(controller,'function approvedBodyPlacement(name,sprite,{height,width,y})','function approvedBodyPlacement(name,sprite,{height,width,y,depthScale=1})');
   controller = replaceOne(controller, scaleAnchor,
     `const factor=(window.BLAZING_FIGHTER_VISUAL_STANDARD?.approvedBodyScale?.[name]??1)*1.12*(name==='Johnny Fore'?${johnBodyScale}:name==='Nio'?1.15:name==='Itachi'?.95:name==='Sadao Maou'?1.04:1)*depthScale;`);
+  controller = replaceOne(controller,'if(factor===1)return {height,width,y};', "if(['Ashbound Foot Soldier','Cinder Brute'].includes(name))return {height:height*factor,width:width*factor,y:y+height-height*factor*461/512};\n if(factor===1)return {height,width,y};");
   // Nio's running frames must face where he actually travels, including the
   // normal configured melee return; the other fighters keep their old behavior.
   // The controller owns encounter readiness; include both sequences only for Nio.
   controller = replaceOne(controller, 'flattenImages(actor?.attack,images)}',
     "flattenImages(actor?.attack,images);if(actor?.name==='Nio')flattenImages(window.BB_NIO_QA_ACTION_FRAMES,images)}");
-  controller = replaceOne(controller, "if(phase==='approach'){const t=", "if(phase==='approach'){if(['Nio','Johnny Fore'].includes(unitName))lockFacing(live,unitName,from,contact);const t=");
-  controller = replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if(['Nio','Johnny Fore'].includes(unitName))lockFacing(live,unitName,contact,from);if(live.attackPose)");
+  controller = replaceOne(controller, "if(phase==='approach'){const t=", "if(phase==='approach'){if((['Nio','Johnny Fore','Ashbound Foot Soldier','Cinder Brute'].includes(unitName)||unitName.startsWith('Ashbound Foot Soldier ')||unitName.startsWith('Cinder Brute ')))lockFacing(live,unitName,from,contact);const t=");
+  controller = replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if((['Nio','Johnny Fore','Ashbound Foot Soldier','Cinder Brute'].includes(unitName)||unitName.startsWith('Ashbound Foot Soldier ')||unitName.startsWith('Cinder Brute ')))lockFacing(live,unitName,contact,from);if(live.attackPose)");
   return withDeferredConfiguredReturn(controller);
 }
 

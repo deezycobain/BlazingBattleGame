@@ -22,7 +22,7 @@ for(const mapId of Object.keys(A.MAP_POOLS))for(let seed=0;seed<150;seed++){
   }
  });
 }
-assert.deepEqual([...counts].sort(),[2,3,4]);assert.deepEqual([...waveCounts].sort(),[1,2,3]);assert.equal(types.size,6);assert.equal(formations.size,9);
+assert.deepEqual([...counts].sort(),[2,3,4]);assert.deepEqual([...waveCounts].sort(),[1,2,3]);assert.equal(types.size,8);assert.equal(formations.size,9);
 const plan=A.generate({seed:'wave lifecycle',mapId:'crimson-beast-domain',forceWaves:3});
 const state={bbRunMode:'landscape',pairs:[{x:260,y:350,gauge:48,active:0,units:[{name:'Hero',hp:45,maxHp:100,chakra:4}]}],phase:'resolve'};
 A.begin(state,plan);
@@ -40,4 +40,4 @@ A.begin(state,plan);assert.equal(state.bbArenaEncounter.index,0);state.enemies.f
 assert.equal(L.outcome(state),'defeat');
 const entry=await fs.readFile('scripts/arena-encounter-entry.mjs','utf8');
 assert.ok(entry.includes('await bbArenaPrepare(S)')&&entry.includes('if(window.BlazingArenaEncounters.hasNext(S)||')&&entry.includes('if(!aliveEnemies().length&&bbArenaAdvanceWave())return'));
-console.log('Arena encounters PASS: '+plans+' seeded map plans; 2–4 enemies, 1–3 waves, 6 types, 9 formations; collision-safe placement, wave-only outcome, carryover, reset, defeat and role profiles.');
+console.log('Arena encounters PASS: '+plans+' seeded map plans; 2–4 enemies, 1–3 waves, 8 types, 9 formations; collision-safe placement, wave-only outcome, carryover, reset, defeat and role profiles.');

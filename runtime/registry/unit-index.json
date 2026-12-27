@@ -92,6 +92,14 @@
     {
       "id": "sadao_maou_mgronald",
       "path": "assets/characters/sadao_maou_mgronald/data/unit.json"
+    },
+    {
+      "id": "ashbound",
+      "path": "assets/characters/ashbound/data/unit.json"
+    },
+    {
+      "id": "cinder_brute",
+      "path": "assets/characters/cinder_brute/data/unit.json"
     }
   ]
 }

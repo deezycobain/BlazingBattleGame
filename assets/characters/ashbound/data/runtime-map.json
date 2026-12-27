@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "unit_id": "ashbound",
+  "source_unit_data": "assets/characters/ashbound/data/unit.json",
+  "states": {
+    "idle": "ashbound.animation.idle",
+    "run": "ashbound.animation.run",
+    "recoil": "ashbound.animation.recoil"
+  },
+  "abilities": {
+    "basic_strike": {
+      "slot": "basic",
+      "animation_id": "ashbound.animation.basic_attack",
+      "runtime_handler": "animateLunge",
+      "gameplay_actions": [
+        {
+          "event": "on_impact",
+          "action_id": "damage_target",
+          "parameters": {
+            "multiplier_source": "abilities.basic.damage_multiplier"
+          }
+        }
+      ]
+    },
+    "current_jutsu": {
+      "slot": "jutsu",
+      "animation_id": "ashbound.animation.basic_attack",
+      "runtime_handler": "animateLunge",
+      "gameplay_actions": [
+        {
+          "event": "on_impact",
+          "action_id": "damage_target",
+          "parameters": {
+            "multiplier_source": "abilities.jutsu.damage_multiplier"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -11,6 +11,8 @@ const ALPHA_THRESHOLD=18;
 const SAMPLE_STEP=2;
 
 const DEFINITIONS=Object.freeze({
+  ashbound:Object.freeze({id:'ashbound',displayName:'Ashbound Foot Soldier',attackType:'ashblade_slash',fixed:{idle:4,run:6,attack:6,recoil:3,idleMs:145,runMs:90,attackMs:85,recoilMs:100,scale:1}}),
+  cinder_brute:Object.freeze({id:'cinder_brute',displayName:'Cinder Brute',attackType:'overhead_slam',fixed:{idle:4,run:4,attack:6,recoil:4,idleMs:250,runMs:200,attackMs:130,recoilMs:100,scale:1.18}}),
   road_rookie:Object.freeze({id:'road_rookie',displayName:'Road Rookie',attackType:'straight_punch'}),
   // The packaged Rogue attack file is byte-for-byte the Purple Scarf Kunoichi idle
   // sheet. Quarantine it until a corrected Rogue attack sheet replaces that asset so
@@ -121,6 +123,14 @@ function ensure(value){
   if(!def)return null;
   let record=records.get(def.id);
   if(record)return record;
+  if(def.fixed){
+    const frames=Object.fromEntries(['idle','run','attack','recoil'].map(action=>[action,Array.from({length:def.fixed[action]},(_,i)=>{
+      const img=new Image();img.decoding='async';
+      img.src='assets/characters/'+def.id+'/'+action+'/frame_'+String(i+1).padStart(2,'0')+'.webp';
+      return img;
+    })]));
+    record={def,frames};records.set(def.id,record);return record;
+  }
   const base=`${ROOT}/${def.id}/${def.id}`;
   record={
     def,
@@ -137,10 +147,11 @@ async function prepareMany(values){
  const images=new Set();
  for(const value of values||[]){
   const record=ensure(value);if(!record)throw Error('Unknown enemy art: '+value);
+  if(record.frames){for(const frames of Object.values(record.frames))for(const img of frames)images.add(img);continue;}
   if(!record.def.idleFallback)images.add(record.idle);
   if(!record.def.attackFallback)images.add(record.attack);
  }
- await Promise.all([...images].map(async img=>{await img.decode();if(!ready(img))throw Error('Invalid enemy sheet: '+img.src)}));
+ await Promise.all([...images].map(async img=>{await img.decode();if(!ready(img)&&!(img.naturalWidth===512&&img.naturalHeight===512))throw Error('Invalid enemy sheet: '+img.src)}));
 }
 
 function attackProgress(attackState){
@@ -229,9 +240,26 @@ function drawAttackStanceFallback(ctx,record,idlePhase,renderHeight){
   return true;
 }
 
-function draw(ctx,name,{attackState=null,idlePhase=0,sizeScale=1,unitRenderScale=1}={}){
+function fixedFrames(name,action){
+ const def=resolve(name);return def?.fixed?ensure(name).frames[action]:null;
+}
+function drawFixed(ctx,record,{attackState,hitState,moving,idlePhase,sizeScale,unitRenderScale}){
+ const f=record.def.fixed,now=performance.now();
+ const recoil=hitState?.kind==='hit'&&now-hitState.start<hitState.duration;
+ const action=recoil?'recoil':attackState?'attack':moving?'run':'idle';
+ const frames=record.frames[action],ms=f[action+'Ms'];
+ const age=recoil?now-hitState.start:attackState?now-attackState.start:now+idlePhase*7;
+ const index=action==='idle'||action==='run'?Math.floor(Math.max(0,age)/ms)%frames.length:Math.min(frames.length-1,Math.floor(Math.max(0,age)/(attackState?.frameMs||ms)));
+ const img=frames[index];
+ if(!img?.complete||!img.naturalWidth)return false;
+ const h=62*1.12*sizeScale*unitRenderScale*f.scale;
+ ctx.drawImage(img,-h/2,12-h*461/512,h,h);
+ return true;
+}
+function draw(ctx,name,{attackState=null,hitState=null,moving=false,idlePhase=0,sizeScale=1,unitRenderScale=1}={}){
   const record=ensure(name);
   if(!record)return false;
+  if(record.frames)return drawFixed(ctx,record,{attackState,hitState,moving,idlePhase,sizeScale,unitRenderScale});
   const h=62*(Number(sizeScale)||1)*(Number(unitRenderScale)||1);
   ctx.imageSmoothingEnabled=true;
 
@@ -251,6 +279,6 @@ function draw(ctx,name,{attackState=null,idlePhase=0,sizeScale=1,unitRenderScale
 }
 
 window.BlazingBasicEnemySprites=Object.freeze({
-  DEFINITIONS,FRAME_WIDTH,FRAME_HEIGHT,FRAME_COUNT,resolve,preload,preloadMany,prepareMany,draw
+  DEFINITIONS,FRAME_WIDTH,FRAME_HEIGHT,FRAME_COUNT,resolve,preload,preloadMany,prepareMany,fixedFrames,draw
 });
 })();

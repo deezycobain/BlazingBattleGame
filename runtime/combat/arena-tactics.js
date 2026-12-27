@@ -6,6 +6,8 @@ const GAP=54, REACH=61;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const clamp=(p,b)=>({x:Math.max(b.left,Math.min(b.right,p.x)),y:Math.max(b.top,Math.min(b.bottom,p.y))});
 const ROLES={
+ ashbound:{name:'mobile melee',move:218,spacing:106,weak:55,cluster:6,flank:34,combo:12},
+ cinder_brute:{name:'heavy bruiser',move:116,spacing:95,weak:10,cluster:24,flank:0,combo:25},
  road_rookie:{name:'vanguard',move:178,spacing:88,weak:14,cluster:4,flank:0,combo:18},
  blond_rookie:{name:'formation fighter',move:190,spacing:78,weak:22,cluster:5,flank:10,combo:38},
  masked_scout:{name:'scout',move:220,spacing:116,weak:70,cluster:-14,flank:36,combo:0},

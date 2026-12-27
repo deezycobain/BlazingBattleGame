@@ -30,3 +30,10 @@ The owner approved the battlefield on iPhone at `278a12c58e22ba78198294342633e1b
 ## Known issues and next work
 
 See [known issues](KNOWN_ISSUES.md) for verified limitations and [working rules](WORKING_RULES.md) for maintenance. The next content task is a distinct enemy sprite and encounter role using the existing encounter director and approved battlefield. Continue with roster and team synergies, replayable progression and incremental Frontier work.
+
+### Feature branch — Common Fire roster (pending playtest)
+- Ashbound Foot Soldier and Cinder Brute are new canonical Common/Fire entries on `feature/ashbound-cinder-brute`, based on V0.11.0. QA summon, inventory/team, and native Arena enemy registrations share their original art.
+- Ashbound: HP 58 / ATK 29 / DEF 24 / SPD 65, mobile melee; 4 idle / 6 run / 6 attack / 3 recoil. Cinder Brute: HP 85 / ATK 36 / DEF 38 / SPD 38, 18% larger authored canvas scale, slower heavy walk; 4 idle / 4 walk / 6 attack / 4 recoil. Balance provisional.
+- Temporary master-art cards and enhanced melee Jutsu reuse the six basic attack frames. Original 1024x1024 packs remain in the owner's Library; runtime frames are 512x512 alpha WebP, pivot (256,461). No newly generated art/VFX.
+- Arena includes the two enemies in fire-themed map pools and fallback pools, with the Brute at the front of mixed formations. Existing Road/Castle authored enemy compositions are unchanged.
+- No production promotion or physical-device approval yet. Browser/CI verification is separate from static frame and tactical tests.

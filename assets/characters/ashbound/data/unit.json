@@ -1,0 +1,162 @@
+{
+  "schema_version": 3,
+  "id": "ashbound",
+  "display_name": "Ashbound Foot Soldier",
+  "title": "Ashbound Infantry",
+  "role": "playable",
+  "archetype": "mobile_melee",
+  "element": "Fire",
+  "rarity": "Common",
+  "collection": {
+    "owned": false,
+    "inventory_visible": true,
+    "battle_ready": true
+  },
+  "stats": {
+    "level": 1,
+    "hp": 58,
+    "attack": 29,
+    "defense": 24,
+    "speed": 65
+  },
+  "combat": {
+    "mark": "A",
+    "movement_range": 300,
+    "basic_shape": {
+      "type": "circle",
+      "r": 43
+    },
+    "jutsu_shape": {
+      "type": "circle",
+      "r": 52
+    },
+    "chakra_max": 8,
+    "chakra_start": 4
+  },
+  "render": {
+    "scale": 1,
+    "size_class": "standard",
+    "frame_registration": "fixed_canvas"
+  },
+  "abilities": {
+    "basic": {
+      "id": "basic_strike",
+      "name": "Ashblade Slash",
+      "damage_multiplier": 1,
+      "chakra_gain": 1,
+      "delivery": "melee"
+    },
+    "jutsu": {
+      "id": "current_jutsu",
+      "name": "Ember Slash",
+      "cost": 4,
+      "damage_multiplier": 1.65,
+      "delivery": "melee",
+      "category": "jutsu",
+      "ultimate": false
+    }
+  },
+  "assets": {
+    "art": "card-art.webp",
+    "card": "card-art.webp",
+    "summon_art": "card-art.webp",
+    "team_art_clean": "card-art.webp"
+  },
+  "readiness": {
+    "collection": true,
+    "battle": true,
+    "idle": true,
+    "basic_attack": true,
+    "recoil": true,
+    "jutsu": true,
+    "animation_map": true,
+    "notes": "Temporary master card and Basic reused for Jutsu, independent VFX pending."
+  },
+  "balance": {
+    "status": "provisional"
+  },
+  "animation_standard": {
+    "version": "common-fire-v1",
+    "canvas": {
+      "width": 512,
+      "height": 512,
+      "anchor_x": 256,
+      "anchor_y": 461
+    },
+    "animations": {
+      "idle": {
+        "frames": [
+          "idle/frame_01.webp",
+          "idle/frame_02.webp",
+          "idle/frame_03.webp",
+          "idle/frame_04.webp"
+        ],
+        "frame_ms": 145,
+        "loop": true,
+        "events": []
+      },
+      "run": {
+        "frames": [
+          "run/frame_01.webp",
+          "run/frame_02.webp",
+          "run/frame_03.webp",
+          "run/frame_04.webp",
+          "run/frame_05.webp",
+          "run/frame_06.webp"
+        ],
+        "frame_ms": 90,
+        "loop": true,
+        "events": []
+      },
+      "basic_attack": {
+        "frames": [
+          "attack/frame_01.webp",
+          "attack/frame_02.webp",
+          "attack/frame_03.webp",
+          "attack/frame_04.webp",
+          "attack/frame_05.webp",
+          "attack/frame_06.webp"
+        ],
+        "frame_ms": 85,
+        "loop": false,
+        "events": [
+          {
+            "frame": 3,
+            "event": "apply_melee"
+          }
+        ]
+      },
+      "recoil": {
+        "frames": [
+          "recoil/frame_01.webp",
+          "recoil/frame_02.webp",
+          "recoil/frame_03.webp"
+        ],
+        "frame_ms": 100,
+        "loop": false,
+        "events": []
+      },
+      "jutsu": {
+        "current": {
+          "frames": [
+            "attack/frame_01.webp",
+            "attack/frame_02.webp",
+            "attack/frame_03.webp",
+            "attack/frame_04.webp",
+            "attack/frame_05.webp",
+            "attack/frame_06.webp"
+          ],
+          "frame_ms": 85,
+          "loop": false,
+          "events": [
+            {
+              "frame": 3,
+              "event": "apply_melee"
+            }
+          ]
+        }
+      }
+    },
+    "vfx": {}
+  }
+}

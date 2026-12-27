@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import {withCommonFire} from './common-fire-entry.mjs';
 import { replaceOne } from './widescreen-preview-entry.mjs';
 
 const index = 'dist/index.html';
@@ -83,6 +84,9 @@ const unifiedResults = replaceOne(results, "add('REPLAY','primary',()=>launch('r
   "add('REPLAY','primary',()=>{returnHome();window.BlazingBattleEntry.startArena()})");
 await fs.writeFile('dist/runtime/ui/battle/match-results-unified.js', unifiedResults);
 patch('src="runtime/ui/battle/match-results-landscape.js"', 'src="runtime/ui/battle/match-results-unified.js"');
+
+html=withCommonFire(html);
+await fs.writeFile('dist/ironveil-qa.html',withCommonFire(await fs.readFile('dist/ironveil-qa.html','utf8'),{unified:false}));
 
 for (const match of html.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)) {
   if (match[1].trim()) new vm.Script(match[1]);
