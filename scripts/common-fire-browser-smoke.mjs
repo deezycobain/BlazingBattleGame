@@ -126,6 +126,55 @@ for (const name of browserNames) {
     });
     assert.equal(await page.evaluate(()=>eval('S.pairs[1].units[0].name')),'Cinder Brute');
     await page.screenshot({path:'test-artifacts/common-fire-'+name+'.png'});
+    // Real game pointer handlers, same geometry for Common Fire and an existing
+    // fighter. Stage a ready turn without depending on random turn order.
+    // Long drags must travel past BOTH old caps (300/165 world units).
+    async function verifyFullFloor() {
+      const samples=await page.evaluate(()=>{
+        const canvas=document.getElementById('game'),rect=canvas.getBoundingClientRect();
+        const s=eval('S'),input=eval('inputPoint'),clamp=eval('clampToBattlefield'),desired=eval('arenaDragDesired');
+        const names=['Ashbound Foot Soldier','Cinder Brute','Senku'];
+        const results=[];
+        for(const type of ['touch','mouse'])for(const reverse of [false,true])for(const fighter of names){
+          eval('invalidateActions()');
+          const pair=s.pairs.find(p=>p.units.some(u=>u.name===fighter));
+          pair.active=pair.units.findIndex(u=>u.name===fighter);
+          const unit=pair.units[pair.active],before=unit.chakra;
+          const a={clientX:rect.left+rect.width*(reverse?.90:.10),clientY:rect.top+rect.height*.73};
+          const b={clientX:rect.left+rect.width*(reverse?.10:.90),clientY:rect.top+rect.height*.78};
+          const start=input(a),end=input(b);
+          const origin=clamp(start);
+          Object.assign(pair,origin);
+          s.phase='player';s.ready={kind:'pair',ref:pair};s.action='normal';s.anim=null;
+          const grab={x:origin.x-start.x,y:origin.y-start.y};
+          const expected=clamp(desired(end,grab,origin,type==='touch'));
+          const fire=(event,point)=>canvas.dispatchEvent(new PointerEvent(event,{...point,bubbles:true,cancelable:true,pointerId:71,pointerType:type,isPrimary:true,button:0,buttons:1}));
+          fire('pointerdown',a);
+          if(!s.drag)throw Error(fighter+' did not begin drag');
+          fire('pointermove',b);
+          const actual={x:pair.x,y:pair.y};
+          const distance=Math.hypot(actual.x-origin.x,actual.y-origin.y);
+          fire('pointermove',a);
+          const snapped=s.bbArenaMagnet?.engaged&&Math.hypot(pair.x-origin.x,pair.y-origin.y)<.01;
+          fire('pointercancel',a);
+          results.push({fighter,type,reverse,expected,actual,distance,snapped,restored:!s.drag&&Math.hypot(pair.x-origin.x,pair.y-origin.y)<.01&&s.ready.ref===pair&&unit.chakra===before});
+        }
+        return results;
+      });
+      for(const row of samples){
+        assert.ok(row.distance>300,JSON.stringify(row));
+        assert.ok(Math.hypot(row.actual.x-row.expected.x,row.actual.y-row.expected.y)<1,JSON.stringify(row));
+        assert.ok(row.snapped&&row.restored,JSON.stringify(row));
+      }
+      for(const type of ['touch','mouse'])for(const reverse of [false,true]){
+        const group=samples.filter(r=>r.type===type&&r.reverse===reverse);
+        assert.equal(group.length,3);
+        for(const row of group)assert.ok(Math.hypot(row.actual.x-group[2].actual.x,row.actual.y-group[2].actual.y)<1,JSON.stringify(group));
+      }
+      console.log(name+': '+samples.length+' full-floor drags passed, both directions and pointer types, same bounds as Senku; magnetic cancel and chakra preserved');
+    }
+    await verifyFullFloor();
+
     async function exitBattle() {
       await tap('#bbBattlePauseButton');
       await page.locator('#bbBattlePause.active').waitFor();

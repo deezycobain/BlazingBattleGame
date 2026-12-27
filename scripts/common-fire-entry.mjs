@@ -1,7 +1,7 @@
 import {replaceOne} from './widescreen-preview-entry.mjs';
 
 // One authored asset pack serves both roster members and numbered enemies.
-export function withCommonFire(html,{unified=true}={}){
+export function withCommonFire(html){
  const patch=(a,b)=>{html=replaceOne(html,a,b)};
  patch("BB_NIO_QA?['nio','johnny_fore']:[])", "BB_NIO_QA?['nio','johnny_fore','ashbound','cinder_brute']:[])");
  patch("BB_NIO_QA?['Nio','Johnny Fore']:[])", "BB_NIO_QA?['Nio','Johnny Fore','Ashbound Foot Soldier','Cinder Brute']:[])");
@@ -34,8 +34,8 @@ function unitIdleFrames(name){
  if(name==='Johnny Fore'&&fx?.kind==='hit'){`);
  patch("...(unit.name==='Johnny Fore'?[...JOHN_ART.idle,...JOHN_ART.run,...JOHN_ART.jutsu,...JOHN_ART.vfx,...JOHN_ART.recoil]:[])",
  "...(unit.name==='Johnny Fore'?[...JOHN_ART.idle,...JOHN_ART.run,...JOHN_ART.jutsu,...JOHN_ART.vfx,...JOHN_ART.recoil]:[]),...(commonFire(unit.name)?[...commonFrames(unit.name,'idle'),...commonFrames(unit.name,'run'),...commonFrames(unit.name,'recoil')]:[])");
- // A shorter usable drag radius distinguishes the heavy fighter without changing existing units.
- if(unified)patch('let legal=clampToBattlefield(desired);\n legal=bbArenaMagnetPoint', 'let legal=clampToBattlefield(desired);\n if(commonFire(heldName)){const max=canonicalUnit(heldName).combat.movement_range,delta=d(S.dragOrigin,legal);if(delta>max)legal={x:S.dragOrigin.x+(legal.x-S.dragOrigin.x)*max/delta,y:S.dragOrigin.y+(legal.y-S.dragOrigin.y)*max/delta};}\n legal=bbArenaMagnetPoint');
+ // Movement follows the shared landscape drag and terrain bounds. Never cap
+ // a Common Fire fighter by the legacy movement_range metadata.
  // Add to the existing free QA pool without changing the banner odds of individual entries.
  patch("SUMMON_FIGHTERS=LEGACY_FIGHTERS.concat(window.BB_MAOU_TEST?['Sadao Maou']:[]);",
  "SUMMON_FIGHTERS=LEGACY_FIGHTERS.concat(window.BB_MAOU_TEST?['Sadao Maou']:[],['Ashbound Foot Soldier','Cinder Brute']);");

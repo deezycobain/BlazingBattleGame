@@ -86,7 +86,7 @@ await fs.writeFile('dist/runtime/ui/battle/match-results-unified.js', unifiedRes
 patch('src="runtime/ui/battle/match-results-landscape.js"', 'src="runtime/ui/battle/match-results-unified.js"');
 
 html=withCommonFire(html);
-await fs.writeFile('dist/ironveil-qa.html',withCommonFire(await fs.readFile('dist/ironveil-qa.html','utf8'),{unified:false}));
+await fs.writeFile('dist/ironveil-qa.html',withCommonFire(await fs.readFile('dist/ironveil-qa.html','utf8')));
 
 for (const match of html.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)) {
   if (match[1].trim()) new vm.Script(match[1]);
