@@ -89,11 +89,11 @@ for (const name of browserNames) {
     await mapButtons.first().waitFor();
     assert.equal(await mapButtons.count(), 16);
     await tap('[data-arena-map="ashline"]');
-    await page.waitForFunction(() => window.BlazingIronveil.selectedMap.id === 'ashline');
+    await page.waitForFunction(() => window.BlazingIronveil?.selectedMap.id === 'ashline');
     await tap('#bbIronveilStart');
     const battle = page.locator('#battleScreen.active.visible');
     await battle.waitFor({ timeout: 45000 });
-    await page.waitForFunction(() => window.BlazingIronveil.snapshot().framing.mode === 'width-cover');
+    await page.waitForFunction(() => window.BlazingIronveil?.snapshot().framing.mode === 'width-cover');
     assert.deepEqual(await page.evaluate(() => {
       const state = eval('S');
       const field = document.getElementById('bbBattleField').getBoundingClientRect();

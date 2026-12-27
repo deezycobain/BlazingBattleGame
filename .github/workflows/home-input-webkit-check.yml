@@ -18,11 +18,12 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: npx playwright install --with-deps webkit
-      - name: Verify deployed Home taps
+      - name: Verify deployed legacy Home taps
         env:
           BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
           BB_EXPECT_COMMIT: ${{ github.sha }}
           BB_SMOKE_BROWSER: webkit
+          BB_HOME_SMOKE_ENTRY: /legacy-portrait.html
         run: |
           for attempt in {1..3}; do
             echo "WebKit Home input attempt $attempt/3"

@@ -69,7 +69,12 @@ patch('pairs:buildPlayerPairs(585),', `pairs:buildPlayerPairs(430).map((pair,ind
   }),`);
 patch(' if(plan)window.BlazingArenaEncounters.begin(S,plan,bbArenaSpawnBounds());',
   ' S.bbRunMode=mode;\n if(plan)window.BlazingArenaEncounters.begin(S,plan,bbArenaSpawnBounds());\n else if(boss)bbPlaceCampaignActors(S);');
-html = html.replaceAll('Blazing Battle v0.8.0 MOBILE', `Blazing Battle v${version}`);
+html = html.replaceAll('Blazing Battle v0.8.0 MOBILE', `Blazing Battle v${version}`)
+  .replaceAll("textContent='1 EMBER'", "textContent='FREE QA PULL'")
+  .replaceAll("textContent='10 EMBERS'", "textContent='FREE QA PULLS'")
+  .replaceAll('EMBERS REQUIRED • DUPLICATES BANKED', 'FREE QA PULLS • DUPLICATES BANKED')
+  .replaceAll('Summon pulls require earned Embers.', 'Summon pulls are unlimited in this sandbox.')
+  .replaceAll('Summons require earned Embers and use equal odds.', 'Summons are free in this sandbox and use equal odds.');
 
 // The arena's replay entry shares the normal return-home implementation.
 const resultsPath = 'dist/runtime/ui/battle/match-results-landscape.js';
