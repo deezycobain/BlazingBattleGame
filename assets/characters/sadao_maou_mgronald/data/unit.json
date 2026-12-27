@@ -89,11 +89,11 @@
     }
   },
   "assets": {
-    "art": "art/approved_master.png",
-    "card": "art/approved_master.png",
-    "portrait": "art/approved_master.png",
-    "summon_art": "art/approved_master.png",
-    "team_art": "art/approved_master.png",
+    "art": "art/card-art.webp",
+    "card": "art/card-art.webp",
+    "portrait": "art/card-art.webp",
+    "summon_art": "art/card-art.webp",
+    "team_art": "art/card-art.webp",
     "sprites": {
       "idle": "sprites/runtime/idle/",
       "run": "sprites/runtime/run/",

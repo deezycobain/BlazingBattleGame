@@ -1,20 +1,3 @@
 # Blazing Battle — Project State
 
-`main` is the authoritative master build. Do not rebuild from conversation memory, old uploads, or rollback bundles.
-
-## Development standard
-- Canonical unit data lives in each unit's `data/unit.json`; `assets/data/units_registry.json` is generated from those files.
-- Runtime animation uses individually exported frames from organized character folders.
-- Character/body animation and VFX remain separate.
-- Stats, ranges, ability properties, render scale, and asset mappings belong to canonical unit data.
-- Source sprite/VFX sheets are preserved separately from runtime assets.
-
-## Senku — current repository state
-- Basic attack: `Explosive Bomb`, ranged projectile.
-- Cleaned bomb projectile frames are under `assets/characters/senku/vfx/bomb/projectile_clean/` and are referenced by the basic attack presentation data.
-- Basic attack body animation is a separate 4-frame sequence under `sprites/runtime/attack/basic/`.
-- Current presentation data uses `vfx/bomb/static_impact/explosion.png` as the live static impact asset.
-- Senku's animation/VFX registry also still contains a separate 5-frame `bomb/explosion` sequence. A 6-frame Small Explosion sequence is not currently mapped in canonical Senku unit data.
-
-## Rule for future work
-Before changing gameplay, animation, VFX, stats, or assets, inspect the current `main` branch implementation first and make changes against that master only.
+Current owner-approved development checkpoint: **V0.10.14, December 26, 2026**. See [authoritative master state](docs/PROJECT_MASTER_STATE.md). Frozen runtime: `278a12c58e22ba78198294342633e1b8cb6e75e3` on `checkpoint/v0.10.14-approved-2026-12-26`. Active battle preview: `feature/v105-floating-tactical`. Development integration target: `dev`; production: `main` (do not promote without approval). The V0.8 checkpoint is historical. Battle viewport accepted on iPhone; menu/summon integration and outstanding automated regressions remain separate work.

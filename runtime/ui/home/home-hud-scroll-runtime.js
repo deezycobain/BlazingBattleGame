@@ -246,6 +246,14 @@ function syncSource(img,src){
 
 function pinBackground(el,src){
  if(!el)return false;
+ // Landscape owns its HUD presentation. Continue syncing profile, art sources
+ // and economy, but don't force legacy parchment backgrounds into it.
+ if(document.documentElement.hasAttribute('data-bb-v09-shell')){
+  for(const property of ['background','background-image','background-position','background-size','background-repeat']){
+   if(el.style.getPropertyValue(property))el.style.removeProperty(property);
+  }
+  return true;
+ }
  const image=`url("${src}")`;
  el.style.setProperty('background','transparent '+image+' center / 100% 100% no-repeat','important');
  el.style.setProperty('background-image',image,'important');
@@ -392,3 +400,4 @@ setTimeout(apply,260);
 setTimeout(apply,620);
 window.BlazingHomeScrollHud=Object.freeze({VERSION,ASSETS,apply,syncAssets,styleId:STYLE_ID});
 })();
+

@@ -23,7 +23,7 @@ async function check(engine,type){
   assert.deepEqual(fixture.team,['Sadao Maou',null,'Sub-Zero',null,'Senku',null]);
   assert.deepEqual(fixture.owned.sort(),['sadao_maou_mgronald','senku','subzero','tyler']);
   assert.equal(fixture.data.rarity,'Common');assert.equal(fixture.data.element,'Dark');assert.equal(fixture.data.readiness.visual_contract,false);
-  assert.equal(fixture.progression.level,1);assert.ok(fixture.art.endsWith('art/approved_master.png'));assert.ok(fixture.fighters.includes('Sadao Maou'));
+  assert.equal(fixture.progression.level,1);assert.ok(fixture.art.endsWith('art/card-art.webp'));assert.ok(fixture.fighters.includes('Sadao Maou'));
   console.log(engine+': account and metadata ready');
   await page.getByRole('button',{name:'Units',exact:true}).click();
   await page.locator('#bbInventory [data-unit-id="sadao_maou_mgronald"]').first().waitFor({state:'visible'});
@@ -148,7 +148,7 @@ async function check(engine,type){
   await page.locator('#singleSummonBtn').click();await page.evaluate(()=>{Math.random=window.__maouOriginalRandom});
   await page.waitForFunction(()=>document.getElementById('pullScene')?.dataset.bbRevealStage==='done');
   assert.match(await page.locator('#pullName').innerText(),/Sadao Maou/i);assert.equal(await page.locator('#pullRarity').innerText(),'COMMON');
-  assert.ok((await page.locator('#pullCardImage').getAttribute('src')).endsWith('art/approved_master.png'));
+  assert.ok((await page.locator('#pullCardImage').getAttribute('src')).endsWith('art/card-art.webp'));
   const faces=await page.evaluate(()=>({front:getComputedStyle(document.querySelector('#pullCardWrap .bb-card-front')).transform,
    back:getComputedStyle(document.querySelector('#pullCardWrap .bb-card-back')).display,
    flip:getComputedStyle(document.querySelector('#pullCardWrap .bb-card-flipper')).transform}));

@@ -12,6 +12,37 @@ const ART=Object.freeze({
   forge:'assets/ui/home/navigation/forge-scroll-v2.png'
 });
 const LOGO=ART.logo;
+const WIDE_WALLPAPER='assets/ui/home/backgrounds/obsidian-ember-sanctuary.webp';
+const WIDE_LOGO='assets/ui/home/branding/blazing-battle-obsidian-ember.png';
+function syncWideBrand(slot){
+  if(!slot.querySelector('.bb-cinematic-wordmark')){
+    slot.innerHTML='<img class="bb-cinematic-wordmark" src="'+WIDE_LOGO+'" alt="Blazing Battle" draggable="false">';
+    slot.setAttribute('role','img');
+  }
+  const rootStyle=document.documentElement.style;
+  const wallpaper='url("'+new URL(WIDE_WALLPAPER,document.baseURI).href+'")';
+  if(rootStyle.getPropertyValue('--bb-home-wallpaper')!==wallpaper)rootStyle.setProperty('--bb-home-wallpaper',wallpaper);
+  const menu=document.getElementById('menuScreen');
+  if(menu&&!menu.querySelector('.bb-ember-scene')){
+    const scene=document.createElement('div');
+    scene.className='bb-ember-scene';
+    scene.setAttribute('aria-hidden','true');
+    const layer=(cls,name)=>'<i class="'+cls+'"'+(name?' style="--texture:url(assets/ui/home/atmosphere/'+name+')"':'')+'></i>';
+    scene.innerHTML=layer('bb-ember-bloom')+
+      layer('bb-ember-mist bb-ember-mist-a')+
+      layer('bb-ember-mist bb-ember-mist-b')+
+      layer('bb-ember-ripple bb-ember-ripple-a')+
+      layer('bb-ember-ripple bb-ember-ripple-b')+
+      layer('bb-ember-branch bb-ember-left','maple-left.webp')+
+      layer('bb-ember-branch bb-ember-right','maple-right.webp')+
+      Array.from({length:6},(_,i)=>layer('bb-ember-leaf bb-ember-leaf-'+i,'leaf-0'+(i+1)+'.png')).join('')+
+      Array.from({length:8},(_,i)=>layer('bb-ember-spark bb-ember-spark-'+i)).join('');
+    menu.prepend(scene);
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  document.documentElement.toggleAttribute('data-bb-menu-paused',document.hidden);
+});
 
 function ensureStyle(){
   if(document.getElementById(STYLE_ID))return;
@@ -62,8 +93,8 @@ function syncNav(shell){
     const img=btn.querySelector('img');
     if(!src||!img)return;
     if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-    img.setAttribute('alt','');
-    img.setAttribute('draggable','false');
+    if(img.getAttribute('alt')!=='')img.setAttribute('alt','');
+    if(img.getAttribute('draggable')!=='false')img.setAttribute('draggable','false');
   });
 }
 
@@ -79,11 +110,16 @@ function install(){
     slot.innerHTML=`<img src="${LOGO}" alt="Blazing Battle" draggable="false">`;
     shell.appendChild(slot);
   }
-  const img=slot.querySelector('img');
-  if(img&&img.getAttribute('src')!==LOGO)img.setAttribute('src',LOGO);
+  const wide=document.documentElement.hasAttribute('data-bb-v09-shell');
+  if(wide)syncWideBrand(slot);
+  else {
+    const img=slot.querySelector('img');
+    if(img&&img.getAttribute('src')!==LOGO)img.setAttribute('src',LOGO);
+  }
   syncNav(shell);
-  shell.dataset.bbMainLogo='scroll-v2';
-  shell.dataset.bbMainMenuArt='scroll-v2';
+  const branding=wide?'obsidian-ember-v102':'scroll-v2';
+  if(shell.dataset.bbMainLogo!==branding)shell.dataset.bbMainLogo=branding;
+  if(shell.dataset.bbMainMenuArt!=='scroll-v2')shell.dataset.bbMainMenuArt='scroll-v2';
   return true;
 }
 
@@ -91,11 +127,28 @@ let queued=false;
 const queue=()=>{
   if(queued)return;
   queued=true;
-  requestAnimationFrame(()=>{queued=false;install();});
+  requestAnimationFrame(()=>{
+    queued=false;
+    if(document.documentElement.hasAttribute('data-bb-v09-shell')&&document.getElementById('menuScreen')?.style.display==='none')return;
+    install();
+  });
 };
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue,{once:true});
-else queue();
-const observer=new MutationObserver(queue);
-observer.observe(document.documentElement,{childList:true,subtree:true});
+function start(){
+  queue();
+  const menu=document.getElementById('menuScreen');
+  if(document.documentElement.hasAttribute('data-bb-v09-shell')&&menu){
+    // The widescreen menu is a persistent DOM root. Do not wake the branding
+    // installer for battle HUD mutations, summon reveals or unrelated screens.
+    new MutationObserver(records=>{
+      if(menu.style.display==='none')return;
+      if(records.some(record=>record.type==='childList'||record.target===menu))queue();
+    }).observe(menu,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+  }else{
+    // Preserve the existing portrait/legacy installation lifecycle.
+    new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+  }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+else start();
 window.BlazingMainLogo={install,syncNav,asset:LOGO,art:ART};
 })();

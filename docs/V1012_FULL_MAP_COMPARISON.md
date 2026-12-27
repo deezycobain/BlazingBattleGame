@@ -1,0 +1,4 @@
+# V0.10.12 — uncropped full-screen comparison
+Use `/ironveil-qa?fit=full` for V5 flat environments. Original images are projected into the actual viewport with no crop or bars; only map art is rescaled horizontally, not character sprites, hitboxes or UI. The lighting mask and authored floor bounds are projected into the same world. On the 2.17:1 app screen, 8:3 maps are approximately 18.5% narrower relative to their height; this is an intentional reversible tradeoff, not new source art. Older maps and default camera unchanged. A substantially narrower/wider viewport may visibly distort maps, and orientation changes mid-battle are not a validated workflow for this comparison. No art recompression or generation.
+
+**Approved design reference:** See [Battlefield Art Standard V1](BATTLEFIELD_ART_STANDARD_V1.md) for future asset sizes, flexible floor allocation, and playtest refinements.

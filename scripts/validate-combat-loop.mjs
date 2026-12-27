@@ -91,3 +91,5 @@ for(const marker of ['runtime/combat/combat-loop-runtime.js','bb-combat-loop-run
 
 console.log('Combat loop validation PASS: canonical ordering, Road shared-team HP, pause-safe round initiative, reusable one-turn stun skips, portrait jutsu wiring, and victory/defeat outcomes.');
 await import('./validate-combat-stabilization.mjs');
+
+await import('./validate-enemy-tactics.mjs');

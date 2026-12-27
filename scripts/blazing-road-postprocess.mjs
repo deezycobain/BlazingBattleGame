@@ -184,6 +184,44 @@ replaceUniqueWithin(
   'neutral speed deadlock safety'
 );
 
+// Role-aware Road targeting is layered over the same combat loop. Arena and
+// Castle do not receive Road roles; their existing weights remain unchanged.
+replaceUniqueWithin(
+  'function cpuTurn(){',
+  'function cpuAttack(',
+  /const mode=modes\[Math\.floor\(Math\.random\(\)\*modes\.length\)\];/g,
+  `const tactics=window.BlazingEnemyTactics;
+ const roadProfile=S.bbRunMode==='road'?tactics?.profile(e):null;
+ const mode=roadProfile?.name||modes[Math.floor(Math.random()*modes.length)];`,
+  'Road enemy role profile'
+);
+replaceUniqueWithin(
+  'function cpuTurn(){',
+  'function cpuAttack(',
+  /let jitter=Math\.random\(\)\*12;/g,
+  `if(roadProfile)return tactics.targetScore(roadProfile,dist,cluster,Math.random());
+   let jitter=Math.random()*12;`,
+  'Road target scoring'
+);
+replaceUniqueWithin(
+  'function cpuTurn(){',
+  'function cpuAttack(',
+  /let target=\[\.\.\.candidates\]\.sort\(\(a,b\)=>targetScore\(a\)-targetScore\(b\)\)\[0\];/g,
+  `let target=tactics?tactics.rank(candidates,targetScore)[0]:candidates.map(p=>({p,score:targetScore(p)})).sort((a,b)=>a.score-b.score)[0].p;`,
+  'stable enemy target ranking'
+);
+replaceUniqueWithin(
+  'function cpuTurn(){',
+  'function cpuAttack(',
+  /let score=\s*hitCount\*92 \+\s*comboSupport\*38 -\s*movement\*\.12 -\s*targetDistance\*\.16 \+\s*Math\.random\(\)\*10;/g,
+  `let score=roadProfile?tactics.approachScore(roadProfile,{
+     hitCount,comboSupport,movement,targetDistance,isolateCount:Math.max(0,hitCount-1),
+     targetHit:hits(testEnemy,{shape:normalShape(),rotation:testEnemy.rotation||0},{x:target.x,y:target.y,r:18}),
+     jitter:Math.random()
+   }):hitCount*92+comboSupport*38-movement*.12-targetDistance*.16+Math.random()*10;`,
+  'Road role approach scoring'
+);
+
 replaceUniqueWithin(
   'function cpuTurn(){',
   'function cpuAttack(',
@@ -209,12 +247,14 @@ html=html.replace(bossHudSource,"const boss=(S.bossBattle||S.bbRunMode==='road')
 const bodyAt=html.toLowerCase().lastIndexOf('</body>');
 if(bodyAt<0)throw new Error('Blazing Road integration: closing body missing');
 const directorConfig=JSON.parse(await fs.readFile(path.join(process.cwd(),'config/encounter-director.json'),'utf8'));
-const tags=`<script id="bb-encounter-config">window.BLAZING_ENCOUNTER_CONFIG=${JSON.stringify(directorConfig)};</script><script id="${BASIC_ENEMY_SPRITES_ID}" src="runtime/modes/basic-enemy-sprites.js"></script><script id="${CONTENT_ID}" src="runtime/modes/blazing-road-content.js"></script><script id="bb-encounter-director" src="runtime/modes/encounter-director.js"></script><script id="${RUNTIME_ID}" src="runtime/modes/blazing-road-run.js"></script><script id="${BOOT_ID}">setTimeout(()=>{try{window.roadSyncCard?.(window.BlazingRoadRun?.loadRun?.())}catch(error){console.warn('Blazing Road card sync failed',error)}},0);<\/script>`;
+const tags=`<script id="bb-enemy-tactics" src="runtime/combat/enemy-tactics.js"></script><script id="bb-encounter-config">window.BLAZING_ENCOUNTER_CONFIG=${JSON.stringify(directorConfig)};</script><script id="${BASIC_ENEMY_SPRITES_ID}" src="runtime/modes/basic-enemy-sprites.js"></script><script id="${CONTENT_ID}" src="runtime/modes/blazing-road-content.js"></script><script id="bb-encounter-director" src="runtime/modes/encounter-director.js"></script><script id="${RUNTIME_ID}" src="runtime/modes/blazing-road-run.js"></script><script id="${BOOT_ID}">setTimeout(()=>{try{window.roadSyncCard?.(window.BlazingRoadRun?.loadRun?.())}catch(error){console.warn('Blazing Road card sync failed',error)}},0);<\/script>`;
 html=html.slice(0,bodyAt)+tags+html.slice(bodyAt);
 
 for(const marker of [
   `id="${BASIC_ENEMY_SPRITES_ID}"`,
   'bbBasicEnemyId',
+  'bb-enemy-tactics',
+  'tactics.approachScore(roadProfile',
   'BlazingBasicEnemySprites?.draw',
   `id="${CONTENT_ID}"`,
   `id="${RUNTIME_ID}"`,

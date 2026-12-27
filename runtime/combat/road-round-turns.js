@@ -175,7 +175,11 @@ function phaseFor(state,selected){
 function snapshot({limit=5}={}){
  const state=liveState();if(!state||state.bbRunMode!=='road'||!activeBattle())return Object.freeze({active:false,mode:'round',round:0,queue:[],current:null});
  const selected=syncState(state),remaining=order.slice(index).filter(entry=>isAlive(entry,state)).slice(0,Math.max(1,Math.floor(finite(limit,5))));
- const queue=remaining.map((entry,i)=>Object.freeze({id:entry.id,kind:entry.kind,name:entry.name,speed:entry.speed,current:i===0&&entry.ref===selected?.ref,order:i,round}));
+ const queue=remaining.map((entry,i)=>{
+  // Initiative belongs to the pair, while its label follows the fighter in front.
+  const name=entry.kind==='pair'?(front(entry.ref)?.name||entry.name):entry.name;
+  return Object.freeze({id:entry.id,kind:entry.kind,name,speed:entry.speed,current:i===0&&entry.ref===selected?.ref,order:i,round});
+ });
  return Object.freeze({active:true,mode:'round',round,phase:phaseFor(state,selected),queue,current:queue[0]||null,key:battleKey});
 }
 

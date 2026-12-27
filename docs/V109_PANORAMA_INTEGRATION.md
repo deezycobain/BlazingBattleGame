@@ -1,0 +1,4 @@
+# V0.10.9 — native panoramic arena art
+Seven user-provided regenerations in 8:3 replace the active presentation for Absolute Zero, Arcane Academy, Ashen Expanse, Crimson Colossus, Hollow Village, Petrified Kingdom and Tokyo Beyond. Original 16:9 files remain as fallback; Nether Court remains unchanged pending a matching panorama. Tokyo uses the first supplied revision. Four sources are 1536x576 and three are 3072x1152; no upscaling or paid generation. JPEGs converted to WebP at native resolution.
+New plates use 1440x540 world coordinates centered on the existing 960x540 tactical area. Keep existing V5 walk bounds and per-map lighting with the correct image-space origin. Older panoramic arenas retain their expanded bounds and restrained zoom. Selector previews matching active panoramic art.
+QA: check full-width framing at phone aspect, Tokyo shadow transition, existing combat and HUD, and all original arena fallbacks.

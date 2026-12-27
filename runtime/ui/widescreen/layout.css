@@ -1,0 +1,731 @@
+[data-bb-widescreen] #bbBattleDock .bb-worn-jutsu { display: none }
+html[data-bb-widescreen] {
+  --wide-safe-top: max(6px, env(safe-area-inset-top));
+  --wide-safe-right: max(8px, env(safe-area-inset-right));
+  --wide-safe-bottom: max(6px, env(safe-area-inset-bottom));
+  --wide-safe-left: max(8px, env(safe-area-inset-left));
+}
+#bbHomeDisplay {
+  position: absolute;
+  z-index: 18;
+  left: var(--wide-safe-left);
+  bottom: var(--wide-safe-bottom);
+}
+#bbWidescreenSettings {
+  width: min(460px, 82vw);
+  max-height: calc(var(--bb-wide-height, 100dvh) - 32px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 16px 20px;
+  border: 1px solid #b59554;
+  border-radius: 16px 5px;
+  background: #22191d;
+  color: #f5e3c4;
+}
+#bbWidescreenSettings::backdrop { background: #100c12bd }
+#bbWidescreenSettings form { display: flex; align-items: center; gap: 12px }
+#bbWidescreenSettings h2 { margin: 0 0 10px }
+#bbWidescreenSettings a { color: inherit }
+#bbWidescreenSettings p { font-size: 14px; line-height: 1.45 }
+[data-bb-widescreen] [data-display-toggle] {
+  min-height: 44px;
+  padding: 6px 12px;
+  color: #f5e3c4;
+  background: #22191d;
+  border: 1px solid #a88454;
+  border-radius: 8px 3px;
+  font: inherit;
+  font-size: 12px;
+}
+@media (orientation: landscape) {
+  [data-bb-widescreen] body { margin: 0 }
+  [data-bb-widescreen] :is(#menuScreen, #bbHomeApproved, #battleScreen) {
+    width: 100% !important;
+    max-width: none !important;
+    height: var(--bb-wide-height, 100dvh) !important;
+    min-height: 0 !important;
+  }
+  [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v4-dock {
+    position: absolute !important;
+    top: auto !important;
+    right: max(36px, var(--wide-safe-right)) !important;
+    bottom: var(--wide-safe-bottom) !important;
+    left: auto !important;
+    width: min(52%, 535px) !important;
+    height: min(65dvh, calc(var(--bb-wide-height, 100dvh) - 80px)) !important;
+    padding: 4px !important;
+    margin: 0 !important;
+  }
+  [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v5-leader {
+    left: 29% !important;
+    bottom: var(--wide-safe-bottom) !important;
+    height: min(66dvh, 640px) !important;
+    width: min(34vw, 430px) !important;
+  }
+  [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v9-legacy-banner {
+    left: max(75px, calc(var(--wide-safe-left) + 62px));
+    right: auto;
+    bottom: max(50px, calc(var(--wide-safe-bottom) + 44px));
+    width: clamp(86px, 13vw, 155px);
+  }
+  [data-bb-widescreen] #bbHomeApproved.bb-home-v9 .bb-home-v5-currencies { flex-direction: row !important }
+  [data-bb-widescreen] #bbHomeApproved .bb-home-v4-battle {
+    overflow: auto;
+    padding: var(--wide-safe-top) var(--wide-safe-right) var(--wide-safe-bottom) var(--wide-safe-left);
+  }
+  [data-bb-widescreen] #bbHomeApproved .bb-home-v4-modes { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  [data-bb-widescreen] #bbHomeProfileGate .bb-profile-card { width: min(80vw, 560px); max-height: 90dvh; overflow: auto }
+  [data-bb-widescreen] #bbHomeProfileGate .bb-profile-card form { display: flex; gap: 8px; align-items: stretch }
+  [data-bb-widescreen] #bbHomeProfileGate input { min-width: 0; flex: 1 }
+
+  [data-bb-widescreen] #teamScreen .teamBody {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(110px, 1fr);
+    gap: 8px 12px;
+    width: 100% !important;
+    max-width: 1280px !important;
+    min-height: calc(var(--bb-wide-height, 100dvh) - 74px);
+    box-sizing: border-box;
+    padding: 8px var(--wide-safe-right) var(--wide-safe-bottom) var(--wide-safe-left) !important;
+    margin: auto !important;
+  }
+  [data-bb-widescreen] #teamScreen .teamIntro {
+    grid-area: 1 / 1;
+    margin: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+  [data-bb-widescreen] #teamScreen .teamIntro b { color: inherit }
+  [data-bb-widescreen] #teamScreen .collectionHeader {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+  }
+  [data-bb-widescreen] #teamScreen #teamSlots { grid-area: 2 / 1; align-self: start; margin: 0 !important }
+  [data-bb-widescreen] #teamScreen .teamRosterTitle { grid-area: 1 / 2; align-self: end; margin: 0 !important }
+  [data-bb-widescreen] #teamScreen #teamCandidates {
+    grid-area: 2 / 2 / 4;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-content: start;
+    max-height: calc(var(--bb-wide-height, 100dvh) - 108px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  [data-bb-widescreen] #teamScreen .teamActions {
+    grid-area: 3 / 1;
+    align-self: start;
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    margin: 0 !important;
+  }
+  [data-bb-widescreen] #teamScreen .teamSlot { min-height: 54px !important; height: clamp(54px, 15dvh, 94px) !important }
+
+  [data-bb-widescreen] #bbInventory .bb-inventory-shell { width: min(100%, 1240px); box-sizing: border-box; padding-inline: var(--wide-safe-left) var(--wide-safe-right) }
+  [data-bb-widescreen] #bbInventory .bb-inventory-grid { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)) !important }
+  [data-bb-widescreen] .bbud .bbud-shell {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 1.25fr);
+    column-gap: 16px;
+    width: min(100%, 1080px);
+    box-sizing: border-box;
+  }
+  [data-bb-widescreen] .bbud .bbud-head { grid-column: 1 / -1 }
+  [data-bb-widescreen] .bbud .bbud-hero { grid-column: 1; grid-row: 2 / 5; min-height: 215px; align-self: start }
+  [data-bb-widescreen] .bbud :is(.bbud-identity-strip, .bbud-tabs, .bbud-panels) { grid-column: 2 }
+  [data-bb-widescreen] .forgeShell { width: min(100%, 1100px); max-width: none; box-sizing: border-box }
+  [data-bb-widescreen] .forgeBody { grid-template-columns: minmax(220px, 1fr) minmax(0, 1.4fr) !important }
+
+  [data-bb-widescreen] :is(#summonScreen, #summonPullScreen) .summonShopShell {
+    width: 100% !important;
+    max-width: none !important;
+    padding-inline: var(--wide-safe-left) var(--wide-safe-right) !important;
+    box-sizing: border-box;
+  }
+  [data-bb-widescreen] #summonScreen .bb-legacy-lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) !important;
+    align-items: start;
+    gap: 10px;
+    width: min(100%, 1180px);
+    max-width: none;
+  }
+  [data-bb-widescreen] #summonScreen .bb-legacy-banner { grid-area: 1 / 1 / 4; min-height: clamp(210px, 59dvh, 480px) !important }
+  [data-bb-widescreen] #summonScreen #bbSummonActions { grid-area: 2 / 2 }
+  [data-bb-widescreen] #summonScreen .bb-banner-switcher { grid-area: 1 / 2 }
+  [data-bb-widescreen] #summonScreen .bb-summon-secondary { grid-area: 3 / 2 }
+  [data-bb-widescreen] #summonScreen :is(.bb-treasury-banner, .bb-resonance-path) { grid-column: 1 / -1 }
+  [data-bb-widescreen] #summonPullScreen .pullResultsPanel { width: min(100%, 1120px) !important; max-width: none !important }
+  [data-bb-widescreen] #summonPullScreen #pullResultsGrid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important }
+  [data-bb-widescreen] #summonPullScreen .pullHeroArea { min-height: calc(var(--bb-wide-height, 100dvh) - 65px) !important }
+  [data-bb-widescreen] #summonPullScreen #pullCardWrap {
+    width: min(44dvh, 330px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 5 / 7;
+  }
+
+  [data-bb-widescreen] #battleScreen .wrap {
+    height: var(--bb-wide-height, 100dvh) !important;
+    min-height: 0 !important;
+    padding: var(--wide-safe-top) var(--wide-safe-right) var(--wide-safe-bottom) var(--wide-safe-left) !important;
+    box-sizing: border-box;
+  }
+  [data-bb-widescreen] #battleScreen {
+    --wide-battle-height: calc(var(--bb-wide-height, 100dvh) - var(--wide-safe-top) - var(--wide-safe-bottom));
+    --wide-hud-height: clamp(66.5px, calc(var(--wide-battle-height) * .175), 124.25px);
+    --wide-field-height: calc(var(--wide-battle-height) - var(--wide-hud-height));
+    --wide-field-width: calc(100vw - var(--wide-safe-left) - var(--wide-safe-right));
+  }
+  [data-bb-widescreen] #bbBattleField {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  [data-bb-widescreen] #bbBattleField::before {
+    background-image: var(--bb-wide-battle-backdrop, var(--bb-road-backdrop, none));
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleField canvas#game {
+    width: min(var(--wide-field-width), calc(var(--wide-field-height) * 2 / 3)) !important;
+    height: min(var(--wide-field-height), calc(var(--wide-field-width) * 3 / 2)) !important;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock {
+    --worn-scroll: url('../../../assets/ui/combat/worn-scroll-v3/scroll_cloth.png');
+    --scroll-gutter: clamp(15px, 3vw, 35px);
+    --portrait-size: clamp(32px, calc(var(--wide-hud-height) - 32px), 56px);
+    flex: 0 0 var(--wide-hud-height);
+    width: min(100%, 1060px);
+    margin-inline: auto;
+    min-height: 0;
+    display: grid !important;
+    grid-template: 16px minmax(0, 1fr) / minmax(54px, 1fr) minmax(0, 2.25fr) clamp(44px, calc(var(--wide-hud-height) - 14px), 84px);
+    grid-template-areas: "health turns jutsu" "team team jutsu";
+    gap: 1px 7px;
+    padding: 2px var(--scroll-gutter) !important;
+    border: 0;
+    background:
+      url('../../../assets/ui/combat/worn-scroll-v3/scroll_endcap_left.png') left center / auto 100% no-repeat,
+      url('../../../assets/ui/combat/worn-scroll-v3/scroll_endcap_right.png') right center / auto 100% no-repeat,
+      var(--worn-scroll) center / calc(100% - var(--scroll-gutter)) 100% no-repeat;
+    box-shadow: none;
+  }
+  [data-bb-widescreen] #bbBattleDock::before { content: none }
+  [data-bb-widescreen] #bbBattleDock .bb-team-health {
+    grid-area: health;
+    align-self: center;
+    isolation: isolate;
+    height: 16px;
+    margin: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-team-health::before {
+    content: '';
+    position: absolute;
+    inset: 4px 6%;
+    border-radius: 5px;
+    background: #231711;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-team-health::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/hp_frame.png') center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  [data-bb-widescreen] #bbBattleDock #bbTeamHealthFill {
+    position: absolute;
+    inset: 4px 6%;
+    width: auto !important;
+    height: auto;
+    border-radius: 5px;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/hp_fill.png') center / 100% 100% no-repeat;
+    clip-path: inset(0 var(--bb-hp-missing, 100%) 0 0);
+    transition: clip-path 250ms ease-out;
+  }
+  [data-bb-widescreen] #bbBattleDock #bbTeamHealthText {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    color: #fff8df;
+    font-size: 9px;
+    text-shadow: 0 1px 2px #160d09, 0 0 2px #160d09;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-turns { grid-area: turns; height: 16px; margin: 0 }
+  [data-bb-widescreen] #bbBattleDock:has(.bb-team-health[hidden]) .bb-dock-turns { grid-column-start: health }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-label {
+    flex-basis: clamp(57px, 8.5vw, 75px);
+    min-height: 16px;
+    color: #25180e;
+    font-size: 9px;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/parchment_tab.png') center / 100% 100% no-repeat;
+    transition: color 180ms, background-color 180ms;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-label[data-tone="enemy"] {
+    background: #711a26;
+    color: #ffe4e3;
+    border-radius: 3px;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip {
+    display: flex;
+    align-items: center;
+    max-width: none;
+    height: 16px;
+    min-width: 0;
+    padding: 0 4px;
+    gap: 2px;
+    border: 0;
+    border-radius: 3px;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/turn_chip_ally.png') center / 100% 100% no-repeat;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) {
+    background-image: url('../../../assets/ui/combat/worn-scroll-v3/turn_chip_active.png');
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.enemy {
+    background-image: url('../../../assets/ui/combat/worn-scroll-v3/turn_chip_enemy.png');
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.enemy.current {
+    outline: 1px solid #ffc4b8;
+    outline-offset: -2px;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip::before { content: none }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.enemy::before {
+    content: '';
+    position: static;
+    flex: 0 0 5px;
+    height: 5px;
+    background: #ffe0d5;
+    transform: rotate(45deg);
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip em {
+    min-width: 0;
+    padding: 0;
+    color: #fff1d9;
+    font-size: 9px;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.current:not(.enemy) :is(b,em) {
+    color: #211407;
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock .bb-turn-chip.enemy:not(.current) b { display: none }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-team {
+    grid-area: team;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2px, 1vw, 10px);
+    align-items: stretch;
+    padding: 0;
+    max-width: none;
+    margin: 0;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit {
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: calc(var(--portrait-size) + 25px) minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding-inline: clamp(6px, 1.35vw, 16px);
+    background: url('../../../assets/ui/combat/worn-scroll-v3/team_panel_normal.png') center / 100% 100% no-repeat;
+    text-align: left;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/team_panel_active.png') center / 100% 100% no-repeat;
+    transition: opacity 180ms ease-out;
+    pointer-events: none;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit.active::before { opacity: 1 }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit:disabled small { color: #c9bda5 }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-portrait {
+    grid-area: 1 / 1 / 3 / 2;
+    justify-self: start;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+    margin: 0;
+    padding: 2px;
+    border-width: 1px;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-portrait::after {
+    inset: 0;
+    filter: none;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/portrait_frame.png') center / contain no-repeat;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit.armed .bb-dock-portrait::before { content: none }
+  [data-bb-widescreen] #bbBattleDock .bb-reserve-portrait {
+    inset: 50% auto auto calc(100% - 4px);
+    translate: 0 -50%;
+    width: 25px;
+    height: 25px;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-reserve-portrait::after {
+    content: '';
+    position: absolute;
+    inset: -10px -12px -10px -7px;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-reserve-chakra { font-size: 8px }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit small {
+    grid-area: 1 / 2;
+    align-self: end;
+    margin: 0;
+    font-size: clamp(10px, 1.5vw, 16px);
+    line-height: 1.15;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-chakra-count {
+    position: static;
+    grid-area: 2 / 2;
+    justify-self: start;
+    align-self: start;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    color: #c7f4ff;
+    background: none;
+    font-size: 11px;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-chakra-count::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/chakra_orb_empty.png') center / contain no-repeat;
+  }
+  [data-bb-widescreen] #bbBattleDock [data-has-chakra] .bb-chakra-count::before {
+    background-image: url('../../../assets/ui/combat/worn-scroll-v3/chakra_orb_filled.png');
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-chakra-ring { animation: none }
+  [data-bb-widescreen] #bbBattleDock .bb-dock-statuses { inset: auto 8px 3px auto }
+  [data-bb-widescreen] #battleScreen #bbBattleDock #phase {
+    width: 1px;
+    height: 1px !important;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleDock #bbBattlePauseButton {
+    top: auto !important;
+    right: 4px !important;
+    left: auto !important;
+    bottom: calc(100% + 5px) !important;
+    min-width: 44px;
+    min-height: 44px;
+    transform: none !important;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu {
+    grid-area: jutsu;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    justify-self: stretch;
+    align-self: center;
+    min-height: 44px;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    color: #ffe8ad;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/jutsu_button_normal.png') center / contain no-repeat;
+    font: 900 clamp(11px, 1.8vw, 18px)/1 'BlazingReggae', system-ui;
+    text-shadow: 0 2px 3px #000;
+    touch-action: manipulation;
+    transition: opacity 180ms ease-out;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:disabled { opacity: .62 }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    background: url('../../../assets/ui/combat/worn-scroll-v3/jutsu_button_active.png') center / contain no-repeat;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)::before {
+    opacity: .78;
+    animation: bbWornJutsuGlow 3.2s ease-in-out infinite alternate;
+  }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)[aria-pressed="true"]::before { animation: none; opacity: 1 }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu[aria-pressed="true"] { color: #bceeff }
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu[aria-pressed="true"]::after {
+    content: '';
+    position: absolute;
+    inset: 12%;
+    border: 1px solid #80d8ef;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  [data-bb-widescreen] #bbBattleDock button:focus-visible { outline: 2px solid #ffe098; outline-offset: -2px }
+  [data-bb-widescreen] #bbMatchResults .bb-results-card { width: min(680px, 92vw); max-height: 90dvh }
+  [data-bb-widescreen][data-bb-immersive] {
+    --wide-safe-top: env(safe-area-inset-top);
+    --wide-safe-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (orientation: landscape) {
+  html[data-bb-widescreen] #bbHomeApproved .bb-main-logo-slot {
+    left: 34% !important;
+    top: max(75px, 20dvh) !important;
+    width: min(29vw, 320px) !important;
+    height: min(30dvh, 160px) !important;
+  }
+  html[data-bb-widescreen] #bbHomeApproved .bb-home-v9-legacy-banner {
+    width: min(18vw, 155px) !important;
+    bottom: calc(var(--wide-safe-bottom) + 52px) !important;
+    top: auto !important;
+  }
+  [data-bb-widescreen] #teamScreen .bb-team-pairs .bb-team-pair .teamSlot {
+    min-height: 56px !important;
+    height: clamp(56px, 16dvh, 95px) !important;
+  }
+  [data-bb-widescreen] #teamScreen #teamCandidates .teamCandidate {
+    height: auto !important;
+    aspect-ratio: 4 / 5 !important;
+    min-height: 76px !important;
+  }
+  [data-bb-widescreen] #summonScreen .bb-summon-lobby.bb-legacy-lobby {
+    display: grid !important;
+    grid-template-rows: auto auto 1fr;
+    padding-top: 8px !important;
+  }
+  [data-bb-widescreen] #summonScreen .bb-legacy-lobby .bb-treasury-banner {
+    grid-area: 4 / 1 / auto / -1;
+  }
+  [data-bb-widescreen] #summonPullScreen #pullResultsPanel.active {
+    padding-top: 4px !important;
+  }
+  [data-bb-widescreen] #summonPullScreen #pullResultsGrid .pullCard {
+    min-height: 0 !important;
+    height: auto !important;
+    max-width: min(125px, 23dvh);
+  }
+  [data-bb-widescreen] #battleScreen #bbBattleField #game {
+    scale: 1 !important;
+    transform: none !important;
+    touch-action: none;
+  }
+}
+
+
+@keyframes bbWornJutsuGlow { from { opacity: .48 } to { opacity: .84 } }
+@media (orientation: landscape) and (prefers-reduced-motion: reduce) {
+  [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)::before { animation: none; opacity: .78 }
+  [data-bb-widescreen] #battleScreen #bbBattleDock :is(.bb-worn-jutsu, .bb-turn-label, #bbTeamHealthFill),
+  [data-bb-widescreen] #bbBattleDock .bb-dock-unit::before { transition: none }
+  [data-bb-widescreen] #bbBattleDock .bb-chakra-float { display: none }
+}
+
+[data-bb-widescreen] :is(#bbWidescreenSettings, #bbIronveilLauncher) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+}
+[data-bb-widescreen] #bbPreviewQaStatus {
+  color: #f8d686;
+}
+[data-bb-ironveil] #battleScreen #bbBattleField canvas#game {
+  width: var(--bb-ironveil-canvas-width, 100%) !important;
+  height: var(--bb-ironveil-height, auto) !important;
+  aspect-ratio: auto !important;
+  transform: none !important;
+  scale: 1 !important;
+}
+@media (orientation: landscape) {
+  [data-bb-ironveil] {
+    --bb-ironveil-viewport: min(var(--bb-wide-height, 100dvh), 100dvh);
+  }
+  [data-bb-ironveil] :is(#battleScreen, #battleScreen .wrap) {
+    width: var(--bb-ironveil-viewport-width, 100%) !important;
+    height: var(--bb-ironveil-viewport) !important;
+    min-height: 0 !important;
+  }
+  [data-bb-ironveil] #battleScreen {
+    --wide-battle-height: calc(var(--bb-ironveil-viewport) - var(--wide-safe-top) - var(--wide-safe-bottom));
+  }
+}
+[data-bb-ironveil] #battleScreen #bbBattleDock #bbBattlePauseButton {
+  top: calc(8px - var(--bb-ironveil-field-height, 0px)) !important;
+  bottom: auto !important;
+  min-width: 44px;
+  min-height: 44px;
+}
+[data-bb-ironveil] #bbBattleField {
+  --bb-ironveil-plate: url('../../../assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp');
+  background: linear-gradient(#22252a, #13171a 40%, #211c18);
+}
+[data-bb-ironveil] #battleScreen[data-ironveil-fallback] #bbBattleField {
+  --bb-ironveil-plate: url('../../../assets/maps/experiments/ironveil-bridge-preview.webp');
+}
+/* Flat QA arenas show one centered authored plate until ultrawide art is available.
+   Unlike the authored Ironveil master, the new plates have no separate foreground props. */
+[data-bb-ironveil] #battleScreen[data-ironveil-flat] #bbBattleField {
+  --bb-ironveil-plate: var(--bb-flat-arena-plate);
+  background: var(--bb-ironveil-plate) center / var(--bb-flat-art-width, var(--bb-ironveil-width)) var(--bb-ironveil-height) no-repeat, #151316;
+}
+[data-bb-ironveil] #battleScreen[data-ironveil-flat] #bbBattleField canvas#game {
+  background: transparent !important;
+}
+/* No reflected edges: only the separately authored wide master has wings. */
+[data-bb-ironveil] #bbBattleField::before,
+[data-bb-ironveil] #bbBattleField::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: auto;
+  top: 50%;
+  width: var(--bb-ironveil-wing, 0px);
+  height: var(--bb-ironveil-height, 0px);
+  background: var(--bb-ironveil-plate) no-repeat;
+  background-size: var(--bb-ironveil-width) var(--bb-ironveil-height);
+  filter: none;
+  opacity: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+[data-bb-ironveil] #bbBattleField::before {
+  right: calc(50% + var(--bb-ironveil-width) / 2);
+  background-position: left center;
+}
+[data-bb-ironveil] #bbBattleField::after {
+  left: calc(50% + var(--bb-ironveil-width) / 2);
+  background-position: right center;
+}
+[data-bb-ironveil] #battleScreen:not([data-ironveil-master]) #bbBattleField::before,
+[data-bb-ironveil] #battleScreen:not([data-ironveil-master]) #bbBattleField::after {
+  display: none;
+}
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::before,
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::after {
+  left: 50%;
+  right: auto;
+  width: calc(var(--bb-ironveil-width) + 2 * var(--bb-ironveil-wing));
+  background-image: var(--bb-ironveil-master);
+  background-size: auto 100%;
+  background-position: center;
+  transform: translate(-50%, -50%);
+}
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField::after {
+  --plate-half-width: calc(var(--bb-ironveil-width) / 2);
+  --grade-feather: min(var(--bb-ironveil-wing), calc(var(--bb-ironveil-width) * .03125));
+  filter: saturate(.56);
+  /* Feather 30 world units inside each join, clear of the playable floor. */
+  mask-image: linear-gradient(to right,
+    #000 calc(50% - var(--plate-half-width)),
+    transparent calc(50% - var(--plate-half-width) + var(--grade-feather)),
+    transparent calc(50% + var(--plate-half-width) - var(--grade-feather)),
+    #000 calc(50% + var(--plate-half-width)));
+}
+[data-bb-ironveil] #battleScreen[data-ironveil-master] #bbBattleField canvas#game {
+  background: transparent !important;
+}
+#bbIronveilLauncher {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  color: #fff3d4;
+  background: linear-gradient(#14151945, #0f0d11b5),
+    var(--bb-arena-launcher-art, url('../../../assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp')) center / cover, #151316;
+  text-align: center;
+  font-family: 'BlazingMatisse', system-ui, sans-serif;
+}
+#bbIronveilLauncher[hidden] { display: none }
+#bbIronveilLauncher .bb-ironveil-panel {
+  max-width: 560px;
+  padding: clamp(8px, 3dvh, 24px) 20px;
+  background: #181319f2;
+  border: 1px solid #a98545;
+  border-radius: 10px 4px;
+}
+#bbIronveilLauncher h1 { margin: 0; font-size: clamp(24px, 5dvh, 48px) }
+#bbIronveilLauncher p { margin: 4px 0; font-size: 14px }
+#bbIronveilLauncher p:empty { display: none }
+#bbIronveilLauncher :is(button, label) {
+  min-height: 44px;
+  padding: 4px 12px;
+  margin: 6px 2px 2px;
+  color: inherit;
+  font: inherit;
+}
+#bbIronveilLauncher button {
+  border: 1px solid #a98545;
+  border-radius: 6px 3px;
+  background: #312018;
+}
+#bbIronveilLauncher button:disabled { opacity: .55 }
+#bbIronveilLauncher .bb-ironveil-steam { display: inline-flex; align-items: center; gap: 6px }
+#bbIronveilLauncher .bb-ironveil-steam[hidden] { display: none }
+#bbIronveilLauncher .bb-arena-picker {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 6px; margin: 8px 0; position: relative; pointer-events: auto;
+  max-height: min(175px, 37dvh); overflow-y: auto; overscroll-behavior: contain; padding: 2px;
+}
+#bbIronveilLauncher .bb-arena-picker button {
+  flex: 1 1 116px; min-height: 44px; margin: 0; padding: 4px 9px;
+  touch-action: manipulation; pointer-events: auto; font-size: 13px;
+}
+#bbIronveilLauncher .bb-arena-picker button[aria-pressed="true"] {
+  color: #171219; background: #e0bb77; font-weight: 700;
+  border: 2px solid #ffe5a8;
+}
+#bbIronveilLauncher .bb-arena-picker button:focus-visible {
+  outline: 2px solid #fff3d4; outline-offset: 2px;
+}
+#bbIronveilLauncher a { color: #f1d8ab }
+#bbIronveilLauncher .bb-arena-qa-menu { margin-inline-end: 12px; }
+@media (orientation: landscape) {
+  #bbIronveilLauncher .bb-ironveil-rotate { display: none }
+}
+[data-bb-widescreen] #bbHomeDisplay .bb-qa-exit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: #fff1bc;
+  font-size: 12px;
+}
+
+/* Nio's vertical splash art needs a face-first crop in the shallow landscape slots. */
+[data-bb-ironveil] #teamScreen .teamSlot img[data-bb-team-unit="nio"] {
+  object-position: center 8% !important;
+}
+
+
+
+
+/* Integrated reserve control: no separate swap button or turn action. */
+@media (orientation:landscape) {
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait {
+   width:34px;height:34px;inset:50% auto auto calc(100% - 9px);translate:0 -50%;
+   border:1px solid #efc986;box-shadow:0 0 0 2px #1a2027,0 0 8px #efc98666;
+ }
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait::before {
+   content:'⇄';position:absolute;z-index:5;right:-4px;bottom:-4px;width:18px;height:16px;
+   display:grid;place-items:center;border:1px solid #e6c27f;border-radius:2px;background:#15202b;
+   color:#ffe6b4;font:700 13px/1 system-ui;pointer-events:none;
+ }
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-can-swap] .bb-reserve-portrait::after {
+   inset:-5px;pointer-events:auto;
+ }
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-swap-confirmed] {
+   filter:brightness(1.35) drop-shadow(0 0 5px #f9ce85);
+ }
+}
+@media (orientation:landscape) and (prefers-reduced-motion:no-preference) {
+ [data-bb-widescreen] #bbBattleDock .bb-dock-unit[data-bb-swap-confirmed] {
+   animation:bbSwapSeat .64s ease-out both;
+ }
+ @keyframes bbSwapSeat {0%{filter:brightness(1.65) drop-shadow(0 0 7px #f9ce85)}100%{filter:none}}
+}

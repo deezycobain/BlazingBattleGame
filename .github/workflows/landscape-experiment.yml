@@ -1,0 +1,80 @@
+name: Landscape experiment check
+on:
+  push:
+    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration, feature/obsidian-ember-menu, feature/v5-arena-lighting-qa, feature/v105-floating-tactical]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: landscape-experiment-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  landscape:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/validate-nio-arena-qa.mjs
+      - run: node scripts/nio-energy-beam-test.mjs
+      - run: node scripts/arena-fighter-polish-test.mjs
+      - run: node scripts/johnny-fore-qa-test.mjs
+      - run: node scripts/arena-encounter-test.mjs
+      - run: node scripts/arena-tactics-test.mjs
+      - run: node scripts/arena-environment-lighting-test.mjs
+      - run: npm run build:landscape
+        id: landscape_build
+      - name: Measure mobile menu and native arena frame pacing
+        continue-on-error: ${{ github.ref == 'refs/heads/feature/v5-arena-lighting-qa' || github.ref == 'refs/heads/feature/v105-floating-tactical' }}
+        if: always() && steps.landscape_build.outcome == 'success' && (github.ref == 'refs/heads/feature/obsidian-ember-menu' || github.ref == 'refs/heads/feature/v5-arena-lighting-qa' || github.ref == 'refs/heads/feature/v105-floating-tactical')
+        run: |
+          node scripts/serve-dist.mjs >/tmp/performance-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/widescreen.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/landscape-performance-smoke.mjs
+      - name: Verify widescreen menu and account routes
+        if: always() && steps.landscape_build.outcome == 'success'
+        run: |
+          node scripts/serve-dist.mjs >/tmp/menu-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/widescreen.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/widescreen-browser-smoke.mjs
+      - name: Start game and verify landscape entry
+        if: always() && steps.landscape_build.outcome == 'success'
+        run: |
+          node scripts/serve-dist.mjs >/tmp/landscape-server.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/landscape.html >/dev/null; then break; fi
+            sleep 1
+          done
+          failed=0
+          for test in floating-tactical-browser-smoke v5-arena-browser-smoke arena-encounter-browser-smoke arena-fighter-polish-browser-smoke nio-jutsu-browser-smoke cinematic-arena-smoke ironveil-relative-input-smoke; do
+            node "scripts/$test.mjs" || failed=1
+          done
+          npm run smoke:landscape || failed=1
+          node scripts/ironveil-layered-browser-smoke.mjs || failed=1
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: landscape-browser-screenshots
+          path: |
+            test-artifacts/landscape-*.png
+            test-artifacts/landscape-frame-pacing.json
+            test-artifacts/widescreen-*.png
+            test-artifacts/ironveil-*.png
+          if-no-files-found: ignore
+
+

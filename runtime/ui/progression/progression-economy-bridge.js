@@ -119,12 +119,21 @@ function renderExchange(){
  const box=ensureExchange(),economy=E();if(!box||!economy)return;
  const s=economy.emberExchangeStatus(),message=box.dataset.message||'';
  box.innerHTML=`<div><span>EMBER EXCHANGE</span><strong>1 EMBER</strong><small>Expensive summon conversion • weekly limited</small></div><div class="bb-ember-price"><b>${s.cost} ◈</b><span>${s.battleMarks} Blazing Coins</span></div><button id="bbBuyEmber" type="button" ${s.remaining<=0||s.battleMarks<s.cost?'disabled':''}>BUY 1 EMBER</button><div class="bb-ember-status"><span>EMBER BANK <b>${s.embers}</b></span><span>WEEKLY <b>${s.bought}/${s.weeklyCap}</b></span>${message?`<em>${esc(message)}</em>`:''}</div><p>Development pulls remain free for testing. Purchased Embers are still banked and persisted for the real economy.</p>`;
+ if(document.documentElement.hasAttribute('data-bb-v09-shell'))box.querySelector('p').textContent=window.BlazingPreview?.qa?'QA pulls do not spend Embers. Exchange purchases stay in this QA bank.':'Purchased Embers are added to your bank for summons.';
 }
 function rewriteSummonCopy(){
  const lobby=document.querySelector('#summonScreen .bb-summon-lobby');if(!lobby)return;
  const p=lobby.querySelector('.bb-banner-copy p');if(p)p.textContent='Duplicates are banked as copies. Level a fighter to each 10-level cap, then spend the required copy in the Awakening Forge to unlock the next band.';
  const path=lobby.querySelector('.bb-resonance-path');if(path)path.innerHTML='<span><b>LEVEL</b> EARN XP OR SPEND COINS</span><i>›</i><span><b>AWAKEN</b> SPEND DUPLICATES AT CAPS</span><i>›</i><span><b>LV.50</b> FINAL SHINY AWAKENING</span>';
- const details=lobby.querySelector('.bb-banner-details p');if(details)details.textContent='Five playable fighters • equal 20% development odds • free dev pulls • duplicates are stored until an Awakening gate is ready.';
+ const details=lobby.querySelector('.bb-banner-details p');
+ const wide=document.documentElement.hasAttribute('data-bb-v09-shell'),qa=window.BlazingPreview?.qa;
+ if(details)details.textContent=wide
+   ? (qa?'QA pulls do not spend Embers.':'Summons spend the displayed Ember cost.')+' Fighter names are selected evenly from the event pool below. Duplicates are banked for Awakening.'
+   : 'Five playable fighters • equal 20% development odds • free dev pulls • duplicates are stored until an Awakening gate is ready.';
+ if(wide){
+  const label=lobby.querySelector('.bb-legacy-pool-head span');if(label)label.textContent='EQUAL FIGHTER ODDS';
+  const treasury=lobby.querySelector('.bb-treasury-actions span');if(treasury)treasury.textContent=qa?'COLLECTION I • QA PULLS FREE':'COLLECTION I • 1 / 10 EMBERS';
+ }
 }
 function sync(){renderLevelPanel();renderExchange();rewriteSummonCopy();ensureFx()}
 

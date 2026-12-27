@@ -1,25 +1,21 @@
-# Known Issues
+# Known Issues — widescreen development checkpoint
 
-## Open
+## Open / release gates
+- **V0.10.3 performance gate:** previous headless V0.10.2 WebKit menu was 14 RAF FPS versus Chromium 59. Candidate eliminates blend/duplicate surfaces and bounds mobile animation count. Require fresh CI, verified preview and actual iPhone landscape playtest before promotion. Hosted V0.10.3 first arena launch encountered a transient Nio idle decode failure; the exact asset URL was reachable and reload successfully entered combat. Arena-only failure recovery now returns to the picker with a reload action; validate the injected failure/recovery test. Headless RAF is not phone GPU output; native arena player-turn pacing is not an attack/thermal stress test.
+- **Moonveil Shrine:** a 2231×705 naturally extended master is registered for QA, with original 1600×900 fallback retained. Device testing of coverage, scale, and camera shots remains open.
+- **Viewport resize intermittency:** prior CI 51734190955 failed waiting for 932×430 (layout remained 1366×631). Baseline CI [51741041401](https://github.com/deezycobain/BlazingBattleGame/actions/runs/51741041401) passed the complete landscape suite. Retain strict regression and verify real phone orientation/standalone behavior.
+- **Intermittent recoil risk:** preceding run 51733603906 failed "target reacts to every pulse"; latest exact runtime run passed Nio four ticks/four recoils in both browsers. V0.10.3 run 51878856664 reproduced the WebKit per-pulse recoil assertion; Chromium passed. Strict assertion retained with beat timing diagnostics. Do not promote while unresolved.
+- **Full-game integration boundary:** arena QA has new fighters/targeting/rendering and test chakra. Ordinary full-game widescreen shell is retained but not yet unified with all arena behavior or canonical collectible roster. Do not redirect normal play into QA. Migrate with save compatibility and normal economy verified.
+- Physical-device assessment remains necessary for map scale/parallax, animation and resource readability, especially stacked fighters. World-space foot gauges intentionally occlude behind nearer bodies, bottom dock remains available.
+- Balance/test-only values (e.g. Johnny's inherited stats, 4/8 start) are provisional.
 
-No confirmed open gameplay defect is recorded at this checkpoint.
+- **UI migration:** native Home/Settings first slice only; collection/team/details/summon/Forge/mode menus retain baseline reflows until redesigned. See [V0.9 integration plan](V090_LANDSCAPE_INTEGRATION.md).
 
-## Repository Hygiene
+## Technical debt and governance
+- Generated shell still has ordered postprocessors and compatibility seams; favor incremental canonical migration rather than rewrite.
+- Keep previous vertical builds recoverable; do not delete data or modify production during checkpointing.
+- Keep one active landscape line; older experiments retained as historical refs. Legacy divergent experimental is not an active base.
+- The exact baseline CI is green; integration commits need their own full CI. Main promotion requires explicit approval.
 
-- Completed feature branches are not active development lines and should be deleted after their work is confirmed in `dev`. New `feature/*` branches should be exceptional and short-lived.
-- The existing `experimental` branch is substantially divergent from current `dev`. Treat it as a legacy sandbox, not as a base for new development, until its unique history is intentionally reviewed. New experiments should branch from current `dev` using `experiment/<topic>`.
-- Keep no more than one or two active experiment branches at once. Checkpoint refs are historical and do not count as active development branches.
+Older known-issues history remains in Git.
 
-## Deferred / Tech Debt
-
-- Package-manager normalization is deferred. The repository does not currently track `pnpm-lock.yaml` or `pnpm-workspace.yaml`; locally generated package-manager files, `node_modules/`, and `dist/` remain excluded until this is addressed as a dedicated project.
-- `scripts/combat-stabilization-postprocess.mjs` rewrites generated `dist/index.html` to integrate battle readiness, attack timeline routing, fallback policy, configured attack behavior, and map geometry delegation. The behavior is working and approved, but it should eventually move into authoritative source/runtime modules instead of generated-output string replacement. Do not refactor it incidentally.
-- The production shell is assembled through an ordered postprocessor chain. Any future shell migration must preserve or deliberately replace those integration contracts.
-
-## Resolved Recently
-
-- Cold-load abbreviation/name-circle artifacts and legacy Scorpion representation.
-- First-attack frame readiness and attack timing desynchronization.
-- Idle/attack apparent size mismatch and feet-anchor drift.
-- Melee attacks failing to visually connect to target-relative contact positions.
-- Generic Lantern Garden movement bounds.

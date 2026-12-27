@@ -1,0 +1,259 @@
+{
+  "source": "Approved Dramatic Cinematic Realism V4 backgrounds and two approved additions; separate 3:1 panoramic outpainting candidates, Dec 24; Crimson Beast Domain panorama revised Dec 24 (colossal crouching beast, hard daylight; native 3:1).",
+  "sourceCommit": "f7972d6e17fbadec93ac631c6665bc914a1cc5dd",
+  "canvas": {
+    "width": 1672,
+    "height": 941,
+    "aspect": "16:9 (within 0.05%)"
+  },
+  "worldGroundY": 263,
+  "maps": [
+    {
+      "id": "crimson-beast-domain",
+      "name": "Crimson Beast Domain",
+      "visualGroundStartY": 0.526,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.52,
+          "cameraFactor": 0.28,
+          "driftPx": 30,
+          "periodSeconds": 14.950000000000001,
+          "sharedFile": "cinematic-v1/crimson-beast-domain/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.65,
+          "cameraFactor": 0.7,
+          "driftPx": 55,
+          "periodSeconds": 9.75,
+          "sharedFile": "cinematic-v1/crimson-beast-domain/foreground.webp"
+        }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.587
+      },
+      "edgeRects": [
+        [
+          14,
+          10,
+          580,
+          198
+        ],
+        [
+          948,
+          39,
+          570,
+          171
+        ]
+      ]
+    },
+    {
+      "id": "valley-of-the-titans",
+      "name": "Valley of the Titans",
+      "visualGroundStartY": 0.525,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.4,
+          "cameraFactor": 0.22,
+          "driftPx": 25,
+          "periodSeconds": 16.900000000000002,
+          "sharedFile": "cinematic-v1/valley-of-the-titans/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.65,
+          "cameraFactor": 0.65,
+          "driftPx": 45,
+          "periodSeconds": 11.05,
+          "sharedFile": "cinematic-v1/valley-of-the-titans/foreground.webp"
+        }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.528
+      },
+      "edgeRects": [
+        [
+          14,
+          233,
+          579,
+          172
+        ],
+        [
+          924,
+          218,
+          594,
+          187
+        ]
+      ]
+    },
+    {
+      "id": "devastation",
+      "name": "Devastation",
+      "visualGroundStartY": 0.536,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.52,
+          "cameraFactor": 0.3,
+          "driftPx": 35,
+          "periodSeconds": 14.3,
+          "sharedFile": "cinematic-v1/devastation/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.65,
+          "cameraFactor": 0.75,
+          "driftPx": 62.5,
+          "periodSeconds": 9.1,
+          "sharedFile": "cinematic-v1/devastation/foreground.webp"
+        }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.554
+      },
+      "edgeRects": [
+        [
+          14,
+          423,
+          592,
+          175
+        ],
+        [
+          922,
+          418,
+          597,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "iron-court",
+      "name": "The Iron Court",
+      "visualGroundStartY": 0.55,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.52,
+          "cameraFactor": 0.3,
+          "driftPx": 35,
+          "periodSeconds": 14.3,
+          "sharedFile": "cinematic-v1/devastation/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.65,
+          "cameraFactor": 0.7,
+          "driftPx": 55,
+          "periodSeconds": 9.75,
+          "sharedFile": "cinematic-v1/crimson-beast-domain/foreground.webp"
+        }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.576
+      },
+      "edgeRects": [
+        [
+          17,
+          602,
+          539,
+          211
+        ],
+        [
+          925,
+          602,
+          593,
+          210
+        ]
+      ]
+    },
+    {
+      "id": "eclipse-of-the-dunes",
+      "name": "Eclipse of the Dunes",
+      "visualGroundStartY": 0.581,
+      "layers": {
+        "background": {
+          "file": "background.webp",
+          "opacity": 1,
+          "cameraFactor": 0
+        },
+        "atmosphere": {
+          "file": "atmosphere.webp",
+          "opacity": 0.52,
+          "cameraFactor": 0.3,
+          "driftPx": 35,
+          "periodSeconds": 14.3,
+          "sharedFile": "cinematic-v1/devastation/atmosphere.webp"
+        },
+        "foreground": {
+          "file": "foreground.webp",
+          "opacity": 0.5,
+          "cameraFactor": 0.75,
+          "driftPx": 62.5,
+          "periodSeconds": 9.1,
+          "sharedFile": "cinematic-v1/devastation/foreground.webp"
+        }
+      },
+      "wide": {
+        "file": "panorama.webp",
+        "width": 2172,
+        "height": 724,
+        "visualGroundStartY": 0.568
+      },
+      "worldGroundY": 271,
+      "edgeRects": [
+        [
+          15,
+          833,
+          573,
+          176
+        ],
+        [
+          894,
+          826,
+          623,
+          183
+        ]
+      ]
+    }
+  ],
+  "atmosphereRevision": "depth-planes-v5-crimson",
+  "edgeAtlas": {
+    "file": "edge-props.webp",
+    "width": 1536,
+    "height": 1024
+  }
+}
