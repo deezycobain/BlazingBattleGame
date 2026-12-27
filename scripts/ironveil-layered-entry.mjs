@@ -125,7 +125,9 @@ export async function createIronveilEntry(landscape) {
        ||!l||l.thresholds.length!==4||l.thresholds[0]>=l.thresholds[1]||l.thresholds[2]>=l.thresholds[3])throw Error('Invalid V5 arena: '+map.id);
     if(map.wide){
       const {file,width,height}=map.wide;
-      if(!['.webp','.jpeg','.png'].some(ext=>file==='cinematic-v5/'+map.id+'-panorama'+ext)||!((width===3072&&height===1152)||(width===1536&&height===576)||(width>=3072&&width/height>=2.1&&width/height<=2.4)))
+      // Explicit exception for the user-approved native-resolution Ashen QA rendition.
+      const ashenPreview=map.id==='ashen-expanse'&&map.wide.qualityTier==='preview'&&width===1536&&height===662&&file==='cinematic-v5/ashen-expanse-panorama.jpeg';
+      if(!['.webp','.jpeg','.png'].some(ext=>file==='cinematic-v5/'+map.id+'-panorama'+ext)||!((width===3072&&height===1152)||(width===1536&&height===576)||(width>=3072&&width/height>=2.1&&width/height<=2.4)||ashenPreview))
         throw Error('Invalid V5 panoramic master (8:3 legacy or 2.1–2.4 app master): '+map.id);
       const wb=map.wide.walkBounds;
       const authoredSpan=width/height*540, authoredLeft=(960-authoredSpan)/2;
@@ -181,7 +183,7 @@ export async function createIronveilEntry(landscape) {
   for(const name of kitArt)await fs.access('dist/'+kitDirectory+name+'.png');
   const kitPreloads=kitArt.map(name=>'<link rel="preload" as="image" fetchpriority="low" href="'+kitDirectory+name+'.png">').join('\n');
   patch('</head>', `${kitPreloads}
-<script>if(!window.__BB_LEGACY_HUD&&new URLSearchParams(location.search).get('hud')!=='legacy'){document.documentElement.setAttribute('data-bb-floating-tactical','');document.title='Blazing Battle V0.10.12 · Arena';}</script>
+<script>if(!window.__BB_LEGACY_HUD&&new URLSearchParams(location.search).get('hud')!=='legacy'){document.documentElement.setAttribute('data-bb-floating-tactical','');document.title='Blazing Battle V0.10.13 · Arena';}</script>
 <link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
 <link rel="stylesheet" href="runtime/ui/widescreen/floating-tactical-hud.css">
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>

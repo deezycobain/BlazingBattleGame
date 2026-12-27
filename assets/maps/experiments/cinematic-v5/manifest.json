@@ -307,14 +307,15 @@
         "amount": 0.3
       },
       "wide": {
-        "file": "cinematic-v5/ashen-expanse-panorama.webp",
+        "file": "cinematic-v5/ashen-expanse-panorama.jpeg",
         "width": 1536,
-        "height": 576,
+        "height": 662,
+        "qualityTier": "preview",
         "walkBounds": {
-          "left": -130,
-          "right": 1090,
-          "top": 275,
-          "bottom": 512
+          "left": -100,
+          "right": 1060,
+          "top": 302,
+          "bottom": 516
         }
       }
     }

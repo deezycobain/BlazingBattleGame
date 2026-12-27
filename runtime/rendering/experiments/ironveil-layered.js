@@ -22,7 +22,8 @@
   // Presentation-only perspective: clamp to the walk plane; no collision or input changes.
   function actorScale(y) {
     const ironveil=preferFullWidth&&masterURL&&selectedMap.id==='ironveil';
-    const top=ironveil?235:walkBounds.top,bottom=ironveil?516:walkBounds.bottom;
+    const depthBounds=preferFullWidth&&flatMaster?.walkBounds||walkBounds;
+    const top=ironveil?235:depthBounds.top,bottom=ironveil?516:depthBounds.bottom;
     const depth=Math.max(0,Math.min(1,(y-top)/(bottom-top)));
     return (floatingCamera ? .84+.32*depth : .88+.24*depth)*fighterPresentationScale();
   }

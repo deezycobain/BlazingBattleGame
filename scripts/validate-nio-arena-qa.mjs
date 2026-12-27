@@ -8,6 +8,7 @@ import { arenaDragDesired } from './ironveil-combat-flow.mjs';
 const shared = new Map();
 const sessionSource = await fs.readFile('runtime/ui/widescreen/preview-session.js','utf8');
 const renderer = await fs.readFile('runtime/rendering/experiments/ironveil-layered.js','utf8');
+const ashenWide=JSON.parse(await fs.readFile('assets/maps/experiments/cinematic-v5/manifest.json','utf8')).maps.find(m=>m.id==='ashen-expanse').wide;
 function browser({arena = true, dedicated = false, floating = false, search = '', map, wide = false} = {}) {
   class Storage {
     constructor(data = new Map()) {this.data=data;}
@@ -21,13 +22,13 @@ function browser({arena = true, dedicated = false, floating = false, search = ''
   const sessionStorage = new Storage();
   const manifest={href:arena?'ironveil.webmanifest':'widescreen.webmanifest'};
   const config={logicalSize:[960,540],walkBounds:{left:30,right:930,top:275,bottom:512},foreground:[],base:{file:'base.webp'},master:{width:5400,height:1080,file:'master.webp',directory:'master'},alternatives:[
-    {id:'moonveil',title:'Moonveil Shrine',file:'moonveil-shrine.webp',width:1600,height:900,...(wide?{wide:{file:'moonveil-panorama.webp',width:3072,height:wide==='app'?1414:1152,walkBounds:{left:wide==='app'?-65:-110,right:wide==='app'?1025:1060,top:275,bottom:512}},lighting:{thresholds:[50,120,0,20]}}:{})},
+    {id:'moonveil',title:'Moonveil Shrine',file:'moonveil-shrine.webp',width:1600,height:900,...(wide?{wide:{file:'moonveil-panorama.webp',width:wide==='ashen'?ashenWide.width:3072,height:wide==='ashen'?ashenWide.height:wide==='app'?1414:1152,walkBounds:wide==='ashen'?ashenWide.walkBounds:{left:wide==='app'?-65:-110,right:wide==='app'?1025:1060,top:275,bottom:512}},lighting:{thresholds:[50,120,0,20]}}:{})},
     {id:'ashline',title:'Ashline Foundry',file:'ashline-foundry.webp',width:1600,height:900}
   ]};
   const location={search,href:'https://test.example/'+(arena?'ironveil-layered.html':'widescreen.html')+search,replaced:null,reloaded:false,replace(url){this.replaced=url},reload(){this.reloaded=true}};
   const attrs=new Set([...(arena?['data-bb-ironveil']:[]),...(dedicated?['data-bb-preview-qa']:[]),...(floating?['data-bb-floating-tactical']:[])]);
   const document={documentElement:{hasAttribute:key=>attrs.has(key)},querySelector:()=>manifest,getElementById:id=>id==='bbIronveilManifest'?{textContent:JSON.stringify(config)}:null,addEventListener(){}};
-  class Image { set src(value){this._src=value;this.naturalWidth=1600;this.naturalHeight=900;if(value.includes('master.webp')){this.naturalWidth=5400;this.naturalHeight=1080}if(value.includes('panorama.webp')){this.naturalWidth=3072;this.naturalHeight=wide==='app'?1414:1152}} get src(){return this._src} async decode(){}}
+  class Image { set src(value){this._src=value;this.naturalWidth=1600;this.naturalHeight=900;if(value.includes('master.webp')){this.naturalWidth=5400;this.naturalHeight=1080}if(value.includes('panorama.webp')){this.naturalWidth=wide==='ashen'?ashenWide.width:3072;this.naturalHeight=wide==='ashen'?ashenWide.height:wide==='app'?1414:1152}} get src(){return this._src} async decode(){}}
   const sandbox={window:{},URL,URLSearchParams,Storage,localStorage,sessionStorage,location,document,Image,matchMedia:()=>({matches:false})};
   vm.createContext(sandbox);
   vm.runInContext(sessionSource,sandbox);
@@ -169,6 +170,28 @@ const fullPoint=fullArena.inputPoint({getBoundingClientRect:()=>appRect},{client
 assert.ok(Math.abs(fullPoint.x-480)<.01&&Math.abs(fullPoint.y-270)<.01);
 assert.ok(Math.abs(fullBounds.left-(480+(-110-480)*appSpan/1440))<.01);
 console.log('Full-map projection PASS: complete art, edge-to-edge, projected lighting and floor, uniform actors and input.');
+// The accepted native 2.32:1 Ashen preview is projected without crop in both
+// standalone app and in-browser gameplay. Preserve the newly calibrated floor.
+assert.equal(ashenWide.file,'cinematic-v5/ashen-expanse-panorama.jpeg');
+assert.equal(ashenWide.qualityTier,'preview');
+for(const h of [707,620]) {
+  const scene=browser({dedicated:true,floating:true,map:'moonveil',wide:'ashen',search:'?fit=full'});
+  scene.sandbox.window.innerWidth=1536;scene.sandbox.window.innerHeight=h;
+  vm.runInContext(renderer,scene.sandbox);
+  const a=scene.sandbox.window.BlazingIronveil;
+  await a.ready;
+  const expected=a.encounterBounds,b={};
+  a.measure(field,{width:1536,height:h});a.fit(ctx,{pairs:[],enemies:[]},b,2);
+  assert.deepEqual({...expected},b);
+  assert.equal(a.snapshot().framing.visibleWidthRatio,1);
+  assert.equal(a.snapshot().framing.visibleTop,0);
+  assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-flat-art-width'))-1536)<.01);
+  assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-h)<.01);
+  assert.equal(b.top,302);assert.equal(b.bottom,516);
+  assert.ok(Math.abs(a.actorScale(b.top)-.84)<.001&&Math.abs(a.actorScale(b.bottom)-1.16)<.001);
+  assert.ok(b.left<0&&b.right>960);
+}
+console.log('Ashen 2.32:1 preview PASS: both viewport modes, full original image, calibrated floor and depth.');
 const appMaster=browser({dedicated:true,floating:true,map:'moonveil',wide:'app'});
 appMaster.sandbox.window.innerWidth=1536;appMaster.sandbox.window.innerHeight=707;
 vm.runInContext(renderer,appMaster.sandbox);
