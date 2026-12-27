@@ -24,7 +24,9 @@
     "smoke:chakra": "node scripts/chakra-v2-browser-smoke.mjs",
     "smoke:landscape": "node scripts/landscape-experiment-smoke.mjs && node scripts/landscape-combat-smoke.mjs",
     "postbuild": "node scripts/landscape-experiment-postprocess.mjs && node scripts/widescreen-preview-postprocess.mjs && node scripts/unified-landscape-postprocess.mjs",
-    "smoke:unified": "node scripts/unified-landscape-browser-smoke.mjs"
+    "smoke:unified": "node scripts/unified-landscape-browser-smoke.mjs",
+    "verify:artifact": "node scripts/verify-final-artifact.mjs --prove-nonmutating",
+    "test:artifact": "node scripts/test-final-artifact.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1",

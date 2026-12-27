@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental, feature/ashbound-cinder-brute]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/build-integrity-v1]
   pull_request:
     branches: [main, dev]
 permissions:
@@ -22,6 +22,11 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
         id: game_build
+      - name: Verify final artifact (Build Integrity V1)
+        if: github.ref_name == 'feature/build-integrity-v1'
+        run: |
+          npm run verify:artifact
+          npm run test:artifact
       - run: node scripts/common-fire-test.mjs
       - name: Verify Unified Landscape
         run: |
