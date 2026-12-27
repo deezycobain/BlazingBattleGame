@@ -271,13 +271,13 @@ html:is([data-bb-v09-shell],[data-bb-ironveil]) {
     background:linear-gradient(0deg,#101019 0%,#191327a8 55%,#15152815),url('../../../assets/maps/experiments/moonveil-shrine-wide.webp') center/cover!important;
   }
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode { justify-content:end!important; }
-  html[data-bb-v09-shell][data-bb-preview-qa] body #bbHomeApproved.bb-home-v9 .bb-home-v4-modes {
+  html[data-bb-v09-shell]:is([data-bb-preview-qa],[data-bb-unified]) body #bbHomeApproved.bb-home-v9 .bb-home-v4-modes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  html[data-bb-v09-shell][data-bb-preview-qa] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode {
+  html[data-bb-v09-shell]:is([data-bb-preview-qa],[data-bb-unified]) body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode {
     min-width: 0; padding: clamp(10px, 1.5vw, 20px) !important;
   }
-  html[data-bb-v09-shell][data-bb-preview-qa] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode strong {
+  html[data-bb-v09-shell]:is([data-bb-preview-qa],[data-bb-unified]) body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode strong {
     font-size: clamp(16px, 2.5vw, 30px) !important; overflow-wrap: anywhere;
   }
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-mode--arena {
@@ -943,14 +943,14 @@ html:is([data-bb-v09-shell],[data-bb-ironveil]) {
 
 /* V0.9.3: one stage origin; one Treasury card at a time; native results gallery. */
 @media (orientation:landscape) {
-  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-modes:has([data-landscape-arena]) {
+  html[data-bb-v09-shell]:not([data-bb-unified]) body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-modes:has([data-landscape-arena]) {
     grid-template-columns:minmax(0,1fr)!important;
   }
-  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-mode--arena {
+  html[data-bb-v09-shell]:not([data-bb-unified]) body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-mode--arena {
     min-height:clamp(110px,40dvh,280px)!important;border:1px solid #bc9e68!important;
     border-radius:2px 16px!important;padding:clamp(14px,3vw,34px)!important;
   }
-  html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-mode--arena strong {
+  html[data-bb-v09-shell]:not([data-bb-unified]) body #bbHomeApproved.bb-home-v9.bb-home-v8 .bb-home-v4-mode--arena strong {
     font:850 italic clamp(18px,3vw,36px)/1.1 system-ui,sans-serif!important;
   }
   /* Scaling this translated container moved its origin while other layers

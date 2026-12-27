@@ -112,7 +112,7 @@ function patchRoadContent(){
  window.BlazingRoadContent=Object.freeze({...C,__bbBattleRefined:true,MAPS:maps,stageConfig,mapForStage:value=>stageConfig(value).map,isWalkablePoint,nearestWalkable,constrainMovementPoint});
 }
 function syncEnemyTerrain(state=liveState()){
- if(!state||state.bbRunMode!=='road'||!activeBattle())return;
+ if(!state||state.bbRunMode!=='road'||!activeBattle()||window.BlazingPreview?.unified)return;
  const C=window.BlazingRoadContent,map=state.bbRoadContent?.map||C?.mapForStage?.(state.bbRoadStage||1);if(!C||!map)return;
  const clampPoint=(point,from)=>{
   if(C.isWalkablePoint?.(map,point,{padding:ROAD_ENEMY_PADDING}))return point;

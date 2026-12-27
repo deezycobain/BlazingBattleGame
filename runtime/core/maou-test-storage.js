@@ -1,8 +1,10 @@
 (()=>{
 'use strict';
-window.BB_MAOU_TEST=new URLSearchParams(location.search).get('bbMaouTest')==='1'
+const isolatedTest=new URLSearchParams(location.search).get('bbMaouTest')==='1';
+window.BB_MAOU_TEST=isolatedTest
  || Boolean(window.BlazingPreview?.arena && window.BlazingPreview.qa);
-if(!window.BB_MAOU_TEST)return;
+if(!window.BB_MAOU_TEST||(window.BlazingPreview?.unified&&!isolatedTest))return;
+window.BB_MAOU_ISOLATED=true;
 // Run before all account systems, including the existing animation QA namespace.
 const proto=Storage.prototype,get=proto.getItem,set=proto.setItem,remove=proto.removeItem;
 const prefix='blazing.maou.qa.v1:',key=k=>prefix+String(k);

@@ -1,4 +1,4 @@
-name: Blazing Battle v0.8.0 build check
+name: Blazing Battle build check
 on:
   push:
     branches: [main, dev, experimental]
@@ -21,9 +21,19 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
-      - name: Start built game
+      - name: Verify Unified Landscape
         run: |
-          env -u RUNNER_TRACKING_ID nohup node scripts/serve-dist.mjs > /tmp/bb-server.log 2>&1 </dev/null &
+          PORT=4174 node scripts/serve-dist.mjs >/tmp/bb-unified-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4174/ >/dev/null; then break; fi
+            sleep 1
+          done
+          BB_SMOKE_URL=http://127.0.0.1:4174/ npm run smoke:unified
+      - name: Start legacy entry for existing regression checks
+        run: |
+          env -u RUNNER_TRACKING_ID BB_LEGACY_SMOKE=1 nohup node scripts/serve-dist.mjs > /tmp/bb-server.log 2>&1 </dev/null &
           server_pid=$!
           echo "$server_pid" > /tmp/bb-server.pid
           for i in {1..30}; do
@@ -46,19 +56,6 @@ jobs:
           exit 1
       - name: Chromium + WebKit local paired-team smoke
         run: node scripts/team-pair-browser-smoke.mjs
-      - name: WebKit mobile deployed Home input smoke
-        if: always() && github.event_name == 'push' && github.ref_name == 'dev'
-        env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
-          BB_EXPECT_COMMIT: ${{ github.sha }}
-          BB_SMOKE_BROWSER: webkit
-        run: |
-          for attempt in {1..3}; do
-            echo "Deployed WebKit Home input smoke attempt $attempt/3"
-            if node scripts/browser-smoke-v8.mjs; then exit 0; fi
-            sleep 15
-          done
-          exit 1
       - name: Chromium + WebKit local boot smoke
         if: always()
         run: npm run smoke:browser
@@ -90,99 +87,29 @@ jobs:
         run: node scripts/battle-pause-browser-smoke.mjs
       - name: Chromium + WebKit local Retina display-quality smoke
         run: node scripts/display-quality-smoke.mjs
-      - name: Chromium + WebKit deployed dev smoke
-        if: success() && github.event_name == 'push' && github.ref_name == 'dev'
+  verify-deployment:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'dev')
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Verify exact Cloudflare revision and full-game routes
         env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
+          BB_SMOKE_URL: ${{ github.ref_name == 'main' && 'https://blazing-battle-game.blazingbattle.workers.dev/' || 'https://dev-blazing-battle-game.blazingbattle.workers.dev/' }}
           BB_EXPECT_COMMIT: ${{ github.sha }}
         run: |
-          for attempt in {1..6}; do
-            echo "Deployed smoke attempt $attempt/6"
-            if npm run smoke:browser; then exit 0; fi
-            sleep 20
+          for i in {1..30}; do
+            if curl -fsS "$BB_SMOKE_URL" -o /tmp/bb-deployed.html &&
+              grep -Fq "commit:\"$BB_EXPECT_COMMIT\"" /tmp/bb-deployed.html; then
+              npm run smoke:unified
+              exit
+            fi
+            sleep 10
           done
-          exit 1
-      - name: Chromium + WebKit deployed results and economy smoke
-        if: success() && github.event_name == 'push' && github.ref_name == 'dev'
-        env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
-          BB_EXPECT_COMMIT: ${{ github.sha }}
-        run: |
-          for attempt in {1..6}; do
-            echo "Deployed results smoke attempt $attempt/6"
-            if node scripts/results-browser-smoke.mjs; then exit 0; fi
-            sleep 20
-          done
-          exit 1
-      - name: Chromium + WebKit deployed unit progression smoke
-        if: success() && github.event_name == 'push' && github.ref_name == 'dev'
-        env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
-          BB_EXPECT_COMMIT: ${{ github.sha }}
-        run: |
-          for attempt in {1..6}; do
-            echo "Deployed unit progression smoke attempt $attempt/6"
-            if node scripts/unit-progression-browser-smoke.mjs; then exit 0; fi
-            sleep 20
-          done
-          exit 1
-      - name: Chromium + WebKit deployed player profile smoke
-        if: success() && github.event_name == 'push' && github.ref_name == 'dev'
-        env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
-          BB_EXPECT_COMMIT: ${{ github.sha }}
-        run: |
-          for attempt in {1..6}; do
-            echo "Deployed player profile smoke attempt $attempt/6"
-            if node scripts/player-profile-browser-smoke.mjs; then exit 0; fi
-            sleep 20
-          done
-          exit 1
-      - name: Chromium + WebKit deployed Blazing Road persistence smoke
-        if: success() && github.event_name == 'push' && github.ref_name == 'dev'
-        env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
-          BB_EXPECT_COMMIT: ${{ github.sha }}
-        run: |
-          for attempt in {1..6}; do
-            echo "Deployed Road smoke attempt $attempt/6"
-            if node scripts/road-browser-smoke.mjs; then exit 0; fi
-            sleep 20
-          done
-          exit 1
-      - name: Chromium + WebKit deployed Blazing Road gameplay smoke
-        if: success() && github.event_name == 'push' && github.ref_name == 'dev'
-        env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
-          BB_EXPECT_COMMIT: ${{ github.sha }}
-        run: |
-          for attempt in {1..6}; do
-            echo "Deployed Road gameplay smoke attempt $attempt/6"
-            if node scripts/road-gameplay-browser-smoke.mjs; then exit 0; fi
-            sleep 20
-          done
-          exit 1
-      - name: Chromium + WebKit deployed battle pause smoke
-        if: success() && github.event_name == 'push' && github.ref_name == 'dev'
-        env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
-          BB_EXPECT_COMMIT: ${{ github.sha }}
-        run: |
-          for attempt in {1..6}; do
-            echo "Deployed battle pause smoke attempt $attempt/6"
-            if node scripts/battle-pause-browser-smoke.mjs; then exit 0; fi
-            sleep 20
-          done
-          exit 1
-      - name: Chromium + WebKit deployed Retina display-quality smoke
-        if: success() && github.event_name == 'push' && github.ref_name == 'dev'
-        env:
-          BB_SMOKE_URL: https://dev-blazing-battle-game.blazingbattle.workers.dev
-          BB_EXPECT_COMMIT: ${{ github.sha }}
-        run: |
-          for attempt in {1..6}; do
-            echo "Deployed Retina smoke attempt $attempt/6"
-            if node scripts/display-quality-smoke.mjs; then exit 0; fi
-            sleep 20
-          done
+          echo "Cloudflare did not serve $BB_EXPECT_COMMIT"
           exit 1

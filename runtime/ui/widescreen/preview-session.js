@@ -4,8 +4,11 @@
   const params = new URLSearchParams(location.search);
   const arena = document.documentElement.hasAttribute('data-bb-ironveil');
   const dedicatedQa = document.documentElement.hasAttribute('data-bb-preview-qa');
-  const qa = dedicatedQa || params.get('qa') === '1';
-  window.BlazingPreview = Object.freeze({ arena, qa });
+  const unified = document.documentElement.hasAttribute('data-bb-unified');
+  const qa = unified || dedicatedQa || params.get('qa') === '1';
+  window.BlazingPreview = Object.freeze({ arena, qa, unified });
+  // The unified entry shares the existing primary account with its battlefield.
+  if (unified) return;
   // Keep old shared QA URLs valid, but install from a static, query-free page.
   if (qa && !dedicatedQa) {
     document.querySelector('link[rel="manifest"]').href = arena ? 'ironveil-qa.webmanifest' : 'widescreen-qa.webmanifest';

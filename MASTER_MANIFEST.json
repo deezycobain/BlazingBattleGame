@@ -1,43 +1,32 @@
 {
   "project": "Blazing Battle",
-  "version": "0.8.0",
-  "checkpoint_type": "widescreen_development_milestone",
-  "checkpoint_date": "2026-12-24",
-  "canonical": false,
-  "canonical_scope": "development reference only; production main unchanged",
-  "source_commit": "334d6dbaf51cba382a7a3fc3b7f8bc8126b4396e",
-  "checkpoint_ref": "checkpoint/widescreen-v080-2026-12-24",
-  "working_branch": "experiment/johnny-fore-qa",
+  "version": "0.11.0",
+  "release": "Unified Landscape",
+  "status": "candidate",
   "production": {
     "ref": "main",
-    "commit": "8f81696ab445ffc1d2715f8002c2609814762f82"
+    "previous_commit": "8f81696ab445ffc1d2715f8002c2609814762f82",
+    "previous_checkpoint": "checkpoint/vertical-production-2026-12-24",
+    "url": "https://blazing-battle-game.blazingbattle.workers.dev/"
   },
-  "pre_landscape_dev": {
+  "development": {
     "ref": "dev",
-    "commit": "31650c9a250f93d22bc050ec5558cb087ab336ff"
+    "previous_commit": "14ad3bc1afb7d4909cb875795942233779b25221",
+    "url": "https://dev-blazing-battle-game.blazingbattle.workers.dev/"
   },
-  "archives": [
-    {
-      "ref": "checkpoint/vertical-production-2026-12-24",
-      "commit": "8f81696ab445ffc1d2715f8002c2609814762f82"
-    },
-    {
-      "ref": "checkpoint/vertical-development-2026-12-24",
-      "commit": "31650c9a250f93d22bc050ec5558cb087ab336ff"
-    }
-  ],
+  "approved_battlefield": {
+    "version": "0.10.14",
+    "commit": "278a12c58e22ba78198294342633e1b8cb6e75e3",
+    "ref": "checkpoint/v0.10.14-approved-2026-12-26",
+    "preview": "https://feature-v105-floating-tactical-blazing-battle-game.blazingbattle.workers.dev/ironveil-qa.html"
+  },
   "build": {
-    "command": "npm run build:landscape",
+    "command": "npm run build",
     "output": "dist",
-    "ordinary_widescreen": "widescreen.html",
-    "arena_qa": "ironveil-qa.html",
-    "portrait_compatible": "index.html"
+    "entry": "/",
+    "install_manifest": "/blazing-battle.webmanifest",
+    "verify": "npm run smoke:unified"
   },
-  "validation": {
-    "run": 51734190955,
-    "build": "passed",
-    "targeted": "passed",
-    "full_browser": "failed: final layered viewport resize timeout"
-  },
-  "future_build_rule": "Build forward from active landscape QA with immutable checkpoint retained. Canonical ordinary-mode integration and release gates before dev consolidation. No main promotion without approval."
+  "qa_policy": "QA privileges stay enabled on all release branches until the owner changes the policy. Existing account data is retained.",
+  "authority": "docs/PROJECT_MASTER_STATE.md"
 }

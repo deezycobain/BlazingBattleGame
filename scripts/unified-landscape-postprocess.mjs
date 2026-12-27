@@ -1,0 +1,96 @@
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
+import { replaceOne } from './widescreen-preview-entry.mjs';
+
+const index = 'dist/index.html';
+const source = await fs.readFile(index, 'utf8');
+// Workers Builds also invokes this finalizer after the normal build.
+if (source.includes('data-bb-unified data-bb-v09-shell')) process.exit(0);
+
+let html = await fs.readFile('dist/ironveil-qa.html', 'utf8');
+const patch = (before, after) => { html = replaceOne(html, before, after); };
+const version = JSON.parse(await fs.readFile('package.json', 'utf8')).version;
+
+patch('<html data-bb-preview-qa data-bb-widescreen', '<html data-bb-unified data-bb-v09-shell data-bb-widescreen');
+patch('href="ironveil-qa.webmanifest"', 'href="/blazing-battle.webmanifest"');
+patch('name="apple-mobile-web-app-title" content="Blazing Battle QA"', 'name="apple-mobile-web-app-title" content="Blazing Battle"');
+patch("document.title='Blazing Battle V0.10.14 · Arena'", `document.title='Blazing Battle V${version}'`);
+patch('version:"v0.8.0"', `version:"v${version}"`);
+patch('<section id="bbIronveilLauncher" aria-labelledby', '<section id="bbIronveilLauncher" hidden aria-labelledby');
+patch('function startBattle(kind){\n kind=\'level\';', 'function startBattle(kind){');
+patch("S.bbRunMode='landscape';\n   if(S.bbRunMode==='road'&&!boss){",
+  "const mode=kind==='arena'?'landscape':boss?'castle':'road';\n   S.bbRunMode=mode;\n   if(mode==='road'){");
+patch('    await bbArenaPrepare(S);', `    await window.BlazingIronveil.ready;
+    if(mode==='landscape') await bbArenaPrepare(S);
+    else if(boss) bbPlaceCampaignActors(S);`);
+patch('const mapImage=boss?ANUBIS_PORTRAIT_MAP:LEVEL1_PORTRAIT_MAP;', 'const mapImage=LEVEL1_PORTRAIT_MAP;');
+patch("menuScreen.classList.remove('leaving');btn.classList.remove('selected');updateUI();window.dispatchEvent(new Event('bb:arena-assets-failed'))",
+  "menuScreen.style.display='grid';menuScreen.classList.remove('leaving');btn.classList.remove('selected');updateUI();window.dispatchEvent(new Event('bb:arena-assets-failed'))");
+patch("startCastle:()=>startBattle('boss')", "startCastle:()=>startBattle('boss'),startArena:()=>startBattle('arena')");
+patch("const boss=!!S.bossBattle,plan=S.bbArenaEncounter?.plan;",
+  "const boss=!!S.bossBattle,plan=S.bbArenaEncounter?.plan,mode=S.bbRunMode;");
+
+// Keep Road's enemies, AI, stage state and rewards. Its original terrain and
+// camera are keyed to portrait artwork, so the approved map owns those here.
+patch('<script id="bb-blazing-road-camera-runtime" src="runtime/modes/blazing-road-camera.js"></script>', '');
+patch("if(window.BlazingBattlePause?.isPaused?.()||(S.bbRunMode==='road'&&(!window.BlazingRoadCamera||!window.BlazingRoadCamera.snapshot?.()?.active||window.BlazingRoadCamera?.isCombatLocked?.())))return;",
+  'if(window.BlazingBattlePause?.isPaused?.())return;');
+const drag = html.match(/ let legal=S\.bbRunMode==='road'\n[\s\S]*?\n legal=bbArenaMagnetPoint/);
+if (!drag) throw Error('Unified landscape: missing Road terrain override');
+patch(drag[0], ' let legal=clampToBattlefield(desired);\n legal=bbArenaMagnetPoint');
+const evade = html.match(/   let desiredEvade=\{\n[\s\S]*?\n   const evadeFrom=/);
+if (!evade) throw Error('Unified landscape: missing Road evade terrain override');
+patch(evade[0], `   const desiredEvade=clampToBattlefield({
+    x:e.x+(ux-uy*side)*roadAi.evadeDistance,
+    y:e.y+(uy+ux*side)*roadAi.evadeDistance
+   });
+   const evadeFrom=`);
+patch('const bbRoadCameraCompensation=S.bbRunMode===\'road\'?1/Math.max(1,Number(S.bbRoadContent?.map?.presentation?.combatScale)||1.18):1;', 'const bbRoadCameraCompensation=1;');
+const depth = html.match(/ const bbRoadDepthY=Number\(y\);\n const bbRoadDepthScale=[\s\S]*?\n  : 1;/);
+if (!depth) throw Error('Unified landscape: missing Road depth override');
+patch(depth[0], ' const bbRoadDepthScale=1;');
+patch('function roadApplyStageContent(stage){', `function bbPlaceCampaignActors(state){
+ const {left,right,top,bottom}=window.BlazingIronveil.encounterBounds;
+ for (const pair of state.pairs) {
+  pair.x=clamp(pair.x,left,right);
+  pair.y=clamp(pair.y,top,bottom);
+ }
+ for (const [index,enemy] of state.enemies.entries()) {
+  const column=Math.floor(index/3)%3,row=index%3;
+  enemy.x=left+(right-left)*(.64+column*.11);
+  enemy.y=top+(bottom-top)*(state.bossBattle ? .4 : .22+row*.28);
+ }
+}
+function roadApplyStageContent(stage){`);
+patch(' S.bbRoadContent=cfg;', ' S.bbRoadContent=cfg;\n bbPlaceCampaignActors(S);');
+patch('pairs:buildPlayerPairs(585),', `pairs:buildPlayerPairs(430).map((pair,index)=>{
+   const [x,y]=[[260,350],[340,430],[235,490]][index];
+   return {...pair,x,y};
+  }),`);
+patch(' if(plan)window.BlazingArenaEncounters.begin(S,plan,bbArenaSpawnBounds());',
+  ' S.bbRunMode=mode;\n if(plan)window.BlazingArenaEncounters.begin(S,plan,bbArenaSpawnBounds());\n else if(boss)bbPlaceCampaignActors(S);');
+html = html.replaceAll('Blazing Battle v0.8.0 MOBILE', `Blazing Battle v${version}`);
+
+// The arena's replay entry shares the normal return-home implementation.
+const resultsPath = 'dist/runtime/ui/battle/match-results-landscape.js';
+const results = await fs.readFile(resultsPath, 'utf8');
+const unifiedResults = replaceOne(results, "add('REPLAY','primary',()=>launch('road'))",
+  "add('REPLAY','primary',()=>{returnHome();window.BlazingBattleEntry.startArena()})");
+await fs.writeFile('dist/runtime/ui/battle/match-results-unified.js', unifiedResults);
+patch('src="runtime/ui/battle/match-results-landscape.js"', 'src="runtime/ui/battle/match-results-unified.js"');
+
+for (const match of html.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)) {
+  if (match[1].trim()) new vm.Script(match[1]);
+}
+
+const manifest = JSON.parse(await fs.readFile('dist/widescreen.webmanifest', 'utf8'));
+await fs.writeFile('dist/blazing-battle.webmanifest', JSON.stringify({
+  ...manifest,
+  name: 'Blazing Battle',
+  id: '/',
+  start_url: '/',
+  scope: '/'
+}, null, 2));
+await fs.writeFile('dist/legacy-portrait.html', source);
+await fs.writeFile(index, html);
+console.log(`V${version} Unified Landscape published as the default entry.`);

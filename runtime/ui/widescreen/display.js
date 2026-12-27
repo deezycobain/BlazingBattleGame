@@ -2,7 +2,7 @@
   'use strict';
 
   const root = document.documentElement;
-  const { qa, arena } = window.BlazingPreview;
+  const { qa, arena, unified } = window.BlazingPreview;
   const arenaRoute = qa ? 'ironveil-qa.html' : 'ironveil-layered.html';
   const viewport = window.visualViewport;
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -11,10 +11,10 @@
   const settings = document.createElement('dialog');
   settings.id = 'bbWidescreenSettings';
   settings.setAttribute('aria-labelledby', 'bbDisplayTitle');
-  const displayControls = `${arena ? '' : '<button type="button" data-display-toggle>Enter fullscreen</button>'}
+  const displayControls = `${arena && !unified ? '' : '<button type="button" data-display-toggle>Enter fullscreen</button>'}
     <p id="bbDisplayStatus" role="status"></p>
     <p class="bb-standalone-help">On iPhone, you can also use Safari’s Share → Add to Home Screen and launch from there to play without Safari’s toolbar.</p>`;
-  const previewControls = `<p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. Available roster units are unlocked and summons are unlimited. The Arena QA has the newer combat and map picker.</p>
+  const previewControls = unified ? '<p id="bbPreviewQaStatus">QA privileges are active. Summons are unlimited and the playable roster is unlocked.</p>' : `<p id="bbPreviewQaStatus" ${qa ? '' : 'hidden'}>QA mode uses an isolated save. Available roster units are unlocked and summons are unlimited. The Arena QA has the newer combat and map picker.</p>
     <a id="bbPreviewQaToggle" href="${arena ? (qa ? 'ironveil-layered.html' : 'ironveil-qa.html') : (qa ? 'widescreen.html' : 'widescreen-qa.html')}">${qa ? 'Exit QA mode' : 'Enter QA mode'}</a>
     ${arena ? '' : `<a href="${arenaRoute}">${qa ? "Arena QA — select battlefield" : "Landscape arena (separate preview save)"}</a>`}
     ${arena && qa ? '<a href="widescreen-qa.html">Full-game QA menu</a>' : ''}`;
@@ -23,7 +23,7 @@
       <button class="collectionBack" aria-label="Close settings">×</button>
       <h2 id="bbDisplayTitle">Display settings</h2>
     </form>
-    ${arena ? displayControls + previewControls : `
+    ${arena && !unified ? displayControls + previewControls : `
       <section class="bb-settings-column" aria-label="Display"><h3>Display</h3>${displayControls}</section>
       <section class="bb-settings-column" aria-label="Test environments"><h3>Test environments</h3>${previewControls}</section>`}`;
   document.body.append(settings);
@@ -41,7 +41,7 @@
 
   function syncDisplay() {
     const fullscreen = Boolean(document.fullscreenElement);
-    const supported = hasFullscreen() && !arena;
+    const supported = hasFullscreen() && (!arena || unified);
     for (const button of document.querySelectorAll('[data-display-toggle]')) {
       button.hidden = !supported && !fullscreen;
       button.textContent = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
@@ -57,7 +57,7 @@
 
   async function toggleDisplay() {
     fallbackMessage = '';
-    if (arena || !hasFullscreen()) return;
+    if ((arena && !unified) || !hasFullscreen()) return;
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await root.requestFullscreen();
@@ -81,10 +81,10 @@
     const home = document.getElementById('bbHomeApproved');
     if (!home || (arena && !qa)) return;
     const modes = home.querySelector('.bb-home-v4-modes');
-    if (!arena && root.hasAttribute('data-bb-v09-shell') && modes) {
+    if ((!arena || unified) && root.hasAttribute('data-bb-v09-shell') && modes) {
       // Legacy campaign coordinates remain archived in the canonical build;
       // this landscape shell never exposes their launch buttons.
-      modes.querySelectorAll('[data-mode="road"],[data-mode="castle"]').forEach(button => button.remove());
+      if (!unified) modes.querySelectorAll('[data-mode="road"],[data-mode="castle"]').forEach(button => button.remove());
       if (!modes.querySelector('[data-landscape-arena]')) {
         const button = document.createElement('button');
         button.type = 'button';
@@ -92,7 +92,10 @@
         button.dataset.landscapeArena = '';
         if (qa) button.dataset.qaArena = '';
         button.innerHTML = '<strong>LANDSCAPE BATTLEFIELDS</strong><span>' + (qa ? 'Select a map and test the current combat.' : 'Select a map • separate arena preview save.') + '</span>';
-        button.addEventListener('click', () => location.assign(arenaRoute));
+        button.addEventListener('click', () => {
+          if (unified) window.BlazingArenaLauncher.open();
+          else location.assign(arenaRoute);
+        });
         modes.append(button);
       }
     }

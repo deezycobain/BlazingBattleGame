@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 const branch=process.env.WORKERS_CI_BRANCH||process.env.BB_BRANCH||'local';
-// Dev is authorized for isolated URL testing only; keep public/friend builds blocked.
-if(['main','playtest/friend-full-game'].includes(branch))throw Error('Maou candidate is blocked on release builds until strict artwork QA passes.');
+// Main and dev share the owner-authorized sandbox. The friend build retains its separate scope.
+if(branch==='playtest/friend-full-game')throw Error('Maou candidate is blocked on the friend build until strict artwork QA passes.');
 let html=await fs.readFile('dist/index.html','utf8');
 const one=(from,to)=>{if(html.split(from).length!==2)throw Error('Maou build anchor mismatch: '+from.slice(0,100));html=html.replace(from,to)};
 one('<head>','<head><script src="runtime/core/maou-test-storage.js"></script>');
@@ -15,7 +15,7 @@ const active=html.match(/const ACTIVE_PLAYABLE_UNITS=Object.freeze\((\[[^\]]+\])
 if(!active)throw Error('Maou active roster anchor missing');
 one(active[0],`const ACTIVE_PLAYABLE_UNITS=Object.freeze(${active[1]}.concat(window.BB_MAOU_TEST?['Sadao Maou']:[]));`);
 one('const DEFAULT_ACTIVE_TEAM=Object.freeze(',"const DEFAULT_ACTIVE_TEAM=Object.freeze(window.BB_MAOU_TEST?['Sadao Maou',null,'Sub-Zero',null,'Senku',null]:");
-one("const TEAM_STORAGE_KEY=window.BlazingCollection?.testMode?", "const TEAM_STORAGE_KEY=window.BB_MAOU_TEST?'blazingBattle.maouTestTeam.v1':window.BlazingCollection?.testMode?");
+one("const TEAM_STORAGE_KEY=window.BlazingCollection?.testMode?", "const TEAM_STORAGE_KEY=window.BB_MAOU_ISOLATED?'blazingBattle.maouTestTeam.v1':window.BlazingCollection?.testMode?");
 one('function unitIdleFrames(name){',(await fs.readFile('runtime/animation/maou-preview.js','utf8'))+`\nfunction unitIdleFrames(name){
  if(name==='Sadao Maou')return MAOU_RUNTIME.frames(MAOU_RUNTIME.moving()?'run':'idle');`);
 one('function unitAttackFrames(name,kind){',"function unitAttackFrames(name,kind){if(name==='Sadao Maou')return MAOU_RUNTIME.frames(['jutsu','special'].includes(kind)?'special':'basic_attack');");

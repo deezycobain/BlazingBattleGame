@@ -15,6 +15,7 @@
   const title=document.getElementById('bbIronveilTitle');
   title.textContent=arena.selectedMap.title;
   let focusedMap=arena.selectedMap,previewTimer,mapNavigating=false;
+  let centerSelection;
   const mapArt=map=>map.file?'assets/maps/experiments/'+(map.lighting&&map.wide?map.wide.file:map.file):'assets/maps/experiments/ironveil-layered-v1/ironveil_base.webp';
   function selectMap(map){
     if(mapNavigating)return;
@@ -91,12 +92,13 @@
       previewTimer=setTimeout(previewCentered,220);
     },{passive:true});
     // Center the committed map on reload; no navigation is triggered by scrolling.
-    requestAnimationFrame(()=>{
+    centerSelection=()=>requestAnimationFrame(()=>{
       const active=options.find(button=>button.dataset.arenaMap===arena.selectedMap.id);
       if(!active)return;
       picker.scrollTop=active.offsetTop+active.offsetHeight/2-picker.clientHeight/2;
       paintWheel();
     });
+    centerSelection();
     const wheelResize=new ResizeObserver(queueWheelPaint);
     wheelResize.observe(picker);
     reduce.addEventListener('change',queueWheelPaint);
@@ -113,7 +115,17 @@
   let field;
 
   const qaLink = launcher.querySelector('[data-ironveil-qa]');
-  const qa = window.BlazingPreview.qa;
+  const { qa, unified } = window.BlazingPreview;
+  const route = '#battlefields';
+  function closePicker() {
+    if (location.hash === route) history.replaceState(null, '', location.pathname + location.search);
+    sync();
+  }
+  if (unified) {
+    window.BlazingArenaLauncher = Object.freeze({open() { location.hash = route; sync(); }});
+    window.addEventListener('hashchange', sync);
+    qaLink.remove();
+  }
   const lightControl=document.getElementById('bbArenaLightControl');
   const lightToggle=document.getElementById('bbArenaLightToggle');
   if(arena.selectedMap.lighting&&lightControl&&lightToggle){
@@ -126,19 +138,24 @@
     });
   }
 
-  if (qa) {
+  if (qa && !unified) {
     qaLink.href = 'ironveil-layered.html';
     qaLink.textContent = 'Exit QA mode';
   }
   const menu = document.createElement('a');
-  menu.href = qa ? 'widescreen-qa.html' : 'widescreen.html';
-  menu.textContent = qa ? 'Full-game QA menu' : 'Main menu';
+  menu.href = unified ? '/' : qa ? 'widescreen-qa.html' : 'widescreen.html';
+  menu.textContent = unified ? 'Main menu' : qa ? 'Full-game QA menu' : 'Main menu';
   menu.className = qa ? 'bb-arena-qa-menu' : 'bb-arena-menu';
-  qaLink.before(menu);
+  if (unified) launcher.querySelector('.bb-ironveil-panel').append(menu);
+  else qaLink.before(menu);
+  if (unified) menu.addEventListener('click', event => { event.preventDefault(); closePicker(); });
   if (qa) {
     const edit = launcher.querySelector('[data-ironveil-team]');
     edit.hidden = false;
-    edit.addEventListener('click', () => window.showTeamScreen());
+    edit.addEventListener('click', () => {
+      if (unified) closePicker();
+      window.showTeamScreen();
+    });
   }
 
   steam.checked = localStorage.getItem(steamKey) !== 'off';
@@ -163,10 +180,12 @@
     battle.style.setProperty('--bb-ironveil-field-height', contentRect.height + 'px');
   });
   function sync() {
-    launcher.hidden = battle.classList.contains('active') || team.style.display === 'block';
+    const wasHidden = launcher.hidden;
+    launcher.hidden = (unified && location.hash !== route) || battle.classList.contains('active') || team.style.display === 'block';
+    if (unified && wasHidden && !launcher.hidden) centerSelection?.();
     const pending=floating&&focusedMap.id!==arena.selectedMap.id;
     start.disabled=mapNavigating||!landscape.matches||(!pending&&(!artReady||!window.BlazingBattleEntry?.startRoad));
-    if(!battleArtFailed)start.textContent=pending?'Load '+focusedMap.title:'Start test battle';
+    if(!battleArtFailed)start.textContent=pending?'Load '+focusedMap.title:(unified?'Start battle':'Start test battle');
     if (!field) {
       field = document.getElementById('bbBattleField');
       if (field) resize.observe(field);
@@ -177,12 +196,14 @@
     battleArtFailed = true;
     status.textContent = 'Required battle art failed to load. Reload to retry this battlefield.';
     start.textContent = 'Reload to retry';
+    if (unified) window.BlazingArenaLauncher.open();
     sync();
   });
   start.addEventListener('click', () => {
     if (start.disabled) return;
     if(floating&&focusedMap.id!==arena.selectedMap.id){selectMap(focusedMap);return;}
     if (battleArtFailed) location.reload();
+    else if (unified) { closePicker(); window.BlazingBattleEntry.startArena(); }
     else window.BlazingBattleEntry.startRoad();
   });
   const observer = new MutationObserver(sync);

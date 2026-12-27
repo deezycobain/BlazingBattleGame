@@ -55,7 +55,7 @@ function ensure(){
  return {button,root};
 }
 
-function devResetEnabled(){return window.BB_DEV_CONFIG?.enabled===true&&window.BB_BUILD_META?.environment!=='production'}
+function devResetEnabled(){return window.BlazingPreview?.unified===true||window.BB_DEV_CONFIG?.enabled===true&&window.BB_BUILD_META?.environment!=='production'}
 
 function setPaused(next){
  const ui=ensure();next=!!next;
