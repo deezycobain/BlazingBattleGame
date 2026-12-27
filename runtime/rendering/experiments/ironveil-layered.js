@@ -58,7 +58,8 @@
   const wideArt = () => Boolean(masterURL || flatURL);
   // Explicit QA fit: project only the flat environmental plate across the
   // entire viewport. Actors and input keep an isotropic world transform.
-  const fullProjection = () => floatingCamera && fitPreference==='full' && Boolean(flatURL && selectedMap.lighting && !cinematic);
+  const nativePanorama = () => floatingCamera && Boolean(flatMaster && selectedMap.lighting && !cinematic);
+  const fullProjection = () => floatingCamera && !nativePanorama() && fitPreference==='full' && Boolean(flatURL && selectedMap.lighting && !cinematic);
   const view = { left: 0, right: width, width };
   let field, fieldWidth, fieldHeight;
   let previousScale = 0;
@@ -295,7 +296,7 @@
   function cameraSpan(w,h) {
     const maxWidth=masterURL?config.master.width/2:flatWorldWidth();
     if(fullProjection()) return w/h*height;
-    if(floatingCamera&&fitPreference==='contain'&&flatMaster&&selectedMap.lighting)
+    if(nativePanorama() || (floatingCamera&&fitPreference==='contain'&&flatMaster&&selectedMap.lighting))
       return maxWidth;
     const scale=Math.min(w/width,h/height);
     const target=Math.max(width,w/scale);
@@ -303,7 +304,7 @@
   }
   function floorForSpan(span) {
     const left=(width-span)/2,right=left+span;
-    const calibrated=preferFullWidth&&flatMaster?.walkBounds;
+    const calibrated=(preferFullWidth||nativePanorama())&&flatMaster?.walkBounds;
     if(fullProjection()){
       const original=calibrated||walkBounds, artWidth=flatWorldWidth(), artLeft=(width-artWidth)/2;
       const project=x=>left+(x-artLeft)*span/artWidth;
@@ -351,7 +352,7 @@
     // Keep all V5 floor coordinates, sprite transforms and lighting intact.
     // Legacy and contain modes preserve the original non-cropped framing.
     const fitScale=Math.min(fieldWidth/span,fieldHeight/height);
-    const cover=preferFullWidth&&Boolean(flatURL)&&fieldWidth/span>fitScale+.001;
+    const cover=preferFullWidth&&!nativePanorama()&&Boolean(flatURL)&&fieldWidth/span>fitScale+.001;
     const coverScale=fieldWidth/span;
     const balanced=cover&&fitPreference==='balanced'&&!flatMaster;
     const scale=cover?(balanced?fitScale+(coverScale-fitScale)*cameraProfile.balancedBlend:coverScale):fitScale;
