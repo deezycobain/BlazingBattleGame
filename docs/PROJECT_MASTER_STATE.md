@@ -1,5 +1,11 @@
 # Blazing Battle — Authoritative Project Master State
 
+## Current approved checkpoint — V0.10.14 (December 26, 2026)
+
+Owner accepted the physical iPhone playtest after the fullscreen/letterbox correction. This is the development baseline, not a production release. Frozen runtime: `278a12c58e22ba78198294342633e1b8cb6e75e3`; archive: `checkpoint/v0.10.14-approved-2026-12-26`; working preview: `feature/v105-floating-tactical`. Battle QA: https://feature-v105-floating-tactical-blazing-battle-game.blazingbattle.workers.dev/ironveil-qa.html . Preserve approved camera, map proportions, floating HUD, movement, depth and lighting; no further exploratory viewport changes unless a new defect is demonstrated. Maps may have more battlefield and less scenery, never less than the established minimum. Main menu and summon are not part of the accepted battle preview; preserve existing implementations and integrate later. Next: new enemy sprite and roster/combat content. CI run 52030859075 built successfully; browser regression checks failed (including impact timing and menu assertions); performance gate emitted a warning. Owner accepts this checkpoint despite outstanding automated failures; do not describe as all-green. Main must remain untouched. Promote this baseline to dev, retaining history.
+
+## Historical V0.8 checkpoint (superseded)
+
 **Current development checkpoint:** December 24, 2026 · v0.8.0 widescreen milestone  
 **Repository:** `deezycobain/BlazingBattleGame`  
 **Source of truth:** GitHub code and verified tests; project source documents describe approved design.  
