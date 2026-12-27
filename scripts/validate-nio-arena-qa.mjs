@@ -94,7 +94,7 @@ vm.runInContext(renderer,relaunch.sandbox);
 assert.equal(relaunch.sandbox.window.BlazingIronveil.selectedMap.id,'ashline');
 // Verify the same flat artwork uses the entire width at a phone aspect ratio,
  // without changing world bounds or input's inverse projection.
-for (const search of ['', '?fit=balanced', '?fit=contain']) {
+for (const search of ['', '?fit=balanced', '?fit=source', '?fit=contain', '?fit=full']) {
   const full=browser({dedicated:true,floating:true,map:'moonveil',search});
   vm.runInContext(renderer,full.sandbox);
   const camera=full.sandbox.window.BlazingIronveil;
@@ -102,7 +102,7 @@ for (const search of ['', '?fit=balanced', '?fit=contain']) {
   camera.measure(field,{width:900,height:320});
   const testBounds={};
   camera.fit(ctx,{pairs:[],enemies:[]},testBounds,2);
-  const contain=search.includes('contain'),balanced=search.includes('balanced');
+  const contain=search.includes('source'),balanced=search.includes('balanced');
   const fit=320/540,cover=900/960;
   const scale=contain?fit:balanced?fit+(cover-fit)*.78:cover;
   assert.equal(fieldAttrs.has('data-bb-width-cover'),!contain);
@@ -145,53 +145,44 @@ assert.ok(wideArena.snapshot().framing.visibleWidthRatio>.80&&wideArena.snapshot
 const appRect={left:0,top:0,width:1536,height:707};
 const edge=wideArena.inputPoint({getBoundingClientRect:()=>appRect},{clientX:(wideBounds.right-wideArena.left)*1536/appSpan,clientY:420*707/540},{});
 assert.ok(Math.abs(edge.x-wideBounds.right)<.01&&Math.abs(edge.y-420)<.01);
-// Explicit full-map QA projection: preserve every source pixel while only
-// the environmental plate is compressed horizontally. Actors stay isotropic.
-const fullMap=browser({dedicated:true,floating:true,map:'moonveil',wide:true,search:'?fit=full'});
-fullMap.sandbox.window.innerWidth=1536;fullMap.sandbox.window.innerHeight=707;
-let projectedLight;
-fullMap.sandbox.window.BlazingArenaLighting={prepare(){},setProjection(...args){projectedLight=args},snapshot(){return {ready:true}}};
-vm.runInContext(renderer,fullMap.sandbox);
-const fullArena=fullMap.sandbox.window.BlazingIronveil;
-await fullArena.ready;
-const fullSpawn=fullArena.encounterBounds, fullBounds={};
-fullArena.measure(field,appRect);
-fullArena.fit(ctx,{pairs:[],enemies:[]},fullBounds,2);
-assert.deepEqual({...fullSpawn},fullBounds);
-assert.equal(fullArena.snapshot().framing.mode,'full-projection');
-assert.equal(fullArena.snapshot().framing.visibleWidthRatio,1);
-assert.ok(Math.abs(fullArena.snapshot().framing.artHorizontalScale-appSpan/1440)<.001);
-assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-flat-art-width'))-1536)<.01);
-assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-707)<.01);
-assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<.01);
-assert.ok(Math.abs(projectedLight[0]-appSpan)<.01&&Math.abs(projectedLight[2]-fullArena.left)<.01);
-assert.ok(Math.abs(transform[0]-transform[3])<.003,'actor world transform remains isotropic');
-const fullPoint=fullArena.inputPoint({getBoundingClientRect:()=>appRect},{clientX:768,clientY:353.5},{});
-assert.ok(Math.abs(fullPoint.x-480)<.01&&Math.abs(fullPoint.y-270)<.01);
-assert.ok(Math.abs(fullBounds.left-(480+(-110-480)*appSpan/1440))<.01);
-console.log('Full-map projection PASS: complete art, edge-to-edge, projected lighting and floor, uniform actors and input.');
-// The accepted native 2.32:1 Ashen preview is projected without crop in both
-// standalone app and in-browser gameplay. Preserve the newly calibrated floor.
+// Legacy bookmarked query modes use the same uniform edge-to-edge framing.
+for(const search of ['', '?fit=full', '?fit=contain']) {
+  const fullMap=browser({dedicated:true,floating:true,map:'moonveil',wide:true,search});
+  fullMap.sandbox.window.innerWidth=1536;fullMap.sandbox.window.innerHeight=707;
+  vm.runInContext(renderer,fullMap.sandbox);
+  const fullArena=fullMap.sandbox.window.BlazingIronveil;
+  await fullArena.ready;
+  const fullSpawn=fullArena.encounterBounds,fullBounds={};
+  fullArena.measure(field,appRect);fullArena.fit(ctx,{pairs:[],enemies:[]},fullBounds,2);
+  assert.deepEqual({...fullSpawn},fullBounds);
+  assert.equal(fullArena.snapshot().framing.artHorizontalScale,1);
+  assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-flat-art-width'))/parseFloat(fieldStyles.get('--bb-ironveil-height'))-1440/540)<.001);
+  assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-707)<.01);
+  assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<.01);
+  assert.ok(Math.abs(transform[0]-transform[3])<.003);
+  const fullPoint=fullArena.inputPoint({getBoundingClientRect:()=>appRect},{clientX:768,clientY:353.5},{});
+  assert.ok(Math.abs(fullPoint.x-480)<.01&&Math.abs(fullPoint.y-270)<.01);
+}
+console.log('Legacy fit aliases PASS: uniform art, full bleed, registered input.');
 assert.equal(ashenWide.file,'cinematic-v5/ashen-expanse-panorama.jpeg');
 assert.equal(ashenWide.qualityTier,'preview');
 for(const h of [707,620]) {
-  const scene=browser({dedicated:true,floating:true,map:'moonveil',wide:'ashen',search:'?fit=full'});
-  scene.sandbox.window.innerWidth=1536;scene.sandbox.window.innerHeight=h;
-  vm.runInContext(renderer,scene.sandbox);
-  const a=scene.sandbox.window.BlazingIronveil;
-  await a.ready;
-  const expected=a.encounterBounds,b={};
-  a.measure(field,{width:1536,height:h});a.fit(ctx,{pairs:[],enemies:[]},b,2);
-  assert.deepEqual({...expected},b);
-  assert.equal(a.snapshot().framing.visibleWidthRatio,1);
-  assert.equal(a.snapshot().framing.visibleTop,0);
-  assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-flat-art-width'))-1536)<.01);
-  assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-h)<.01);
-  assert.equal(b.top,302);assert.equal(b.bottom,516);
-  assert.ok(Math.abs(a.actorScale(b.top)-.84)<.001&&Math.abs(a.actorScale(b.bottom)-1.16)<.001);
-  assert.ok(b.left<0&&b.right>960);
+  for(const [map,wide,ratio] of [['moonveil','ashen',ashenWide.width/ashenWide.height],['ashline',false,1600/900]]) {
+    const scene=browser({dedicated:true,floating:true,map,wide,search:'?fit=full'});
+    scene.sandbox.window.innerWidth=1536;scene.sandbox.window.innerHeight=h;
+    vm.runInContext(renderer,scene.sandbox);
+    const a=scene.sandbox.window.BlazingIronveil;await a.ready;
+    const expected=a.encounterBounds,b={};
+    a.measure(field,{width:1536,height:h});a.fit(ctx,{pairs:[],enemies:[]},b,2);
+    assert.deepEqual({...expected},b);
+    const aw=parseFloat(fieldStyles.get('--bb-flat-art-width')),ah=parseFloat(fieldStyles.get('--bb-ironveil-height'));
+    assert.ok(aw>=1536-.01&&ah>=h-.01,'art covers viewport');
+    assert.ok(Math.abs(aw/ah-ratio)<.001,'art preserves native proportions');
+    assert.ok(Math.abs(Math.min(aw/1536,ah/h)-1)<.001,'minimum scale, no extra zoom');
+    if(wide){assert.equal(b.top,302);assert.equal(b.bottom,516);assert.ok(Math.abs(a.actorScale(b.top)-.84)<.001&&Math.abs(a.actorScale(b.bottom)-1.16)<.001);}
+  }
 }
-console.log('Ashen 2.32:1 preview PASS: both viewport modes, full original image, calibrated floor and depth.');
+console.log('Ashen and Ashline PASS: standalone/browser dimensions, uniform minimum coverage.');
 const appMaster=browser({dedicated:true,floating:true,map:'moonveil',wide:'app'});
 appMaster.sandbox.window.innerWidth=1536;appMaster.sandbox.window.innerHeight=707;
 vm.runInContext(renderer,appMaster.sandbox);

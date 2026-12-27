@@ -12,6 +12,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.goto(base+'/ironveil-qa.html?waves=3&encounterSeed=floating-v107',{waitUntil:'domcontentloaded'});
   await page.locator('#bbArenaSelect [data-arena-map]').first().waitFor();
   assert.equal(await page.locator('html[data-bb-floating-tactical]').count(),1);
+  const launcherRect=await page.locator('#bbIronveilLauncher').evaluate(el=>{const r=el.getBoundingClientRect();return [r.left,r.top,r.width,r.height,innerWidth,innerHeight]});
+  assert.ok(Math.abs(launcherRect[0])<1&&Math.abs(launcherRect[1])<1&&launcherRect[2]>=launcherRect[4]-1&&launcherRect[3]>=launcherRect[5]-1,'launcher fills viewport');
   const picker=page.locator('#bbArenaSelect');
   await page.waitForFunction(()=>document.querySelector('#bbArenaSelect [data-wheel-centered]'));
   const wheel=await picker.evaluate(el=>({snap:getComputedStyle(el).scrollSnapType,mask:getComputedStyle(el).maskImage||getComputedStyle(el).webkitMaskImage,center:el.querySelector('[data-wheel-centered]')?.dataset.arenaMap,rows:[...el.children].map(b=>({x:b.offsetLeft,w:b.offsetWidth,y:b.offsetTop,opacity:Number(getComputedStyle(b).opacity)})),height:el.clientHeight,scroll:el.scrollHeight}));
@@ -84,17 +86,21 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.waitForFunction(()=>!window.BlazingBattlePause.isPaused());
   assert.equal(await page.evaluate(()=>window.BlazingArenaLighting.snapshot().enabled),true);
   await page.screenshot({path:'test-artifacts/ironveil-floating-'+name+'.png'});
-  // Alternative middle camera: no stretch or sampled side colors. Test with
-  // the persisted map, and ensure the original click-to-world mapping survives.
-  await page.goto(base+'/ironveil-qa.html?fit=balanced',{waitUntil:'domcontentloaded'});
-  await page.locator('[data-arena-map="nether-court"]').tap({timeout:45000});
-  await page.waitForFunction(()=>window.BlazingIronveil?.selectedMap.id==='nether-court'&&window.BlazingArenaLighting?.snapshot().ready);
+  // Legacy bookmarks must no longer letterbox Ashline's narrow original art.
+  await page.goto(base+'/ironveil-qa.html?fit=contain',{waitUntil:'domcontentloaded'});
+  await page.locator('[data-arena-map="ashline"]').tap({timeout:45000});
+  await page.waitForFunction(()=>window.BlazingIronveil?.selectedMap.id==='ashline');
   await page.locator('#bbIronveilStart').tap({timeout:45000});
-  await page.waitForFunction(()=>eval('S.phase==="player"')&&window.BlazingIronveil?.snapshot().framing.mode==='balanced',null,{timeout:60000});
-  const middle=await inspect();
-  assert.ok(middle.width<layout.width&&middle.width>layout.width*.85&&Math.abs(middle.ratio-16/9)<.01);
-  assert.ok(Math.abs(middle.canvasBottom-middle.fieldBottom)<1&&Math.abs(middle.point.y-420)<.01&&middle.framing.visibleTop<540-middle.fieldHeight/(middle.fieldWidth/960));
-  await page.screenshot({path:'test-artifacts/ironveil-balanced-'+name+'.png'});
+  await page.waitForFunction(()=>eval('S.phase==="player"')&&window.BlazingIronveil?.snapshot().framing.mode==='width-cover',null,{timeout:60000});
+  for(const size of [{width:844,height:390},{width:932,height:330}]){
+   await page.setViewportSize(size);
+   await page.waitForFunction(({width,height})=>{
+    const e=document.getElementById('bbBattleField'),r=e.getBoundingClientRect(),c=document.getElementById('game').getBoundingClientRect();
+    const [aw,ah]=getComputedStyle(e).backgroundSize.split(' ').map(parseFloat);
+    return Math.abs(r.width-width)<2&&Math.abs(r.height-height)<2&&aw>=width-1&&ah>=height-1&&Math.abs(aw/ah-16/9)<.01&&c.left<=r.left+1&&c.right>=r.right-1&&c.top<=r.top+1&&c.bottom>=r.bottom-1;
+   },size);
+  }
+  await page.screenshot({path:'test-artifacts/ironveil-ashline-full-bleed-'+name+'.png'});
   assert.deepEqual(errors,[]);
   console.log(name+' floating tactical PASS: '+JSON.stringify(layout));
  }finally{await browser.close()}

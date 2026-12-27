@@ -22,7 +22,7 @@
   // Presentation-only perspective: clamp to the walk plane; no collision or input changes.
   function actorScale(y) {
     const ironveil=preferFullWidth&&masterURL&&selectedMap.id==='ironveil';
-    const depthBounds=preferFullWidth&&flatMaster?.walkBounds||walkBounds;
+    const depthBounds=(preferFullWidth||nativePanorama())&&flatMaster?.walkBounds||walkBounds;
     const top=ironveil?235:depthBounds.top,bottom=ironveil?516:depthBounds.bottom;
     const depth=Math.max(0,Math.min(1,(y-top)/(bottom-top)));
     return (floatingCamera ? .84+.32*depth : .88+.24*depth)*fighterPresentationScale();
@@ -32,11 +32,11 @@
   })) : [];
   let masterURL = '';
   let flatURL = '';
-  // QA can still inspect the complete original plate with ?fit=contain.
+  // QA can still inspect the complete original plate with ?fit=source.
   // Only the new floating arena uses the floor-anchored full-width camera.
   const floatingCamera=document.documentElement?.hasAttribute('data-bb-floating-tactical')??false;
   const fitPreference=floatingCamera?new URLSearchParams(location.search).get('fit'):null;
-  const preferFullWidth=floatingCamera&&fitPreference!=='contain';
+  const preferFullWidth=floatingCamera&&fitPreference!=='source';
   // Presentation-only profiles. Flat V5 plates cannot reveal nonexistent
   // horizontal pixels; keep real full width by default, with a QA comparison.
   const intimateMaps=new Set(['tokyo-beyond','crimson-colossus','nether-court','ashen-expanse']);
@@ -56,10 +56,7 @@
   let flatMaster = null;
   const flatWorldWidth = () => flatMaster ? flatMaster.width / flatMaster.height * height : width;
   const wideArt = () => Boolean(masterURL || flatURL);
-  // Explicit QA fit: project only the flat environmental plate across the
-  // entire viewport. Actors and input keep an isotropic world transform.
   const nativePanorama = () => floatingCamera && Boolean(flatMaster && selectedMap.lighting && !cinematic);
-  const fullProjection = () => floatingCamera && !nativePanorama() && fitPreference==='full' && Boolean(flatURL && selectedMap.lighting && !cinematic);
   const view = { left: 0, right: width, width };
   let field, fieldWidth, fieldHeight;
   let previousScale = 0;
@@ -295,9 +292,7 @@
   // contain comparison. No extra zoom, repeated wings or artificial stretch.
   function cameraSpan(w,h) {
     const maxWidth=masterURL?config.master.width/2:flatWorldWidth();
-    if(fullProjection()) return w/h*height;
-    if(nativePanorama() || (floatingCamera&&fitPreference==='contain'&&flatMaster&&selectedMap.lighting))
-      return maxWidth;
+    if(floatingCamera&&fitPreference==='source'&&flatMaster) return maxWidth;
     const scale=Math.min(w/width,h/height);
     const target=Math.max(width,w/scale);
     return Math.min(maxWidth, floatingCamera?target:Math.floor(target));
@@ -305,11 +300,6 @@
   function floorForSpan(span) {
     const left=(width-span)/2,right=left+span;
     const calibrated=(preferFullWidth||nativePanorama())&&flatMaster?.walkBounds;
-    if(fullProjection()){
-      const original=calibrated||walkBounds, artWidth=flatWorldWidth(), artLeft=(width-artWidth)/2;
-      const project=x=>left+(x-artLeft)*span/artWidth;
-      return {left:Math.max(left+34,project(original.left)),right:Math.min(right-34,project(original.right)),top:original.top,bottom:original.bottom};
-    }
     const extendWalk=wideArt()&&!(flatMaster&&!cinematic&&selectedMap.lighting);
     const ironveil=preferFullWidth&&Boolean(masterURL)&&selectedMap.id==='ironveil';
     return {
@@ -336,7 +326,7 @@
 
     // Keep the wider framing while a preview, animation or fighter still uses it.
     // A narrower viewport changes the camera scale, never the actors' coordinates.
-    if (!fullProjection() && (masterURL || flatMaster) && span < view.width) {
+    if ((masterURL || flatMaster) && span < view.width) {
       const inset = config.walkBounds.left;
       const limit = span / 2 - inset;
       const outside = actor => Math.abs(actor.x - width / 2) > limit;
@@ -352,11 +342,11 @@
     // Keep all V5 floor coordinates, sprite transforms and lighting intact.
     // Legacy and contain modes preserve the original non-cropped framing.
     const fitScale=Math.min(fieldWidth/span,fieldHeight/height);
-    const cover=preferFullWidth&&!nativePanorama()&&Boolean(flatURL)&&fieldWidth/span>fitScale+.001;
+    const cover=preferFullWidth&&Boolean(flatURL||masterURL)&&fieldWidth/span>fitScale+.001;
     const coverScale=fieldWidth/span;
     const balanced=cover&&fitPreference==='balanced'&&!flatMaster;
-    const scale=cover?(balanced?fitScale+(coverScale-fitScale)*cameraProfile.balancedBlend:coverScale):fitScale;
-    framingMode=fullProjection()?'full-projection':cover?(balanced?'balanced':'width-cover'):(preferFullWidth&&flatMaster&&selectedMap.lighting?'native-panorama':'contain');
+    const scale=balanced?fitScale+(coverScale-fitScale)*cameraProfile.balancedBlend:preferFullWidth?Math.max(fieldWidth/span,fieldHeight/height):fitScale;
+    framingMode=cover?(balanced?'balanced':'width-cover'):(preferFullWidth&&flatMaster&&selectedMap.lighting?'native-panorama':'contain');
     const cropTop=cover?Math.max(0,height-fieldHeight/scale):0;
     if (span === view.width && scale === previousScale && authored === previousMaster && cropTop===previousVisibleTop) return;
     previousScale = scale;
@@ -370,9 +360,8 @@
     Object.assign(bounds,floorForSpan(span));
 
     field.style.setProperty('--bb-ironveil-width', width * scale + 'px');
-    const projectedWidth=fullProjection()?span:flatWorldWidth();
+    const projectedWidth=flatWorldWidth();
     field.style.setProperty('--bb-flat-art-width', projectedWidth * scale + 'px');
-    if(fullProjection()) window.BlazingArenaLighting?.setProjection?.(projectedWidth,height,(width-projectedWidth)/2);
     field.style.setProperty('--bb-ironveil-height', height * scale + 'px');
     field.style.setProperty('--bb-ironveil-wing', (span - width) * scale / 2 + 'px');
     field.style.setProperty('--bb-ironveil-canvas-width', (wideArt() ? span : width) * scale + 'px');
@@ -427,7 +416,7 @@
       const ratio=height/master.height;
       ctx.drawImage(base,-plate.x*ratio,-plate.y*ratio,master.width*ratio,master.height*ratio);
     } else {
-      const authoredWidth=fullProjection()?view.width:flatWorldWidth();
+      const authoredWidth=flatWorldWidth();
       ctx.save();ctx.translate((width-authoredWidth)/2,0);
       if(cinematic)drawFramedPlate(ctx,base,authoredWidth,height,flatMaster?.visualGroundStartY ?? cinematic.visualGroundStartY);
       else ctx.drawImage(base,0,0,authoredWidth,height);
@@ -588,7 +577,7 @@
     setAtmosphere(enabled) { atmosphere = Boolean(enabled); },
     snapshot() {
       return {
-        loadState, map: selectedMap.id, walkBounds:{...walkBounds}, framing:{mode:framingMode,visibleTop,visibleBottom:height,profile:cameraProfile,fighterScale:fighterPresentationScale(),depthScale:[actorScale(floorForSpan(view.width).top),actorScale(floorForSpan(view.width).bottom)],source:{width:base.naturalWidth,height:base.naturalHeight},visibleWidthRatio:fullProjection()?1:Math.min(1,view.width/flatWorldWidth()),artHorizontalScale:fullProjection()?view.width/flatWorldWidth():1}, lighting:window.BlazingArenaLighting?.snapshot(), view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
+        loadState, map: selectedMap.id, walkBounds:{...walkBounds}, framing:{mode:framingMode,visibleTop,visibleBottom:height,profile:cameraProfile,fighterScale:fighterPresentationScale(),depthScale:[actorScale(floorForSpan(view.width).top),actorScale(floorForSpan(view.width).bottom)],source:{width:base.naturalWidth,height:base.naturalHeight},visibleWidthRatio:previousScale?Math.min(1,fieldWidth/(previousScale*flatWorldWidth())):1,artHorizontalScale:1}, lighting:window.BlazingArenaLighting?.snapshot(), view: { ...view }, camera:cinematicCamera?{...cinematicCamera}:null, steamTime, atmosphere: Boolean(atmosphereActive()),
         flatMaster: flatMaster?{...flatMaster,worldWidth:flatWorldWidth()}:null,
         edgeReady, edgeCameraOffset:motion.matches?0:-cameraDisplacementX()*.40, profile:weather?.kind??null,
         scenicLayers: scenicLayers.map(({key, ready, x, y, opacity}) => ({key, ready, x, y, opacity})),

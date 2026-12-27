@@ -4,7 +4,7 @@ Approved direction, December 26, 2026. Supersedes previous provisional asset-gen
 ## Master format
 - Preferred native master: 3840 × 1656 pixels (160:69, approximately 2.319:1).
 - Acceptable: 3200 × 1380; minimum target: 3072 × 1325 (~2.319:1). Prefer a clean original over an artificially upscaled image.
-- Reason: the observed iPhone screenshot is 1536 × 707 full-app (2.17:1), and about 1536 × 620 in-browser gameplay (2.48:1). A 2.32:1 master balances these two viewport shapes with modest unused viewport margins where ratios differ. Actual device viewports vary.
+- Reason: the observed iPhone screenshot is 1536 × 707 full-app (2.17:1), and about 1536 × 620 in-browser gameplay (2.48:1). A 2.32:1 master balances these two viewport shapes with modest edge cropping where ratios differ. Actual device viewports vary.
 - Source: high-quality PNG/WebP; preserve original delivered files and verify decoded dimensions. No grain, noise, blur, excessive sharpening, artificial upscaling, borders, lettering, characters or UI.
 
 ## Composition — flexible, gameplay-first
@@ -16,7 +16,7 @@ Approved direction, December 26, 2026. Supersedes previous provisional asset-gen
 - Every map can have its own atmosphere, palette, architecture and scenery budget. The 60% floor minimum is a design acceptance gate, not a fixed scene template.
 
 ## Integration and playtest
-- Native panoramic maps must preserve their original aspect ratio and complete composition in normal combat, including when `?fit=full` is supplied. No nonuniform scaling, cropping or additional camera zoom. Use uniform contain scaling; accept viewport margins when device ratios differ. Future maps meeting the master standard should not require camera tuning.
+- V0.10.14: all normal floating-arena maps use minimum uniform cover of the actual browser or standalone viewport, including legacy `?fit=full` and `?fit=contain` links. Never stretch, apply additional camera zoom, or introduce letterbox bars. Different source/display ratios require some edge cropping; preserve source pixels and use `?fit=source` for whole-art inspection. Narrow legacy maps may need future panoramic outpainting if their required crop is too large. The HUD alone respects safe areas.
 - Keep terrain bounds, lighting masks, sprite depth, hitboxes and input aligned with the native artwork. Legacy map framing and temporary combat cinematic effects are separate.
 - Calibrate the actual walkable floor per scene, including side and rear margins; permit movement close to safe visible boundaries without reaching scenery, HUD-blocked controls or clipped sprites. Confirm depth scaling, spawn placement, drag input, contact/cast shadows and sprite readability.
 - Validate browser and iPhone standalone dimensions and fit. Do not replace approved maps arbitrarily. Native aspect ratio and art quality are verified on the actual files before import, not on previews or screenshots.
