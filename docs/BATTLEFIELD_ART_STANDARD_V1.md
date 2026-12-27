@@ -4,7 +4,7 @@ Approved direction, December 26, 2026. Supersedes previous provisional asset-gen
 ## Master format
 - Preferred native master: 3840 × 1656 pixels (160:69, approximately 2.319:1).
 - Acceptable: 3200 × 1380; minimum target: 3072 × 1325 (~2.319:1). Prefer a clean original over an artificially upscaled image.
-- Reason: the observed iPhone screenshot is 1536 × 707 full-app (2.17:1), and about 1536 × 620 in-browser gameplay (2.48:1). A 2.32:1 master balances these two viewport shapes with around 6–7% horizontal adaptation under full-map projection. Actual device viewports vary.
+- Reason: the observed iPhone screenshot is 1536 × 707 full-app (2.17:1), and about 1536 × 620 in-browser gameplay (2.48:1). A 2.32:1 master balances these two viewport shapes with modest unused viewport margins where ratios differ. Actual device viewports vary.
 - Source: high-quality PNG/WebP; preserve original delivered files and verify decoded dimensions. No grain, noise, blur, excessive sharpening, artificial upscaling, borders, lettering, characters or UI.
 
 ## Composition — flexible, gameplay-first
@@ -16,11 +16,11 @@ Approved direction, December 26, 2026. Supersedes previous provisional asset-gen
 - Every map can have its own atmosphere, palette, architecture and scenery budget. The 60% floor minimum is a design acceptance gate, not a fixed scene template.
 
 ## Integration and playtest
-- Preserve the V0.10.12 full-map projection as the approved visual baseline for the newer V5 maps; currently opt-in via `?fit=full`, not yet promoted to the default or standalone shortcut.
-- Display whole source art edge-to-edge where full projection is selected, avoiding crop, letterboxing and extra camera zoom. Project environment lighting masks and per-map walk bounds consistently; do not distort sprites, hitboxes or UI.
+- Native panoramic maps must preserve their original aspect ratio and complete composition in normal combat, including when `?fit=full` is supplied. No nonuniform scaling, cropping or additional camera zoom. Use uniform contain scaling; accept viewport margins when device ratios differ. Future maps meeting the master standard should not require camera tuning.
+- Keep terrain bounds, lighting masks, sprite depth, hitboxes and input aligned with the native artwork. Legacy map framing and temporary combat cinematic effects are separate.
 - Calibrate the actual walkable floor per scene, including side and rear margins; permit movement close to safe visible boundaries without reaching scenery, HUD-blocked controls or clipped sprites. Confirm depth scaling, spawn placement, drag input, contact/cast shadows and sprite readability.
 - Validate browser and iPhone standalone dimensions and fit. Do not replace approved maps arbitrarily. Native aspect ratio and art quality are verified on the actual files before import, not on previews or screenshots.
-- Playtest feedback: newer maps, floating HUD and movement approved as a direction; Ashen Expanse (1536 × 576 source) is the one new map needing a higher-quality, slightly pulled-back rendition. Ashline Foundry is approved as composition reference. Other older maps may need a small scene-specific pullback where real source pixels allow; some maps slightly restrict side/rear movement. These refinements remain pending; no global camera changes or art regeneration authorized by this documentation.
+- Playtest feedback: newer maps, floating HUD and movement approved as a direction; Ashen Expanse was replaced in V0.10.13 with a 1536 × 662 source; native framing is now required, pending playtest. Ashline Foundry is approved as composition reference. Other older maps may need a small scene-specific pullback where real source pixels allow; some maps slightly restrict side/rear movement. These refinements remain pending; no global camera changes or art regeneration authorized by this documentation.
 
 ## Review gate
 Generate one map, inspect actual dimensions and ground composition, integrate as an isolated QA asset, compare both viewport modes, play/test the boundaries and shadow registration, then approve before batch generation.
