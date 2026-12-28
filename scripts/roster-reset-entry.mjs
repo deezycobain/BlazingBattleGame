@@ -77,8 +77,9 @@ export function withRosterReset(entry, { unified = false } = {}) {
  if(window.BlazingRosterEligibility.normal && run?.status==='active' &&
     run.fighters.some(fighter=>!ACTIVE_PLAYABLE_UNITS.some(name=>R.stateUnitId({name})===fighter.unit_id))){
   const replacement=R.createRun(fighters,{stage:run.stage});
-  run={...run,fighters:replacement.fighters.map(fighter=>
-   run.fighters.find(saved=>saved.unit_id===fighter.unit_id)||fighter)};
+  const carried=replacement.fighters.map(fighter=>
+   run.fighters.find(saved=>saved.unit_id===fighter.unit_id)||fighter);
+  run={...run,fighters:carried,status:carried.some(fighter=>fighter.hp>0)?'active':'failed'};
  }`);
   }
 
