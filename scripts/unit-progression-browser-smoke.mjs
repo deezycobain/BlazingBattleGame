@@ -84,7 +84,9 @@ async function run(name,type){
   if(!/LV\.\s*1\s*\/\s*10/i.test(panel)||!/DUPLICATES\s*0/i.test(panel))throw new Error(`fresh progression panel incorrect: ${panel}`);
 
   // An unaffordable purchase must show an explicit warning and must not mutate progression/economy.
+  await page.evaluate(() => { const wallet=window.BlazingEconomy; wallet.spend(wallet.balance(),'BROWSER_SMOKE_FIXTURE'); });
   const insufficientBefore=await page.evaluate(()=>({coins:window.BlazingEconomy.balance(),cost:window.BlazingUnitProgression.markCostToFinish('Labee'),unit:window.BlazingUnitProgression.unit('Labee')}));
+  if(insufficientBefore.coins>=insufficientBefore.cost)throw new Error('Insufficient funds fixture did not clear the starter balance');
   await page.locator('#bbLevelProgression button[data-action="level"]').click();
   const coinAlert=page.locator('#bbLevelProgression .bb-progression-alert--coins');
   await coinAlert.waitFor({state:'visible',timeout:2000});

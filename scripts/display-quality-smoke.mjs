@@ -8,14 +8,14 @@ async function waitForHome(page){
   await page.locator('#bbHomeApproved[data-bb-home-version="approved-v4"]').waitFor({state:'visible',timeout:30000});
   await page.waitForFunction(()=>typeof window.BlazingMobileShellFixes==='object'&&typeof window.BlazingApprovedHomeCompat==='object'&&typeof window.BlazingHomeLivePolish==='object'&&typeof window.BlazingHomeV8==='object'&&typeof window.BlazingHomeV9==='object'&&typeof window.BlazingHomeFeedbackFixes==='object',{timeout:30000});
   await page.waitForFunction(()=>document.querySelector('#bbHomeApproved')?.dataset?.bbHomeLayout==='v9-polish'&&document.querySelector('#bbHomeApproved')?.dataset?.bbHomeFeedback==='r1',{timeout:10000});
-  await page.waitForTimeout(300);
+  await page.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:45000});
 }
 async function enterRoad(page){
   const panel=page.locator('#bbHomeApproved .bb-home-v4-battle');
   if(!await panel.isVisible())await page.locator('#bbHomeApproved [data-nav="battle"]').click();
   await panel.waitFor({state:'visible',timeout:5000});
   await page.locator('#bbHomeApproved [data-mode="road"]').click();
-  await page.waitForFunction(()=>{try{const s=globalThis.eval('S');return document.getElementById('battleScreen')?.classList.contains('active')&&s?.bbRunMode==='road'}catch{return false}},{timeout:20000});
+  await page.waitForFunction(()=>{try{const s=globalThis.eval('S');return document.getElementById('battleScreen')?.classList.contains('visible')&&s?.bbRunMode==='road'}catch{return false}},null,{timeout:20000});
 }
 
 async function run(name,type){
@@ -24,6 +24,7 @@ async function run(name,type){
     console.log(`Display quality smoke START (${name}) -> ${BASE}`);
     browser=await type.launch({headless:true,timeout:15000});
     const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:name==='webkit',hasTouch:name==='webkit'});
+    await context.addInitScript(() => localStorage.setItem('bb_player_profile_v1', JSON.stringify({username:'Retina QA'})));
     const page=await context.newPage();
     page.setDefaultTimeout(20000);
     await page.goto(`${BASE}/`,{waitUntil:'domcontentloaded',timeout:30000});
