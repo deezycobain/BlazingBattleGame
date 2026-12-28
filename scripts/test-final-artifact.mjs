@@ -42,6 +42,7 @@ try {
   await negative('index.html','missing invariant chakra_start:4,chakra_max:8',s=>s.replaceAll('chakra_start:4,chakra_max:8','chakra_start:0,chakra_max:8'));
   await negative('runtime/modes/battle-economy-preview.js','missing invariant if(window.BlazingPreview?.qa)return true',s=>s.replace('if(window.BlazingPreview?.qa)return true','if(false)return true'));
   await negative('assets/maps/experiments/ashline-foundry.webp','maps ashline: missing');
+  await negative('assets/maps/experiments/cinematic-v6-preview/void-citadel.jpeg','maps void-citadel: missing');
   await negative('blazing-battle.webmanifest','invalid JSON',()=>'{broken');
   await negative('runtime/ui/widescreen/display.js','missing, empty or invalid file runtime/ui/widescreen/display.js',()=> '');
   await negative('runtime/registry/unit-index.json','removed Crimson registration',s=>{

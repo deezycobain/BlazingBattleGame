@@ -11,7 +11,7 @@ const ENTRIES = ['index.html','widescreen.html','ironveil-qa.html','ironveil-lay
   'widescreen-qa.html','legacy-portrait.html','legacy-widescreen.html','landscape.html'];
 const MAP_IDS = ['ironveil','moonveil','ashline','crimson-beast-domain','valley-of-the-titans',
   'devastation','iron-court','eclipse-of-the-dunes','crimson-colossus','arcane-academy',
-  'absolute-zero','tokyo-beyond','petrified-kingdom','nether-court','hollow-village','ashen-expanse'];
+  'absolute-zero','tokyo-beyond','petrified-kingdom','nether-court','hollow-village','ashen-expanse','void-citadel','crimson-eclipse','imperial-district','astral-sanctuary','jade-sanctuary'];
 const COMMON = { ashbound:'Ashbound Foot Soldier', cinder_brute:'Cinder Brute' };
 const ORIGIN = 'https://artifact.invalid';
 
@@ -178,7 +178,7 @@ export async function verifyFinalArtifact(directory) {
       const alternatives = Array.isArray(map.alternatives) ? map.alternatives : [];
       const actual = ['ironveil', ...alternatives.map(x => x.id)];
       if (actual.length !== MAP_IDS.length || new Set(actual).size !== MAP_IDS.length || MAP_IDS.some(id=>!actual.includes(id)))
-        fail('maps','approved 16-map catalog missing, duplicated or changed');
+        fail('maps','approved 21-map catalog missing, duplicated or changed');
       async function mapFile(value, prefix, label) {
         if (typeof value !== 'string' || !value) fail('maps', label + ' has no file');
         else await file(prefix + value, 'maps ' + label);

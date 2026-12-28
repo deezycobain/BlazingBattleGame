@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview]
   pull_request:
     branches: [main, dev]
 permissions:
@@ -33,7 +33,9 @@ jobs:
         run: node scripts/test-configured-attack-recovery.mjs
       - name: Verify Common Fire data and encounters
         if: always() && steps.game_build.outcome == 'success'
-        run: node scripts/common-fire-test.mjs
+        run: |
+          node scripts/common-fire-test.mjs
+          node scripts/native-map-preview-test.mjs
       - name: Chromium and WebKit unified regressions
         if: always() && steps.game_build.outcome == 'success'
         env:

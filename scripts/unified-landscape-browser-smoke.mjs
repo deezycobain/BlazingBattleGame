@@ -114,7 +114,17 @@ for (const name of browserNames) {
     await tap('[data-landscape-arena]');
     const mapButtons = page.locator('#bbArenaSelect [data-arena-map]');
     await mapButtons.first().waitFor();
-    assert.equal(await mapButtons.count(), 16);
+    assert.equal(await mapButtons.count(), 21);
+    // Preview plates must decode at native dimensions and retain their authored floor.
+    for (const id of ['void-citadel','crimson-eclipse','imperial-district','astral-sanctuary','jade-sanctuary']) {
+      await tap('[data-arena-map="'+id+'"]');
+      await page.waitForFunction(id=>window.BlazingIronveil?.selectedMap.id===id&&window.BlazingIronveil.snapshot().loadState==='flat',id,{timeout:45000});
+      const art=await page.evaluate(()=>window.BlazingIronveil.snapshot());
+      assert.equal(art.framing.source.width,1536);
+      assert.equal(art.framing.source.height,662);
+      assert.equal(art.flatMaster?.worldWidth,1536/662*540);
+      assert.equal(art.framing.artHorizontalScale,1);
+    }
     await page.waitForFunction(() => document.querySelector('#bbArenaSelect [data-wheel-centered]'));
     await tap('[data-arena-map="ashline"]');
     await page.waitForFunction(() => window.BlazingIronveil?.selectedMap.id === 'ashline', null, { timeout: 45000 });
@@ -183,7 +193,7 @@ for (const name of browserNames) {
     assert.deepEqual(await page.evaluate(() => getActiveTeam()), team);
     assert.equal(await page.locator('html[data-bb-immersive]').count(), 1);
     assert.deepEqual(errors, []);
-    console.log(`${name}: ${version} Home, summons, collection, saved team, 16 maps, arena, Road, Castle, pause, viewport and install entry passed`);
+    console.log(`${name}: ${version} Home, summons, collection, saved team, 21 maps, arena, Road, Castle, pause, viewport and install entry passed`);
   } finally {
     await browser.close();
   }

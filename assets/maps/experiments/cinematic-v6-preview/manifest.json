@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "maps": [
+    {
+      "id": "void-citadel",
+      "title": "Void Citadel",
+      "lighting": {
+        "thresholds": [
+          52,
+          114,
+          -5,
+          22
+        ],
+        "cast": {
+          "x": -0.48,
+          "y": 0.24,
+          "alpha": 0.4,
+          "color": "#242038"
+        },
+        "tint": "#251b3e",
+        "ambient": 0.05,
+        "amount": 0.3
+      },
+      "file": "cinematic-v6-preview/void-citadel.jpeg",
+      "width": 1536,
+      "height": 662,
+      "qualityTier": "preview",
+      "walkBounds": {
+        "left": 35,
+        "right": 925,
+        "top": 405,
+        "bottom": 518
+      },
+      "wide": {
+        "file": "cinematic-v6-preview/void-citadel.jpeg",
+        "width": 1536,
+        "height": 662,
+        "qualityTier": "preview",
+        "walkBounds": {
+          "left": -90,
+          "right": 1050,
+          "top": 405,
+          "bottom": 518
+        }
+      }
+    },
+    {
+      "id": "crimson-eclipse",
+      "title": "Crimson Eclipse",
+      "lighting": {
+        "thresholds": [
+          70,
+          130,
+          -4,
+          20
+        ],
+        "cast": {
+          "x": 0.58,
+          "y": 0.24,
+          "alpha": 0.4,
+          "color": "#332435"
+        },
+        "tint": "#45252d",
+        "ambient": 0,
+        "amount": 0.26
+      },
+      "file": "cinematic-v6-preview/crimson-eclipse.jpeg",
+      "width": 1536,
+      "height": 662,
+      "qualityTier": "preview",
+      "walkBounds": {
+        "left": 35,
+        "right": 925,
+        "top": 405,
+        "bottom": 518
+      },
+      "wide": {
+        "file": "cinematic-v6-preview/crimson-eclipse.jpeg",
+        "width": 1536,
+        "height": 662,
+        "qualityTier": "preview",
+        "walkBounds": {
+          "left": -90,
+          "right": 1050,
+          "top": 405,
+          "bottom": 518
+        }
+      }
+    },
+    {
+      "id": "imperial-district",
+      "title": "Imperial District",
+      "lighting": {
+        "thresholds": [
+          65,
+          125,
+          12,
+          35
+        ],
+        "cast": {
+          "x": -0.6,
+          "y": 0.25,
+          "alpha": 0.43,
+          "color": "#253a55"
+        },
+        "tint": "#1e3651",
+        "ambient": 0,
+        "amount": 0.34
+      },
+      "file": "cinematic-v6-preview/imperial-district.jpeg",
+      "width": 1536,
+      "height": 662,
+      "qualityTier": "preview",
+      "walkBounds": {
+        "left": 35,
+        "right": 925,
+        "top": 295,
+        "bottom": 518
+      },
+      "wide": {
+        "file": "cinematic-v6-preview/imperial-district.jpeg",
+        "width": 1536,
+        "height": 662,
+        "qualityTier": "preview",
+        "walkBounds": {
+          "left": -105,
+          "right": 1065,
+          "top": 295,
+          "bottom": 518
+        }
+      }
+    },
+    {
+      "id": "astral-sanctuary",
+      "title": "Astral Sanctuary",
+      "lighting": {
+        "thresholds": [
+          45,
+          100,
+          0,
+          27
+        ],
+        "cast": {
+          "x": -0.52,
+          "y": 0.26,
+          "alpha": 0.35,
+          "color": "#222640"
+        },
+        "tint": "#2e3659",
+        "ambient": 0.05,
+        "amount": 0.23
+      },
+      "file": "cinematic-v6-preview/astral-sanctuary.jpeg",
+      "width": 1536,
+      "height": 662,
+      "qualityTier": "preview",
+      "walkBounds": {
+        "left": 35,
+        "right": 925,
+        "top": 250,
+        "bottom": 518
+      },
+      "wide": {
+        "file": "cinematic-v6-preview/astral-sanctuary.jpeg",
+        "width": 1536,
+        "height": 662,
+        "qualityTier": "preview",
+        "walkBounds": {
+          "left": -105,
+          "right": 1065,
+          "top": 250,
+          "bottom": 518
+        }
+      }
+    },
+    {
+      "id": "jade-sanctuary",
+      "title": "Jade Sanctuary",
+      "lighting": {
+        "thresholds": [
+          65,
+          125,
+          0,
+          24
+        ],
+        "cast": {
+          "x": 0.52,
+          "y": 0.24,
+          "alpha": 0.4,
+          "color": "#273741"
+        },
+        "tint": "#293a49",
+        "ambient": 0,
+        "amount": 0.27
+      },
+      "file": "cinematic-v6-preview/jade-sanctuary.jpeg",
+      "width": 1536,
+      "height": 662,
+      "qualityTier": "preview",
+      "walkBounds": {
+        "left": 35,
+        "right": 925,
+        "top": 340,
+        "bottom": 518
+      },
+      "wide": {
+        "file": "cinematic-v6-preview/jade-sanctuary.jpeg",
+        "width": 1536,
+        "height": 662,
+        "qualityTier": "preview",
+        "walkBounds": {
+          "left": -100,
+          "right": 1060,
+          "top": 340,
+          "bottom": 518
+        }
+      }
+    }
+  ]
+}

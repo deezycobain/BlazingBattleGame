@@ -20,8 +20,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     for(const map of maps){
       await page.locator('[data-arena-map="'+map.id+'"]').tap({timeout:45000});
       await page.waitForFunction(id=>window.BlazingIronveil?.selectedMap.id===id&&window.BlazingIronveil?.snapshot().loadState==='flat'&&window.BlazingArenaLighting?.snapshot().ready,map.id,{timeout:45000});
-      await page.waitForFunction(()=>document.querySelectorAll('#bbArenaSelect [data-arena-map]').length===16);
-      assert.equal(await page.locator('#bbArenaSelect [data-arena-map]').count(),16);
+      await page.waitForFunction(()=>document.querySelectorAll('#bbArenaSelect [data-arena-map]').length===21);
+      assert.equal(await page.locator('#bbArenaSelect [data-arena-map]').count(),21);
       assert.deepEqual(await page.evaluate(()=>window.BlazingIronveil.walkBounds),map.walkBounds);
       assert.equal(await page.locator('#bbArenaLightToggle').isVisible(),true);
       const scene=await page.evaluate(()=>window.BlazingIronveil.snapshot());
