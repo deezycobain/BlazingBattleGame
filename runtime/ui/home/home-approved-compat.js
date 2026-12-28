@@ -4,9 +4,9 @@
 const STYLE_ID='bb-home-approved-compat-style';
 const SHELL_ID='bbHomeApproved';
 const HOME_ASSET='assets/ui/home/';
-const FALLBACK_UNIT='Crimson';
-const FALLBACK_AVATAR='assets/characters/crimson/art/current_collection_art.jpg';
-const FALLBACK_LEADER='assets/characters/crimson/sprites/runtime/idle/frame_01.png';
+const FALLBACK_UNIT='Itachi';
+const FALLBACK_AVATAR='assets/characters/itachi/art/itachi_full_art.png';
+const FALLBACK_LEADER='assets/characters/itachi/sprites/runtime/idle/frame_01.png';
 const norm=value=>String(value||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'');
 const format=value=>Math.max(0,Math.floor(Number(value)||0)).toLocaleString('en-US');
 

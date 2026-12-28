@@ -25,7 +25,7 @@ const runtimeMarkers=[
  'showSummonResultsNow','bb-shiny-awakening','data-open-forge','function summonArt(name)','cardForSummon=function(name){return summonArt(name)',
  'const FORGE_ART=','const SHINY_CUTOUT=','const SHINY_POPOUT_PROFILE=',"'Sub-Zero':'ice-hand'","'Tyler':'head-hand'",
  "'Lebee':'lebee-hand-hair'","'Senku':'senku-hand-hair'",'syncRevealArt','syncResultArt','dataset.popoutProfile',
- 'assets/characters/crimson/art/current_collection_art.jpg','assets/characters/subzero/art/full_art_absolute_zero_v2.jpeg',
+ 'assets/characters/subzero/art/full_art_absolute_zero_v2.jpeg',
  'assets/characters/lebee/art/full_art_cosmic_wish.jpeg','assets/characters/senku/cards/senku_card.jpeg',
  'assets/characters/tyler/cards/current_collection_card.png','assets/characters/itachi/art/itachi_full_art.png','assets/characters/subzero/art/shiny_foreground_cutout_v2.webp',
  'assets/characters/tyler/art/shiny_foreground_cutout_v1.webp','assets/characters/lebee/art/shiny_foreground_cutout_v3.png',

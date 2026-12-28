@@ -28,13 +28,14 @@ if(BB_NIO_QA){
   const maou=UNIT_DATA.sadao_maou_mgronald;
   UNIT_DATA.sadao_maou_mgronald={...maou,abilities:{...maou.abilities,jutsu:{...maou.abilities.jutsu,name:"Demon King’s Awakening"}}};
  }
- const {schema_version,role,archetype,element,rarity,stats,combat,abilities}=UNIT_DATA.crimson;
+
  UNIT_DATA.nio={
-  schema_version,id:'nio',display_name:'Nio',role,archetype,element,rarity,stats,
-  combat:{...combat,mark:'N',basic_shape:{type:'circle',r:43},jutsu_shape:{type:'rect',w:220,h:64,offset_x:110}},
+  schema_version:3,id:'nio',display_name:'Nio',role:'playable',archetype:'assassin_melee',element:'Fire',rarity:'Legendary',
+  stats:{level:1,hp:72,attack:42,defense:26,speed:76},
+  combat:{movement_range:96,chakra_max:8,chakra_start:2,mark:'N',basic_shape:{type:'circle',r:43},jutsu_shape:{type:'rect',w:220,h:64,offset_x:110}},
   collection:{owned:true,inventory_visible:true,battle_ready:true},
   render:{size_class:'standard',frame_registration:'fixed_canvas'},
-  abilities:{basic:{...abilities.basic,name:'Power Punch',presentation:{...abilities.basic.presentation,melee_animation_kind:'basic_attack'}},jutsu:{...abilities.jutsu,id:'kamehameha',name:'Kamehameha',delivery:'projectile',target_mode:'single',single_target_selector:'nearest_in_shape',presentation:{...abilities.jutsu.presentation,runtime_driver:'animateNioEnergyBeam',body_facing_mode:'target_locked',projectile_origin_mode:'forward_facing'}}},
+  abilities:{basic:{id:'basic_strike',name:'Power Punch',damage_multiplier:1,chakra_gain:1,delivery:'melee',presentation:{melee_animation_kind:'basic_attack'}},jutsu:{cost:4,damage_multiplier:1.9,category:'jutsu',ultimate:false,id:'kamehameha',name:'Kamehameha',delivery:'projectile',target_mode:'single',single_target_selector:'nearest_in_shape',presentation:{runtime_driver:'animateNioEnergyBeam',body_facing_mode:'target_locked',projectile_origin_mode:'forward_facing'}}},
   animation_standard:{version:'nio-arena-action-qa-v3',canvas:{width:512,height:768,anchor_x:256,anchor_y:700},animations:{
    run:{frames:${JSON.stringify(runPaths)},frame_ms:60,loop:true,events:[]},
    basic_attack:{frames:${JSON.stringify(attackPaths)},frame_ms:90,loop:false,events:[{frame:5,event:'apply_melee'}]},

@@ -22,31 +22,31 @@ const road1=P.battleXpFor({mode:'road',stage:1});
 const road2=P.battleXpFor({mode:'road',stage:2});
 assert(road1===650,'Road Stage 1 must award 650 XP for fast onboarding progression');
 assert(road2===710,'Road Stage 2 must award 710 XP');
-let xp=P.grantXp('Lebee',road1);
-assert(xp.level===5&&xp.xp===105&&xp.levelsGained===4,'Road Stage 1 should move a fresh Lebee to Lv5 with 105 XP carried');
-P.grantXp('Lebee',999999);
-let lebee=P.unit('Lebee');
+let xp=P.grantXp('Labee',road1);
+assert(xp.level===5&&xp.xp===105&&xp.levelsGained===4,'Road Stage 1 should move a fresh Labee to Lv5 with 105 XP carried');
+P.grantXp('Labee',999999);
+let lebee=P.unit('Labee');
 assert(lebee.level===10&&lebee.xp===0,'XP must hard-stop at Lv10 before Awakening I');
 assert(P.isAtGate(lebee),'Lv10 should be an Awakening gate');
-assert(!P.canAwaken('Lebee').ok,'Awakening must require a duplicate');
-P.addDuplicate('Lebee',1);
-let awake=P.awaken('Lebee');
+assert(!P.canAwaken('Labee').ok,'Awakening must require a duplicate');
+P.addDuplicate('Labee',1);
+let awake=P.awaken('Labee');
 assert(awake.ok&&awake.awakening===1&&awake.newCap===20,'Awakening I should unlock Lv20 cap');
-assert(P.unit('Lebee').copies===0,'Awakening I should consume one copy');
+assert(P.unit('Labee').copies===0,'Awakening I should consume one copy');
 
 for(const expected of [2,3,4]){
-  P.grantXp('Lebee',999999);P.addDuplicate('Lebee',1);awake=P.awaken('Lebee');
+  P.grantXp('Labee',999999);P.addDuplicate('Labee',1);awake=P.awaken('Labee');
   assert(awake.ok&&awake.awakening===expected,`Awakening ${expected} failed`);
 }
-P.grantXp('Lebee',999999);
-lebee=P.unit('Lebee');
+P.grantXp('Labee',999999);
+lebee=P.unit('Labee');
 assert(lebee.level===50&&lebee.awakening===4&&!lebee.shiny,'Lv50 should require the final Shiny Awakening');
-P.addDuplicate('Lebee',1);
-assert(!P.canAwaken('Lebee').ok,'final Shiny Awakening must require two copies');
-P.addDuplicate('Lebee',1);awake=P.awaken('Lebee');
+P.addDuplicate('Labee',1);
+assert(!P.canAwaken('Labee').ok,'final Shiny Awakening must require two copies');
+P.addDuplicate('Labee',1);awake=P.awaken('Labee');
 assert(awake.ok&&awake.awakening===5&&awake.shiny,'two final copies should unlock Shiny');
-assert(P.unit('Lebee').level===50,'Shiny must remain Lv50');
-const growth=P.statMultipliers(P.unit('Lebee'));
+assert(P.unit('Labee').level===50,'Shiny must remain Lv50');
+const growth=P.statMultipliers(P.unit('Labee'));
 assert(growth.coreGrowth>=.219&&growth.coreGrowth<=.221,'level + Awakening core growth should cap near 22%');
 assert(growth.speedGrowth<=.051,'speed progression must remain deliberately restrained');
 

@@ -5,7 +5,7 @@ const STARTERS=Object.freeze(['tyler','subzero','senku']);
 // Only the explicit animation QA URL can preview the full playable roster.
 // The stored ownership list stays untouched.
 const TEST_MODE=(()=>{try{return new URLSearchParams(window.location?.search||'').get('bbAnimationTest')==='1'}catch{return false}})();
-const aliases=Object.freeze({'sub-zero':'subzero','wong fei-hung':'jackie_chan','jackie chan':'jackie_chan','solar pharaoh naruto':'naruto_solar','egyptian gaara':'gaara','madara uchiha':'madara'});
+const aliases=Object.freeze({labee:'lebee','sub-zero':'subzero','wong fei-hung':'jackie_chan','jackie chan':'jackie_chan','solar pharaoh naruto':'naruto_solar','egyptian gaara':'gaara','madara uchiha':'madara'});
 function id(input){
  if(input&&typeof input==='object')return id(input.id||input.display_name);
  const raw=String(input||'').trim().toLowerCase();
@@ -42,9 +42,12 @@ function load(){
   return testOwnership(initial);
  }catch{return testOwnership({version:VERSION,owned:[...STARTERS]})}
 }
-function owns(unit){return load().owned.includes(id(unit))}
+function owns(unit){
+ const name=id(unit);
+ return window.BlazingRosterEligibility?.status(name)!=='removed' && load().owned.includes(name);
+}
 function unlock(unit){
- const name=id(unit);if(!name)return false;
+ const name=id(unit);if(!name||window.BlazingRosterEligibility?.status(name)==='removed')return false;
  const state=load();if(state.owned.includes(name))return false;
  state.owned.push(name);
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch{return false}

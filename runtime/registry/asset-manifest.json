@@ -140,23 +140,6 @@
         }
       }
     },
-    "crimson": {
-      "animations": {
-        "idle": {
-          "resource_id": "crimson.animation.idle",
-          "path": "assets/characters/crimson/sprites/runtime/idle/"
-        },
-        "basic_attack": {
-          "resource_id": "crimson.animation.basic_attack",
-          "path": "assets/characters/crimson/sprites/runtime/attack/basic/"
-        },
-        "jutsu_current": {
-          "resource_id": "crimson.animation.jutsu.current",
-          "path": "assets/characters/crimson/sprites/runtime/jutsu/current/"
-        }
-      },
-      "vfx": {}
-    },
     "subzero": {
       "animations": {
         "idle": {

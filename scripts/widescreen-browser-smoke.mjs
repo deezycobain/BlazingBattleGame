@@ -290,7 +290,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     assert.equal(await page.evaluate(() => window.BlazingEconomy.emberBalance()), 0);
     // Exercise all six portrait slots after verifying the original save round-trips.
     await page.evaluate(() => {
-      const pairedTeam = ['Sub-Zero', 'Itachi', 'Lebee', 'Senku', 'Tyler', 'Crimson'];
+      const pairedTeam = ['Sub-Zero', 'Itachi', 'Labee', 'Senku', 'Tyler', 'Obito'];
       pairedTeam.forEach(unit => window.BlazingCollection.unlock(unit));
       localStorage.setItem(eval('TEAM_STORAGE_KEY'), JSON.stringify(pairedTeam));
     });

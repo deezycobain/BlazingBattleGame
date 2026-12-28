@@ -15,7 +15,6 @@ for(const entry of unitIndex.units||[]){
 }
 const required={
  senku:{hp:82,attack:31,defense:36,speed:70},
- crimson:{hp:72,attack:42,defense:26,speed:76},
  subzero:{hp:78,attack:34,defense:42,speed:62},
  lebee:{hp:68,attack:38,defense:24,speed:66},
  tyler:{hp:88,attack:36,defense:48,speed:64},
@@ -34,4 +33,4 @@ for(let stage=1;stage<=road.MAX_STAGE;stage++)for(const enemy of road.stageConfi
  if(!Number.isInteger(value)||value<MIN||value>MAX)throw new Error(`Road Stage ${stage} ${enemy.id}.${stat} escaped ${MIN}-${MAX}: ${value}`);
 }
 
-console.log('Stat scale PASS: HP, Attack, Defense, and Speed use the canonical 1-100 scale across all six units and all ten Road stages.');
+console.log('Stat scale PASS: HP, Attack, Defense, and Speed use the canonical 1-100 scale across the registry and all ten Road stages.');

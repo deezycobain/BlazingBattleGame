@@ -57,7 +57,6 @@ for(const marker of [
  'SKIP TO RESULTS',
  'bb-shiny-awakening',
  'showSummonResultsNow',
- 'assets/characters/crimson/art/current_collection_art.jpg',
  'assets/characters/subzero/art/full_art_absolute_zero_v2.jpeg',
  'assets/characters/lebee/art/full_art_cosmic_wish.jpeg',
  'assets/characters/senku/cards/senku_card.jpeg',

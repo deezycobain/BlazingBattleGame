@@ -27,6 +27,10 @@ The owner approved the battlefield on iPhone at `278a12c58e22ba78198294342633e1b
 - `feature/v105-floating-tactical` remains the working approved battlefield preview. Obsidian Ember, the V0.9 integration line, and older landscape arena experiments are already in dev history.
 - All other refs remain available as historical references. Branches with commits outside pre-release dev include the two `assets/*` map branches, `chore/actions-artifact-retention`, the Scorpion frame/idle branches, `experiment/recovery-common-roster-2026-10-18`, the rig-recoil and Scorpion puppet experiments, `experiment/v1015-viewport-qa`, `experimental`, the Animation Lab and Motion Studio branches, `feature/combat-hud-v2`, `feature/landscape-foundation`, `feature/project-frontier`, the rig animation and Solar Naruto polish branches, `playtest/friend-full-game` and `studio/sprite-pipeline-pilot`. Their unique artwork, source, workflows and prototype functionality are retained on those refs.
 
+## Roster Reset V1
+
+The [roster matrix](ROSTER_RESET_V1.md) documents the isolated feature branch, its gameplay base and animation requirements.
+
 ## Known issues and next work
 
 See [known issues](KNOWN_ISSUES.md) for verified limitations and [working rules](WORKING_RULES.md) for maintenance. The next content task is a distinct enemy sprite and encounter role using the existing encounter director and approved battlefield. Continue with roster and team synergies, replayable progression and incremental Frontier work.

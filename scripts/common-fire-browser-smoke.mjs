@@ -4,6 +4,8 @@ await fs.mkdir('test-artifacts',{recursive:true});
 import { chromium, webkit } from 'playwright';
 
 const base = process.env.BB_SMOKE_URL || 'http://127.0.0.1:4173/';
+const qaUrl = new URL(base);
+qaUrl.searchParams.set('bbAnimationTest', '1');
 const engines = { chromium, webkit };
 const browserNames = process.env.BB_SMOKE_BROWSER ? [process.env.BB_SMOKE_BROWSER] : Object.keys(engines);
 for (const name of browserNames) {
@@ -14,10 +16,11 @@ for (const name of browserNames) {
     const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
     await context.addInitScript(() => {
       Object.defineProperty(navigator, 'webdriver', { get: () => false });
-      const wallet = 'blazing.economy.v1';
+      localStorage.setItem('blazing.qa.v1:bb_player_profile_v1', JSON.stringify({username:'Common Fire QA'}));
+      const wallet = 'blazing.qa.v1:blazing.economy.v1';
       if (!localStorage.getItem(wallet)) {
         localStorage.setItem(wallet, JSON.stringify({ battleMarks: 730, embers: 0, wins: { road: 2 } }));
-        localStorage.setItem('blazingBattle.activeTeam.v6', JSON.stringify(['Tyler', null, 'Sub-Zero', null, 'Senku', null]));
+        localStorage.setItem('blazingBattle.animationTestTeam.v1', JSON.stringify(['Tyler', null, 'Sub-Zero', null, 'Senku', null]));
       }
     });
     const page = await context.newPage();
@@ -32,7 +35,7 @@ for (const name of browserNames) {
       await page.locator('#bbNavTransition.is-running').waitFor({ state: 'hidden' });
     }
 
-    await page.goto(base, { waitUntil: 'domcontentloaded' });
+    await page.goto(qaUrl.href, { waitUntil: 'domcontentloaded' });
     await waitHome();
     const gate = page.locator('#bbHomeProfileGate input');
     if (await gate.isVisible()) {

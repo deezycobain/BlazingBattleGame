@@ -23,7 +23,6 @@ function fighterNames(){return [...new Set([...STATE_FIGHTERS,...registryUnits()
 function forgeFighters(){return [...FORGE_FIGHTERS]}
 function canForge(name){return forgeFighters().includes(name)}
 const CARD_ART={
- 'Crimson':'assets/characters/crimson/art/current_collection_art.jpg',
  'Sub-Zero':'assets/characters/subzero/art/full_art_absolute_zero_v2.jpeg',
  'Lebee':'assets/characters/lebee/art/full_art_cosmic_wish.jpeg',
  'Senku':'assets/characters/senku/cards/senku_card.jpeg',
@@ -47,7 +46,6 @@ const CARD_ART={
  'Minato Namikaze':'assets/cards/treasury_collection/tc_004_minato_namikaze.png'
 };
 const FORGE_ART={
- 'Crimson':'assets/characters/crimson/art/current_collection_art.jpg',
  'Sub-Zero':'assets/characters/subzero/art/full_art_absolute_zero_v2.jpeg',
  'Lebee':'assets/characters/lebee/art/full_art_cosmic_wish.jpeg',
  'Senku':'assets/characters/senku/art/senku_full_art.jpeg',
@@ -79,7 +77,7 @@ const BASE_RUNTIME=typeof BATTLE_ROSTER==='undefined'?{}:Object.fromEntries(FIGH
 
 function freshUnit(){return {resonance:0,shards:0,shiny:false,roll:null,locks:[]}}
 function fresh(){return {version:1,totalPulls:0,units:Object.fromEntries(fighterNames().map(name=>[name,freshUnit()]))}}
-function load(){try{const parsed=JSON.parse(localStorage.getItem(KEY)||'null');const base=fresh();if(!parsed)return base;for(const name of fighterNames()){const legacyName=name==='Wong Fei-Hung'?'Jackie Chan':name;base.units[name]={...freshUnit(),...(parsed.units?.[name]||parsed.units?.[legacyName]||{})}};base.totalPulls=Number(parsed.totalPulls)||0;return base}catch(_){return fresh()}}
+function load(){try{const parsed=JSON.parse(localStorage.getItem(KEY)||'null');const base=fresh();if(!parsed)return base;for(const name of fighterNames()){const legacyName=name==='Wong Fei-Hung'?'Jackie Chan':(window.BlazingRosterEligibility?.legacyName(name) || name);base.units[name]={...freshUnit(),...(parsed.units?.[name]||parsed.units?.[legacyName]||{})}};base.totalPulls=Number(parsed.totalPulls)||0;return base}catch(_){return fresh()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));applyCombatBonuses();refreshInventoryBadges()}
 function unit(name=selected){return state.units[name]||(state.units[name]=freshUnit())}
 function art(name){

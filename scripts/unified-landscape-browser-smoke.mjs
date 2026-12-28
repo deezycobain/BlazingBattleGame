@@ -14,8 +14,9 @@ for (const name of browserNames) {
       Object.defineProperty(navigator, 'webdriver', { get: () => false });
       const wallet = 'blazing.economy.v1';
       if (!localStorage.getItem(wallet)) {
+        localStorage.setItem('blazing.collection.v1', JSON.stringify({ version: 1, owned: ['crimson', 'subzero', 'lebee'] }));
         localStorage.setItem(wallet, JSON.stringify({ battleMarks: 730, embers: 0, wins: { road: 2 } }));
-        localStorage.setItem('blazingBattle.activeTeam.v6', JSON.stringify(['Tyler', null, 'Sub-Zero', null, 'Senku', null]));
+        localStorage.setItem('blazingBattle.activeTeam.v6', JSON.stringify(['Crimson', null, 'Sub-Zero', null, 'Itachi', null]));
       }
     });
     const page = await context.newPage();
@@ -68,15 +69,39 @@ for (const name of browserNames) {
     await tap('#bbUnitDetails [data-action="back"]');
     await page.getByRole('button', { name: 'EDIT TEAM', exact: true }).tap();
     await page.locator('#teamScreen .teamBody').waitFor();
-    for (const unit of ['Nio', 'Johnny Fore', 'Sadao Maou']) {
+    for (const unit of ['Nio', 'Johnny Fore', 'Itachi']) {
       assert.equal(await page.locator(`[data-team-fighter="${unit}"]`).count(), 1);
       assert.equal(await page.evaluate(unit => window.BlazingCollection.owns(unit), unit), true);
     }
     const previous = await page.evaluate(() => getActiveTeam());
-    assert.deepEqual(previous, ['Tyler', null, 'Sub-Zero', null, 'Senku', null]);
-    const next = 'Nio';
+    assert.deepEqual(previous, ['Nio', null, 'Johnny Fore', null, 'Itachi', null]);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('blazingBattle.activeTeam.v6'))),
+      ['Crimson', null, 'Sub-Zero', null, 'Itachi', null]);
+    for (const unit of ['Crimson', 'Sub-Zero', 'Sadao Maou', 'Labee', 'Ashbound Foot Soldier', 'Cinder Brute']) {
+      assert.equal(await page.locator(`[data-team-fighter="${unit}"]`).count(), 0);
+    }
+    const roster = await page.evaluate(() => ({
+      ids: Object.keys(window.BlazingRosterEligibility.retained),
+      pulls: Object.fromEntries(Array.from({length: 100}, () => summonOne()).map(pull => [pull.name, window.BlazingRosterEligibility.status(pull.name)])),
+      owned: window.BlazingCollection.owns('Labee') && window.BlazingCollection.owns('Lebee'),
+      crimson: window.BLAZING_UNIT_DATA.crimson,
+      retired: [window.BlazingCollection.owns('Crimson'), window.BlazingCollection.unlock('crimson')],
+      legacyOwned: JSON.parse(localStorage.getItem('blazing.collection.v1')).owned,
+      labee: window.BLAZING_UNIT_DATA.lebee.display_name
+    }));
+    assert.equal(roster.ids.length, 11);
+    assert.deepEqual(Object.keys(roster.pulls).sort(), ['Itachi', 'Johnny Fore', 'Nio']);
+    assert.ok(Object.values(roster.pulls).every(status => status === 'combat-ready'));
+    assert.equal(roster.owned, true);
+    assert.equal(roster.crimson, undefined);
+    assert.deepEqual(roster.retired, [false, false]);
+    assert.ok(roster.legacyOwned.includes('crimson') && roster.legacyOwned.includes('subzero'));
+    assert.equal(roster.labee, 'Labee');
+    const next = 'Johnny Fore';
     await tap('[data-team-slot="0"]');
     await tap(`[data-team-fighter="${next}"]`);
+    await tap('[data-team-slot="2"]');
+    await tap('[data-team-fighter="Nio"]');
     await tap('#saveTeamBtn');
     const team = await page.evaluate(() => getActiveTeam());
     assert.equal(team[0], next);
@@ -105,6 +130,14 @@ for (const name of browserNames) {
           canvas.width >= field.width - 1 && canvas.height >= field.height - 1];
     }), ['landscape', next, true, true, true]);
 
+    await page.waitForFunction(() => eval(`[NIO_RUN_FRAMES, JOHN_ART.run, ITACHI_RUN_FRAMES,
+      ...['Nio', 'Johnny Fore', 'Itachi'].flatMap(name =>
+        [unitIdleFrames(name), unitAttackFrames(name, 'basic_attack'), unitAttackFrames(name, 'jutsu')])]
+      .every(frames => frames.length > 1 && frames.every(frame => frame.complete && frame.naturalWidth > 0))`));
+    const enemyIds = await page.evaluate(() => [...new Set(Array.from({ length: 30 }, (_, seed) =>
+      window.BlazingArenaEncounters.generate({ seed, mapId: 'ashline' }).waves.flatMap(wave => wave.ids)).flat())]);
+    assert.ok(enemyIds.includes('ashbound') && enemyIds.includes('cinder_brute') && enemyIds.length > 2);
+
     async function exitBattle() {
       await tap('#bbBattlePauseButton');
       await page.locator('#bbBattlePause.active').waitFor();
@@ -114,6 +147,14 @@ for (const name of browserNames) {
     }
     await exitBattle();
 
+    await page.evaluate(() => {
+      const fighters = [
+        { name: 'Itachi', hp: 35, maxHp: 78, chakra: 3, maxChakra: 8 },
+        { name: 'Crimson', hp: 60, maxHp: 72 },
+        { name: 'Sub-Zero', hp: 40, maxHp: 78 }
+      ];
+      window.BlazingRoadRun.saveRun(window.BlazingRoadRun.createRun(fighters, { stage: 2, runId: 'old-roster-run' }));
+    });
     for (const mode of ['road', 'castle']) {
       await tap('#bbHomeApproved [data-nav="battle"]');
       await tap(`[data-mode="${mode}"]`);
@@ -123,6 +164,13 @@ for (const name of browserNames) {
         return state.bbRunMode === mode && (state.phase === 'player' || state.phase === 'cpu');
       }, mode);
       assert.equal(await page.evaluate(() => eval('S.pairs[0].units[0].name')), next);
+      if (mode === 'road') {
+        const run = await page.evaluate(() => window.BlazingRoadRun.loadRun());
+        assert.equal(run.run_id, 'old-roster-run');
+        assert.equal(run.stage, 2);
+        assert.deepEqual(run.fighters.map(fighter => fighter.unit_id).sort(), ['itachi', 'johnny-fore', 'nio']);
+        assert.equal(run.fighters.find(fighter => fighter.unit_id === 'itachi').hp, 35);
+      }
       await exitBattle();
     }
 

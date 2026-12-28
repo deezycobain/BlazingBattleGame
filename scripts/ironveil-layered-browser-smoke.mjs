@@ -350,9 +350,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.waitForFunction(() => Array.from(document.querySelectorAll('#teamScreen img')).some(img =>
       img.getAttribute('src')?.includes('/nio/card-art.webp') && img.complete && img.naturalWidth > 0));
     await tap('[data-team-slot="1"]');
-    await tap('[data-team-fighter="Crimson"]');
+    await tap('[data-team-fighter="Obito"]');
     await tap('#saveTeamBtn');
-    assert.equal(await page.evaluate(() => eval('getActiveTeam()')[1]), 'Crimson');
+    assert.equal(await page.evaluate(() => eval('getActiveTeam()')[1]), 'Obito');
     await tap('#teamHomeBtn');
     await page.getByRole('checkbox', { name: 'Steam effects' }).uncheck();
     await tap('#bbIronveilStart');

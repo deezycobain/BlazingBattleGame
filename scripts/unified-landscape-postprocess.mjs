@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import { withRosterReset } from './roster-reset-entry.mjs';
 import {withCommonFire} from './common-fire-entry.mjs';
 import { replaceOne } from './widescreen-preview-entry.mjs';
 
@@ -85,7 +86,15 @@ const unifiedResults = replaceOne(results, "add('REPLAY','primary',()=>launch('r
 await fs.writeFile('dist/runtime/ui/battle/match-results-unified.js', unifiedResults);
 patch('src="runtime/ui/battle/match-results-landscape.js"', 'src="runtime/ui/battle/match-results-unified.js"');
 
-html=withCommonFire(html);
+const embeddedPaths = source => source.match(/_embedded\/[a-f0-9]+\.[a-z0-9]+/g) || [];
+const retiredArt = new Set();
+function resetRoster(source, options) {
+  const result = withRosterReset(source, options);
+  const used = new Set(embeddedPaths(result));
+  for (const path of embeddedPaths(source)) if (!used.has(path)) retiredArt.add(path);
+  return result;
+}
+html=resetRoster(withCommonFire(html), { unified: true });
 await fs.writeFile('dist/ironveil-qa.html',withCommonFire(await fs.readFile('dist/ironveil-qa.html','utf8')));
 
 for (const match of html.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -104,4 +113,20 @@ await fs.writeFile('dist/legacy-portrait.html', source);
 await fs.copyFile('dist/widescreen.html', 'dist/legacy-widescreen.html');
 await fs.writeFile('dist/widescreen.html', html);
 await fs.writeFile(index, html);
+for (const name of ['ironveil-qa', 'ironveil-layered', 'widescreen-qa', 'legacy-widescreen', 'legacy-portrait', 'landscape']) {
+  const path = `dist/${name}.html`;
+  await fs.writeFile(path, resetRoster(await fs.readFile(path, 'utf8')));
+}
+// Keep an extracted image whenever another entry or a stylesheet still uses it.
+async function findSharedArt(dir) {
+  for (const item of await fs.readdir(dir, { withFileTypes: true })) {
+    const path = dir + '/' + item.name;
+    if (item.isDirectory()) await findSharedArt(path);
+    else if (/\.(html|css|js|json)$/.test(item.name)) {
+      for (const asset of embeddedPaths(await fs.readFile(path, 'utf8'))) retiredArt.delete(asset);
+    }
+  }
+}
+await findSharedArt('dist');
+for (const path of retiredArt) await fs.rm('dist/' + path, { force: true });
 console.log(`V${version} Unified Landscape published as the default entry.`);

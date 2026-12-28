@@ -4,10 +4,10 @@
 const KEY='blazing.unitProgression.v1';
 const LEGACY_KEY='blazing.progression.v1';
 const VERSION=1;
-const FIGHTERS=['Crimson','Sub-Zero','Lebee','Senku','Tyler','Itachi','Kakashi','Obito','Jiraiya','Sasuke','Pain','Scorpion','Rock Lee','Mashle','Wong Fei-Hung','Gabimaru','Killua','Zabuza'];
+const FIGHTERS=['Sub-Zero','Labee','Senku','Tyler','Itachi','Kakashi','Obito','Jiraiya','Sasuke','Pain','Scorpion','Rock Lee','Mashle','Wong Fei-Hung','Gabimaru','Killua','Zabuza'];
 function fighterNames(){const dynamic=Object.values(window.BLAZING_UNIT_DATA||{}).filter(unit=>unit?.role==='playable'&&unit?.display_name).map(unit=>unit.display_name);return [...new Set([...FIGHTERS,...dynamic])]}
 function known(name){return fighterNames().includes(name)}
-const LEGACY_NAME_ALIASES=Object.freeze({'Wong Fei-Hung':'Jackie Chan'});
+const LEGACY_NAME_ALIASES=Object.freeze({'Wong Fei-Hung':'Jackie Chan',Labee:'Lebee'});
 const AWAKENING_COSTS=Object.freeze([1,1,1,1,2]);
 const CAPS=Object.freeze([10,20,30,40,50,50]);
 const MAX_LEVEL=50;

@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental, feature/ashbound-cinder-brute]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1]
   pull_request:
     branches: [main, dev]
 permissions:
@@ -22,6 +22,9 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
         id: game_build
+      - name: Verify final artifact
+        if: github.ref_name == 'feature/roster-reset-v1'
+        run: npm run verify:artifact && npm run test:artifact
       - run: node scripts/common-fire-test.mjs
       - name: Verify Unified Landscape
         run: |
@@ -35,6 +38,9 @@ jobs:
           status=0
           BB_SMOKE_URL=http://127.0.0.1:4174/ npm run smoke:unified || status=$?
           BB_SMOKE_URL=http://127.0.0.1:4174/ node scripts/common-fire-browser-smoke.mjs || status=$?
+          if [ "${GITHUB_REF_NAME}" = feature/roster-reset-v1 ]; then
+            BB_SMOKE_URL=http://127.0.0.1:4174/ node scripts/roster-reset-qa-browser-smoke.mjs || status=$?
+          fi
           exit "$status"
       - name: Start legacy entry for existing regression checks
         if: always() && steps.game_build.outcome == 'success'

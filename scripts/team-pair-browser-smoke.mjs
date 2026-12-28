@@ -23,7 +23,7 @@ for(const [name,type] of Object.entries({chromium,webkit})){
    // Unlock a complete six-fighter test roster so paired-team and partner-swap
    // coverage remains strict, while new accounts begin with only three.
    await page.evaluate(()=>{
-    const team=['Tyler','Itachi','Lebee','Senku','Sub-Zero','Crimson'];
+    const team=['Tyler','Itachi','Labee','Senku','Sub-Zero','Obito'];
     team.forEach(name=>window.BlazingCollection.unlock(name));
     localStorage.setItem(globalThis.eval('TEAM_STORAGE_KEY'),JSON.stringify(team));
    });
@@ -103,8 +103,8 @@ for(const [name,type] of Object.entries({chromium,webkit})){
     valid:evalGame('validActiveTeam(getActiveTeam())')
    };
   });
-  if(JSON.stringify(qa.team)!==JSON.stringify(['Itachi','Obito','Lebee','Zabuza','Sub-Zero','Senku'])||
-     JSON.stringify(qa.names)!==JSON.stringify(['Itachi','Lebee','Sub-Zero'])||
+  if(JSON.stringify(qa.team)!==JSON.stringify(['Itachi','Obito','Labee','Zabuza','Sub-Zero','Senku'])||
+     JSON.stringify(qa.names)!==JSON.stringify(['Itachi','Labee','Sub-Zero'])||
      qa.key!=='blazingBattle.animationTestTeam.v1'||!qa.valid||
      qa.unlocked!==qa.total||qa.total<15||qa.testTeamSave!==null||qa.realTeamSave!==null)
    throw new Error('animation review roster not isolated or not ready: '+JSON.stringify(qa));
