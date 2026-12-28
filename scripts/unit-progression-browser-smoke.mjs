@@ -76,7 +76,12 @@ async function run(name,type){
   if(badPresentation.length)throw new Error(`Playable summon/element/Forge presentation integrity failed: ${JSON.stringify(badPresentation)}`);
   await page.evaluate(()=>window.BlazingProgression.openForge('Labee'));
   await page.evaluate(()=>window.BlazingProgression.openForge('Kakashi'));
-  await page.waitForFunction(()=>document.getElementById('forgeName')?.textContent?.trim()==='KAKASHI');
+  await page.waitForFunction(src=>{
+    const portrait=document.getElementById('forgePortrait');
+    return document.getElementById('forgeName')?.textContent?.trim()==='KAKASHI'&&
+      !document.getElementById('forgeCard')?.hasAttribute('aria-busy')&&
+      portrait?.getAttribute('src')?.endsWith(src)&&portrait.complete&&portrait.naturalWidth>0;
+  },EXPECTED_PRESENTATION.Kakashi.forge);
   const legacyForge=await page.evaluate(()=>({name:document.getElementById('forgeName')?.textContent?.trim()||'',src:document.getElementById('forgePortrait')?.getAttribute('src')||''}));
   if(legacyForge.name!=='KAKASHI'||!/\/kakashi\/cards\/legacy_summon_art\.png/i.test(legacyForge.src))throw new Error(`Legacy Forge art/route incorrect: ${JSON.stringify(legacyForge)}`);
   await page.evaluate(()=>window.BlazingProgression.openForge('Labee'));
