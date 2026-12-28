@@ -84,6 +84,7 @@ if(TEST_MODE){
  // Direct QA link opens the existing team selector after the game has loaded.
  window.addEventListener('load',()=>{
   setTimeout(()=>{
+   if(window.BlazingPreview?.unified && location.hash==='#battlefields')return;
    try{
     const show=globalThis.eval('typeof showTeamScreen==="function"?showTeamScreen:null');
     if(typeof show==='function')show();
