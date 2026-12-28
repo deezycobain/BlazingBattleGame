@@ -7,7 +7,16 @@ vm.runInNewContext(fs.readFileSync('runtime/combat/arena-encounters.js','utf8'),
 const director=sandbox.window.BlazingArenaEncounters;
 for(const map of maps){
   const art=fs.readFileSync('assets/maps/experiments/'+map.file);
-  assert.equal(art.readUInt16BE(0),0xffd8,map.id+' native JPEG signature');
+  assert.equal(art.toString('ascii',0,4),'RIFF',map.id+' RIFF signature');
+  assert.equal(art.toString('ascii',8,12),'WEBP',map.id+' WebP signature');
+  assert.equal(art.toString('ascii',12,16),'VP8L',map.id+' lossless WebP');
+  assert.equal(art[20],0x2f,map.id+' VP8L magic');
+  const size=art.readUInt32LE(21);
+  assert.equal((size&0x3fff)+1,map.width,map.id+' decoded header width');
+  assert.equal(((size>>>14)&0x3fff)+1,map.height,map.id+' decoded header height');
+  assert.ok(map.width>=1850&&map.height>=790&&map.width/map.height>=2.27&&map.width/map.height<=2.37,map.id+' native preview size');
+  assert.equal(map.wide.file,map.file);
+  assert.ok(map.walkBounds.bottom-map.walkBounds.top>=150);
   for(const b of [map.walkBounds,map.wide.walkBounds])for(let seed=0;seed<150;seed++){
     const state={pairs:Array.from({length:3},()=>({units:[{hp:1}]}))};
     director.begin(state,director.generate({seed,mapId:map.id,forceWaves:3}),b);
@@ -20,4 +29,5 @@ for(const map of maps){
     }
   }
 }
-console.log('Five provisional maps: 1,500 seeded encounter plans / 4,500 waves pass');
+console.log('Five revised native lossless maps: 1,500 seeded encounter plans / 4,500 waves pass');
+

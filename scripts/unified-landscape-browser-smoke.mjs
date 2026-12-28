@@ -5,6 +5,7 @@ import { chromium, webkit } from 'playwright';
 const version = `v${JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8')).version}`;
 const base = process.env.BB_SMOKE_URL || 'http://127.0.0.1:4173/';
 const engines = { chromium, webkit };
+const nativeMaps=JSON.parse(await fs.readFile(new URL('../assets/maps/experiments/cinematic-v6-preview/manifest.json',import.meta.url),'utf8')).maps;
 const browserNames = process.env.BB_SMOKE_BROWSER ? [process.env.BB_SMOKE_BROWSER] : Object.keys(engines);
 for (const name of browserNames) {
   const executablePath = name === 'chromium' ? process.env.BB_CHROMIUM_PATH : undefined;
@@ -116,25 +117,27 @@ for (const name of browserNames) {
     await mapButtons.first().waitFor();
     assert.equal(await mapButtons.count(), 21);
     // Preview plates must decode at native dimensions and retain their authored floor.
-    for (const id of ['void-citadel','crimson-eclipse','imperial-district','astral-sanctuary','jade-sanctuary']) {
+    for (const map of nativeMaps) {
+      const id=map.id;
       await tap('[data-arena-map="'+id+'"]');
       await page.waitForFunction(id=>window.BlazingIronveil?.selectedMap.id===id&&window.BlazingIronveil.snapshot().loadState==='flat',id,{timeout:45000});
       const art=await page.evaluate(()=>window.BlazingIronveil.snapshot());
-      assert.equal(art.framing.source.width,1536);
-      assert.equal(art.framing.source.height,662);
-      assert.equal(art.flatMaster?.worldWidth,1536/662*540);
+      assert.equal(art.framing.source.width,map.width);
+      assert.equal(art.framing.source.height,map.height);
+      assert.equal(art.flatMaster?.worldWidth,map.width/map.height*540);
       assert.equal(art.framing.artHorizontalScale,1);
-      if(id==='astral-sanctuary'){
+      assert.ok(art.lighting.ready,id+' lighting mask');
+      assert.ok(art.walkBounds.bottom-art.walkBounds.top>=150,id+' expanded floor');
+      {
         const grade=await page.evaluate(async()=>{
           const light=window.BlazingArenaLighting, state=window.BlazingIronveil.snapshot(), b=state.walkBounds;
-          if(!light.snapshot().ready)throw Error('Astral lighting mask unavailable');
-          let cold=null,warm=null,min=1,max=0;
-          for(let y=b.top+16;y<=b.bottom-16;y+=8)for(let x=b.left+16;x<=b.right-16;x+=12){
+          if(!light.snapshot().ready)throw Error('Map lighting mask unavailable');
+          let cold={x:b.left,y:b.top},warm={x:b.left,y:b.top},min=1,max=0;
+          for(let y=b.top;y<=b.bottom-12;y+=6)for(let x=b.left;x<=b.right;x+=8){
             const v=light.sunlightAt(x,y+12);
             if(v<min){min=v;cold={x,y}}
             if(v>max){max=v;warm={x,y}}
           }
-          if(!cold||!warm)throw Error('Astral sunlight and shadow are not both sampled');
           const source=document.createElement('canvas');source.width=source.height=3;
           const sc=source.getContext('2d');sc.fillStyle='rgb(180,140,100)';sc.fillRect(0,0,3,3);
           const img=new Image();img.src=source.toDataURL();await img.decode();
@@ -142,8 +145,11 @@ for (const name of browserNames) {
           const read=actor=>{ctx.clearRect(0,0,3,3);light.draw(ctx,actor,img,0,0,3,3);return Array.from(ctx.getImageData(1,1,1,1).data)};
           return {min,max,cold:read(cold),warm:read(warm)};
         });
-        assert.ok(grade.min<.15&&grade.max>.65,JSON.stringify(grade));
-        assert.ok(grade.cold[0]<grade.warm[0]&&grade.cold[2]>grade.warm[2],JSON.stringify(grade));
+        assert.ok(grade.max>.65,id+' '+JSON.stringify(grade));
+        assert.ok(grade.min<.15,id+' '+JSON.stringify(grade));
+        assert.ok(grade.cold[0]<grade.warm[0],id+' '+JSON.stringify(grade));
+        if(id==='astral-sanctuary')assert.ok(grade.cold[2]>grade.warm[2],JSON.stringify(grade));
+        if(id==='void-citadel')assert.ok(grade.cold[2]<grade.warm[2],JSON.stringify(grade));
         assert.equal(grade.cold[3],255);assert.equal(grade.warm[3],255);
       }
     }
@@ -220,3 +226,4 @@ for (const name of browserNames) {
     await browser.close();
   }
 }
+

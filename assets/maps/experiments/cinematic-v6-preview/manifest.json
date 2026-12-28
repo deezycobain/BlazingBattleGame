@@ -12,34 +12,53 @@
           22
         ],
         "cast": {
-          "x": -0.48,
-          "y": 0.24,
-          "alpha": 0.4,
-          "color": "#242038"
+          "x": -0.52,
+          "y": 0.25,
+          "alpha": 0.38,
+          "color": "#252044"
         },
         "tint": "#251b3e",
         "ambient": 0.05,
-        "amount": 0.3
+        "amount": 0.3,
+        "colorGrade": {
+          "thresholds": [
+            0,
+            1,
+            78,
+            150
+          ],
+          "shadow": [
+            0.56,
+            0.6,
+            0.82
+          ],
+          "sun": [
+            0.95,
+            0.84,
+            1.04
+          ],
+          "key": "luma"
+        }
       },
-      "file": "cinematic-v6-preview/void-citadel.jpeg",
-      "width": 1536,
-      "height": 662,
+      "file": "cinematic-v6-preview/void-citadel.webp",
+      "width": 1910,
+      "height": 823,
       "qualityTier": "preview",
       "walkBounds": {
         "left": 35,
         "right": 925,
-        "top": 405,
+        "top": 238,
         "bottom": 518
       },
       "wide": {
-        "file": "cinematic-v6-preview/void-citadel.jpeg",
-        "width": 1536,
-        "height": 662,
+        "file": "cinematic-v6-preview/void-citadel.webp",
+        "width": 1910,
+        "height": 823,
         "qualityTier": "preview",
         "walkBounds": {
-          "left": -90,
-          "right": 1050,
-          "top": 405,
+          "left": -105,
+          "right": 1065,
+          "top": 238,
           "bottom": 518
         }
       }
@@ -62,27 +81,45 @@
         },
         "tint": "#45252d",
         "ambient": 0,
-        "amount": 0.26
+        "amount": 0.26,
+        "colorGrade": {
+          "thresholds": [
+            4,
+            38,
+            85,
+            165
+          ],
+          "shadow": [
+            0.66,
+            0.69,
+            0.87
+          ],
+          "sun": [
+            1.06,
+            0.92,
+            0.8
+          ]
+        }
       },
-      "file": "cinematic-v6-preview/crimson-eclipse.jpeg",
-      "width": 1536,
-      "height": 662,
+      "file": "cinematic-v6-preview/crimson-eclipse.webp",
+      "width": 1910,
+      "height": 823,
       "qualityTier": "preview",
       "walkBounds": {
         "left": 35,
         "right": 925,
-        "top": 405,
+        "top": 255,
         "bottom": 518
       },
       "wide": {
-        "file": "cinematic-v6-preview/crimson-eclipse.jpeg",
-        "width": 1536,
-        "height": 662,
+        "file": "cinematic-v6-preview/crimson-eclipse.webp",
+        "width": 1910,
+        "height": 823,
         "qualityTier": "preview",
         "walkBounds": {
-          "left": -90,
-          "right": 1050,
-          "top": 405,
+          "left": -105,
+          "right": 1065,
+          "top": 255,
           "bottom": 518
         }
       }
@@ -98,34 +135,52 @@
           35
         ],
         "cast": {
-          "x": -0.6,
+          "x": 0.6,
           "y": 0.25,
-          "alpha": 0.43,
+          "alpha": 0.42,
           "color": "#253a55"
         },
         "tint": "#1e3651",
         "ambient": 0,
-        "amount": 0.34
+        "amount": 0.34,
+        "colorGrade": {
+          "thresholds": [
+            -5,
+            22,
+            85,
+            160
+          ],
+          "shadow": [
+            0.64,
+            0.73,
+            0.94
+          ],
+          "sun": [
+            1.04,
+            0.98,
+            0.92
+          ]
+        }
       },
-      "file": "cinematic-v6-preview/imperial-district.jpeg",
-      "width": 1536,
-      "height": 662,
+      "file": "cinematic-v6-preview/imperial-district.webp",
+      "width": 1907,
+      "height": 825,
       "qualityTier": "preview",
       "walkBounds": {
         "left": 35,
         "right": 925,
-        "top": 295,
+        "top": 240,
         "bottom": 518
       },
       "wide": {
-        "file": "cinematic-v6-preview/imperial-district.jpeg",
-        "width": 1536,
-        "height": 662,
+        "file": "cinematic-v6-preview/imperial-district.webp",
+        "width": 1907,
+        "height": 825,
         "qualityTier": "preview",
         "walkBounds": {
           "left": -105,
           "right": 1065,
-          "top": 295,
+          "top": 240,
           "bottom": 518
         }
       }
@@ -168,25 +223,25 @@
           ]
         }
       },
-      "file": "cinematic-v6-preview/astral-sanctuary.jpeg",
-      "width": 1536,
-      "height": 662,
+      "file": "cinematic-v6-preview/astral-sanctuary.webp",
+      "width": 1910,
+      "height": 823,
       "qualityTier": "preview",
       "walkBounds": {
         "left": 35,
         "right": 925,
-        "top": 250,
+        "top": 220,
         "bottom": 518
       },
       "wide": {
-        "file": "cinematic-v6-preview/astral-sanctuary.jpeg",
-        "width": 1536,
-        "height": 662,
+        "file": "cinematic-v6-preview/astral-sanctuary.webp",
+        "width": 1910,
+        "height": 823,
         "qualityTier": "preview",
         "walkBounds": {
           "left": -105,
           "right": 1065,
-          "top": 250,
+          "top": 220,
           "bottom": 518
         }
       }
@@ -204,32 +259,50 @@
         "cast": {
           "x": 0.52,
           "y": 0.24,
-          "alpha": 0.4,
+          "alpha": 0.36,
           "color": "#273741"
         },
         "tint": "#293a49",
         "ambient": 0,
-        "amount": 0.27
+        "amount": 0.27,
+        "colorGrade": {
+          "thresholds": [
+            8,
+            42,
+            90,
+            175
+          ],
+          "shadow": [
+            0.68,
+            0.77,
+            0.91
+          ],
+          "sun": [
+            1.02,
+            0.98,
+            0.89
+          ]
+        }
       },
-      "file": "cinematic-v6-preview/jade-sanctuary.jpeg",
-      "width": 1536,
-      "height": 662,
+      "file": "cinematic-v6-preview/jade-sanctuary.webp",
+      "width": 1909,
+      "height": 824,
       "qualityTier": "preview",
       "walkBounds": {
         "left": 35,
         "right": 925,
-        "top": 340,
+        "top": 238,
         "bottom": 518
       },
       "wide": {
-        "file": "cinematic-v6-preview/jade-sanctuary.jpeg",
-        "width": 1536,
-        "height": 662,
+        "file": "cinematic-v6-preview/jade-sanctuary.webp",
+        "width": 1909,
+        "height": 824,
         "qualityTier": "preview",
         "walkBounds": {
-          "left": -100,
-          "right": 1060,
-          "top": 340,
+          "left": -105,
+          "right": 1065,
+          "top": 238,
           "bottom": 518
         }
       }

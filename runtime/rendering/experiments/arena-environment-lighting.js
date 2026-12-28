@@ -30,7 +30,10 @@
         result[i]=Math.round(shade*255);
         if(direct){
           const [minWarm,fullWarm,minLight,fullLight]=grade.thresholds;
-          direct[i]=Math.round(255*smooth((r-b-minWarm)/(fullWarm-minWarm))*smooth((luma-minLight)/(fullLight-minLight)));
+          // Violet ambient sources use floor brightness instead of a red/blue
+          // threshold; daylight and sunset profiles use warm key separation.
+          const key=grade.key==='luma'?1:smooth((r-b-minWarm)/(fullWarm-minWarm));
+          direct[i]=Math.round(255*key*smooth((luma-minLight)/(fullLight-minLight)));
         }
       }
       mask=result; lightMask=direct; profile=lighting; worldWidth=width; worldHeight=height; worldLeft=left;
@@ -64,7 +67,7 @@
       const found=entries.get(key);cache.delete(image);cache.set(image,entries);hits++;return found;
     }
     misses++;
-    // Keep the original bitmap in sunlight; shaded variants are bounded, small
+    // Legacy profiles retain the original bitmap in sunlight; graded variants are bounded, small
     // cached surfaces (no Canvas filters, full-screen effects or per-frame reads).
     const scale=Math.min(1,(profile.colorGrade?384:256)/Math.max(sw,sh));
     const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale));
@@ -130,4 +133,5 @@
     snapshot(){return {ready:Boolean(mask),enabled,columns:COLUMNS,rows:ROWS,worldLeft,worldWidth,worldHeight,pixels,hits,misses};}
   });
 })();
+
 

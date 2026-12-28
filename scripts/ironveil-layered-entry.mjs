@@ -137,22 +137,24 @@ export async function createIronveilEntry(landscape) {
     }
     config.alternatives.push(map);
   }
-  // Native user-supplied preview JPEGs retain their exact pixels. The two
-  // eclipse plates are intentionally shallow provisional QA layouts.
+  // Revised V6 plates are native, lossless WebP QA assets. Retain the original JPEGs for rollback.
   const v6 = JSON.parse(await fs.readFile('dist/assets/maps/experiments/cinematic-v6-preview/manifest.json', 'utf8'));
   const previewIds = ["void-citadel","crimson-eclipse","imperial-district","astral-sanctuary","jade-sanctuary"];
   if(v6.version!==1||v6.maps.length!==previewIds.length)throw Error('Invalid native preview catalog');
   for(const [i,map] of v6.maps.entries()){
     const b=map.walkBounds,wb=map.wide?.walkBounds,l=map.lighting;
-    const shallow=['void-citadel','crimson-eclipse'].includes(map.id);
-    const minDepth=shallow?100:150;
-    const authoredLeft=(960-1536/662*540)/2, authoredRight=960-authoredLeft;
+    const minDepth=150;
+    const authoredLeft=(960-map.width/map.height*540)/2, authoredRight=960-authoredLeft;
     if(map.id!==previewIds[i]||config.alternatives.some(m=>m.id===map.id)
-      ||map.file!=='cinematic-v6-preview/'+map.id+'.jpeg'||map.width!==1536||map.height!==662||map.qualityTier!=='preview'
+      ||map.file!=='cinematic-v6-preview/'+map.id+'.webp'||!Number.isInteger(map.width)||!Number.isInteger(map.height)||map.width<1850||map.height<790||map.width/map.height<2.27||map.width/map.height>2.37||map.qualityTier!=='preview'
       ||map.wide?.file!==map.file||map.wide.width!==map.width||map.wide.height!==map.height||map.wide.qualityTier!=='preview'
       ||!b||b.left<0||b.right>960||b.top<0||b.bottom>540||b.right-b.left<600||b.bottom-b.top<minDepth
       ||!wb||wb.left<authoredLeft+34||wb.right>authoredRight-34||wb.top!==b.top||wb.bottom!==b.bottom||wb.right-wb.left<600
-      ||!l||l.thresholds.length!==4||l.thresholds[0]>=l.thresholds[1]||l.thresholds[2]>=l.thresholds[3])
+      ||!l||l.thresholds.length!==4||l.thresholds[0]>=l.thresholds[1]||l.thresholds[2]>=l.thresholds[3]
+      ||!l.colorGrade||!Array.isArray(l.colorGrade.thresholds)||l.colorGrade.thresholds.length!==4
+      ||!l.colorGrade.thresholds.every(Number.isFinite)||l.colorGrade.thresholds[0]>=l.colorGrade.thresholds[1]||l.colorGrade.thresholds[2]>=l.colorGrade.thresholds[3]
+      ||(l.colorGrade.key!==undefined&&l.colorGrade.key!=='luma')
+      ||![l.colorGrade.shadow,l.colorGrade.sun].every(g=>Array.isArray(g)&&g.length===3&&g.every(x=>Number.isFinite(x)&&x>=0.35&&x<=1.25)))
       throw Error('Invalid native preview arena: '+map.id);
     config.alternatives.push(map);
   }
@@ -343,4 +345,5 @@ export async function createIronveilEntry(landscape) {
 `;
   return withArenaEncounters(await addJohnnyQa(html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>')));
 }
+
 
