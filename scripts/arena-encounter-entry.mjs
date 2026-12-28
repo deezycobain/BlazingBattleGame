@@ -50,9 +50,6 @@ function bbArenaAdvanceWave(){
   if(S.victoryFX||!aliveEnemies().length){`);
  // Let the old defeated wave's KO animation finish before replacing its actors.
  patch("filter(fx=>fx?.kind==='hit').map(fx=>fx.start+fx.duration-performance.now())","filter(fx=>fx?.kind==='hit'||(fx?.kind==='ko'&&window.BlazingArenaEncounters.hasNext(S)&&!aliveEnemies().length)).map(fx=>fx.start+fx.duration-performance.now())");
- // Protect watchdog recovery too: never get stuck with an empty arena.
- patch(" if(aliveEnemies().length&&alivePairs().length){S.phase='charge';",` if(!aliveEnemies().length&&bbArenaAdvanceWave())return;
- if(aliveEnemies().length&&alivePairs().length){S.phase='charge';`);
  // Existing readiness waits on all chosen enemy sprite sheets, including later waves.
  patch('    const actors=[];',`    gameStarted=false;
     await bbArenaPrepare(S);

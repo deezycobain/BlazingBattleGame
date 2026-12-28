@@ -16,7 +16,10 @@ html=html.replace(lunge,`${legacyBody}
 function animateLunge(unitName,from,to,onImpact,onDone,attackKind='punch'){
  let data=null,frames=[];try{data=canonicalUnit(unitName);frames=unitAttackFrames(unitName,attackKind)||[]}catch(_){}
  const token=ACTIVE_ACTION_TOKEN;
- if(window.BlazingCombatPresentation.runConfiguredAttack({unitData:data,unitName,from,target:to,frames,attackKind,state:S,bounds:BATTLE_BOUNDS,tokenAlive:()=>actionTokenAlive(token),onImpact,onDone,ensureState:ensureAnimState,lockFacing:(state,name,a,b)=>window.BlazingAttackPresentation.lockFacing(state,name,a,b),clearFacing:(state,name)=>window.BlazingAttackPresentation.clearFacing(state,name)}))return;
+ if(window.BlazingCombatPresentation.runConfiguredAttack({unitData:data,unitName,from,target:to,frames,attackKind,state:S,bounds:BATTLE_BOUNDS,tokenAlive:()=>actionTokenAlive(token),onImpact,onDone,
+  onError:stage=>recoverAction('configured attack '+stage,token),
+  onTiming:duration=>armActionWatchdog('configured attack',token,Math.max(2600,duration+500)),
+  ensureState:ensureAnimState,lockFacing:(state,name,a,b)=>window.BlazingAttackPresentation.lockFacing(state,name,a,b),clearFacing:(state,name)=>window.BlazingAttackPresentation.clearFacing(state,name)}))return;
  const fallbackTarget=window.BlazingCombatPresentation.isConfiguredMeleeBasic(data,attackKind)
   ? window.BlazingCombatPresentation.contactPoint({from,target:to,state:S,bounds:BATTLE_BOUNDS,padding:8})
   : to;

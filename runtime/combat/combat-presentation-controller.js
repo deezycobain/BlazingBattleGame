@@ -67,7 +67,7 @@ async function prepareEncounter({mapImage,actors=[]}={}){
 }
 function configuredBasic(unitData){const animation=unitData?.animation_standard?.animations?.basic_attack;return Array.isArray(animation?.frames)&&animation.frames.length?animation:null}
 function timelineFor(unitData,frameCount){const animation=configuredBasic(unitData);if(!animation)return null;const frameMs=Math.max(1,Number(animation.frame_ms)||100);const event=(animation.events||[]).find(item=>/apply_melee|apply_damage|release_projectile/.test(item?.event||''));const impactFrame=Math.max(1,Math.min(frameCount,Number(event?.frame)||Math.ceil(frameCount*.6)));const animationMs=Math.max(frameMs,frameCount*frameMs),recoveryMs=Math.max(90,Math.round(frameMs*.9));return Object.freeze({frameMs,impactMs:(impactFrame-1)*frameMs,animationMs,recoveryMs,totalMs:animationMs+recoveryMs})}
-function runConfiguredAttack({unitData,unitName,from,target,frames,attackKind='basic_attack',state,bounds,tokenAlive,onImpact,onDone,ensureState,lockFacing,clearFacing,requestFrame=requestAnimationFrame}){
+function runConfiguredAttack({unitData,unitName,from,target,frames,attackKind='basic_attack',state,bounds,tokenAlive,onImpact,onDone,onError,onTiming,ensureState,lockFacing,clearFacing,requestFrame=requestAnimationFrame}){
  const baseTiming=timelineFor(unitData,frames?.length||0);if(!baseTiming||!isConfiguredMeleeBasic(unitData,attackKind))return false;
  const drunkenMaster=unitData?.display_name==='Wong Fei-Hung'||unitName==='Wong Fei-Hung';
  const cadenceScale=drunkenMaster?(.98+Math.random()*.10):1;
@@ -88,14 +88,26 @@ function runConfiguredAttack({unitData,unitName,from,target,frames,attackKind='b
  const hesitationMs=drunkenMaster?Math.round(180+Math.random()*150):0;
  const approachMs=drunkenMaster?Math.round(180+Math.random()*60):normalApproach;
  const returnMs=drunkenMaster?Math.round(360+Math.random()*120):normalApproach;
+ onTiming?.(hesitationMs+approachMs+timing.totalMs+returnMs);
  let started=performance.now(),phase=drunkenMaster?'hesitate':'approach',attackStart=0,impacted=false;
  const ease=t=>t*t*(3-2*t);
  const drunkenEase=t=>t<.62?.44*ease(t/.62):.44+.56*ease((t-.62)/.38);
+ function failed(live,stage,error){
+  delete live.positions[unitName];
+  if(live.attackPose)delete live.attackPose[unitName];
+  if(live.bbArenaChainHeld)delete live.bbArenaChainHeld[unitName];
+  clearFacing(live,unitName);
+  console.error('Configured attack '+stage+' callback failed:',error);
+  onError?.(stage);
+ }
+ function complete(live){
+  try{onDone?.()}catch(error){failed(live,'completion',error)}
+ }
  const step=now=>{if(!tokenAlive())return;const live=ensureState();let elapsed=now-started;
   if(phase==='hesitate'){if(elapsed<hesitationMs){const p=elapsed/Math.max(1,hesitationMs),sway=Math.sin(p*Math.PI*2.2);live.positions[unitName]={x:from.x+sway*2.4,y:from.y+Math.sin(p*Math.PI*1.2)*1.4};return requestFrame(step)}phase='approach';started=now;elapsed=0}
   if(phase==='approach'){const t=Math.min(1,elapsed/approachMs),moveEase=drunkenMaster?drunkenEase(t):ease(t),sway=drunkenMaster?Math.sin(t*Math.PI*2.15)*3.2*(1-t):0;live.positions[unitName]={x:from.x+(contact.x-from.x)*moveEase,y:from.y+(contact.y-from.y)*moveEase+sway};if(t<1)return requestFrame(step);phase='attack';attackStart=now;if(!live.attackPose)live.attackPose={};live.attackPose[unitName]={kind:'basic_attack',start:attackStart,duration:timing.animationMs,frameMs:timing.frameMs};lockFacing(live,unitName,contact,target);return requestFrame(step)}
-  if(phase==='attack'){elapsed=now-attackStart;if(!impacted&&elapsed>=timing.impactMs){impacted=true;try{onImpact?.()}catch(error){console.error('Attack impact callback failed:',error);return}}if(elapsed<timing.totalMs)return requestFrame(step);phase='return';attackStart=now;if(live.attackPose)delete live.attackPose[unitName];return requestFrame(step)}
-  const t=Math.min(1,(now-attackStart)/returnMs),returnEase=drunkenMaster?1-Math.pow(1-t,2):ease(t);live.positions[unitName]={x:contact.x+(from.x-contact.x)*returnEase,y:contact.y+(from.y-contact.y)*returnEase};if(t<1)return requestFrame(step);delete live.positions[unitName];clearFacing(live,unitName);try{onDone?.()}catch(error){console.error('Attack completion callback failed:',error)}
+  if(phase==='attack'){elapsed=now-attackStart;if(!impacted&&elapsed>=timing.impactMs){impacted=true;try{onImpact?.()}catch(error){return failed(live,'impact',error)}}if(elapsed<timing.totalMs)return requestFrame(step);phase='return';attackStart=now;if(live.attackPose)delete live.attackPose[unitName];return requestFrame(step)}
+  const t=Math.min(1,(now-attackStart)/returnMs),returnEase=drunkenMaster?1-Math.pow(1-t,2):ease(t);live.positions[unitName]={x:contact.x+(from.x-contact.x)*returnEase,y:contact.y+(from.y-contact.y)*returnEase};if(t<1)return requestFrame(step);delete live.positions[unitName];clearFacing(live,unitName);complete(live)
  };requestFrame(step);return true
 }
 function constrainPoint({state,point,from,bounds,padding=4}){if(state?.bbRunMode==='road'&&window.BlazingRoadContent?.constrainMovementPoint)return window.BlazingRoadContent.constrainMovementPoint(state.bbRoadContent?.map,point,from||point,{padding});return{x:Math.max(bounds.left,Math.min(bounds.right,point.x)),y:Math.max(bounds.top,Math.min(bounds.bottom,point.y))}}

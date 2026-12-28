@@ -85,14 +85,14 @@ export function withDeferredConfiguredReturn(controller){
    if(deferReturn){
     if(live.attackPose)delete live.attackPose[unitName];
     (live.bbArenaChainHeld??={})[unitName]=true;
-    try{onDone?.()}catch(error){console.error('Attack completion callback failed:',error)}
+    complete(live);
     return;
    }
    if(nioStationary){
     delete live.positions[unitName];
     if(live.attackPose)delete live.attackPose[unitName];
     clearFacing(live,unitName);
-    try{onDone?.()}catch(error){console.error('Attack completion callback failed:',error)}
+    complete(live);
     return;
    }
    phase='return';`);

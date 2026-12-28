@@ -5251,6 +5251,7 @@ function comboMembers(enemy,initiatorPair){
 }
 let ACTION_WATCHDOG=null;
 let ACTION_SEQUENCE=0;
+let FINISHING_ACTION_TOKEN=null;
 let ACTIVE_ACTION_TOKEN=0;
 function clearActionWatchdog(){
  if(ACTION_WATCHDOG){clearTimeout(ACTION_WATCHDOG);ACTION_WATCHDOG=null}
@@ -5265,16 +5266,19 @@ function invalidateActions(){
  ACTIVE_ACTION_TOKEN=++ACTION_SEQUENCE;
 }
 function actionTokenAlive(token){return token===ACTIVE_ACTION_TOKEN}
-function recoverAction(reason='animation timeout'){
+function recoverAction(reason='animation timeout',token=ACTIVE_ACTION_TOKEN){
+ if(!actionTokenAlive(token)||FINISHING_ACTION_TOKEN===token)return;
  console.warn('Blazing Battle recovered action:',reason);
- invalidateActions();
- S.anim=null;S.drag=false;S.dragVisual=null;S.dragOrigin=null;S.action='normal';S.ready=null;
- if(aliveEnemies().length&&alivePairs().length){S.phase='charge';S._chargeSince=performance.now();S.log='Action recovered — turn meter resumed.'}
+ S.anim=null;S.drag=false;S.dragVisual=null;S.dragOrigin=null;S.dragFacing=null;
+ S.dragGrabOffset=null;S.bbArenaMagnet=null;S.jutsuDim=null;S.floaters=[];
+ clearMeteorFullscreenFlash();
+ S.log='Action recovered — turn meter resumed.';
+ finishAction(true);
 }
 function armActionWatchdog(reason='combat action',token=ACTIVE_ACTION_TOKEN,timeoutMs=2600){
  clearActionWatchdog();
  ACTION_WATCHDOG=setTimeout(()=>{
-   if(actionTokenAlive(token)&&gameStarted&&(S.phase==='resolve'||S.phase==='cpu'))recoverAction(reason);
+   if(actionTokenAlive(token)&&gameStarted&&(S.phase==='resolve'||S.phase==='cpu'))recoverAction(reason,token);
  },timeoutMs);
 }
 function ensureAnimState(){
@@ -5920,10 +5924,12 @@ function resolvePlayer(){
  runTarget()
 }
 
-function finishAction(){
+function finishAction(recovered=false){
  const token=ACTIVE_ACTION_TOKEN;
+ if(FINISHING_ACTION_TOKEN===token)return;
+ FINISHING_ACTION_TOKEN=token;
  clearActionWatchdog();
- setTimeout(()=>{
+ const settle=()=>{
   if(!actionTokenAlive(token))return;
   // v0.5.10: retire the completed action token BEFORE clearing S.anim.
   // This prevents late recoil/requestAnimationFrame callbacks from recreating
@@ -5941,7 +5947,8 @@ function finishAction(){
    return;
   }
   S.phase='charge';S._chargeSince=performance.now();
- },220)
+ };
+ if(recovered)settle();else setTimeout(settle,220);
 }
 
 function enemiesMutuallyLinked(a,b){

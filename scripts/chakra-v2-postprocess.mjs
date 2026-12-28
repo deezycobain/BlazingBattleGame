@@ -18,8 +18,10 @@ html=html.replaceAll('window.BlazingCombatRuntime.spendChakra(u,u.jutsuCost);','
 replace(" if(useJutsu&&u.chakra<u.jutsuCost){\n  S.log=`${u.name} does not have enough chakra.`;S.action='normal';return finishAction()\n }",'');
 replace(' let chakraGain=1+(anyCombo?1:0);\n window.BlazingCombatRuntime.gainChakra(u,chakraGain);',' // Chakra V2 grants on personal completion only.');
 replace('and gained ${chakraGain} chakra${anyCombo?\' from combo positioning\':\'\'}.','and completed their turn.');
-replace('function finishAction(){\n const token=ACTIVE_ACTION_TOKEN;',`function finishAction(){
+replace('function finishAction(recovered=false){\n const token=ACTIVE_ACTION_TOKEN;\n if(FINISHING_ACTION_TOKEN===token)return;\n FINISHING_ACTION_TOKEN=token;',`function finishAction(recovered=false){
  const token=ACTIVE_ACTION_TOKEN;
+ if(FINISHING_ACTION_TOKEN===token)return;
+ FINISHING_ACTION_TOKEN=token;
  const turn=S.bbChakraTurn;
  if(turn?.token===token&&actionTokenAlive(token)){
   window.BlazingChakra.complete(turn.unit,token,turn.partner);S.bbChakraTurn=null;window.BlazingChakra.checkpoint(S);

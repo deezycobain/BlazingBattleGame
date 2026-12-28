@@ -25,6 +25,9 @@ jobs:
       - name: Verify artifact negative cases
         if: always() && steps.game_build.outcome == 'success'
         run: npm run test:artifact
+      - name: Verify configured attack recovery
+        if: always() && steps.game_build.outcome == 'success'
+        run: node scripts/test-configured-attack-recovery.mjs
       - name: Verify Common Fire data and encounters
         if: always() && steps.game_build.outcome == 'success'
         run: node scripts/common-fire-test.mjs
