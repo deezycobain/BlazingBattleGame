@@ -124,6 +124,28 @@ for (const name of browserNames) {
       assert.equal(art.framing.source.height,662);
       assert.equal(art.flatMaster?.worldWidth,1536/662*540);
       assert.equal(art.framing.artHorizontalScale,1);
+      if(id==='astral-sanctuary'){
+        const grade=await page.evaluate(async()=>{
+          const light=window.BlazingArenaLighting, state=window.BlazingIronveil.snapshot(), b=state.walkBounds;
+          if(!light.snapshot().ready)throw Error('Astral lighting mask unavailable');
+          let cold=null,warm=null,min=1,max=0;
+          for(let y=b.top+16;y<=b.bottom-16;y+=8)for(let x=b.left+16;x<=b.right-16;x+=12){
+            const v=light.sunlightAt(x,y+12);
+            if(v<min){min=v;cold={x,y}}
+            if(v>max){max=v;warm={x,y}}
+          }
+          if(!cold||!warm)throw Error('Astral sunlight and shadow are not both sampled');
+          const source=document.createElement('canvas');source.width=source.height=3;
+          const sc=source.getContext('2d');sc.fillStyle='rgb(180,140,100)';sc.fillRect(0,0,3,3);
+          const img=new Image();img.src=source.toDataURL();await img.decode();
+          const out=document.createElement('canvas');out.width=out.height=3;const ctx=out.getContext('2d');
+          const read=actor=>{ctx.clearRect(0,0,3,3);light.draw(ctx,actor,img,0,0,3,3);return Array.from(ctx.getImageData(1,1,1,1).data)};
+          return {min,max,cold:read(cold),warm:read(warm)};
+        });
+        assert.ok(grade.min<.15&&grade.max>.65,JSON.stringify(grade));
+        assert.ok(grade.cold[0]<grade.warm[0]&&grade.cold[2]>grade.warm[2],JSON.stringify(grade));
+        assert.equal(grade.cold[3],255);assert.equal(grade.warm[3],255);
+      }
     }
     await page.waitForFunction(() => document.querySelector('#bbArenaSelect [data-wheel-centered]'));
     await tap('[data-arena-map="ashline"]');
