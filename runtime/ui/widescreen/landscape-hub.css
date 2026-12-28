@@ -251,7 +251,7 @@ html:is([data-bb-v09-shell],[data-bb-ironveil]) {
     border-color:#d9b976!important; box-shadow:0 3px 18px #0009,inset 0 0 0 2px #d9b97622!important;
   }
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav[data-nav="summon"] {
-    background:linear-gradient(90deg,#131a20f5 4%,#191f2bba 45%,#11151c27),url('../../../assets/characters/kakashi/cards/legacy_of_shinobi_card.webp') right 33%/cover!important;
+    background:linear-gradient(90deg,#131a20f5 4%,#191f2bba 45%,#11151c27),url('../../../assets/characters/kakashi/cards/legacy_summon_art.png') right 33%/cover!important;
   }
   html[data-bb-v09-shell] body #bbHomeApproved.bb-home-v9 .bb-home-v4-dock .bb-home-v4-nav .bb-home-v4-sr {
     font:800 clamp(15px,2.2vw,25px)/1.1 system-ui,sans-serif!important; letter-spacing:.035em!important;

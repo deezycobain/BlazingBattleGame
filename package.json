@@ -25,8 +25,8 @@
     "smoke:landscape": "node scripts/landscape-experiment-smoke.mjs && node scripts/landscape-combat-smoke.mjs",
     "postbuild": "node scripts/landscape-experiment-postprocess.mjs && node scripts/widescreen-preview-postprocess.mjs && node scripts/unified-landscape-postprocess.mjs && npm run verify:artifact",
     "smoke:unified": "node scripts/unified-landscape-browser-smoke.mjs",
-    "verify:artifact": "node scripts/verify-final-artifact.mjs --prove-nonmutating",
-    "test:artifact": "node scripts/test-final-artifact.mjs"
+    "verify:artifact": "node --experimental-vm-modules scripts/verify-final-artifact.mjs --prove-nonmutating",
+    "test:artifact": "node --experimental-vm-modules scripts/test-final-artifact.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1",

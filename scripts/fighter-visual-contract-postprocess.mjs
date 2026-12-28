@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
+import { fighterRendererIssues } from './verify-fighter-renderer.mjs';
 
 const root=process.cwd();
 const file=path.join(root,'dist','index.html');
@@ -69,10 +70,7 @@ const ghost='ctx.drawImage(ghostFrame,-ghostW/2,12-ghostH,ghostW,ghostH);';
 if(!html.includes(ghost))fail('pickup ghost anchor missing');
 html=html.replace(ghost,`const bbGhostBody=window.BlazingCombatPresentation.approvedBodyPlacement(name,ghostFrame,{height:ghostH,width:ghostW,y:12-ghostH});ctx.drawImage(ghostFrame,-bbGhostBody.width/2,bbGhostBody.y,bbGhostBody.width,bbGhostBody.height);`);
 
-for(const forbidden of ["name==='Mashle'?0.92","name==='Scorpion'?1.38","bbSeptember27Scale","bbRosterFootprintNormalization"]){
-  const scaleRegion=html.includes(canonicalScaleBlock)?canonicalScaleBlock:'';
-  if(scaleRegion.includes(forbidden))fail('per-unit scale logic survived final authority: '+forbidden);
-}
+for(const issue of fighterRendererIssues(html))fail(issue);
 for(const marker of ['BLAZING_FIGHTER_VISUAL_STANDARD','bbFighterVisualScale=bbVisualContract.baseRendererScale'])if(!html.includes(marker))fail('missing final marker '+marker);
 for(const [index,script] of [...html.matchAll(/<script(?:[^>]*)>([\s\S]*?)<\/script>/g)].map(match=>match[1]).filter(code=>code.trim()).entries()){
   try{new vm.Script(script,{filename:`fighter-visual-contract-${index}.js`})}

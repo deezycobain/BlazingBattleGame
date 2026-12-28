@@ -4,6 +4,8 @@ import path from 'node:path';
 import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import vm from 'node:vm';
+import { fighterRendererIssues } from './verify-fighter-renderer.mjs';
 
 const ENTRIES = ['index.html','widescreen.html','ironveil-qa.html','ironveil-layered.html',
   'widescreen-qa.html','legacy-portrait.html','legacy-widescreen.html','landscape.html'];
@@ -39,13 +41,7 @@ export async function verifyFinalArtifact(directory) {
       } catch { checked.set(rel, false); }
     }
     if (!checked.get(rel)) {
-      // One exact pre-existing broken CSS fallback observed on clean 5d129972.
-      // Keep it visible, never waive its absence in any other reference context.
-      const detail = 'missing, empty or invalid file ' + rel;
-      if (context === 'runtime/ui/widescreen/landscape-hub.css url()' &&
-          rel === 'assets/characters/kakashi/cards/legacy_of_shinobi_card.webp')
-        warnings.push(context + ': ' + detail + ' (known baseline issue)');
-      else fail(context, detail);
+      fail(context, 'missing, empty or invalid file ' + rel);
     }
     return checked.get(rel);
   }
@@ -91,27 +87,79 @@ export async function verifyFinalArtifact(directory) {
   }
   const qa = pages['ironveil-qa.html'];
   if (qa) requireText(qa, ['data-bb-preview-qa','starter-collection-preview.js','battle-economy-preview.js'], 'arena QA entry');
-  const css = new Set();
-  for (const entry of ['index.html','widescreen.html','ironveil-qa.html']) {
+  const css = new Set(), scripts = new Map();
+  function registerScript(rel, mode) {
+    if (!scripts.has(rel)) scripts.set(rel, new Set());
+    scripts.get(rel).add(mode);
+  }
+  async function cssUrls(source, from, context) {
+    const cssText = source.replace(/\/\*[^]*?\*\//g, '');
+    if (!cssText.includes('url(') && !/url\(/i.test(cssText)) return;
+    for (const m of cssText.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi))
+      await reference((m[1] ?? m[2] ?? m[3]).trim(), from, context);
+  }
+  for (const entry of ENTRIES) {
     const html = pages[entry];
     if (!html) continue;
-    // Remove script/style bodies and comments so template strings aren't mistaken for markup.
-    const tags = html.replace(/<!--[^]*?-->/g, '').replace(/(<script\b[^>]*>)[^]*?<\/script\s*>/gi,'$1')
-      .replace(/(<style\b[^>]*>)[^]*?<\/style\s*>/gi,'$1');
-    for (const m of tags.matchAll(/<(script|link|img|source|audio|video|a)\b[^>]*>/gi)) {
+    for (const issue of fighterRendererIssues(html)) fail(entry, issue);
+    const stripped = html.replace(/<!--[^]*?-->/g, '').replace(/(<script\b[^>]*>)[^]*?<\/script\s*>/gi,'$1');
+    for (const m of stripped.matchAll(/<style\b[^>]*>([^]*?)<\/style\s*>/gi))
+      await cssUrls(m[1], entry, entry + ' inline CSS');
+    const tags = stripped.replace(/<style\b[^>]*>[^]*?<\/style\s*>/gi, '');
+    for (const m of tags.matchAll(/<([a-z][\w:-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)) {
       const a = attributes(m[0]), kind = m[1].toLowerCase();
+      if (a.style) await cssUrls(a.style, entry, entry + ' style attribute');
+      if (!['script','link','img','source','audio','video','a'].includes(kind)) continue;
       const raw = a.src ?? (kind === 'link' || kind === 'a' ? a.href : null);
-      if (!raw) continue;
       const rel = await reference(raw, entry, entry + ' ' + kind);
       if (rel?.endsWith('.css')) css.add(rel);
+      if (kind === 'script' && rel) {
+        const type = (a.type ?? '').trim().toLowerCase();
+        if (type === 'module') registerScript(rel, 'module');
+        else if (!type || /^(?:text|application)\/(?:java|ecma)script$/.test(type)) registerScript(rel, 'classic');
+      }
+      if (kind === 'video' && a.poster) await reference(a.poster, entry, entry + ' poster');
+      // A srcset URL is a whitespace-delimited token. Commas inside data URLs
+      // belong to the URL; trailing commas end candidates without descriptors.
+      for (const field of [a.srcset, a.imagesrcset]) {
+        let remaining = field?.trim() || '';
+        while (remaining) {
+          const url = remaining.match(/^[^\s]+/)[0];
+          const end = url.endsWith(',');
+          await reference(url.replace(/,+$/, ''), entry, entry + ' srcset');
+          remaining = remaining.slice(url.length).trim();
+          if (!end) remaining = remaining.includes(',') ? remaining.slice(remaining.indexOf(',') + 1).trim() : '';
+        }
+      }
     }
   }
-  // Follow concrete local CSS url() references in active linked stylesheets.
   for (const rel of css) {
-    const text = await read(rel, 'stylesheet');
-    if (!text) continue;
-    for (const m of text.replace(/\/\*[^]*?\*\//g,'').matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi))
-      await reference((m[1] ?? m[2] ?? m[3]).trim(), rel, rel + ' url()');
+    const contents = await read(rel, 'stylesheet');
+    if (contents) await cssUrls(contents, rel, rel + ' url()');
+  }
+  async function discoverScripts(dir = '') {
+    for (const entry of await fs.readdir(path.join(root, dir), { withFileTypes: true })) {
+      const rel = path.posix.join(dir, entry.name);
+      if (entry.isDirectory()) await discoverScripts(rel);
+      else if (/\.[mc]?js$/.test(entry.name) && !scripts.has(rel))
+        registerScript(rel, entry.name.endsWith('.mjs') ? 'module' : 'classic');
+    }
+  }
+  await discoverScripts();
+  for (const [rel, modes] of scripts) {
+    const contents = await read(rel, 'external JavaScript');
+    if (!contents) continue;
+    for (const mode of modes) {
+      try {
+        if (mode === 'classic') new vm.Script(contents, { filename: rel });
+        else {
+          if (!vm.SourceTextModule) throw Error('Run with --experimental-vm-modules to validate ES modules');
+          new vm.SourceTextModule(contents, { identifier: rel });
+        }
+      } catch (error) {
+        fail('external JavaScript', rel + ' (' + mode + ') invalid syntax: ' + error.message);
+      }
+    }
   }
   const manifest = await json('blazing-battle.webmanifest', 'manifest');
   if (manifest) {
@@ -149,6 +197,45 @@ export async function verifyFinalArtifact(directory) {
   const registry = await json('runtime/registry/unit-index.json','registry');
   const units = Array.isArray(registry?.units) ? registry.units : [];
   if (!units.length) fail('registry','unit index missing or empty');
+  async function declaredAnimations(value, prefix, label) {
+    for (const [key, child] of Object.entries(value ?? {})) {
+      if (key === 'frames') {
+        if (!Array.isArray(child)) fail(label, 'frames must be an array');
+        else for (const asset of child) {
+          if (typeof asset !== 'string' || !asset) fail(label, 'invalid frame reference');
+          else await file(asset.startsWith('assets/') ? asset : prefix + asset, label);
+        }
+      } else if (key === 'source_sheet' && child?.path) {
+        const asset = child.path;
+        if (typeof asset !== 'string') fail(label, 'invalid source sheet reference');
+        else await file(asset.startsWith('assets/') ? asset : prefix + asset, label + ' source sheet');
+      } else if (child && typeof child === 'object' && !Array.isArray(child)) {
+        await declaredAnimations(child, prefix, label + ' ' + key);
+      }
+    }
+  }
+  async function inlineFrames(html, entry, label, match, keys) {
+    let data;
+    try { data = JSON.parse(match?.[1]); } catch {}
+    const groups = keys.length ? keys.map(key => data?.[key]) : [data];
+    for (const frames of groups) {
+      if (!Array.isArray(frames) || !frames.length || frames.some(frame => typeof frame !== 'string' || !frame)) {
+        fail(entry + ' ' + label, 'missing or invalid frame list');
+        continue;
+      }
+      for (const frame of frames) await reference(frame, entry, entry + ' ' + label);
+    }
+  }
+  for (const entry of ['index.html','ironveil-qa.html']) {
+    const html = pages[entry];
+    if (!html) continue;
+    for (const action of ['IDLE','RUN','ATTACK','CAST']) {
+      const pattern = new RegExp('const NIO_' + action + '_FRAMES=[^;]*?loadFrames\\((\\[[^\\]]*\\])\\)');
+      await inlineFrames(html, entry, 'Nio ' + action, html.match(pattern), []);
+    }
+    await inlineFrames(html, entry, 'Johnny Fore actions', html.match(/Object\.entries\((\{[^\n]*?\})\)\.map\(\(\[k,p\]\)/),
+      ['idle','run','basic','jutsu','vfx','recoil']);
+  }
   const ids = new Set();
   for (const entry of units) {
     if (!entry.id || ids.has(entry.id) || typeof entry.path !== 'string') { fail('registry','invalid or duplicate unit entry '+entry.id); continue; }
@@ -156,15 +243,15 @@ export async function verifyFinalArtifact(directory) {
     const unit = await json(entry.path, 'registry '+entry.id);
     if (!unit) continue;
     if (unit.id !== entry.id) fail('registry', 'unit ID mismatch '+entry.id);
+    const prefix = path.posix.dirname(path.posix.dirname(entry.path))+'/';
+    await declaredAnimations(unit.animation_standard?.animations, prefix, entry.id);
     if (!Object.hasOwn(COMMON,entry.id)) continue;
     if (unit.display_name !== COMMON[entry.id] || unit.role !== 'playable' || unit.element !== 'Fire' || unit.rarity !== 'Common')
       fail('registry','Common Fire contract mismatch '+entry.id);
-    const prefix = path.posix.dirname(path.posix.dirname(entry.path))+'/';
     const anim = unit.animation_standard?.animations;
     for (const action of ['idle','run','basic_attack','recoil','jutsu']) {
       const sequence = action === 'jutsu' ? anim?.jutsu?.current : anim?.[action];
       if (!Array.isArray(sequence?.frames) || !sequence.frames.length) fail('registry',entry.id+' missing '+action+' frames');
-      else for (const frame of sequence.frames) await file(prefix+frame,entry.id+' '+action);
     }
     for (const value of Object.values(unit.assets ?? {})) if (typeof value === 'string') await file(prefix+value,entry.id+' art');
     if (!unit.assets?.card) fail('registry',entry.id+' missing card art reference');

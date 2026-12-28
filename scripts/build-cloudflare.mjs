@@ -26,8 +26,7 @@ const MIME_EXT = new Map([
   ['application/octet-stream', 'bin']
 ]);
 
-function shouldSkipDirectory(name, topLevel) {
-  if (topLevel && SKIP_TOP.has(name)) return true;
+function shouldSkipDirectory(name) {
   const lower = name.toLowerCase();
   return SKIP_DIR_PREFIXES.some(prefix => lower.startsWith(prefix));
 }
@@ -35,8 +34,8 @@ function shouldSkipDirectory(name, topLevel) {
 async function copyTree(src, dst, topLevel = true) {
   await fs.mkdir(dst, { recursive: true });
   for (const entry of await fs.readdir(src, { withFileTypes: true })) {
-    if (topLevel && (SKIP_FILES.has(entry.name) || entry.name === 'index.html')) continue;
-    if (entry.isDirectory() && shouldSkipDirectory(entry.name, topLevel)) continue;
+    if (topLevel && (SKIP_TOP.has(entry.name) || SKIP_FILES.has(entry.name) || entry.name === 'index.html')) continue;
+    if (entry.isDirectory() && shouldSkipDirectory(entry.name)) continue;
     const from = path.join(src, entry.name);
     const to = path.join(dst, entry.name);
     if (entry.isDirectory()) await copyTree(from, to, false);

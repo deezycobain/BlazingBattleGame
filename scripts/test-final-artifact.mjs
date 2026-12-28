@@ -51,6 +51,29 @@ try {
   });
   await negative('index.html','Labee display name or saved ID changed',s=>s.replace('"display_name":"Labee"','"display_name":"Lebee"'));
   await negative('runtime/core/roster-eligibility.js','missing invariant nio:',s=>s.replace("nio: 'combat-ready'","nio: 'development'"));
+  await negative('assets/characters/itachi/sprites/runtime/idle/frame_01.png','itachi idle: missing');
+  await negative('assets/characters/nio/run/frame_01.png','Nio RUN: missing');
+  await negative('assets/characters/johnny_fore/jutsu/frame_01.webp','Johnny Fore actions: missing');
+  await negative('runtime/ui/widescreen/display.js','(classic) invalid syntax',()=> 'export const moduleOnly=1;');
+  await negative('ironveil-qa.html','inline CSS: missing',s=>s.replace('</head>',
+    '<style>body{background:url(absent-inline.png)}</style></head>'));
+  await negative('ironveil-qa.html','style attribute: missing',s=>s.replace('</body>',
+    '<p style="background:url(absent-style.png)">QA</p></body>'));
+  await negative('ironveil-qa.html','srcset: missing',s=>s.replace('</body>',
+    '<img srcset="data:image/png;base64,AAAA 1x, absent-density.png 2x"></body>'));
+  await negative('ironveil-qa.html','legacy fighter scale in drawUnit',s=>s.replace(
+    'const bbVisualContract=window.BLAZING_FIGHTER_VISUAL_STANDARD;',
+    'const bbSeptember27Scale=1;const bbVisualContract=window.BLAZING_FIGHTER_VISUAL_STANDARD;'));
+  const htmlPath=path.join(fixture,'ironveil-qa.html');
+  const modulePath=path.join(fixture,'fixture-module.js');
+  const html=await fs.readFile(htmlPath,'utf8');
+  await fs.unlink(htmlPath);
+  await fs.writeFile(htmlPath,html.replace('</head>','<script type="module" src="fixture-module.js"></script></head>'));
+  await fs.writeFile(modulePath,'export default await Promise.resolve(1);');
+  assert.deepEqual((await verifyFinalArtifact(fixture)).errors,[],'ES modules must use module grammar');
+  await fs.writeFile(modulePath,'export default ;');
+  assert.ok((await verifyFinalArtifact(fixture)).errors.some(error=>error.includes('fixture-module.js (module) invalid syntax')));
+  console.log('Negative PASS: invalid external ES module');
 } finally { await fs.rm(fixture,{recursive:true,force:true}); }
 assert.deepEqual(await artifactDigest(root),before,'negative tests must not mutate dist');
 console.log('Build Integrity V1 negative cases PASS; original artifact unchanged:',before.sha256);
