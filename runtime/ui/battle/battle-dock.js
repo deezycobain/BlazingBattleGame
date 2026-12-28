@@ -84,7 +84,17 @@ function syncChakra(el,unit,sub){
  let ring=el.querySelector('.bb-chakra-ring');
  if(!ring){ring=document.createElementNS('http://www.w3.org/2000/svg','svg');ring.setAttribute('viewBox','0 0 62 62');ring.classList.add('bb-chakra-ring');ring.setAttribute('aria-hidden','true');el.querySelector('.bb-dock-portrait').appendChild(ring)}
  const max=Math.max(0,Math.trunc(unit.maxChakra||0)),value=Math.max(0,Math.min(max,Math.trunc(unit.chakra||0)));
- if(ring.children.length!==max){ring.replaceChildren();for(let i=0;i<max;i++){const seg=document.createElementNS(ring.namespaceURI,'circle');for(const [key,val] of Object.entries({cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'}))seg.setAttribute(key,val);ring.appendChild(seg)}}
+ const orbs=document.documentElement.hasAttribute('data-bb-floating-tactical')&&landscape?.matches;
+ if(ring.children.length!==max||ring.dataset.style!==(orbs?'orbs':'segments')){
+  ring.dataset.style=orbs?'orbs':'segments';ring.replaceChildren();
+  for(let i=0;i<max;i++){
+   const seg=document.createElementNS(ring.namespaceURI,'circle'),angle=-Math.PI/2+i*2*Math.PI/max;
+   const geometry=orbs?{cx:31+27*Math.cos(angle),cy:31+27*Math.sin(angle),r:Math.min(3.1,Math.max(1.15,68/max))}:
+    {cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'};
+   for(const [key,val] of Object.entries(geometry))seg.setAttribute(key,val);
+   ring.appendChild(seg);
+  }
+ }
  [...ring.children].forEach((seg,i)=>seg.classList.toggle('filled',i<value));
  let count=el.querySelector('.bb-chakra-count');if(!count){count=document.createElement('span');count.className='bb-chakra-count';el.appendChild(count)}count.textContent=value+'/'+max;
  const previous=el._bbChakra;

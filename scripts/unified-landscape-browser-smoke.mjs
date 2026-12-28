@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
+import { readChakraRings, assertChakraRings } from './chakra-ring-browser-contract.mjs';
 
 const version = `v${JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8')).version}`;
 const base = process.env.BB_SMOKE_URL || 'http://127.0.0.1:4173/';
@@ -185,6 +186,26 @@ for (const name of browserNames) {
       await tap('[data-pause-action="exit"]');
       await waitHome();
     }
+    await page.waitForFunction(()=>eval('S').phase==='player');
+    assertChakraRings(await page.evaluate(readChakraRings,true),name+' arena orbs');
+    const orbVisual=await page.evaluate(()=>{
+      const rings=[...document.querySelectorAll('.bb-dock-unit .bb-chakra-ring')];
+      const lit=rings.flatMap(r=>[...r.querySelectorAll('circle.filled')]);
+      return rings.length>0&&rings.every(r=>r.dataset.style==='orbs'&&[...r.children].every(c=>!c.hasAttribute('stroke-dasharray')))&&
+        lit.length>0&&lit.every(c=>getComputedStyle(c).animationName==='bbChakraOrbBreathe')&&
+        [...document.querySelectorAll('.bb-chakra-count')].every(c=>getComputedStyle(c).display==='none');
+    });
+    assert.equal(orbVisual,true,'Visible chakra orbs, not bars');
+    const walletBefore=await page.evaluate(()=>window.BlazingEconomy.load());
+    await tap('#bbBattlePauseButton');
+    await tap('[data-pause-action="map"]');
+    await page.locator('#bbIronveilLauncher').waitFor({timeout:45000});
+    assert.equal(new URL(page.url()).hash,'#battlefields');
+    await tap('[data-arena-map="astral-sanctuary"]');
+    await page.waitForFunction(()=>window.BlazingIronveil?.selectedMap.id==='astral-sanctuary'&&window.BlazingIronveil.snapshot().loadState==='flat',null,{timeout:45000});
+    await page.getByRole('button',{name:'Start battle',exact:true}).tap({timeout:45000});
+    await battle.waitFor({timeout:45000});
+    assert.deepEqual(await page.evaluate(()=>[eval('S').bbRunMode,window.BlazingIronveil.selectedMap.id,getActiveTeam(),window.BlazingEconomy.load()]),['landscape','astral-sanctuary',team,walletBefore]);
     await exitBattle();
 
     await page.evaluate(() => {
@@ -211,6 +232,10 @@ for (const name of browserNames) {
         assert.deepEqual(run.fighters.map(fighter => fighter.unit_id).sort(), ['itachi', 'johnny-fore', 'nio']);
         assert.equal(run.fighters.find(fighter => fighter.unit_id === 'itachi').hp, 35);
       }
+      await tap('#bbBattlePauseButton');
+      await page.locator('#bbBattlePause.active').waitFor();
+      assert.equal(await page.locator('[data-pause-action="map"]').isVisible(),false,mode+' must not switch maps');
+      await tap('[data-pause-action="resume"]');
       await exitBattle();
     }
 

@@ -44,6 +44,7 @@ function ensure(){
    const action=event.target.closest('[data-pause-action]')?.dataset.pauseAction;
    if(action==='resume')setPaused(false);
    if(action==='exit')exitBattle();
+   if(action==='map'&&mapSwitchEnabled())switchBattlefield();
    if(action==='reset'&&devResetEnabled()){setPaused(false);resetButton()?.click();}
   });
  }
@@ -52,10 +53,25 @@ function ensure(){
  reset.hidden=!devResetEnabled();
  reset.style.display=reset.hidden?'none':'';
  reset.title='Dev testing: restart the current encounter';
+ let map=root.querySelector('[data-pause-action="map"]');
+ if(!map){map=document.createElement('button');map.type='button';map.dataset.pauseAction='map';map.textContent='CHANGE BATTLEFIELD';root.querySelector('.bb-pause-actions').insertBefore(map,root.querySelector('[data-pause-action="exit"]'))}
+ map.hidden=!mapSwitchEnabled();map.style.display=map.hidden?'none':'';
+ map.title='QA: abandon this encounter and choose a different battlefield; no rewards';
  return {button,root};
 }
 
 function devResetEnabled(){return window.BlazingPreview?.unified===true||window.BB_DEV_CONFIG?.enabled===true&&window.BB_BUILD_META?.environment!=='production'}
+
+// A fresh page is intentional: the arena renderer binds art, lighting, camera
+// and collision bounds to the chosen map at initialization. Keep saved QA data.
+function mapSwitchEnabled(){
+ return window.BlazingPreview?.unified===true&&window.BlazingPreview?.qa===true&&state()?.bbRunMode==='landscape'&&!!window.BlazingArenaLauncher;
+}
+function switchBattlefield(){
+ if(!paused||!active()||resultsOpen()||!mapSwitchEnabled())return;
+ history.replaceState(null,'',location.pathname+location.search+'#battlefields');
+ location.reload();
+}
 
 function setPaused(next){
  const ui=ensure();next=!!next;

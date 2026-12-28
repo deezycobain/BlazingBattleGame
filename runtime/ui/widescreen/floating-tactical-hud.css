@@ -283,3 +283,25 @@
     --bb-arena-viewport-height:max(100dvh,100lvh,var(--bb-ironveil-viewport-height,100dvh));
   }
 }
+
+/* Chakra orbs: one luminous node per real charge. The portrait remains the tap target. */
+@media (orientation:landscape) {
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] {
+    inset:-9px; width:calc(100% + 18px); height:calc(100% + 18px); z-index:3;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] circle {
+    fill:#15222c; stroke:#6a7a83; stroke-width:1.1; filter:none;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] circle.filled {
+    fill:#8ffff0; stroke:#ecffff; stroke-width:.9; filter:drop-shadow(0 0 2px #32dcfb) drop-shadow(0 0 3px #22a4ff);
+    animation:bbChakraOrbBreathe 2.4s ease-in-out infinite;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.jutsu-ready .bb-chakra-ring[data-style="orbs"] circle.filled {
+    fill:#d4ffff; stroke:#fff; animation-duration:1.3s;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.armed .bb-chakra-ring[data-style="orbs"] circle.filled {fill:#fff;stroke:#9ffbff;}
+  @keyframes bbChakraOrbBreathe { 50% {opacity:.55} }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] circle.filled {animation:none!important;}
+}
