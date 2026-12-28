@@ -22,6 +22,9 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
         id: game_build
+        env:
+          WORKERS_CI_COMMIT_SHA: ${{ github.sha }}
+          BB_BRANCH: ${{ github.ref_name }}
       - name: Verify artifact negative cases
         if: always() && steps.game_build.outcome == 'success'
         run: npm run test:artifact
@@ -35,6 +38,7 @@ jobs:
         if: always() && steps.game_build.outcome == 'success'
         env:
           BB_SMOKE_URL: http://127.0.0.1:4174/
+          BB_EXPECT_COMMIT: ${{ github.sha }}
         run: |
           PORT=4174 node scripts/serve-dist.mjs > /tmp/bb-unified-server.log 2>&1 &
           server=$!
@@ -49,6 +53,7 @@ jobs:
         if: always() && steps.game_build.outcome == 'success'
         env:
           BB_SMOKE_URL: http://127.0.0.1:4173/
+          BB_EXPECT_COMMIT: ${{ github.sha }}
         run: |
           BB_LEGACY_SMOKE=1 PORT=4173 node scripts/serve-dist.mjs > /tmp/bb-legacy-server.log 2>&1 &
           server=$!

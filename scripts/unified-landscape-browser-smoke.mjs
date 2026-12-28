@@ -1,6 +1,8 @@
+import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 
+const version = `v${JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8')).version}`;
 const base = process.env.BB_SMOKE_URL || 'http://127.0.0.1:4173/';
 const engines = { chromium, webkit };
 const browserNames = process.env.BB_SMOKE_BROWSER ? [process.env.BB_SMOKE_BROWSER] : Object.keys(engines);
@@ -39,7 +41,7 @@ for (const name of browserNames) {
       await tap('#bbHomeProfileGate button');
     }
     assert.match(await home.locator('.bb-cinematic-wordmark').getAttribute('src'), /obsidian-ember/);
-    assert.equal(await page.evaluate(() => window.BB_BUILD_META.version), 'v0.11.0');
+    assert.equal(await page.evaluate(() => window.BB_BUILD_META.version), version);
     if (process.env.BB_EXPECT_COMMIT) {
       assert.equal(await page.evaluate(() => window.BB_BUILD_META.commit), process.env.BB_EXPECT_COMMIT);
     }
@@ -181,7 +183,7 @@ for (const name of browserNames) {
     assert.deepEqual(await page.evaluate(() => getActiveTeam()), team);
     assert.equal(await page.locator('html[data-bb-immersive]').count(), 1);
     assert.deepEqual(errors, []);
-    console.log(`${name}: V0.11.0 Home, summons, collection, saved team, 16 maps, arena, Road, Castle, pause, viewport and install entry passed`);
+    console.log(`${name}: ${version} Home, summons, collection, saved team, 16 maps, arena, Road, Castle, pause, viewport and install entry passed`);
   } finally {
     await browser.close();
   }

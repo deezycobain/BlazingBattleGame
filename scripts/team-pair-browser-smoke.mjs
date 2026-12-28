@@ -71,6 +71,11 @@ for(const [name,type] of Object.entries({chromium,webkit})){
   });
   if(!/auto|scroll/i.test(presentation.overflowY)||presentation.slotHeight<70||presentation.imageHeight<presentation.slotHeight*.88||presentation.savePosition!=='fixed'||presentation.saveTop<0||presentation.saveBottom>presentation.viewport+2)throw new Error('team editor mobile presentation invalid: '+JSON.stringify(presentation));
 
+  await page.locator('#saveTeamBtn').click();
+  await page.waitForFunction(() => /team saved/i.test(document.getElementById('teamSaved')?.textContent || ''));
+  const persistedTeam = await page.evaluate(() => JSON.parse(localStorage.getItem('blazingBattle.activeTeam.v6')));
+  if(JSON.stringify(persistedTeam)!==JSON.stringify(contract.team))throw new Error('Save control did not persist the paired team');
+
   const swap=await page.evaluate(()=>{
    const get=globalThis.eval;
    get("S=fresh();S.bbRunMode='castle'");

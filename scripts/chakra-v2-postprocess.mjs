@@ -24,7 +24,9 @@ replace('function finishAction(recovered=false){\n const token=ACTIVE_ACTION_TOK
  FINISHING_ACTION_TOKEN=token;
  const turn=S.bbChakraTurn;
  if(turn?.token===token&&actionTokenAlive(token)){
-  window.BlazingChakra.complete(turn.unit,token,turn.partner);S.bbChakraTurn=null;window.BlazingChakra.checkpoint(S);
+  S.bbChakraTurn=null;
+  try{window.BlazingChakra.complete(turn.unit,token,turn.partner);window.BlazingChakra.checkpoint(S);}
+  catch(error){console.warn('Combat turn checkpoint failed:',error);}
  }`);
 replace('function recordRoadVictory(){',`function recordRoadVictory(){
  const turn=S.bbChakraTurn;

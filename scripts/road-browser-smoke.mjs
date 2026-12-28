@@ -62,7 +62,10 @@ async function enterMode(page,mode,pageErrors=[]){
   await panel.waitFor({state:'visible',timeout:5000});
   await page.locator(`#bbHomeApproved [data-mode="${mode}"]`).click();
   const result=await waitForMode(page,mode==='road'?'road':'castle',pageErrors);
-  if(mode==='road')await page.waitForFunction(()=>window.BlazingRoadSharedHp?.snapshot?.()?.active===true,null,{timeout:5000});
+  if(mode==='road')await page.waitForFunction(()=>{
+    const hp=window.BlazingRoadSharedHp?.snapshot?.();
+    return hp?.active && hp.maxHp>0 && hp.hp>0;
+  },null,{timeout:15000});
   return result;
 }
 
@@ -87,7 +90,12 @@ async function run(name,type){
       throw new Error(`deployed commit mismatch: expected ${EXPECT.slice(0,12)}, got ${meta?.commit||'missing'}`);
     }
 
-    await page.evaluate(()=>window.BlazingRoadRun.clearRun());
+    await page.evaluate(() => {
+      const team = ['Tyler','Itachi','Labee','Senku','Sub-Zero','Obito'];
+      team.forEach(name => window.BlazingCollection.unlock(name));
+      globalThis.eval('setActiveTeam')(team);
+      window.BlazingRoadRun.clearRun();
+    });
 
     await enterMode(page,'road',pageErrors);
 

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 await fs.mkdir('test-artifacts',{recursive:true});
 import { chromium, webkit } from 'playwright';
 
+const version = `v${JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8')).version}`;
 const base = process.env.BB_SMOKE_URL || 'http://127.0.0.1:4173/';
 const qaUrl = new URL(base);
 qaUrl.searchParams.set('bbAnimationTest', '1');
@@ -49,7 +50,7 @@ for (const name of browserNames) {
       await tap('#bbHomeProfileGate button');
     }
     assert.match(await home.locator('.bb-cinematic-wordmark').getAttribute('src'), /obsidian-ember/);
-    assert.equal(await page.evaluate(() => window.BB_BUILD_META.version), 'v0.11.0');
+    assert.equal(await page.evaluate(() => window.BB_BUILD_META.version), version);
     if (process.env.BB_EXPECT_COMMIT) {
       assert.equal(await page.evaluate(() => window.BB_BUILD_META.commit), process.env.BB_EXPECT_COMMIT);
     }
@@ -112,6 +113,9 @@ for (const name of browserNames) {
     await page.waitForFunction(() => document.querySelector('#bbArenaSelect [data-wheel-centered]'));
     await tap('[data-arena-map="ashline"]');
     await page.waitForFunction(() => window.BlazingIronveil?.selectedMap.id === 'ashline', null, { timeout: 45000 });
+    await page.waitForFunction(() => location.hash === '#battlefields' &&
+      document.getElementById('bbIronveilLauncher')?.hidden === false &&
+      document.getElementById('teamScreen')?.style.display !== 'block');
     await page.getByRole('button', { name: 'Start battle', exact: true }).tap({ timeout: 45000 });
     const battle = page.locator('#battleScreen.active.visible');
     await battle.waitFor({ timeout: 45000 });
@@ -207,12 +211,14 @@ for (const name of browserNames) {
 
     // Exercise the approved launcher sizing branch for a Home Screen install.
     await context.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    // Re-enter the direct QA URL, clearing the map-picker fragment if WebKit
+    // retains it in the current history entry. This keeps the same QA account.
+    await page.goto(qaUrl.href, { waitUntil: 'load' });
     await leaveAutomaticQaEditor();
     assert.deepEqual(await page.evaluate(() => getActiveTeam()), team);
     assert.equal(await page.locator('html[data-bb-immersive]').count(), 1);
     assert.deepEqual(errors, []);
-    console.log(`${name}: V0.11.0 Home, summons, collection, saved team, 16 maps, arena, Road, Castle, pause, viewport and install entry passed`);
+    console.log(`${name}: ${version} Home, summons, collection, saved team, 16 maps, arena, Road, Castle, pause, viewport and install entry passed`);
   } finally {
     await browser.close();
   }

@@ -31,6 +31,10 @@ The owner approved the battlefield on iPhone at `278a12c58e22ba78198294342633e1b
 
 The [roster matrix](ROSTER_RESET_V1.md) documents the isolated feature branch, its gameplay base and animation requirements.
 
+## V0.11.1 Engineering Stabilization
+
+The [stabilization notes](V0.11.1_ENGINEERING_STABILIZATION.md) describe the isolated candidate, reconstructed corrections, and browser verification.
+
 ## Known issues and next work
 
 See [known issues](KNOWN_ISSUES.md) for verified limitations and [working rules](WORKING_RULES.md) for maintenance. The next content task is a distinct enemy sprite and encounter role using the existing encounter director and approved battlefield. Continue with roster and team synergies, replayable progression and incremental Frontier work.

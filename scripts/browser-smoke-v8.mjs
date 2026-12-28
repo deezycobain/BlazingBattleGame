@@ -28,7 +28,8 @@ async function waitHome(page){
  await page.locator('#bbHomeApproved[data-bb-home-version="approved-v4"]').waitFor({state:'visible',timeout:30000});
  await page.waitForFunction(()=>typeof window.BlazingMobileShellFixes==='object'&&typeof window.BlazingApprovedHomeCompat==='object'&&typeof window.BlazingHomeLivePolish==='object'&&typeof window.BlazingHomeV8==='object'&&typeof window.BlazingHomeV9==='object'&&typeof window.BlazingHomeFeedbackFixes==='object',{timeout:30000});
  await page.waitForFunction(()=>document.querySelector('#bbHomeApproved')?.dataset?.bbHomeLayout==='v9-polish'&&document.querySelector('#bbHomeApproved')?.dataset?.bbHomeFeedback==='r1',{timeout:10000});
- await page.waitForTimeout(300);
+ await page.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:45000});
+ await page.locator('#bbNavTransition.is-running').waitFor({state:'hidden'});
 }
 async function assertHome(page,label){
  const state=await page.evaluate(()=>{
@@ -102,7 +103,16 @@ async function assertBattleCanvasShield(page,label){
  if(!state.exists||state.pointer!=='none'||state.visibility!=='hidden'||state.shield!=='on')throw new Error(`${label}: battle canvas can still own non-battle input :: ${JSON.stringify(state)}`);
 }
 async function assertNavTop(page,selector,expectedNav,label){
- const box=await page.locator(selector).boundingBox();if(!box)throw new Error(`${label}: navigation target missing`);
+ const target=page.locator(selector);
+ await target.waitFor({state:'visible',timeout:15000});
+ await page.waitForFunction(({selector,expectedNav})=>{
+  const button=document.querySelector(selector);
+  if(!button)return false;
+  const box=button.getBoundingClientRect();
+  const top=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
+  return top?.closest('[data-nav]')?.getAttribute('data-nav')===expectedNav;
+ },{selector,expectedNav},{timeout:15000});
+ const box=await target.boundingBox();if(!box)throw new Error(`${label}: navigation target missing`);
  const top=await page.evaluate(({x,y})=>{const node=document.elementFromPoint(x,y);return {tag:node?.tagName||'',nav:node?.closest?.('[data-nav]')?.getAttribute('data-nav')||'',id:node?.id||'',battle:!!node?.closest?.('#battleScreen')};},{x:box.x+box.width/2,y:box.y+box.height/2});
  if(top.battle)throw new Error(`${label}: stale battle layer still covers navigation :: ${JSON.stringify(top)}`);
  if(top.nav!==expectedNav)throw new Error(`${label}: ${expectedNav} navigation is intercepted :: ${JSON.stringify(top)}`);

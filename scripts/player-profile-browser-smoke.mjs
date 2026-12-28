@@ -60,7 +60,7 @@ async function assertProfile(page,label){
       text:root.textContent||''
     };
   });
-  if(values.coins!=='850'||values.embers!=='0'||values.battleXp!=='650'||values.shiny!=='0'||values.roadWins!=='1'||values.castleWins!=='1'||values.lifetimeCoins!=='850')throw new Error(`${label}: saved profile stats incorrect: ${JSON.stringify(values)}`);
+  if(values.coins!=='1,150'||values.embers!=='3'||values.battleXp!=='650'||values.shiny!=='0'||values.roadWins!=='1'||values.castleWins!=='1'||values.lifetimeCoins!=='1,150')throw new Error(`${label}: saved profile stats incorrect: ${JSON.stringify(values)}`);
   if(!/STAGE\s*3/i.test(values.road)||!/ACTIVE/i.test(values.road)||!/1\s*\/\s*2\s*fighters standing/i.test(values.road))throw new Error(`${label}: Road profile state incorrect: ${values.road}`);
   if(!/Tyler/i.test(values.tyler)||!/LV\.\s*5/i.test(values.tyler)||!/AWAKENING\s*0\s*\/\s*5/i.test(values.tyler))throw new Error(`${label}: Tyler fighter progression incorrect: ${values.tyler}`);
   if(!/PLAYER PROFILE/i.test(values.text)||!/BLAZING COINS/i.test(values.text)||!/TOTAL BATTLE XP/i.test(values.text)||!/FIGHTER PROGRESSION/i.test(values.text))throw new Error(`${label}: profile sections missing: ${values.text}`);
@@ -98,7 +98,7 @@ async function run(name,type){
       P.grantXp('Tyler',650);
       const run=R.createRun([
         {id:'Tyler',maxHp:100,hp:80},
-        {id:'Lebee',maxHp:100,hp:0}
+        {id:'Labee',maxHp:100,hp:0}
       ],{stage:3,runId:'profile-smoke'});
       R.saveRun(run);
       window.BlazingApprovedHomeCompat.apply();
@@ -114,7 +114,7 @@ async function run(name,type){
 
     const persisted=await page.evaluate(()=>({profile:window.BlazingHomeV8.loadProfile(),economy:window.BlazingEconomy.load(),progression:window.BlazingUnitProgression.getState(),road:window.BlazingRoadRun.loadRun()}));
     if(persisted.profile?.username!=='ProfileTest')throw new Error(`${name}: player identity did not persist: ${JSON.stringify(persisted.profile)}`);
-    if(persisted.economy.battleMarks!==850||persisted.economy.lifetimeEarned!==850||persisted.economy.wins.road!==1||persisted.economy.wins.castle!==1)throw new Error(`${name}: economy profile proof did not persist: ${JSON.stringify(persisted.economy)}`);
+    if(persisted.economy.battleMarks!==1150||persisted.economy.lifetimeEarned!==1150||persisted.economy.wins.road!==1||persisted.economy.wins.castle!==1)throw new Error(`${name}: economy profile proof did not persist: ${JSON.stringify(persisted.economy)}`);
     if(persisted.progression.totalBattleXp!==650||persisted.progression.units.Tyler.level!==5||persisted.progression.units.Tyler.xp!==105)throw new Error(`${name}: progression profile proof did not persist: ${JSON.stringify(persisted.progression.units.Tyler)}`);
     if(persisted.road?.stage!==3||persisted.road?.status!=='active'||persisted.road?.fighters?.filter(f=>f.hp>0).length!==1)throw new Error(`${name}: Road profile proof did not persist: ${JSON.stringify(persisted.road)}`);
 

@@ -12,6 +12,8 @@
 .bb-nav-back{min-width:42px!important;min-height:42px!important}
 .bb-screen-enter{animation:bbScreenEnter .32s cubic-bezier(.18,.78,.22,1) both;transform-origin:50% 48%}
 .bb-screen-enter.bb-screen-enter--back{animation-name:bbScreenEnterBack}
+#teamScreen.bb-screen-enter{animation-name:bbTeamScreenFade}
+@keyframes bbTeamScreenFade{from{opacity:.18}to{opacity:1}}
 @keyframes bbNavVeil{0%{opacity:0}18%{opacity:1}62%{opacity:.88}100%{opacity:0}}
 @keyframes bbNavSlash{0%{transform:translate3d(-38%,0,0) rotate(-8deg) scaleX(.72);opacity:0}18%{opacity:.92}72%{opacity:.74}100%{transform:translate3d(38%,0,0) rotate(-8deg) scaleX(1);opacity:0}}
 @keyframes bbNavSlashB{0%{transform:translate3d(42%,0,0) rotate(-8deg) scaleX(.52);opacity:0}25%{opacity:.48}100%{transform:translate3d(-44%,0,0) rotate(-8deg) scaleX(.90);opacity:0}}

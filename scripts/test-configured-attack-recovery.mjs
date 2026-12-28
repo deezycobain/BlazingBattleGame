@@ -13,11 +13,11 @@ for (const entry of ['legacy-portrait.html', 'index.html']) {
   const functions = ['animateLunge', 'finishAction'].map(name =>
     html.match(new RegExp('^function ' + name + '\\([^\\n]*\\)\\{[\\s\\S]*?^\\}', 'm'))?.[0]);
   assert.ok(globals && functions.every(Boolean), 'generated action lifecycle missing');
-  for (const scenario of ['impact', 'completion', 'victory', 'defeat', 'long', ...(entry === 'index.html' ? ['deferred', 'wave'] : [])]) {
+  for (const scenario of ['impact', 'completion', 'victory', 'defeat', 'long', 'checkpoint', ...(entry === 'index.html' ? ['deferred', 'wave'] : [])]) {
     let time = 0, next = 0, impacts = 0, completions = 0, chakraTurns = 0, wins = 0, waves = 0;
     const work = new Map();
     const schedule = (callback, delay = 0) => { work.set(++next, { callback, at: time + delay }); return next; };
-    const S = {phase:'resolve',ready:{},drag:scenario!=='long',dragFacing:1,action:'normal',anim:{positions:{}},enemyHp:2,teamHp:2,
+    const S = {phase:'resolve',ready:{},drag:!['long','checkpoint'].includes(scenario),dragFacing:1,action:'normal',anim:{positions:{}},enemyHp:2,teamHp:2,
       bbArenaEncounter:entry === 'index.html' ? {} : null};
     const window = {
       BlazingAttackPresentation: {
@@ -25,7 +25,7 @@ for (const entry of ['legacy-portrait.html', 'index.html']) {
         clearFacing(state, actor) { if (state.facing) delete state.facing[actor]; }
       },
       BlazingArenaEncounters: { hasNext: () => scenario === 'wave' },
-      BlazingChakra: { complete() { chakraTurns++; }, checkpoint() {} }
+      BlazingChakra: { complete() { chakraTurns++; }, checkpoint() { if(scenario==='checkpoint')throw Error('storage unavailable'); } }
     };
     const unit = {abilities:{basic:{delivery:'melee'}},animation_standard:{animations:{
       basic_attack:{frame_ms:scenario === 'long' ? 500 : 90,frames:['a','b','c','d','e','f','g','h']}
@@ -72,7 +72,7 @@ for (const entry of ['legacy-portrait.html', 'index.html']) {
     assert.equal(S.phase,scenario === 'victory' || scenario === 'defeat' ? 'resolve' : 'charge');
     assert.equal(wins,scenario === 'victory' ? 1 : 0);
     assert.equal(waves,scenario === 'wave' ? 1 : 0);
-    assert.equal(completions,['completion','long','deferred'].includes(scenario) ? 1 : 0);
+    assert.equal(completions,['completion','long','checkpoint','deferred'].includes(scenario) ? 1 : 0);
     console.log('Configured attack PASS:',entry,scenario);
   }
 }

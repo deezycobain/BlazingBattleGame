@@ -10,18 +10,18 @@ const EXPECTED_PRESENTATION={
  'Senku':{element:'Nature',summon:'assets/characters/senku/cards/senku_card.jpeg',forge:'assets/characters/senku/art/senku_full_art.jpeg'},
  'Tyler':{element:'Earth',summon:'assets/characters/tyler/cards/current_collection_card.png',forge:'assets/characters/tyler/art/current_collection_art.png'},
  'Itachi':{element:'Fire',summon:'assets/characters/itachi/art/itachi_full_art.png',forge:'assets/characters/itachi/art/itachi_full_art.png'},
- 'Kakashi':{element:'Lightning',summon:'assets/characters/kakashi/cards/legacy_summon_art.png',forge:'assets/characters/kakashi/sprites/runtime/idle/frame_01.png'},
- 'Obito':{element:'Fire',summon:'assets/characters/obito/cards/legacy_summon_art.png',forge:'assets/characters/obito/sprites/runtime/idle/frame_01.png'},
- 'Jiraiya':{element:'Fire',summon:'assets/characters/jiraiya/cards/legacy_summon_art.png',forge:'assets/characters/jiraiya/sprites/runtime/idle/frame_01.png'},
- 'Sasuke':{element:'Lightning',summon:'assets/characters/sasuke/cards/legacy_summon_art.png',forge:'assets/characters/sasuke/sprites/runtime/idle/frame_01.png'},
- 'Pain':{element:'Dark',summon:'assets/characters/pain/cards/legacy_summon_art.png',forge:'assets/characters/pain/sprites/runtime/idle/frame_01.png'},
- 'Scorpion':{element:'Fire',summon:'assets/characters/scorpion/cards/legacy_summon_art.png',forge:'assets/characters/scorpion/sprites/runtime/idle/frame_01.png'},
- 'Rock Lee':{element:'Wind',summon:'assets/characters/rock_lee/cards/legacy_summon_art.png',forge:'assets/characters/rock_lee/sprites/runtime/idle/frame_01.png'},
- 'Mashle':{element:'Earth',summon:'assets/characters/mashle/cards/legacy_summon_art.png',forge:'assets/characters/mashle/sprites/runtime/idle/frame_01.png'},
- 'Wong Fei-Hung':{element:'Wind',summon:'assets/characters/jackie_chan/cards/legacy_summon_art.png',forge:'assets/characters/jackie_chan/sprites/runtime/idle/frame_01.png'},
- 'Gabimaru':{element:'Fire',summon:'assets/characters/gabimaru/cards/legacy_summon_art.png',forge:'assets/characters/gabimaru/sprites/runtime/idle/frame_01.png'},
- 'Killua':{element:'Lightning',summon:'assets/characters/killua/cards/legacy_summon_art.png',forge:'assets/characters/killua/sprites/runtime/idle/frame_01.png'},
- 'Zabuza':{element:'Water',summon:'assets/characters/zabuza/cards/legacy_summon_art.png',forge:'assets/characters/zabuza/sprites/runtime/idle/frame_01.png'}
+ 'Kakashi':{element:'Lightning',summon:'assets/characters/kakashi/cards/legacy_summon_art.png',forge:'assets/characters/kakashi/cards/legacy_summon_art.png'},
+ 'Obito':{element:'Fire',summon:'assets/characters/obito/cards/legacy_summon_art.png',forge:'assets/characters/obito/cards/legacy_summon_art.png'},
+ 'Jiraiya':{element:'Fire',summon:'assets/characters/jiraiya/cards/legacy_summon_art.png',forge:'assets/characters/jiraiya/cards/legacy_summon_art.png'},
+ 'Sasuke':{element:'Lightning',summon:'assets/characters/sasuke/cards/legacy_summon_art.png',forge:'assets/characters/sasuke/cards/legacy_summon_art.png'},
+ 'Pain':{element:'Dark',summon:'assets/characters/pain/cards/legacy_summon_art.png',forge:'assets/characters/pain/cards/legacy_summon_art.png'},
+ 'Scorpion':{element:'Fire',summon:'assets/characters/scorpion/cards/legacy_summon_art.png',forge:'assets/characters/scorpion/cards/legacy_summon_art.png'},
+ 'Rock Lee':{element:'Wind',summon:'assets/characters/rock_lee/cards/legacy_summon_art.png',forge:'assets/characters/rock_lee/cards/legacy_summon_art.png'},
+ 'Mashle':{element:'Earth',summon:'assets/characters/mashle/cards/legacy_summon_art.png',forge:'assets/characters/mashle/cards/legacy_summon_art.png'},
+ 'Wong Fei-Hung':{element:'Wind',summon:'assets/characters/jackie_chan/cards/legacy_summon_art.png',forge:'assets/characters/jackie_chan/cards/legacy_summon_art.png'},
+ 'Gabimaru':{element:'Fire',summon:'assets/characters/gabimaru/cards/legacy_summon_art.png',forge:'assets/characters/gabimaru/cards/legacy_summon_art.png'},
+ 'Killua':{element:'Lightning',summon:'assets/characters/killua/cards/legacy_summon_art.png',forge:'assets/characters/killua/cards/legacy_summon_art.png'},
+ 'Zabuza':{element:'Water',summon:'assets/characters/zabuza/cards/legacy_summon_art.png',forge:'assets/characters/zabuza/cards/legacy_summon_art.png'}
 };
 
 async function waitHome(page){
@@ -48,7 +48,7 @@ async function run(name,type){
   await page.evaluate(()=>window.BlazingProgression.openForge('Labee'));
   await page.locator('#resonanceScreen.active #bbLevelProgression').waitFor({state:'visible'});
   const forgeRegistry=await page.evaluate(()=>({fighters:window.BlazingProgression.fighters(),progression:window.BlazingUnitProgression.fighters(),buttons:[...document.querySelectorAll('#forgeRoster [data-fighter]')].map(node=>node.dataset.fighter)}));
-  if(forgeRegistry.fighters.length<18||forgeRegistry.progression.length<18||!forgeRegistry.fighters.includes('Kakashi')||!forgeRegistry.buttons.includes('Kakashi'))throw new Error(`Forge registry did not expose every current playable unit: ${JSON.stringify(forgeRegistry)}`);
+  if(Object.keys(EXPECTED_PRESENTATION).some(name=>!forgeRegistry.fighters.includes(name)||!forgeRegistry.progression.includes(name)||!forgeRegistry.buttons.includes(name))||forgeRegistry.fighters.includes('Crimson'))throw new Error(`Forge registry did not expose every current playable unit: ${JSON.stringify(forgeRegistry)}`);
 
   const presentationIntegrity=await page.evaluate(async expected=>{
     const registry=Object.values(window.BLAZING_UNIT_DATA||{});
@@ -78,7 +78,7 @@ async function run(name,type){
   await page.evaluate(()=>window.BlazingProgression.openForge('Kakashi'));
   await page.waitForFunction(()=>document.getElementById('forgeName')?.textContent?.trim()==='KAKASHI');
   const legacyForge=await page.evaluate(()=>({name:document.getElementById('forgeName')?.textContent?.trim()||'',src:document.getElementById('forgePortrait')?.getAttribute('src')||''}));
-  if(legacyForge.name!=='KAKASHI'||!/\/kakashi\/sprites\/runtime\/idle\/frame_01\.png/i.test(legacyForge.src))throw new Error(`Legacy Forge art/route incorrect: ${JSON.stringify(legacyForge)}`);
+  if(legacyForge.name!=='KAKASHI'||!/\/kakashi\/cards\/legacy_summon_art\.png/i.test(legacyForge.src))throw new Error(`Legacy Forge art/route incorrect: ${JSON.stringify(legacyForge)}`);
   await page.evaluate(()=>window.BlazingProgression.openForge('Labee'));
   let panel=await page.locator('#bbLevelProgression').innerText();
   if(!/LV\.\s*1\s*\/\s*10/i.test(panel)||!/DUPLICATES\s*0/i.test(panel))throw new Error(`fresh progression panel incorrect: ${panel}`);
@@ -144,7 +144,7 @@ async function run(name,type){
 
   const expectedState=await page.evaluate(()=>({unit:window.BlazingUnitProgression.unit('Labee'),economy:window.BlazingEconomy.load()}));await page.reload({waitUntil:'domcontentloaded'});await waitHome(page);
   const persisted=await page.evaluate(()=>({unit:window.BlazingUnitProgression.unit('Labee'),economy:window.BlazingEconomy.load()}));
-  if(JSON.stringify(persisted.unit)!==JSON.stringify(expectedState.unit)||persisted.economy.embers!==1||persisted.economy.embersBoughtThisWeek!==1||persisted.economy.battleMarks!==expectedState.economy.battleMarks)throw new Error(`progression/economy did not persist: ${JSON.stringify({expectedState,persisted})}`);
+  if(JSON.stringify(persisted.unit)!==JSON.stringify(expectedState.unit)||persisted.economy.embers!==emberAfter.embers||persisted.economy.embersBoughtThisWeek!==1||persisted.economy.battleMarks!==expectedState.economy.battleMarks)throw new Error(`progression/economy did not persist: ${JSON.stringify({expectedState,persisted})}`);
 
   await page.evaluate(()=>{const P=window.BlazingUnitProgression;P.reset();for(let awakening=0;awakening<4;awakening++){P.grantXp('Labee',999999);P.addDuplicate('Labee',1);const result=P.awaken('Labee');if(!result?.ok)throw new Error(`setup awakening ${awakening+1} failed`)}P.grantXp('Labee',999999);P.addDuplicate('Labee',2);window.BlazingProgression.openForge('Labee');window.BlazingProgressionEconomyUI.renderLevelPanel()});
   await page.locator('#resonanceScreen.active #bbLevelProgression').waitFor({state:'visible'});const shinyButton=page.locator('#bbLevelProgression button[data-action="awaken"]');await page.waitForFunction(()=>!document.querySelector('#bbLevelProgression button[data-action="awaken"]')?.disabled);await shinyButton.click();

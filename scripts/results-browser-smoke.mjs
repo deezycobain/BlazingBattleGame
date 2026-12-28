@@ -107,10 +107,15 @@ async function run(name,type){
       const item=home.nav[key];
       if(!item?.exists||!item.visible||!item.src.endsWith(`/navigation/${file}`))throw new Error(`approved ${key} navigation asset missing: ${JSON.stringify(item)}`);
     }
-    if(home.coinLabel!=='BLAZING COINS'||!home.marksVisible||!/0/.test(home.marks))throw new Error(`Home Blazing Coins HUD did not reset visibly: ${JSON.stringify(home)}`);
-    if(!home.embersVisible||!/0/.test(home.embers))throw new Error(`Home Embers HUD did not reset visibly: ${JSON.stringify(home)}`);
+    if(home.coinLabel!=='BLAZING COINS'||!home.marksVisible||home.marks.trim()!=='300')throw new Error(`Home Blazing Coins HUD did not reset visibly: ${JSON.stringify(home)}`);
+    if(!home.embersVisible||home.embers.trim()!=='3')throw new Error(`Home Embers HUD did not reset visibly: ${JSON.stringify(home)}`);
     if(!home.legacyMarksHidden)throw new Error('legacy currency pill is visually exposed beside live Home HUD');
 
+    await page.evaluate(() => {
+      const team = ['Tyler','Itachi','Labee','Senku','Sub-Zero','Obito'];
+      team.forEach(name => window.BlazingCollection.unlock(name));
+      globalThis.eval('setActiveTeam')(team);
+    });
     await launchMode(page,'road');
     const forgeReadyName=await page.evaluate(()=>{
       const supported=new Set(window.BlazingProgression?.fighters?.()||window.BlazingUnitProgression?.fighters?.()||window.BlazingUnitProgression?.FIGHTERS||[]);
@@ -125,7 +130,7 @@ async function run(name,type){
       return name;
     });
     const road=await win(page);
-    if(!road.victory||road.reward?.amount!==100||road.reward?.balance!==100||road.reward?.currency!=='BLAZING COINS')throw new Error(`Road reward incorrect: ${JSON.stringify(road)}`);
+    if(!road.victory||road.reward?.amount!==100||road.reward?.balance!==400||road.reward?.currency!=='BLAZING COINS')throw new Error(`Road reward incorrect: ${JSON.stringify(road)}`);
     if(road.xp?.amount!==650||road.xp?.units?.length!==6)throw new Error(`Road Battle XP incorrect: ${JSON.stringify(road.xp)}`);
     await page.locator('#bbMatchResults.active').waitFor({state:'visible',timeout:5000});
     const roadResult=await page.locator('#bbMatchResults').innerText();
@@ -185,20 +190,20 @@ async function run(name,type){
 
     await page.locator('#bbHomeApproved [data-mode="castle"]').click();await waitMode(page,'castle');
     const castle=await win(page);
-    if(!castle.victory||castle.reward?.amount!==250||castle.reward?.balance!==350||castle.reward?.currency!=='BLAZING COINS')throw new Error(`Castle reward incorrect: ${JSON.stringify(castle)}`);
+    if(!castle.victory||castle.reward?.amount!==250||castle.reward?.balance!==650||castle.reward?.currency!=='BLAZING COINS')throw new Error(`Castle reward incorrect: ${JSON.stringify(castle)}`);
     if(castle.xp?.amount!==900||castle.xp?.units?.length!==6)throw new Error(`Castle Battle XP incorrect: ${JSON.stringify(castle.xp)}`);
     await page.locator('#bbMatchResults.active').waitFor({state:'visible',timeout:5000});
     const castleResult=await page.locator('#bbMatchResults').innerText();
-    if(!/250/.test(castleResult)||!/350/.test(castleResult)||!/BLAZING COINS/.test(castleResult)||!/\+900 XP/.test(castleResult)||!/RETURN TO MENU/.test(castleResult))throw new Error(`Castle results content incorrect: ${castleResult}`);
+    if(!/250/.test(castleResult)||!/650/.test(castleResult)||!/BLAZING COINS/.test(castleResult)||!/\+900 XP/.test(castleResult)||!/RETURN TO MENU/.test(castleResult))throw new Error(`Castle results content incorrect: ${castleResult}`);
     await page.getByRole('button',{name:'RETURN TO MENU'}).click();
     await waitHome(page);
     const hud=await page.locator('#bbHomeApproved [data-v9-currency="blazing-coins"] [data-v5-marks]').innerText();
-    if(!/350/.test(hud))throw new Error(`Home Blazing Coins HUD not updated: ${hud}`);
+    if(!/650/.test(hud))throw new Error(`Home Blazing Coins HUD not updated: ${hud}`);
 
     const progressionBeforeReload=await page.evaluate(()=>window.BlazingUnitProgression.getState());
     await page.reload({waitUntil:'domcontentloaded'});await waitHome(page);
     const persisted=await page.locator('#bbHomeApproved [data-v9-currency="blazing-coins"] [data-v5-marks]').innerText();
-    if(!/350/.test(persisted))throw new Error(`Blazing Coins did not persist in Home after reload: ${persisted}`);
+    if(!/650/.test(persisted))throw new Error(`Blazing Coins did not persist in Home after reload: ${persisted}`);
     const progressionAfterReload=await page.evaluate(()=>window.BlazingUnitProgression.getState());
     if(JSON.stringify(progressionAfterReload)!==JSON.stringify(progressionBeforeReload))throw new Error('Battle XP progression did not persist after reload');
     await page.evaluate(()=>{window.BlazingRoadRun.clearRun();window.BlazingEconomy.reset();window.BlazingUnitProgression.reset()});

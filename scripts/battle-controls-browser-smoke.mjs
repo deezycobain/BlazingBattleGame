@@ -1,3 +1,4 @@
+import { readChakraRings, assertChakraRings } from './chakra-ring-browser-contract.mjs';
 import { chromium, webkit } from 'playwright';
 import fs from 'node:fs/promises';
 
@@ -63,7 +64,6 @@ async function inspect(page){
    viewport:{width:visualViewport?.width||innerWidth,height:visualViewport?.height||innerHeight,top:visualViewport?.offsetTop||0,left:visualViewport?.offsetLeft||0},
    turnMode:turns?.dataset.mode||null,turnLabels:[...dock.querySelectorAll('.bb-turn-chip')].map(el=>({text:(el.textContent||'').replace(/\s+/g,' ').trim(),current:el.classList.contains('current'),next:el.classList.contains('next')})),
    activeName:active?.querySelector('small')?.textContent||null,activePressed:active?.getAttribute('aria-pressed')||null,activeDisabled:!!active?.disabled,
-   chakraBackground:portrait?.style.backgroundImage||'',chakraText:active?.querySelector(':scope>em')?.textContent||'',
    hp:Number(health?.getAttribute('aria-valuenow')),max:Number(health?.getAttribute('aria-valuemax')),sharedHp:Number(shared.hp),sharedMax:Number(shared.maxHp),
    hidden:{actions:getComputedStyle(actionRow).display,meter:getComputedStyle(meter).display,normal:legacyNormal?getComputedStyle(legacyNormal).display:null,jutsu:legacyJutsu?getComputedStyle(legacyJutsu).display:null},
    style:await (await fetch('runtime/ui/battle/battle-dock.css')).text(),rootActive:root.classList.contains('active'),round:window.BlazingRoadTurns.snapshot({limit:20})
@@ -75,7 +75,6 @@ function assertLayout(result,label){
  if(!result.rootActive||!result.field||!result.dock||result.field.bottom>result.dock.top+1)throw new Error(`${label}: field/dock geometry invalid :: ${JSON.stringify(result)}`);
  if(result.turnMode!=='round'||!result.turnLabels.length||!result.turnLabels[0].current)throw new Error(`${label}: round initiative strip missing :: ${JSON.stringify(result.turnLabels)}`);
  if(!result.portrait||result.portrait.width<52||result.portrait.height<52||result.activeDisabled)throw new Error(`${label}: active portrait is not a usable touch target :: ${JSON.stringify(result)}`);
- if(!/conic-gradient/i.test(result.chakraBackground)||result.chakraText.trim())throw new Error(`${label}: segmented chakra ring/numeric suppression failed :: ${JSON.stringify({bg:result.chakraBackground,text:result.chakraText})}`);
  if(Math.abs(result.hp-result.sharedHp)>.01||Math.abs(result.max-result.sharedMax)>.01)throw new Error(`${label}: shared Road HP is not dock authority :: ${JSON.stringify(result)}`);
  if(result.hidden.actions!=='none'||result.hidden.meter!=='none')throw new Error(`${label}: legacy meter/action row leaked into portrait HUD :: ${JSON.stringify(result.hidden)}`);
  if(!sameRect(result.dock,result.dockAfter)||!sameRect(result.portrait,result.portraitAfter))throw new Error(`${label}: HUD moved/scaled with battlefield camera :: ${JSON.stringify({dock:[result.dock,result.dockAfter],portrait:[result.portrait,result.portraitAfter]})}`);
@@ -144,13 +143,23 @@ async function run(name,type){
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(`${BASE}/`,{waitUntil:'domcontentloaded'});await waitHome(page);
   const meta=await page.evaluate(()=>window.BB_BUILD_META||null);if(EXPECT&&(!meta?.commit||!String(meta.commit).startsWith(EXPECT.slice(0,12))))throw new Error(`commit mismatch: expected ${EXPECT.slice(0,12)}, got ${meta?.commit||'missing'}`);
+  await page.evaluate(() => {
+    const team = globalThis.eval('getActiveTeam()');
+    const slot = team.indexOf('Tyler');
+    if (slot < 0 || slot % 2) throw Error('Expected Tyler as a starter front fighter');
+    window.BlazingCollection.unlock('Itachi');
+    team[slot + 1] = 'Itachi';
+    globalThis.eval('setActiveTeam')(team);
+  });
   await enterRoad(page);const natural=await waitForNaturalPlayerTurn(page);if(natural.error)throw new Error(`could not observe natural player initiative turn: ${JSON.stringify(natural)}`);
   const phone=await inspect(page);assertLayout(phone,`${name}/phone`);
+  assertChakraRings(await page.evaluate(readChakraRings, true), `${name}/phone`);
   const prepared=await prepareCanonicalJutsuPortrait(page);if(prepared.error||!prepared.selected?.authored||prepared.jutsuDisabled||!prepared.samePair)throw new Error(`canonical Jutsu preparation failed: ${JSON.stringify(prepared)}`);
   const jutsu=await toggleJutsuViaPortrait(page);if(jutsu.error||jutsu.paused||jutsu.before.jutsuDisabled||(!jutsu.after.armed&&jutsu.after.pressed!=='true'))throw new Error(`portrait Jutsu toggle failed: ${JSON.stringify({prepared,jutsu})}`);
   await fs.mkdir('test-artifacts',{recursive:true});await page.screenshot({path:`test-artifacts/road-dock-${name}.png`});
   await page.setViewportSize({width:1366,height:900});await page.waitForTimeout(180);
   const desktop=await inspect(page);assertLayout(desktop,`${name}/desktop`);
+  assertChakraRings(await page.evaluate(readChakraRings), `${name}/desktop`);
   await page.evaluate(()=>window.BlazingBattlePause?.resume?.());
   if(errors.length)throw new Error(`pageerror: ${errors.join(' | ')}`);
   console.log(`Battle dock smoke PASS (${name}): natural Road initiative + canonical deferred-Jutsu guard + authored reserve portrait Jutsu, segmented chakra, shared HP, round initiative, and camera-independent HUD verified.`);

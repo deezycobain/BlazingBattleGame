@@ -29,7 +29,7 @@ async function run(name,type){
   console.log(`Itachi battle smoke START (${name}) -> ${BASE}`);
   browser=await type.launch({headless:true,timeout:15000});
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:name==='webkit',hasTouch:name==='webkit'});
-   await context.addInitScript(()=>{const team=['Itachi','Tyler','Labee','Senku','Sub-Zero','Obito'];localStorage.setItem('blazingBattle.activeTeam.v6',JSON.stringify(team));localStorage.setItem('blazing.collection.v1',JSON.stringify({version:1,owned:['itachi','tyler','lebee','senku','subzero','crimson']}));});
+   await context.addInitScript(()=>{const team=['Itachi','Tyler','Labee','Senku','Sub-Zero','Obito'];localStorage.setItem('blazingBattle.activeTeam.v6',JSON.stringify(team));localStorage.setItem('blazing.collection.v1',JSON.stringify({version:1,owned:['itachi','tyler','lebee','senku','subzero','obito']}));});
   const page=await context.newPage();
   page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(30000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -38,6 +38,9 @@ async function run(name,type){
   if(EXPECT&&(!meta?.commit||!String(meta.commit).startsWith(EXPECT.slice(0,12))))throw new Error(`commit mismatch: expected ${EXPECT.slice(0,12)}, got ${meta?.commit||'missing'}`);
   await page.evaluate(()=>window.BlazingRoadRun.clearRun());
   await enterRoad(page);
+  await page.waitForFunction(() => globalThis.eval('gameStarted') &&
+    !window.BlazingRoadCamera?.isCombatLocked?.() && ['charge','player'].includes(globalThis.eval('S.phase')),
+    null, {timeout:15000});
   await page.waitForFunction(()=>{try{const s=globalThis.eval('S'),front=globalThis.eval('front');return !!s.pairs.find(p=>front(p)?.name==='Itachi')}catch{return false}},null,{timeout:5000});
 
   const contract=await page.evaluate(async()=>{
@@ -69,7 +72,7 @@ async function run(name,type){
   const basicResult=await page.evaluate(async()=>{
    const s=globalThis.eval('S'),front=globalThis.eval('front'),begin=globalThis.eval('beginActionToken'),animate=globalThis.eval('animateItachiCrowStrike');
    const pair=s.pairs.find(p=>front(p)?.name==='Itachi'),enemy=s.enemies.find(e=>e.hp>0);if(!pair||!enemy)return {error:'missing pair/enemy'};
-   s.phase='resolve';s.floaters=[];begin();const before=enemy.hp,start=performance.now();let sawCrow=false;
+   s.phase='resolve';s.ready=null;s.anim=null;s.floaters=[];s.enemies.forEach(e=>{e.gauge=-1000});begin();const before=enemy.hp,start=performance.now();let sawCrow=false;
    const outcome=await new Promise(resolve=>{const sample=setInterval(()=>{if(s.floaters.some(f=>f.kind==='itachiCrowStrike'))sawCrow=true},25);animate('Itachi',{x:pair.x,y:pair.y},enemy,()=>window.BlazingCombatRuntime.execute('damage_target',{target:enemy,damage:1}),()=>{clearInterval(sample);resolve({elapsed:performance.now()-start})},'basic_attack');setTimeout(()=>{clearInterval(sample);resolve({timeout:true,elapsed:performance.now()-start})},3200)});
    return {...outcome,before,after:enemy.hp,sawCrow};
   });
@@ -79,7 +82,7 @@ async function run(name,type){
    const s=globalThis.eval('S'),front=globalThis.eval('front'),begin=globalThis.eval('beginActionToken'),animate=globalThis.eval('animateItachiTsukuyomi');
    const pair=s.pairs.find(p=>front(p)?.name==='Itachi'),targets=s.enemies.filter(e=>e.hp>0),enemy=targets[0];if(!pair||!enemy||targets.length<2)return {error:'missing pair/enemies'};
    for(const target of targets){target.maxHp=Math.max(Number(target.maxHp)||0,200);target.hp=200;target.gauge=-1000;target.statusEffects={}}
-   s.phase='resolve';s.floaters=[];begin();const before=targets.map(t=>t.hp),start=performance.now();let sawImpact=false,sawStun=false,maxStunPulses=0,impactStatusSnapshot=null;
+   s.phase='resolve';s.ready=null;s.anim=null;s.floaters=[];begin();const before=targets.map(t=>t.hp),start=performance.now();let sawImpact=false,sawStun=false,maxStunPulses=0,impactStatusSnapshot=null;
    const outcome=await new Promise(resolve=>{const sample=setInterval(()=>{sawImpact||=s.floaters.some(f=>f?.kind==='itachiTsukuyomiImpact');sawStun||=s.floaters.some(f=>f?.kind==='itachiStunPulse');maxStunPulses=Math.max(maxStunPulses,s.floaters.filter(f=>f?.kind==='itachiStunPulse').length);if(sawImpact&&!impactStatusSnapshot)impactStatusSnapshot=targets.map(t=>window.BlazingCombatRuntime.getStatus(t,'stun')?.turns||0)},16);animate('Itachi',{x:pair.x,y:pair.y},enemy,()=>window.BlazingCombatRuntime.execute('damage_target',{target:enemy,damage:1}),()=>{clearInterval(sample);resolve({elapsed:performance.now()-start})});setTimeout(()=>{clearInterval(sample);resolve({timeout:true,elapsed:performance.now()-start})},7000)});
    const root=document.getElementById('bb-itachi-tsukuyomi-cinematic');
    return {...outcome,before,after:targets.map(t=>({hp:t.hp,stun:window.BlazingCombatRuntime.getStatus(t,'stun')?.turns||0})),sawImpact,sawStun,maxStunPulses,impactStatusSnapshot,expectedSecondary:targets.length-1,domStillActive:!!root?.classList.contains('bb-active')};

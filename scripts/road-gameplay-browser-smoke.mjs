@@ -1,3 +1,4 @@
+import { readChakraRings, assertChakraRings } from './chakra-ring-browser-contract.mjs';
 import { chromium, webkit } from 'playwright';
 
 const BASE=(process.env.BB_SMOKE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
@@ -58,36 +59,36 @@ async function advanceInitiativeTo(page,{name=null,kind=null}={}){
  },{name,kind});
 }
 
-async function dragLebeeAcrossOpenLane(page){
+async function dragLabeeAcrossOpenLane(page){
  await waitRoadCombatReady(page);
  const slot=await page.evaluate(()=>{
   const s=globalThis.eval('S'),front=globalThis.eval('front');
   const roster=s.pairs.flatMap(pair=>(pair.units||[]).filter(unit=>unit&&unit.name&&unit.name!=='—').map(unit=>unit.name));
   for(let pairIndex=0;pairIndex<s.pairs.length;pairIndex++){
-   const pair=s.pairs[pairIndex],index=(pair.units||[]).findIndex(unit=>unit?.name==='Lebee');
+   const pair=s.pairs[pairIndex],index=(pair.units||[]).findIndex(unit=>unit?.name==='Labee');
    if(index>=0)return {pairIndex,index,scheduledName:front(pair)?.name||null,roster};
   }
-  return {error:'Lebee is not present in the Road battle roster',roster};
+  return {error:'Labee is not present in the Road battle roster',roster};
  });
  if(slot.error)return slot;
- if(!slot.scheduledName)return {error:'Lebee pair has no active fighter for round initiative',slot};
+ if(!slot.scheduledName)return {error:'Labee pair has no active fighter for round initiative',slot};
  const advance=await advanceInitiativeTo(page,{name:slot.scheduledName,kind:'pair'});
- if(!advance.ok)return {error:'Could not advance Road initiative to Lebee pair',slot,advance};
+ if(!advance.ok)return {error:'Could not advance Road initiative to Labee pair',slot,advance};
  return page.evaluate(async({pairIndex,index})=>{
   const s=globalThis.eval('S'),front=globalThis.eval('front'),inputPoint=globalThis.eval('inputPoint'),C=window.BlazingRoadContent;
   const roster=s.pairs.flatMap(pair=>(pair.units||[]).filter(unit=>unit&&unit.name&&unit.name!=='—').map(unit=>unit.name));
   const pair=s.pairs[pairIndex];
-  if(!pair)return {error:'Lebee pair disappeared before drag setup',roster,pairIndex};
+  if(!pair)return {error:'Labee pair disappeared before drag setup',roster,pairIndex};
   pair.active=index;
   const lebee=front(pair),start={x:90,y:300},end={x:390,y:300},padding=C.PLAYER_FOOT_PADDING;
-  if(!lebee||lebee.name!=='Lebee')return {error:'Lebee could not become the active pair fighter',roster,pairIndex,index,active:lebee?.name||null};
+  if(!lebee||lebee.name!=='Labee')return {error:'Labee could not become the active pair fighter',roster,pairIndex,index,active:lebee?.name||null};
   if(!C.isWalkablePoint(s.bbRoadContent?.map,start,{padding})||!C.isWalkablePoint(s.bbRoadContent?.map,end,{padding}))return {error:'authored Stage 1 lane endpoints are not walkable',start,end,padding};
   lebee.hp=Math.max(1,Number(lebee.hp)||Number(lebee.maxHp)||1);pair.x=start.x;pair.y=start.y;
   s.drag=false;s.dragOrigin=null;s.dragVisual=null;s.dragGrabOffset=null;
   pair.gauge=100;s.ready={kind:'pair',ref:pair,g:100};s.phase='player';
   window.BlazingRoadTurns.sync();
   const readyShape={phase:s.phase,kind:s.ready?.kind||null,refIsPair:s.ready?.ref===pair,pairX:pair.x,pairY:pair.y};
-  if(s.phase!=='player'||s.ready?.kind!=='pair'||s.ready?.ref!==pair)return {error:'scheduled pair turn was lost while activating Lebee',roster,readyShape,round:window.BlazingRoadTurns.snapshot({limit:20})};
+  if(s.phase!=='player'||s.ready?.kind!=='pair'||s.ready?.ref!==pair)return {error:'scheduled pair turn was lost while activating Labee',roster,readyShape,round:window.BlazingRoadTurns.snapshot({limit:20})};
 
   const cvs=document.getElementById('game');if(!(cvs instanceof HTMLCanvasElement))return {error:'battle canvas #game missing'};
   const rect=cvs.getBoundingClientRect();if(!(rect.width>0&&rect.height>0))return {error:'battle canvas has no visible bounds',rect:{width:rect.width,height:rect.height}};
@@ -116,8 +117,8 @@ async function run(name,type){
   await page.goto(`${BASE}/`,{waitUntil:'domcontentloaded'});await waitHome(page);
   const meta=await page.evaluate(()=>window.BB_BUILD_META||null);
   if(EXPECT&&(!meta?.commit||!String(meta.commit).startsWith(EXPECT.slice(0,12))))throw new Error(`commit mismatch: expected ${EXPECT.slice(0,12)}, got ${meta?.commit||'missing'}`);
-  // This movement fixture requires an owned Lebee; new accounts have three other starters.
-  await page.evaluate(()=>{window.BlazingCollection.unlock('Lebee');globalThis.eval("setActiveTeam(['Lebee',null,'Sub-Zero',null,'Senku',null])");window.BlazingRoadRun.clearRun()});
+  // This movement fixture requires an owned Labee; new accounts have three other starters.
+  await page.evaluate(()=>{window.BlazingCollection.unlock('Labee');globalThis.eval("setActiveTeam(['Labee',null,'Sub-Zero',null,'Senku',null])");window.BlazingRoadRun.clearRun()});
 
   await enterRoad(page,1);
   const intro1=await waitCamera(page,'intro',1);if(intro1.mapKey!=='south-sac'||intro1.targetScale!==1)throw new Error(`Stage 1 intro camera should show full map: ${JSON.stringify(intro1)}`);
@@ -127,8 +128,7 @@ async function run(name,type){
   const initiative=await page.evaluate(()=>{
    const s=globalThis.eval('S'),front=globalThis.eval('front'),snap=window.BlazingRoadTurns.snapshot({limit:20});
    const sub=globalThis.eval('canonicalUnit')('Sub-Zero'),senku=globalThis.eval('canonicalUnit')('Senku');
-   const chakraRings=[...document.querySelectorAll('#bbBattleDock .bb-dock-portrait')].map(el=>({background:el.style.backgroundImage,text:el.parentElement?.querySelector('em')?.textContent||''}));
-   return {snap,actors:s.pairs.filter(p=>front(p)?.name&&front(p).name!=='—').length+s.enemies.filter(e=>e.hp>0).length,subRange:sub.combat.basic_shape,subVisual:sub.abilities.basic.presentation?.range_visual_scale,senkuRange:senku.combat.basic_shape,senkuPresentation:senku.abilities.basic.presentation,chakraRings};
+   return {snap,actors:s.pairs.filter(p=>front(p)?.name&&front(p).name!=='—').length+s.enemies.filter(e=>e.hp>0).length,subRange:sub.combat.basic_shape,subVisual:sub.abilities.basic.presentation?.range_visual_scale,senkuRange:senku.combat.basic_shape,senkuPresentation:senku.abilities.basic.presentation};
   });
   if(!initiative.snap?.active||initiative.snap.mode!=='round'||initiative.snap.round!==1)throw new Error(`Road round initiative missing: ${JSON.stringify(initiative.snap)}`);
   if(initiative.snap.queue.length!==initiative.actors)throw new Error(`Round 1 should contain each living actor exactly once: ${JSON.stringify(initiative)}`);
@@ -136,12 +136,12 @@ async function run(name,type){
   const speeds=initiative.snap.queue.map(x=>x.speed);if(speeds.some((value,i)=>i&&value>speeds[i-1]))throw new Error(`Round initiative is not highest-Speed first: ${JSON.stringify(speeds)}`);
   if(initiative.subRange?.type!=='circle'||initiative.subRange.r!==58||initiative.subVisual!==1)throw new Error(`Sub-Zero compact range tuning missing: ${JSON.stringify(initiative)}`);
   if(initiative.senkuRange?.type!=='circle'||initiative.senkuRange.r!==66||initiative.senkuPresentation?.hide_distance_px!==44||'close_retreat_min_px' in initiative.senkuPresentation)throw new Error(`Senku circular hide-retreat tuning missing: ${JSON.stringify(initiative)}`);
-  if(initiative.chakraRings.some(r=>!/conic-gradient/i.test(r.background)||r.text.trim()))throw new Error(`segmented chakra portrait ring missing or numeric chakra survived: ${JSON.stringify(initiative.chakraRings)}`);
+  assertChakraRings(await page.evaluate(readChakraRings), name + '/Road');
 
-  const lebeeDrag=await dragLebeeAcrossOpenLane(page);if(lebeeDrag.error)throw new Error(`Lebee touch drag setup failed: ${JSON.stringify(lebeeDrag)}`);
-  if(!lebeeDrag.dragStarted||!lebeeDrag.dragEnded)throw new Error(`Lebee native touch drag lifecycle failed: ${JSON.stringify(lebeeDrag)}`);
-  if(Math.hypot(lebeeDrag.final.x-lebeeDrag.end.x,lebeeDrag.final.y-lebeeDrag.end.y)>12)throw new Error(`Lebee hit an invisible blocker in clear Stage 1 lane: ${JSON.stringify(lebeeDrag)}`);
-  if(!lebeeDrag.endpointWalkable)throw new Error(`Lebee finished outside authored walkable terrain: ${JSON.stringify(lebeeDrag)}`);
+  const lebeeDrag=await dragLabeeAcrossOpenLane(page);if(lebeeDrag.error)throw new Error(`Labee touch drag setup failed: ${JSON.stringify(lebeeDrag)}`);
+  if(!lebeeDrag.dragStarted||!lebeeDrag.dragEnded)throw new Error(`Labee native touch drag lifecycle failed: ${JSON.stringify(lebeeDrag)}`);
+  if(Math.hypot(lebeeDrag.final.x-lebeeDrag.end.x,lebeeDrag.final.y-lebeeDrag.end.y)>12)throw new Error(`Labee hit an invisible blocker in clear Stage 1 lane: ${JSON.stringify(lebeeDrag)}`);
+  if(!lebeeDrag.endpointWalkable)throw new Error(`Labee finished outside authored walkable terrain: ${JSON.stringify(lebeeDrag)}`);
 
   const stage1=await page.evaluate(()=>{
    const s=globalThis.eval('S'),front=globalThis.eval('front'),C=window.BlazingRoadContent;
@@ -181,8 +181,8 @@ async function run(name,type){
   await page.locator('#bbMatchResults.active').waitFor({state:'visible',timeout:5000});const results=await page.locator('#bbMatchResults').innerText();if(!/ROAD COMPLETE/.test(results)||!/RESTART ROAD/.test(results)||!/MAIN MENU/.test(results))throw new Error(`Road completion results wrong: ${results}`);
   await page.getByRole('button',{name:'MAIN MENU'}).click();await waitHome(page);const card=await page.locator('#bbHomeApproved [data-mode="road"] span:last-child').textContent();if(!/Road Complete/i.test(card||'')||!/10\/10/.test(card||''))throw new Error(`approved Home Road completion status wrong: ${card}`);
 
-  // This movement fixture requires an owned Lebee; new accounts have three other starters.
-  await page.evaluate(()=>{window.BlazingCollection.unlock('Lebee');globalThis.eval("setActiveTeam(['Lebee',null,'Sub-Zero',null,'Senku',null])");window.BlazingRoadRun.clearRun()});if(errors.length)throw new Error(`pageerror: ${errors.join(' | ')}`);
+  // This movement fixture requires an owned Labee; new accounts have three other starters.
+  await page.evaluate(()=>{window.BlazingCollection.unlock('Labee');globalThis.eval("setActiveTeam(['Labee',null,'Sub-Zero',null,'Senku',null])");window.BlazingRoadRun.clearRun()});if(errors.length)throw new Error(`pageerror: ${errors.join(' | ')}`);
   console.log(`Road gameplay smoke PASS (${name}): round Speed initiative, South Sac horizon clamp, segmented chakra HUD, compact Sub-Zero/Senku ranges, reduced 1.16 combat zoom, native touch drag, enemy AI, map routing, and Stage 10 completion verified.`);
  }finally{if(browser)await browser.close().catch(()=>{})}
 }
