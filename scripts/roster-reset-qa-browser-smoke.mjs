@@ -15,6 +15,10 @@ for (const name of process.env.BB_SMOKE_BROWSER ? [process.env.BB_SMOKE_BROWSER]
     });
     const page = await context.newPage();
     const errors = [];
+    const recoveries = [];
+    page.on('console', message => {
+      if (message.text().includes('Blazing Battle recovered action:')) recoveries.push(message.text());
+    });
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base.href, { waitUntil: 'domcontentloaded' });
     await page.locator('#bb-loading-screen').waitFor({ state: 'hidden', timeout: 45000 });
@@ -24,6 +28,7 @@ for (const name of process.env.BB_SMOKE_BROWSER ? [process.env.BB_SMOKE_BROWSER]
       await page.locator('#bbHomeProfileGate button').tap();
     }
 
+    await page.locator('#teamScreen .teamBody').waitFor({ timeout: 45000 });
     assert.deepEqual(await page.evaluate(() => getActiveTeam()), ['Labee', null, 'Scorpion', null, 'Sub-Zero', null]);
     assert.equal(await page.evaluate(() => window.BlazingUnitProgression.unit('Labee').level), 6);
     await page.evaluate(() => { window.BlazingBattleEntry.startArena(); });
@@ -50,6 +55,7 @@ for (const name of process.env.BB_SMOKE_BROWSER ? [process.env.BB_SMOKE_BROWSER]
     }, null, { timeout: 7000 });
     assert.equal(await page.evaluate(() => window.bbMeteorProbe.state.bbChakraTurn), null);
     assert.ok(await page.evaluate(() => window.bbMeteorProbe.unit.chakra < window.bbMeteorProbe.unit.maxChakra));
+    assert.deepEqual(recoveries, []);
     assert.deepEqual(errors, []);
     console.log(name + ': archived fighters selectable in isolated QA; Labee save alias and Meteor impact, turn completion and Chakra verified');
   } finally {

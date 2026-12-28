@@ -30,6 +30,6 @@ Legacy ownership IDs, QA team namespaces, currencies and progression keys are re
 ## Engineering verification
 
 - The baseline already has configured-melee return/defer logic and action token guards. Nio's stationary-punch fixture exercises exact reach, genuine travel and combo settlement.
-- The baseline Meteor dispatcher already calls turn completion after impact and flash cleanup. The archived-roster browser smoke tests Meteor damage, cast completion and Chakra with the legacy Labee save spelling.
+- The baseline's 2,600 ms watchdog expired after Meteor damage but before the final flash completed, leaving the Chakra turn record uncleared. Meteor now computes its watchdog from the cast, staggered impacts and final fade. Its flash callbacks respect the action token. The archived-roster browser smoke tests Meteor damage, cast completion and Chakra with the legacy Labee save spelling.
 - Scorpion has the baseline approved-frame routing and shared sequence scale/anchor normalization. Sub-Zero has the baseline normalized Basic Attack sheet and dedicated Freeze Blast path. The specific later Foundation V2 fixes were unavailable. This milestone leaves inactive-fighter rendering and selection rehabilitation for QA.
 - Build Integrity V1 comes from `4847c1923a6aad6d5f151c9bfe638cca2e590f29`. The original 11 negative cases are retained. Three roster-specific negative cases cover Crimson registration, Labee's saved ID/display contract and the active roster marker.

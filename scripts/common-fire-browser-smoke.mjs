@@ -35,8 +35,14 @@ for (const name of browserNames) {
       await page.locator('#bbNavTransition.is-running').waitFor({ state: 'hidden' });
     }
 
+    async function leaveAutomaticQaEditor() {
+      await page.locator('#bb-loading-screen').waitFor({ state: 'hidden', timeout: 45000 });
+      await page.locator('#teamScreen .teamBody').waitFor({ timeout: 45000 });
+      await tap('#teamHomeBtn');
+      await waitHome();
+    }
     await page.goto(qaUrl.href, { waitUntil: 'domcontentloaded' });
-    await waitHome();
+    await leaveAutomaticQaEditor();
     const gate = page.locator('#bbHomeProfileGate input');
     if (await gate.isVisible()) {
       await gate.fill('Unified QA');
@@ -202,7 +208,7 @@ for (const name of browserNames) {
     // Exercise the approved launcher sizing branch for a Home Screen install.
     await context.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await waitHome();
+    await leaveAutomaticQaEditor();
     assert.deepEqual(await page.evaluate(() => getActiveTeam()), team);
     assert.equal(await page.locator('html[data-bb-immersive]').count(), 1);
     assert.deepEqual(errors, []);

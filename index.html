@@ -5271,11 +5271,11 @@ function recoverAction(reason='animation timeout'){
  S.anim=null;S.drag=false;S.dragVisual=null;S.dragOrigin=null;S.action='normal';S.ready=null;
  if(aliveEnemies().length&&alivePairs().length){S.phase='charge';S._chargeSince=performance.now();S.log='Action recovered — turn meter resumed.'}
 }
-function armActionWatchdog(reason='combat action',token=ACTIVE_ACTION_TOKEN){
+function armActionWatchdog(reason='combat action',token=ACTIVE_ACTION_TOKEN,timeoutMs=2600){
  clearActionWatchdog();
  ACTION_WATCHDOG=setTimeout(()=>{
    if(actionTokenAlive(token)&&gameStarted&&(S.phase==='resolve'||S.phase==='cpu'))recoverAction(reason);
- },2600);
+ },timeoutMs);
 }
 function ensureAnimState(){
  if(!S.anim)S.anim={positions:{}};
@@ -5562,15 +5562,12 @@ function clearMeteorFullscreenFlash(){
  el.classList.remove('active');
 }
 
-function playLebeeMeteorImpactFlash(done){
- const meta=canonicalUnit('lebee').abilities.jutsu.presentation||{};
- const whiteHold=meta.final_flash_white_hold_ms||170;
- const whiteFade=meta.final_flash_white_fade_ms||620;
-
+function playLebeeMeteorImpactFlash(token,whiteHold,whiteFade,done){
  // Final meteor: snap to full white.
  setMeteorFullscreenFlash('#ffffff',1,'none');
 
  setTimeout(()=>{
+   if(!actionTokenAlive(token))return;
    const el=getMeteorScreenFlash();
    if(!el){
      done&&done();
@@ -5580,6 +5577,7 @@ function playLebeeMeteorImpactFlash(done){
    el.style.opacity='0';
 
    setTimeout(()=>{
+     if(!actionTokenAlive(token))return;
      clearMeteorFullscreenFlash();
      done&&done();
    },whiteFade+20);
@@ -5596,6 +5594,11 @@ function animateLebeeMeteorJutsu(unitName,from,targets,onImpact,onDone){
  const spreadX=meta.impact_scatter_x||105;
  const spreadY=meta.impact_scatter_y||62;
  const yellowMs=meta.final_flash_yellow_ms||190;
+ const whiteHold=meta.final_flash_white_hold_ms||170;
+ const whiteFade=meta.final_flash_white_fade_ms||620;
+ const lastImpact=fallDuration+(meteorCount-1)*stagger;
+ // The cast, staggered impacts and full-screen fade all belong to this turn.
+ armActionWatchdog('Labee Meteor Jutsu',token,castDuration+lastImpact+whiteHold+whiteFade+750);
 
  const state=ensureAnimState();
  if(!state.attackPose)state.attackPose={};
@@ -5654,7 +5657,6 @@ function animateLebeeMeteorJutsu(unitName,from,targets,onImpact,onDone){
    meteors.forEach(m=>S.floaters.push(m));
 
    const secondLastImpact=Math.max(0,fallDuration+(meteorCount-2)*stagger);
-   const finalImpact=fallDuration+(meteorCount-1)*stagger;
 
    // Second-to-last meteor: warm yellow full-screen flash.
    setTimeout(()=>{
@@ -5680,7 +5682,7 @@ function animateLebeeMeteorJutsu(unitName,from,targets,onImpact,onDone){
      S.floaters=S.floaters.filter(x=>!meteors.includes(x));
      if(S.jutsuDim)S.jutsuDim.end=performance.now();
 
-     playLebeeMeteorImpactFlash(()=>{
+     playLebeeMeteorImpactFlash(token,whiteHold,whiteFade,()=>{
        if(!actionTokenAlive(token))return;
        try{
          onDone&&onDone();
@@ -5688,7 +5690,7 @@ function animateLebeeMeteorJutsu(unitName,from,targets,onImpact,onDone){
          recoverAction('Lebee Meteor completion');
        }
      });
-   },finalImpact);
+   },lastImpact);
 
  },castDuration);
 }
