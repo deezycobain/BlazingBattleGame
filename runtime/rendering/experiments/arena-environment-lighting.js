@@ -5,13 +5,13 @@
   // from dark red leaves, warm soil, and regular floor texture. The sampled map
   // is identical to the static CSS plate and the cinematic camera source.
   const COLUMNS = 256, ROWS = 144, LEVELS = 8, MAX_PIXELS = 3_000_000;
-  let mask = null, profile = null, enabled = true, worldWidth = 960, worldHeight = 540, worldLeft = 0;
+  let mask = null, lightMask = null, profile = null, enabled = true, worldWidth = 960, worldHeight = 540, worldLeft = 0;
   let cache = new Map(), pixels = 0, hits = 0, misses = 0;
   const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
   const smooth = t => { t=clamp(t); return t*t*(3-2*t); };
 
   function prepare(image, lighting, width, height, left=0) {
-    mask=null; profile=null; cache.clear(); pixels=hits=misses=0;
+    mask=null; lightMask=null; profile=null; cache.clear(); pixels=hits=misses=0;
     if (!lighting || !image?.naturalWidth || !image.naturalHeight) return false;
     const sample = document.createElement('canvas');
     sample.width=COLUMNS; sample.height=ROWS;
@@ -21,13 +21,19 @@
       const {data}=ctx.getImageData(0,0,COLUMNS,ROWS);
       const [dark,light,warm,cool]=lighting.thresholds;
       const result=new Uint8Array(COLUMNS*ROWS);
+      const grade=lighting.colorGrade;
+      const direct=grade?new Uint8Array(COLUMNS*ROWS):null;
       for(let i=0;i<result.length;i++){
         const r=data[i*4],g=data[i*4+1],b=data[i*4+2];
         const luma=.2126*r+.7152*g+.0722*b;
         const shade=smooth((light-luma)/(light-dark))*smooth((b-r-warm)/(cool-warm));
         result[i]=Math.round(shade*255);
+        if(direct){
+          const [minWarm,fullWarm,minLight,fullLight]=grade.thresholds;
+          direct[i]=Math.round(255*smooth((r-b-minWarm)/(fullWarm-minWarm))*smooth((luma-minLight)/(fullLight-minLight)));
+        }
       }
-      mask=result; profile=lighting; worldWidth=width; worldHeight=height; worldLeft=left;
+      mask=result; lightMask=direct; profile=lighting; worldWidth=width; worldHeight=height; worldLeft=left;
       return true;
     } catch(error) {
       console.warn('Arena environmental lighting unavailable; retaining original sprite lighting.',error);
@@ -35,18 +41,21 @@
     } finally { sample.width=sample.height=1; }
   }
 
-  function shadeAt(x,y) {
-    if(!enabled||!mask||!Number.isFinite(x)||!Number.isFinite(y))return 0;
+  function sampleAt(map,x,y) {
+    if(!enabled||!map||!Number.isFinite(x)||!Number.isFinite(y))return 0;
     // World coordinates before device scale, viewport centering and shot zoom.
     // Ground foot position stays constant during jump/lift and camera transforms.
     const px=clamp((x-worldLeft)/worldWidth*(COLUMNS-1),0,COLUMNS-1);
     const py=clamp(y/worldHeight*(ROWS-1),0,ROWS-1);
     const x0=Math.floor(px), y0=Math.floor(py), x1=Math.min(x0+1,COLUMNS-1), y1=Math.min(y0+1,ROWS-1);
     const tx=px-x0,ty=py-y0;
-    const a=mask[y0*COLUMNS+x0]*(1-tx)+mask[y0*COLUMNS+x1]*tx;
-    const b=mask[y1*COLUMNS+x0]*(1-tx)+mask[y1*COLUMNS+x1]*tx;
+    const a=map[y0*COLUMNS+x0]*(1-tx)+map[y0*COLUMNS+x1]*tx;
+    const b=map[y1*COLUMNS+x0]*(1-tx)+map[y1*COLUMNS+x1]*tx;
     return (a*(1-ty)+b*ty)/255;
   }
+
+  const shadeAt=(x,y)=>sampleAt(mask,x,y);
+  const sunlightAt=(x,y)=>sampleAt(lightMask,x,y);
 
   function tinted(image,sx,sy,sw,sh,level){
     let entries=cache.get(image);
@@ -57,13 +66,28 @@
     misses++;
     // Keep the original bitmap in sunlight; shaded variants are bounded, small
     // cached surfaces (no Canvas filters, full-screen effects or per-frame reads).
-    const scale=Math.min(1,256/Math.max(sw,sh));
+    const scale=Math.min(1,(profile.colorGrade?384:256)/Math.max(sw,sh));
     const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale));
-    const ctx=c.getContext('2d');
+    const grade=profile.colorGrade;
+    const ctx=c.getContext('2d',grade?{willReadFrequently:true}:undefined);
     ctx.drawImage(image,sx,sy,sw,sh,0,0,c.width,c.height);
-    ctx.globalCompositeOperation='source-atop';
-    ctx.globalAlpha=level/LEVELS*.48;
-    ctx.fillStyle=profile.tint;ctx.fillRect(0,0,c.width,c.height);
+    if(grade){
+      // Multiplicative RGB grading, not a layer of flat paint. Black outlines
+      // stay black, and the sprite's alpha is never modified. Only cached
+      // variants are read; never read a full combat canvas or the map per frame.
+      const tile=ctx.getImageData(0,0,c.width,c.height), data=tile.data;
+      const t=level/LEVELS;
+      const gains=grade.shadow.map((v,i)=>v+(grade.sun[i]-v)*t);
+      for(let i=0;i<data.length;i+=4){
+        if(!data[i+3])continue;
+        data[i]*=gains[0];data[i+1]*=gains[1];data[i+2]*=gains[2];
+      }
+      ctx.putImageData(tile,0,0);
+    }else{
+      ctx.globalCompositeOperation='source-atop';
+      ctx.globalAlpha=level/LEVELS*.48;
+      ctx.fillStyle=profile.tint;ctx.fillRect(0,0,c.width,c.height);
+    }
     if(!entries)entries=new Map();
     entries.set(key,c);cache.delete(image);cache.set(image,entries);pixels+=c.width*c.height;
     while(pixels>MAX_PIXELS){
@@ -83,8 +107,10 @@
     if(![sx,sy,sw,sh,dx,dy,dw,dh].every(Number.isFinite)||sw<=0||sh<=0||dw<=0||dh<=0)return ctx.drawImage(image,...args);
     const shade=shadeAt(actor.x,actor.y+12);
     const strength=clamp(profile.ambient+profile.amount*shade,0,.48);
-    const level=Math.round(strength/.48*LEVELS);
-    if(!level)return ctx.drawImage(image,...args);
+    const level=profile.colorGrade
+      ?Math.round(sunlightAt(actor.x,actor.y+12)*LEVELS)
+      :Math.round(strength/.48*LEVELS);
+    if(!profile.colorGrade&&!level)return ctx.drawImage(image,...args);
     try { const tile=tinted(image,sx,sy,sw,sh,level);ctx.drawImage(tile,dx,dy,dw,dh); }
     catch { ctx.drawImage(image,...args); }
   }
@@ -99,8 +125,9 @@
     });
   }
   window.BlazingArenaLighting=Object.freeze({
-    prepare,shadeAt,draw,capture,setProjection(w,h,left){worldWidth=w;worldHeight=h;worldLeft=left;},setEnabled(value){enabled=Boolean(value);},
+    prepare,shadeAt,sunlightAt,draw,capture,setProjection(w,h,left){worldWidth=w;worldHeight=h;worldLeft=left;},setEnabled(value){enabled=Boolean(value);},
     get cast(){return profile?.cast;},
     snapshot(){return {ready:Boolean(mask),enabled,columns:COLUMNS,rows:ROWS,worldLeft,worldWidth,worldHeight,pixels,hits,misses};}
   });
 })();
+
