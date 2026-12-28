@@ -16,7 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm ci
+      - run: npm run build
       - run: npx playwright install --with-deps webkit
       - name: Verify deployed legacy Home taps
         env:

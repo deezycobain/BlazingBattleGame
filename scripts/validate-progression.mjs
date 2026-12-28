@@ -1,3 +1,4 @@
+import { suites } from './browser-regression-suites.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -129,5 +130,5 @@ for(const expensive of ['clip-path:','mask-image:','-webkit-mask-image:','filter
 }
 const runtimeCreates=[...cinematicJs.matchAll(/img\(VFX\.(?:portal|ornateRing|outerRing|energyRing|chargeImpact|motionCards|shadowAfterimage|flipFrameCrimson|flipSlash|resolveImpact|resolveFlash|resolveParticles),/g)].length;
 if(runtimeCreates!==12)fail(`expected twelve sequenced VFX DOM layers, found ${runtimeCreates}`);
-if(!pkg.scripts?.['smoke:browser']?.includes('summon-cinematic-browser-smoke.mjs'))fail('summon cinematic browser smoke is not wired into smoke:browser');
+if(!(pkg.scripts?.['smoke:browser'] === 'node scripts/run-browser-regressions.mjs boot' && suites.boot.includes('summon-cinematic-browser-smoke')))fail('summon cinematic browser smoke is not wired into smoke:browser');
 console.log('Progression PASS: Legacy of the Shinobi 12-unit summon banner, canonical card art, persistent Resonance rerolls, and the full-pack 3.66s brush-free cinematic are enforced.');

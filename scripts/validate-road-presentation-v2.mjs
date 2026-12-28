@@ -1,3 +1,4 @@
+import { suites } from './browser-regression-suites.mjs';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 
@@ -40,8 +41,8 @@ const pkg=JSON.parse(await fs.readFile('package.json','utf8'));
 if(!pkg.scripts?.validate?.includes('validate-road-presentation-v2.mjs'))throw new Error('Road presentation v2 validator is not wired into npm validate');
 if(!pkg.scripts?.build?.includes('road-perspective-postprocess.mjs'))throw new Error('Road perspective postprocess is not wired into build');
 if(!pkg.scripts?.build?.includes('road-countdown-lock-postprocess.mjs'))throw new Error('Road countdown tick gate is not wired into build');
-if(!pkg.scripts?.['smoke:browser']?.includes('road-prefight-browser-smoke.mjs'))throw new Error('Road pre-FIGHT functional smoke is not wired into smoke:browser');
-if(pkg.scripts?.['smoke:browser']?.includes('road-intro-browser-smoke.mjs'))throw new Error('Flaky Road intro opacity smoke must not block smoke:browser');
+if(!(pkg.scripts?.['smoke:browser'] === 'node scripts/run-browser-regressions.mjs boot' && suites.boot.includes('road-prefight-browser-smoke')))throw new Error('Road pre-FIGHT functional smoke is not wired into smoke:browser');
+if(suites.boot.includes('road-intro-browser-smoke'))throw new Error('Flaky Road intro opacity smoke must not block smoke:browser');
 if(!pkg.scripts?.['smoke:road-intro']?.includes('road-intro-browser-smoke.mjs'))throw new Error('Road intro visual diagnostic is not preserved as smoke:road-intro');
 
 console.log('Road presentation v2 PASS: five map-authored render-only depth profiles, South Sac horizon scaling, brush countdown timing, camera transition/outro, and pre-FIGHT regression coverage are wired.');

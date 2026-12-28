@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization]
   pull_request:
     branches: [main, dev]
 permissions:
@@ -12,94 +12,59 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
         id: game_build
-      - name: Verify final artifact
-        if: github.ref_name == 'feature/roster-reset-v1'
-        run: npm run verify:artifact && npm run test:artifact
-      - run: node scripts/common-fire-test.mjs
-      - name: Verify Unified Landscape
+      - name: Verify artifact negative cases
+        if: always() && steps.game_build.outcome == 'success'
+        run: npm run test:artifact
+      - name: Verify Common Fire data and encounters
+        if: always() && steps.game_build.outcome == 'success'
+        run: node scripts/common-fire-test.mjs
+      - name: Chromium and WebKit unified regressions
+        if: always() && steps.game_build.outcome == 'success'
+        env:
+          BB_SMOKE_URL: http://127.0.0.1:4174/
         run: |
-          PORT=4174 node scripts/serve-dist.mjs >/tmp/bb-unified-server.log 2>&1 &
+          PORT=4174 node scripts/serve-dist.mjs > /tmp/bb-unified-server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:4174/ >/dev/null; then break; fi
+            if curl -fsS "$BB_SMOKE_URL" >/dev/null; then break; fi
             sleep 1
           done
-          status=0
-          BB_SMOKE_URL=http://127.0.0.1:4174/ npm run smoke:unified || status=$?
-          BB_SMOKE_URL=http://127.0.0.1:4174/ node scripts/common-fire-browser-smoke.mjs || status=$?
-          if [ "${GITHUB_REF_NAME}" = feature/roster-reset-v1 ]; then
-            BB_SMOKE_URL=http://127.0.0.1:4174/ node scripts/roster-reset-qa-browser-smoke.mjs || status=$?
-          fi
-          exit "$status"
-      - name: Start legacy entry for existing regression checks
+          curl -fsS "$BB_SMOKE_URL" >/dev/null
+          node scripts/run-browser-regressions.mjs unified
+      - name: Chromium and WebKit legacy regressions
         if: always() && steps.game_build.outcome == 'success'
+        env:
+          BB_SMOKE_URL: http://127.0.0.1:4173/
         run: |
-          env -u RUNNER_TRACKING_ID BB_LEGACY_SMOKE=1 nohup node scripts/serve-dist.mjs > /tmp/bb-server.log 2>&1 </dev/null &
-          server_pid=$!
-          echo "$server_pid" > /tmp/bb-server.pid
+          BB_LEGACY_SMOKE=1 PORT=4173 node scripts/serve-dist.mjs > /tmp/bb-legacy-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..30}; do
-            if ! kill -0 "$server_pid" 2>/dev/null; then
-              echo "Built-game server exited before becoming ready"
-              cat /tmp/bb-server.log
-              exit 1
-            fi
-            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then
-              sleep 1
-              if kill -0 "$server_pid" 2>/dev/null && curl -fsS http://127.0.0.1:4173/ >/dev/null; then
-                echo "Built-game server is ready and persistent (pid $server_pid)"
-                exit 0
-              fi
-            fi
-            sleep 0.5
+            if curl -fsS "$BB_SMOKE_URL" >/dev/null; then break; fi
+            sleep 1
           done
-          echo "Built-game server did not become stable"
-          cat /tmp/bb-server.log
-          exit 1
-      - name: Chromium + WebKit local paired-team smoke
-        run: node scripts/team-pair-browser-smoke.mjs
-      - name: Chromium + WebKit local boot smoke
-        if: always()
-        run: npm run smoke:browser
-      - name: Chromium + WebKit local Itachi integration smoke
-        if: always()
-        run: |
-          status=0
-          node scripts/legendary-itachi-browser-smoke.mjs || status=$?
-          node scripts/itachi-battle-browser-smoke.mjs || status=$?
-          exit $status
-      - name: Save Home browser screenshots
+          curl -fsS "$BB_SMOKE_URL" >/dev/null
+          node scripts/run-browser-regressions.mjs legacy
+      - name: Save browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: home-browser-screenshots
           path: test-artifacts/*.png
           retention-days: 3
-      - name: Chromium + WebKit local results and economy smoke
-        run: node scripts/results-browser-smoke.mjs
-      - name: Chromium + WebKit local unit progression smoke
-        run: node scripts/unit-progression-browser-smoke.mjs
-      - name: Chromium + WebKit local player profile smoke
-        run: node scripts/player-profile-browser-smoke.mjs
-      - name: Chromium + WebKit local Blazing Road persistence smoke
-        run: node scripts/road-browser-smoke.mjs
-      - name: Chromium + WebKit local Blazing Road gameplay smoke
-        run: node scripts/road-gameplay-browser-smoke.mjs
-      - name: Chromium + WebKit local battle pause smoke
-        run: node scripts/battle-pause-browser-smoke.mjs
-      - name: Chromium + WebKit local Retina display-quality smoke
-        run: node scripts/display-quality-smoke.mjs
   verify-deployment:
+    needs: build
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'dev')
     timeout-minutes: 15
