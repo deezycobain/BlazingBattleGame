@@ -6116,13 +6116,15 @@ function cpuTurn(){
 
  let desired=best?.pos || clampToBattlefield({x:target.x-55,y:target.y});
  let from={x:e.x,y:e.y},start=performance.now(),dur=520;
- S.anim={positions:{}};
+ const state=S, anim=state.anim={positions:{}};
+ const movementIsActive=()=>actionTokenAlive(cpuActionToken)&&S===state&&state.anim===anim;
 
  S.log=`${e.name} is evaluating a ${mode} attack.`;
 
  function move(n){
+   if(!movementIsActive())return;
    let t=Math.min(1,(n-start)/dur),q=t*t*(3-2*t);
-   S.anim.positions[e.name]={
+   anim.positions[e.name]={
      x:from.x+(desired.x-from.x)*q,
      y:from.y+(desired.y-from.y)*q
    };
@@ -6133,9 +6135,9 @@ function cpuTurn(){
      e.x=legal.x;e.y=legal.y;
      e.rotation=Math.atan2(target.y-e.y,target.x-e.x);
      resolveEnemyOverlap(e);
-     delete S.anim.positions[e.name];
-     S.anim.showEnemyRange=e;
-     setTimeout(()=>cpuAttack(e,target),360);
+     delete anim.positions[e.name];
+     anim.showEnemyRange=e;
+     setTimeout(()=>{if(movementIsActive())cpuAttack(e,target)},360);
    }
  }
  requestAnimationFrame(move);

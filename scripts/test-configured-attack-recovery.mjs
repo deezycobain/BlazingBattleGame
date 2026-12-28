@@ -75,4 +75,32 @@ for (const entry of ['legacy-portrait.html', 'index.html']) {
     assert.equal(completions,['completion','long','checkpoint','deferred'].includes(scenario) ? 1 : 0);
     console.log('Configured attack PASS:',entry,scenario);
   }
+
+  const cpuTurn = html.match(/^function cpuTurn\(\)\{[\s\S]*?^\}/m)?.[0];
+  assert.ok(cpuTurn, 'generated enemy turn missing');
+  for (const scenario of ['cancelled movement', 'cancelled windup', 'active turn']) {
+    const enemy = { name:'Test Enemy', x:300, y:100, hp:2, gauge:100 };
+    const pair = { x:100, y:100, hp:2, maxHp:2 };
+    const S = { phase:'cpu', ready:{ ref:enemy }, enemies:[enemy], pairs:[pair], bbRunMode:'road' };
+    const frames = [], timeouts = [];
+    let token = 0, attacks = 0;
+    const context = vm.createContext({
+      S, window:{}, W:960, BATTLE_BOUNDS:{ top:275, bottom:512 }, performance:{now:()=>0},
+      beginActionToken:()=>++token, actionTokenAlive:value=>value===token, armActionWatchdog(){},
+      pairAlive:()=>true, ensureFront(){}, front:value=>value, hits:()=>true, normalShape:()=>({}),
+      clampToBattlefield:value=>value, d:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), resolveEnemyOverlap(){},
+      requestAnimationFrame:callback=>frames.push(callback), setTimeout:callback=>timeouts.push(callback),
+      cpuAttack:()=>attacks++
+    });
+    vm.runInContext(cpuTurn + '\ncpuTurn();', context);
+    const cancel = () => { token++; S.anim = null; S.ready = null; S.phase = 'charge'; };
+    if (scenario === 'cancelled movement') cancel();
+    frames.shift()(1500);
+    if (scenario === 'cancelled windup') cancel();
+    for (const callback of timeouts) callback();
+    assert.equal(attacks, scenario === 'active turn' ? 1 : 0, entry + ' ' + scenario + ' hit count');
+    if (scenario !== 'active turn') assert.equal(S.anim, null, 'stale enemy work restored animation');
+    if (scenario === 'cancelled movement') assert.equal(enemy.x, 300, 'stale enemy work moved the actor');
+    console.log('Enemy movement PASS:', entry, scenario);
+  }
 }
