@@ -209,12 +209,33 @@ for (const name of browserNames) {
       await exitBattle();
     }
 
-    // Exercise the approved launcher sizing branch for a Home Screen install.
-    await context.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
-    // Re-enter the direct QA URL, clearing the map-picker fragment if WebKit
-    // retains it in the current history entry. This keeps the same QA account.
-    await page.goto(qaUrl.href, { waitUntil: 'load' });
-    await leaveAutomaticQaEditor();
+    // Re-enter the same QA account as a Home Screen install while optional media is pending.
+    const mediaPath = '/__qa_reload_probe__.png';
+    let releaseMedia;
+    const mediaPending = new Promise(resolve => { releaseMedia = resolve; });
+    await page.route(`**${mediaPath}`, async route => {
+      await mediaPending;
+      await route.fulfill({ status: 204 });
+    });
+    await page.addInitScript(path => {
+      Object.defineProperty(navigator, 'standalone', { value: true });
+      document.addEventListener('DOMContentLoaded', () => {
+        const image = new Image();
+        image.hidden = true;
+        image.src = path;
+        document.body.append(image);
+      }, { once: true });
+    }, mediaPath);
+    try {
+      await page.evaluate(url => history.replaceState(history.state, '', url), qaUrl.href);
+      const requested = page.waitForRequest(`**${mediaPath}`);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await requested;
+      await leaveAutomaticQaEditor();
+      assert.equal(await page.evaluate(() => document.readyState), 'interactive');
+    } finally {
+      releaseMedia();
+    }
     assert.deepEqual(await page.evaluate(() => getActiveTeam()), team);
     assert.equal(await page.locator('html[data-bb-immersive]').count(), 1);
     assert.deepEqual(errors, []);

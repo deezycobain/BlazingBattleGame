@@ -81,8 +81,8 @@ else markLocked();
 window.BlazingCollection=Object.freeze({KEY,VERSION,STARTERS,testMode:TEST_MODE,id,load,owns,unlock});
 load();
 if(TEST_MODE){
- // Direct QA link opens the existing team selector after the game has loaded.
- window.addEventListener('load',()=>{
+ // Open the direct QA team editor once the game scripts are ready, even if media is loading.
+ const scheduleQaEditor=()=>{
   setTimeout(()=>{
    if(window.BlazingPreview?.unified && location.hash==='#battlefields')return;
    try{
@@ -90,6 +90,8 @@ if(TEST_MODE){
     if(typeof show==='function')show();
    }catch(error){console.warn('Animation QA: open Edit Team manually from Inventory.',error)}
   },400);
- },{once:true});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scheduleQaEditor,{once:true});
+ else scheduleQaEditor();
 }
 })();
