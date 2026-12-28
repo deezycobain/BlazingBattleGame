@@ -81,8 +81,10 @@ html = html.replaceAll('Blazing Battle v0.8.0 MOBILE', `Blazing Battle v${versio
 // The arena's replay entry shares the normal return-home implementation.
 const resultsPath = 'dist/runtime/ui/battle/match-results-landscape.js';
 const results = await fs.readFile(resultsPath, 'utf8');
-const unifiedResults = replaceOne(results, "add('REPLAY','primary',()=>launch('road'))",
+let unifiedResults = replaceOne(results, "add('REPLAY','primary',()=>launch('road'))",
   "add('REPLAY','primary',()=>{returnHome();window.BlazingBattleEntry.startArena()})");
+unifiedResults = replaceOne(unifiedResults, 'function returnHome(){',
+  "function returnHome(){\n document.getElementById('teamScreen')?.style.setProperty('display','none');");
 await fs.writeFile('dist/runtime/ui/battle/match-results-unified.js', unifiedResults);
 patch('src="runtime/ui/battle/match-results-landscape.js"', 'src="runtime/ui/battle/match-results-unified.js"');
 
