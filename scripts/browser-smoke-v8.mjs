@@ -30,6 +30,7 @@ async function waitHome(page){
  await page.waitForFunction(()=>document.querySelector('#bbHomeApproved')?.dataset?.bbHomeLayout==='v9-polish'&&document.querySelector('#bbHomeApproved')?.dataset?.bbHomeFeedback==='r1',{timeout:10000});
  await page.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:45000});
  await page.locator('#bbNavTransition.is-running').waitFor({state:'hidden'});
+ await page.locator('#bbHomeApproved[data-bb-main-menu-art="scroll-v2"]').waitFor({state:'visible'});
 }
 async function assertHome(page,label){
  const state=await page.evaluate(()=>{
