@@ -10,3 +10,8 @@
 - Flat-map shadow clipping follows the actual calibrated rear walk line (with 16 world-unit contact margin); layered maps retain their explicit horizon. No movement or depth-scale changes.
 - Four lower-arc slots: 1–4 blue; 5–8 replace them individually with crimson/yellow lightning. Existing extra-capacity perks retain their exact count.
 - Default gain remains one per personally completed turn; existing conditional bonuses and per-unit Jutsu costs are unchanged. Standard jutsu typically costs 4, but authored costs can be 2, 6, etc. Future ultimate threshold is 8; this release displays its visual charge tier only, without adding ultimate actions.
+
+### V0.11.7: official chakra artwork
+- User-supplied chakra pack is the official HUD art. All eleven aligned RGBA PNG originals are retained in the supplied archive; runtime uses uniformly scaled 256×256 lossless WebP copies (no crop, recolor or generated art).
+- On landscape floating portraits, layer halo, shadowed socket, orb, then gain flash. Center-first alternating fill; crimson upgrades the same four slots. Full eight uses the red/gold ready socket. Armed jutsu previews the actual configurable cost by dimming precisely the slots whose tier will decrease; cancellation restores the unspent visual. Alternate plain socket and standalone spend outline remain included; composite spend art already has the outline.
+- Mechanical gain, spending, caps, QA privileges and legacy HUD are unchanged. Ultimate charge visuals do not add ultimate actions.

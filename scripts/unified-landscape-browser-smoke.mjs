@@ -192,12 +192,17 @@ for (const name of browserNames) {
     assertChakraRings(await page.evaluate(readChakraRings,true),name+' arena orbs');
     const orbVisual=await page.evaluate(()=>{
       const rings=[...document.querySelectorAll('.bb-dock-unit .bb-chakra-ring')];
-      const lit=rings.flatMap(r=>[...r.querySelectorAll('circle.filled')]);
-      return rings.length>0&&rings.every(r=>r.dataset.style==='orbs'&&[...r.querySelectorAll('circle')].every(c=>!c.hasAttribute('stroke-dasharray'))&&!!r.querySelector('radialGradient'))&&
-        lit.length>0&&lit.every(c=>getComputedStyle(c).animationName==='bbChakraOrbBreathe'&&getComputedStyle(c).fill.includes('bbChakraEnergy'))&&[...document.querySelectorAll('.bb-dock-unit')].every(c=>getComputedStyle(c,'::before').content==='none')&&
+      const lit=rings.flatMap(r=>[...r.querySelectorAll('.bb-chakra-art-slot[data-tier="blue"],.bb-chakra-art-slot[data-tier="crimson"]')]);
+      return rings.length>0&&rings.every(r=>r.dataset.style==='orbs'&&r.querySelectorAll('.bb-chakra-art-slot').length===4&&[...r.querySelectorAll('.bb-chakra-art-socket')].every(c=>c.getAttribute('href')?.includes('chakra-bubbles-v1/')))&&
+        lit.length>0&&lit.every(c=>getComputedStyle(c.querySelector('.bb-chakra-art-orb')).animationName==='bbChakraArtPulse'&&c.querySelector('.bb-chakra-art-orb').getAttribute('href')?.includes('chakra-bubbles-v1/'))&&[...document.querySelectorAll('.bb-dock-unit')].every(c=>getComputedStyle(c,'::before').content==='none')&&
         [...document.querySelectorAll('.bb-chakra-count')].every(c=>getComputedStyle(c).display==='none');
     });
-    assert.equal(orbVisual,true,'Visible chakra orbs, not bars');
+    assert.equal(orbVisual,true,'Visible official chakra art, not bars');
+    const decoded=await page.evaluate(async()=>{
+      const art=Object.values(window.BB_CHAKRA_ART);
+      return Promise.all(art.map(async path=>{const im=new Image();im.src=path;await im.decode();return [im.naturalWidth,im.naturalHeight]}));
+    });
+    assert.deepEqual(decoded,Array.from({length:11},()=>[256,256]),'all official art loads with matching canvas');
     const walletBefore=await page.evaluate(()=>window.BlazingEconomy.load());
     await tap('#bbBattlePauseButton');
     await tap('[data-pause-action="map"]');
@@ -253,4 +258,5 @@ for (const name of browserNames) {
     await browser.close();
   }
 }
+
 

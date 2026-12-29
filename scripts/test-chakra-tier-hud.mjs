@@ -5,15 +5,19 @@ import vm from 'node:vm';
 class Node {
  constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.dataset={};this.classes=new Set;this.style={setProperty(){},removeProperty(){}};this.classList={add:x=>this.classes.add(x),toggle:(x,on)=>on?this.classes.add(x):this.classes.delete(x)};this.namespaceURI='http://www.w3.org/2000/svg'}
  set className(v){this.classes=new Set(v.split(' '))}
- appendChild(n){this.children.push(n);return n}
+ appendChild(n){n.parentNode=this;this.children.push(n);return n}
  replaceChildren(){this.children=[]}
  setAttribute(k,v){this.attrs[k]=String(v)}
+ getAttribute(k){return this.attrs[k]??null}
+ removeAttribute(k){delete this.attrs[k]}
  toggleAttribute(k,on){if(on)this.attrs[k]='';else delete this.attrs[k]}
  querySelectorAll(q){return this.children.flatMap(n=>[...((q.startsWith('.')?n.classes.has(q.slice(1)):n.tag===q)?[n]:[]),...n.querySelectorAll(q)])}
  querySelector(q){return this.querySelectorAll(q)[0]||null}
 }
 const document={createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),documentElement:{hasAttribute:()=>true}};
-const window={BLAZING_UNIT_DATA:{}};
+const art=JSON.parse(fs.readFileSync('assets/ui/combat/chakra-bubbles-v1/manifest.json','utf8'));
+for(const path of Object.values(art)){const b=fs.readFileSync(path);assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP')}
+const window={BLAZING_UNIT_DATA:{},BB_CHAKRA_ART:art};
 const context=vm.createContext({document,window,performance:{now:()=>0},landscape:{matches:true},reducedMotion:{matches:true}});
 vm.runInContext(fs.readFileSync('runtime/combat/chakra-system.js','utf8'),context);
 const full=fs.readFileSync('runtime/ui/battle/battle-dock.js','utf8');
@@ -35,7 +39,28 @@ for(let value=0;value<=8;value++){
  assert.equal(circles.length,4);assert.equal(circles.filter(c=>c.classes.has('filled')).length,Math.min(value,4));
  assert.equal(circles.filter(c=>c.classes.has('crimson')).length,Math.max(0,value-4));
  assert.ok(circles.every(c=>+c.attrs.cy>31));
- assert.equal(ring.querySelectorAll('path').length,4);
+ const groups=ring.querySelectorAll('g');
+ assert.equal(groups.length,4);
+ assert.equal(ring.querySelectorAll('image').length,16);
+ const ranks=[2,0,1,3];
+ for(let i=0;i<4;i++){
+  const tier=value>=5+ranks[i]?'crimson':value>=1+ranks[i]?'blue':'empty';
+  assert.equal(groups[i].dataset.tier,tier);
+  assert.equal(groups[i].querySelector('.bb-chakra-art-socket').getAttribute('href'),value===8?art.readySocket:art.socket);
+  assert.equal(groups[i].querySelector('.bb-chakra-art-orb').getAttribute('href'),tier==='crimson'?art.ultimate:tier==='blue'?art.regular:null);
+ }
+}
+for(const [charge,cost] of [[4,2],[5,4],[8,6],[8,8]]){
+ unit.chakra=charge;context.syncChakra(root,unit,null,cost);
+ const groups=root.querySelector('.bb-chakra-ring').querySelectorAll('g');
+ for(const [i,g] of groups.entries()){
+  const rank=[2,0,1,3][i],level=v=>v>=5+rank?2:v>=1+rank?1:0;
+  const spend=level(charge-cost)<level(charge);
+  assert.equal('data-spend' in g.attrs,spend);
+  if(spend)assert.equal(g.querySelector('.bb-chakra-art-orb').getAttribute('href'),level(charge)===2?art.ultimateSpend:art.regularSpend);
+ }
+ context.syncChakra(root,unit,null,0);
+ assert.ok(groups.every(g=>!('data-spend' in g.attrs)));
 }
 for(const cost of [2,4,6]){
  const id='cost'+cost;window.BLAZING_UNIT_DATA[id]={id,display_name:id,combat:{chakra_max:8},abilities:{jutsu:{cost}}};

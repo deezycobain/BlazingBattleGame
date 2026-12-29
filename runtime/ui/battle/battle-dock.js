@@ -80,54 +80,68 @@ function chakraGradient(value,maxValue){
  for(let i=0;i<max;i++){const start=i*step,end=(i+1)*step,fillEnd=Math.max(start,end-gap),color=i<filled?'#43c7ea':'#263640';parts.push(`${color} ${start}deg ${fillEnd}deg`,`#111920 ${fillEnd}deg ${end}deg`)}
  return `conic-gradient(from -90deg,${parts.join(',')})`;
 }
-let chakraOrbId=0;
-function syncChakra(el,unit,sub){
+// Official four-slot art uses the same full transparent square for every layer.
+function chakraSlotLevel(value,rank){return value>=5+rank?2:value>=1+rank?1:0}
+function syncChakra(el,unit,sub,spendCost=0){
  let ring=el.querySelector('.bb-chakra-ring');
  if(!ring){ring=document.createElementNS('http://www.w3.org/2000/svg','svg');ring.setAttribute('viewBox','0 0 62 62');ring.classList.add('bb-chakra-ring');ring.setAttribute('aria-hidden','true');el.querySelector('.bb-dock-portrait').appendChild(ring)}
  const max=Math.max(0,Math.trunc(unit.maxChakra||0)),value=Math.max(0,Math.min(max,Math.trunc(unit.chakra||0)));
- const orbs=document.documentElement.hasAttribute('data-bb-floating-tactical')&&landscape?.matches;
+ const art=window.BB_CHAKRA_ART;
+ const orbs=!!art&&document.documentElement.hasAttribute('data-bb-floating-tactical')&&landscape?.matches;
  const orbSlots=orbs?Math.min(4,max):max;
  if(ring.querySelectorAll('circle').length!==orbSlots||ring.dataset.style!==(orbs?'orbs':'segments')){
   ring.dataset.style=orbs?'orbs':'segments';ring.replaceChildren();
-  if(orbs){
-   const svg=tag=>document.createElementNS(ring.namespaceURI,tag);
-   const defs=svg('defs');
-   for(const [tier,colors] of [
-    ['blue',['#efffff','#96edff','#1da9ff','#0855ee','#082b9e']],
-    ['crimson',['#fff5a4','#ffad65','#ff3450','#d00032','#600019']]
-   ]){
-    const gradient=svg('radialGradient'),id='bbChakraEnergy'+(++chakraOrbId);
-    gradient.id=id;gradient.setAttribute('cx','38%');gradient.setAttribute('cy','30%');gradient.setAttribute('r','72%');
-    ['0%','25%','57%','82%','100%'].forEach((offset,i)=>{
-     const stop=svg('stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',colors[i]);gradient.appendChild(stop);
-    });
-    defs.appendChild(gradient);ring.style.setProperty('--bb-orb-'+tier,`url(#${id})`);
-   }
-   ring.appendChild(defs);
-  }
   for(let i=0;i<orbSlots;i++){
    const seg=document.createElementNS(ring.namespaceURI,'circle');
-   // Four contiguous slots, tucked onto the lower arc of the portrait.
    const angle=(138-i*32)*Math.PI/180;
    const geometry=orbs?{cx:31+27*Math.cos(angle),cy:31+27*Math.sin(angle),r:5.9}:
     {cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'};
    for(const [key,val] of Object.entries(geometry))seg.setAttribute(key,val);
-   if(orbs)seg.style.animationDelay=(-i*.12)+'s';
-   ring.appendChild(seg);
-   if(orbs){
-    const bolt=document.createElementNS(ring.namespaceURI,'path'),{cx,cy}=geometry;
-    bolt.classList.add('bb-chakra-bolt');
-    bolt.setAttribute('d',`M ${cx+1} ${cy-4} l -3 4.6 h 2 l -1 3.4 l 4 -5 h -2 z`);
-    ring.appendChild(bolt);
+   if(!orbs){ring.appendChild(seg);continue}
+   const group=document.createElementNS(ring.namespaceURI,'g');
+   group.classList.add('bb-chakra-art-slot');
+   group.style.animationDelay=(-i*.12)+'s';
+   group.appendChild(seg); // geometry/state anchor; official images cover it
+   for(const layer of ['glow','socket','orb','flash']){
+    const image=document.createElementNS(ring.namespaceURI,'image');
+    image.classList.add('bb-chakra-art-'+layer);
+    for(const [k,v] of Object.entries({x:geometry.cx-8.5,y:geometry.cy-8.5,width:17,height:17}))image.setAttribute(k,v);
+    group.appendChild(image);
    }
+   ring.appendChild(group);
   }
  }
+ const previous=el._bbChakra;
+ const future=spendCost>0&&spendCost<=value?value-spendCost:value;
+ const rankOrder=orbSlots===4?[2,0,1,3]:Array.from({length:orbSlots},(_,i)=>i);
  [...ring.querySelectorAll('circle')].forEach((seg,i)=>{
-  seg.classList.toggle('filled',i<value);
-  seg.classList.toggle('crimson',orbs&&value>=5+i);
+  if(!orbs){seg.classList.toggle('filled',i<value);seg.classList.toggle('crimson',false);return}
+  const rank=rankOrder[i],level=chakraSlotLevel(value,rank),next=chakraSlotLevel(future,rank);
+  const group=seg.parentNode,preview=next<level,ready=value>=8&&max>=8;
+  seg.classList.toggle('filled',level>0);seg.classList.toggle('crimson',level===2);
+  const tier=level===2?'crimson':level===1?'blue':'empty';
+  if(group.dataset.tier!==tier)group.dataset.tier=tier;
+  group.toggleAttribute('data-spend',preview);
+  group.toggleAttribute('data-ultimate-ready',ready);
+  const setLayer=(layer,name)=>{
+   const image=group.querySelector('.bb-chakra-art-'+layer),href=name?art[name]:'';
+   if(href){if(image.getAttribute('href')!==href)image.setAttribute('href',href);}
+   else if(image.getAttribute('href')!==null)image.removeAttribute('href');
+   image.toggleAttribute('data-visible',!!href);
+   return image;
+  };
+  setLayer('glow',level===2?'redGlow':level===1?'blueGlow':null);
+  setLayer('socket',ready?'readySocket':'socket');
+  const orb=setLayer('orb',level===2?(preview?'ultimateSpend':'ultimate'):level===1?(preview?'regularSpend':'regular'):null);
+  const flash=setLayer('flash','flash');
+  if(previous?.unit&&previous.unit!==unit){group._bbGain?.cancel();group._bbFlash?.cancel();}
+  if(previous?.unit===unit&&chakraSlotLevel(previous.value,rank)<level&&!reducedMotion.matches){
+   group._bbGain?.cancel();group._bbFlash?.cancel();
+   group._bbGain=orb.animate([{transform:'scale(.8)'},{transform:'scale(1.08)',offset:.65},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});
+   group._bbFlash=flash.animate([{opacity:.85},{opacity:0}],{duration:160,easing:'ease-out'});
+  }
  });
  let count=el.querySelector('.bb-chakra-count');if(!count){count=document.createElement('span');count.className='bb-chakra-count';el.appendChild(count)}count.textContent=value+'/'+max;count.toggleAttribute('data-extra-capacity',orbs&&max>8);
- const previous=el._bbChakra;
  if(landscape?.matches&&previous&&previous.unit!==unit){
   el._bbChakraPulse?.cancel();
   el.querySelector('.bb-chakra-float')?.getAnimations().forEach(animation=>animation.cancel());
@@ -139,7 +153,7 @@ function syncChakra(el,unit,sub){
   el._bbChakraUntil=performance.now()+850;
   const worn=landscape?.matches;
   if(!worn||!reducedMotion.matches){
-   if(worn&&delta>0){
+   if(worn&&!orbs&&delta>0){
     el._bbChakraPulse?.cancel();
     el._bbChakraPulse=ring.animate([
      {opacity:1,transform:'scale(1)'},
@@ -233,7 +247,7 @@ function sync(){
    if(sub&&landscape.matches)el.setAttribute('aria-keyshortcuts','ArrowRight');else el.removeAttribute('aria-keyshortcuts');
    el.toggleAttribute('data-bb-can-swap',!!sub&&sub.hp>0&&s.phase==='player'&&s.ready?.ref===pair&&!s.drag&&!s.anim?.settle&&!control('swap')?.disabled);
   }
-  const active=s.ready?.ref===pair,roadAlive=s.bbRunMode==='road'?(shared?.alive??hp>0):unit.hp>0,portraitRing=el.querySelector('.bb-dock-portrait'),statuses=statusMarkup(unit),statusRoot=el.querySelector('.bb-dock-statuses'),element=elementInfo(unit),elementRoot=el.querySelector('.bb-dock-element');el.querySelector('small').textContent=unit.name;el.querySelector('em').textContent='';statusRoot.innerHTML=statuses;statusRoot.hidden=!statuses;elementRoot.hidden=!element;if(element){elementRoot.textContent=element.mark;elementRoot.className='bb-dock-element '+element.element.toLowerCase();elementRoot.setAttribute('aria-label',element.element+' element');}portraitRing.style.backgroundImage='none';syncChakra(el,unit,sub);el.classList.toggle('active',active&&roadAlive);el.classList.toggle('armed',active&&armed&&roadAlive);el.classList.toggle('ko',!roadAlive);el.disabled=!active||!roadAlive||window.BlazingRoadCamera?.isCombatLocked?.();el.setAttribute('aria-pressed',active&&armed?'true':'false');el.setAttribute('aria-label',!roadAlive?`${unit.name}, team defeated`:`${unit.name}, chakra ${unit.chakra} of ${unit.maxChakra}${statuses?`, ${statusRoot.textContent.trim()}`:''}${active?(', tap main portrait to toggle jutsu'+(sub&&sub.hp>0?', tap reserve portrait to switch':'')):''}`)});while(team.children.length>(s.pairs||[]).length)team.lastChild.remove();
+  const active=s.ready?.ref===pair,roadAlive=s.bbRunMode==='road'?(shared?.alive??hp>0):unit.hp>0,portraitRing=el.querySelector('.bb-dock-portrait'),statuses=statusMarkup(unit),statusRoot=el.querySelector('.bb-dock-statuses'),element=elementInfo(unit),elementRoot=el.querySelector('.bb-dock-element');el.querySelector('small').textContent=unit.name;el.querySelector('em').textContent='';statusRoot.innerHTML=statuses;statusRoot.hidden=!statuses;elementRoot.hidden=!element;if(element){elementRoot.textContent=element.mark;elementRoot.className='bb-dock-element '+element.element.toLowerCase();elementRoot.setAttribute('aria-label',element.element+' element');}portraitRing.style.backgroundImage='none';syncChakra(el,unit,sub,active&&armed&&roadAlive?eligibility?.cost:0);el.classList.toggle('active',active&&roadAlive);el.classList.toggle('armed',active&&armed&&roadAlive);el.classList.toggle('ko',!roadAlive);el.disabled=!active||!roadAlive||window.BlazingRoadCamera?.isCombatLocked?.();el.setAttribute('aria-pressed',active&&armed?'true':'false');el.setAttribute('aria-label',!roadAlive?`${unit.name}, team defeated`:`${unit.name}, chakra ${unit.chakra} of ${unit.maxChakra}${statuses?`, ${statusRoot.textContent.trim()}`:''}${active?(', tap main portrait to toggle jutsu'+(sub&&sub.hp>0?', tap reserve portrait to switch':'')):''}`)});while(team.children.length>(s.pairs||[]).length)team.lastChild.remove();
 }
 window.BlazingBattleDock=Object.freeze({sync,syncTurnStrip,roadJutsuEligibility,syncRoadJutsuControl,drawArenaSwapPulse});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();window.addEventListener('resize',sync,{passive:true});window.visualViewport?.addEventListener('resize',sync,{passive:true});setInterval(sync,80);
 })();

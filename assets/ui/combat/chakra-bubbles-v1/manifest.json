@@ -1,0 +1,13 @@
+{
+  "empty": "assets/ui/combat/chakra-bubbles-v1/01_chakra_empty.webp",
+  "socket": "assets/ui/combat/chakra-bubbles-v1/02_chakra_empty_shadow.webp",
+  "regular": "assets/ui/combat/chakra-bubbles-v1/03_chakra_regular.webp",
+  "ultimate": "assets/ui/combat/chakra-bubbles-v1/04_chakra_ultimate.webp",
+  "blueGlow": "assets/ui/combat/chakra-bubbles-v1/05_chakra_glow_blue.webp",
+  "redGlow": "assets/ui/combat/chakra-bubbles-v1/06_chakra_glow_red.webp",
+  "flash": "assets/ui/combat/chakra-bubbles-v1/07_chakra_flash_white.webp",
+  "spendOutline": "assets/ui/combat/chakra-bubbles-v1/08_chakra_spend_outline.webp",
+  "regularSpend": "assets/ui/combat/chakra-bubbles-v1/09_chakra_regular_spend_preview.webp",
+  "ultimateSpend": "assets/ui/combat/chakra-bubbles-v1/10_chakra_ultimate_spend_preview.webp",
+  "readySocket": "assets/ui/combat/chakra-bubbles-v1/11_chakra_empty_ultimate_ready.webp"
+}

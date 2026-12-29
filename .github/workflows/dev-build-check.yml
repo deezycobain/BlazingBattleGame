@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview, feature/v0.11.3-battlefield-lighting, feature/v0.11.4-arena-quick-switch, feature/v0.11.5-combat-polish, feature/v0.11.6-grounded-chakra]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview, feature/v0.11.3-battlefield-lighting, feature/v0.11.4-arena-quick-switch, feature/v0.11.5-combat-polish, feature/v0.11.6-grounded-chakra, feature/v0.11.7-official-chakra-art]
   pull_request:
     branches: [main, dev]
 permissions:
