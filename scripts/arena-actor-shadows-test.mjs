@@ -24,10 +24,10 @@ try{
 
     const renderer=window.BlazingArenaShadows;
     const alpha=(x,y)=>ctx.getImageData(x,y,1,1).data[3];
-    function frame(id,x=350,y=370,lift=0,flip=1,spriteImage=image,crop=null){
+    function frame(id,x=350,y=370,lift=0,flip=1,spriteImage=image,crop=null,ground=263,depth=1){
       ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,540);
-      renderer.begin(ctx,id,1000,263);
-      ctx.save();ctx.translate(x,y-lift);ctx.scale(flip,1);
+      renderer.begin(ctx,id,1000,ground);
+      ctx.save();ctx.translate(x,y-lift);ctx.scale(flip*depth,depth);
       if(crop)renderer.capture(ctx,{x,y,lift}).drawImage(spriteImage,...crop,-60,-120,120,160);
       else renderer.draw(ctx,{x,y,lift},spriteImage,-60,-120,120,160);
       ctx.restore();
@@ -51,8 +51,12 @@ try{
     const flipArea=area(382,475,385,445);
     const sheetFrame=frame('eclipse-of-the-dunes',350,370,0,1,sheetImage,[120,0,120,160]);
     const sheetArea=area(382,475,385,445);
-    return {east,warm,lifted,moved,flip,sheetFrame,right,left,westLeft,westRight,contact,liftedContact,above,movedArea,oldArea,flipArea,sheetArea};
+    const rear=frame('imperial-district',350,230,0,1,image,null,214,.79);
+    const rearFoot=alpha(350,243),rearSky=area(0,960,0,214);
+    return {rear,rearFoot,rearSky,east,warm,lifted,moved,flip,sheetFrame,right,left,westLeft,westRight,contact,liftedContact,above,movedArea,oldArea,flipArea,sheetArea};
   });
+  assert.ok(result.rearFoot>100&&result.rear.contacts===1,'rear depth-scaled feet retain contact above old cutoff');
+  assert.equal(result.rearSky,0,'rear shadow remains below calibrated ground');
   assert.equal(result.east.projected,1);
   assert.equal(result.east.contacts,1);
   assert.ok(result.right>300&&result.right>result.left*3,'eclipse shadows cast east');
@@ -66,3 +70,4 @@ try{
   assert.ok(result.sheetFrame.hits>=3,'mask cache reused during repeated frames');
   console.log('Arena actor shadow geometry PASS',JSON.stringify(result));
 }finally{await browser.close()}
+

@@ -563,6 +563,10 @@
     maps, selectedMap,
     get walkBounds(){return {...walkBounds};},
     get encounterBounds(){return encounterBounds();},
+    // Flat plates have no authored horizon split. Allow contact at the calibrated
+    // rear walk line plus a small margin for sprite feet and soft contact edges.
+    // Layered maps retain their explicit art horizon.
+    get shadowGroundY(){return cinematic?.worldGroundY ?? Math.min(263,encounterBounds().top-16);},
     chooseMap(id) {
       if (!maps.some(map => map.id === id) || id === selectedMap.id) return;
       try {
@@ -586,4 +590,5 @@
     },
   });
 })();
+
 

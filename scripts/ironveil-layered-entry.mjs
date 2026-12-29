@@ -297,7 +297,7 @@ export async function createIronveilEntry(landscape) {
   await fs.writeFile('dist/'+arenaEnemyPath,enemyCode.replaceAll('performance.now()', '(window.BlazingArenaShadows.frameTime||performance.now())'));
   patch('src="'+enemyPath+'"','src="'+arenaEnemyPath+'"');
   patch(' // BODY PASS — depth sorted.', ` // Project all shadows onto the ground before drawing any actor.
- window.BlazingArenaShadows.begin(ctx,window.BlazingIronveil.selectedMap.id,performance.now(),window.BlazingIronveil.selectedMap.worldGroundY??263);
+ window.BlazingArenaShadows.begin(ctx,window.BlazingIronveil.selectedMap.id,performance.now(),window.BlazingIronveil.shadowGroundY);
  for(const item of scene){
    const {pos}=item;
    const enemy=item.kind==='enemy';
@@ -345,5 +345,6 @@ export async function createIronveilEntry(landscape) {
 `;
   return withArenaEncounters(await addJohnnyQa(html.replace(/<\/body>\s*<\/html>\s*$/, launcher + '</body></html>')));
 }
+
 
 

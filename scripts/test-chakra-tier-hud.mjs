@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+// Test the real HUD synchronizer in a minimal SVG/DOM stand-in, without art or browser setup.
+class Node {
+ constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.dataset={};this.classes=new Set;this.style={setProperty(){},removeProperty(){}};this.classList={add:x=>this.classes.add(x),toggle:(x,on)=>on?this.classes.add(x):this.classes.delete(x)};this.namespaceURI='http://www.w3.org/2000/svg'}
+ set className(v){this.classes=new Set(v.split(' '))}
+ appendChild(n){this.children.push(n);return n}
+ replaceChildren(){this.children=[]}
+ setAttribute(k,v){this.attrs[k]=String(v)}
+ toggleAttribute(k,on){if(on)this.attrs[k]='';else delete this.attrs[k]}
+ querySelectorAll(q){return this.children.flatMap(n=>[...((q.startsWith('.')?n.classes.has(q.slice(1)):n.tag===q)?[n]:[]),...n.querySelectorAll(q)])}
+ querySelector(q){return this.querySelectorAll(q)[0]||null}
+}
+const document={createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),documentElement:{hasAttribute:()=>true}};
+const window={BLAZING_UNIT_DATA:{}};
+const context=vm.createContext({document,window,performance:{now:()=>0},landscape:{matches:true},reducedMotion:{matches:true}});
+vm.runInContext(fs.readFileSync('runtime/combat/chakra-system.js','utf8'),context);
+const full=fs.readFileSync('runtime/ui/battle/battle-dock.js','utf8');
+vm.runInContext(full.slice(full.indexOf('function chakraGradient('),full.indexOf('function statusLabel(')),context);
+const root=new Node('button');
+for(const n of ['bb-dock-portrait','bb-reserve-portrait']){const e=new Node('span');e.className=n;root.appendChild(e)}
+const unit={name:'test',chakra:0,maxChakra:8};
+for(let value=0;value<=8;value++){
+ unit.chakra=value;context.syncChakra(root,unit,null);
+ const ring=root.querySelector('.bb-chakra-ring'),circles=ring.querySelectorAll('circle');
+ assert.equal(circles.length,4);assert.equal(circles.filter(c=>c.classes.has('filled')).length,Math.min(value,4));
+ assert.equal(circles.filter(c=>c.classes.has('crimson')).length,Math.max(0,value-4));
+ assert.ok(circles.every(c=>+c.attrs.cy>31));
+ assert.equal(ring.querySelectorAll('path').length,4);
+}
+for(const cost of [2,4,6]){
+ const id='cost'+cost;window.BLAZING_UNIT_DATA[id]={id,display_name:id,combat:{chakra_max:8},abilities:{jutsu:{cost}}};
+ const actor={name:id,unit_id:id,chakra:8,maxChakra:8,hp:100,maxHp:100};const C=window.BlazingChakra;
+ C.initialize(actor);assert.equal(C.cost(actor),cost);assert.equal(C.commit(actor,'cast'),true);
+ assert.equal(actor.chakra,8-cost);assert.equal(C.complete(actor,'turn'),1);assert.equal(C.complete(actor,'turn'),0);
+}
+unit.maxChakra=10;unit.chakra=10;context.syncChakra(root,unit,null);
+assert.equal(root.querySelector('.bb-chakra-count').textContent,'10/10');
+assert.ok('data-extra-capacity' in root.querySelector('.bb-chakra-count').attrs);
+console.log('Chakra tiers PASS: 0–8, four slots, variant costs 2/4/6, single turn gain, extra capacity');

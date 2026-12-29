@@ -4,3 +4,9 @@
 - Dynamic arena enemies use the full map floor; role-specific mobility remains a tactical preference and movement animation speed, not a hard distance cap. Legal landing separation and attack range remain enforced.
 - Five native map rear floor boundaries have individually conservative expansions (6–15 world units). Floating camera perspective is now 79–121% vs 84–116%, still 100% at the center; no gameplay scale change. Existing art and lighting remain untouched.
 - Circular fighter portraits without shuriken backing, closer electric-blue chakra energy orbs with a bright core and breathing. Reduced-motion support preserved. Future ultimate charge art direction: red energy with yellow lightning (not implemented).
+
+
+### V0.11.6: grounded actors and two-tier chakra
+- Flat-map shadow clipping follows the actual calibrated rear walk line (with 16 world-unit contact margin); layered maps retain their explicit horizon. No movement or depth-scale changes.
+- Four lower-arc slots: 1–4 blue; 5–8 replace them individually with crimson/yellow lightning. Existing extra-capacity perks retain their exact count.
+- Default gain remains one per personally completed turn; existing conditional bonuses and per-unit Jutsu costs are unchanged. Standard jutsu typically costs 4, but authored costs can be 2, 6, etc. Future ultimate threshold is 8; this release displays its visual charge tier only, without adding ultimate actions.

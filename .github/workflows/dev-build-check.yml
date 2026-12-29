@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview, feature/v0.11.3-battlefield-lighting, feature/v0.11.4-arena-quick-switch, feature/v0.11.5-combat-polish]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview, feature/v0.11.3-battlefield-lighting, feature/v0.11.4-arena-quick-switch, feature/v0.11.5-combat-polish, feature/v0.11.6-grounded-chakra]
   pull_request:
     branches: [main, dev]
 permissions:
@@ -39,6 +39,8 @@ jobs:
           node scripts/nio-stationary-punch-test.mjs
           node scripts/native-map-preview-test.mjs
           node scripts/arena-color-grade-test.mjs
+          node scripts/arena-actor-shadows-test.mjs
+          node scripts/test-chakra-tier-hud.mjs
       - name: Chromium and WebKit unified regressions
         if: always() && steps.game_build.outcome == 'success'
         env:
@@ -103,4 +105,5 @@ jobs:
           done
           echo "Cloudflare did not serve $BB_EXPECT_COMMIT"
           exit 1
+
 
