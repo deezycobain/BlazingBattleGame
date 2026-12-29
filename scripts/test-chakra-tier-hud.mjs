@@ -17,6 +17,14 @@ const window={BLAZING_UNIT_DATA:{}};
 const context=vm.createContext({document,window,performance:{now:()=>0},landscape:{matches:true},reducedMotion:{matches:true}});
 vm.runInContext(fs.readFileSync('runtime/combat/chakra-system.js','utf8'),context);
 const full=fs.readFileSync('runtime/ui/battle/battle-dock.js','utf8');
+// Verify the real arena codegen too; duplicate lexical names can pass raw syntax checks.
+const generator=fs.readFileSync('scripts/arena-premium-hud.mjs','utf8')
+ .replace(/^import[^\n]*\n/,'').replace('export function','function');
+const generatorContext=vm.createContext({replaceOne:(source,before,after)=>{
+ assert.equal(source.split(before).length,2,'unique arena HUD anchor');return source.replace(before,()=>after);
+}});
+vm.runInContext(generator,generatorContext);
+new vm.Script(generatorContext.withArenaPremiumHud(full));
 vm.runInContext(full.slice(full.indexOf('function chakraGradient('),full.indexOf('function statusLabel(')),context);
 const root=new Node('button');
 for(const n of ['bb-dock-portrait','bb-reserve-portrait']){const e=new Node('span');e.className=n;root.appendChild(e)}

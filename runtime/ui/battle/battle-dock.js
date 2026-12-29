@@ -86,8 +86,8 @@ function syncChakra(el,unit,sub){
  if(!ring){ring=document.createElementNS('http://www.w3.org/2000/svg','svg');ring.setAttribute('viewBox','0 0 62 62');ring.classList.add('bb-chakra-ring');ring.setAttribute('aria-hidden','true');el.querySelector('.bb-dock-portrait').appendChild(ring)}
  const max=Math.max(0,Math.trunc(unit.maxChakra||0)),value=Math.max(0,Math.min(max,Math.trunc(unit.chakra||0)));
  const orbs=document.documentElement.hasAttribute('data-bb-floating-tactical')&&landscape?.matches;
- const slots=orbs?Math.min(4,max):max;
- if(ring.querySelectorAll('circle').length!==slots||ring.dataset.style!==(orbs?'orbs':'segments')){
+ const orbSlots=orbs?Math.min(4,max):max;
+ if(ring.querySelectorAll('circle').length!==orbSlots||ring.dataset.style!==(orbs?'orbs':'segments')){
   ring.dataset.style=orbs?'orbs':'segments';ring.replaceChildren();
   if(orbs){
    const svg=tag=>document.createElementNS(ring.namespaceURI,tag);
@@ -105,7 +105,7 @@ function syncChakra(el,unit,sub){
    }
    ring.appendChild(defs);
   }
-  for(let i=0;i<slots;i++){
+  for(let i=0;i<orbSlots;i++){
    const seg=document.createElementNS(ring.namespaceURI,'circle');
    // Four contiguous slots, tucked onto the lower arc of the portrait.
    const angle=(138-i*32)*Math.PI/180;
