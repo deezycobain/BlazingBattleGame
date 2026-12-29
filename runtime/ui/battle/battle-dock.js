@@ -91,18 +91,34 @@ function syncChakra(el,unit,sub,spendCost=0){
  const orbSlots=orbs?Math.min(4,max):max;
  if(ring.querySelectorAll('circle').length!==orbSlots||ring.dataset.style!==(orbs?'orbs':'segments')){
   ring.dataset.style=orbs?'orbs':'segments';ring.replaceChildren();
+  // Stable per-seat rhythms: no per-frame randomization or animation restarts.
+  const seatIndex=Math.max(0,Array.prototype.indexOf.call(el.parentElement?.children||[],el))%3;
+  const rhythms=[
+   [1.46,1.73,1.58,1.89],[1.68,1.51,1.94,1.62],[1.82,1.56,1.71,1.49]
+  ][seatIndex];
+  const breaths=[
+   [1.83,2.37,1.54,2.81],[2.16,1.67,2.63,1.92],[2.48,1.76,2.92,2.08]
+  ][seatIndex];
   for(let i=0;i<orbSlots;i++){
    const seg=document.createElementNS(ring.namespaceURI,'circle');
-   // A shallow, detached arc below the portrait (the visible core, not its halo,
-   // stays outside the portrait). Centre smaller-capacity rows too.
-   const offset=i-(orbSlots-1)/2;
-   const geometry=orbs?{cx:31+14.2*offset,cy:67-2*Math.abs(offset),r:5.25}:
+   // Hug the lower half of the portrait, from just below its horizontal
+   // midpoint to the bottom. Smaller capacity arcs remain centered.
+   const angle=(orbSlots===1?0:(i/(orbSlots-1)-.5)*160)*Math.PI/180;
+   const geometry=orbs?{cx:31+32.5*Math.sin(angle),cy:31+32.5*Math.cos(angle),r:5.25}:
     {cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'};
    for(const [key,val] of Object.entries(geometry))seg.setAttribute(key,val);
    if(!orbs){ring.appendChild(seg);continue}
    const group=document.createElementNS(ring.namespaceURI,'g');
    group.classList.add('bb-chakra-art-slot');
-   group.style.setProperty('--bb-chakra-phase',(-i*.4)+'s');
+   const phase=(i+seatIndex*1.37)*.37;
+   group.style.setProperty('--bb-chakra-phase',(-phase).toFixed(3)+'s');
+   group.style.setProperty('--bb-chakra-loop',rhythms[i]+'s');
+   group.style.setProperty('--bb-chakra-breath',breaths[i]+'s');
+   group.style.setProperty('--bb-chakra-breath-phase',(-(.19+phase*.81)).toFixed(3)+'s');
+   const turn=(i+seatIndex)%2===0?1:-1;
+   group.style.setProperty('--bb-chakra-turn',(turn*(12+i*3))+'deg');
+   group.style.setProperty('--bb-chakra-counterturn',(-turn*(8+i*2))+'deg');
+   group.style.setProperty('--bb-orb-origin',geometry.cx+'px '+geometry.cy+'px');
    group.appendChild(seg); // geometry/state anchor; official images cover it
    const size=14.5;
    const placement={x:geometry.cx-size/2,y:geometry.cy-size/2,width:size,height:size};
@@ -118,7 +134,10 @@ function syncChakra(el,unit,sub,spendCost=0){
      atlas.setAttribute('width','768');atlas.setAttribute('height','512');
      image.appendChild(atlas);
     }
-    group.appendChild(image);
+    if(layer==='orb'){
+     const motion=document.createElementNS(ring.namespaceURI,'g');
+     motion.classList.add('bb-chakra-live-motion');motion.appendChild(image);group.appendChild(motion);
+    }else group.appendChild(image);
    }
    ring.appendChild(group);
   }

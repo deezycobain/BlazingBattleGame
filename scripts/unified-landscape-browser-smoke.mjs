@@ -198,7 +198,7 @@ for (const name of browserNames) {
         [...document.querySelectorAll('.bb-chakra-count')].every(c=>getComputedStyle(c).display==='none');
     });
     assert.equal(orbVisual,true,'Visible official chakra art, not bars');
-    // Inspect live CSS timeline and detached layout, not merely the presence of keyframes.
+    // Inspect live CSS timelines and wrapped layout, not merely keyframe names.
     const chakraMotion=await page.evaluate(async()=>{
       const root=document.querySelector('.bb-dock-unit.active')||document.querySelector('.bb-dock-unit');
       const portrait=root.querySelector('.bb-dock-portrait').getBoundingClientRect();
@@ -206,13 +206,16 @@ for (const name of browserNames) {
       if(!slot)return {missing:true};
       const atlas=slot.querySelector('.bb-chakra-live-atlas');
       const first=getComputedStyle(atlas).transform;
-      const detached=[...root.querySelectorAll('.bb-chakra-art-socket')].every(socket=>{
-        const r=socket.getBoundingClientRect();return r.top+r.height*.12>=portrait.bottom-.5&&r.bottom<=innerHeight;
-      });
+      const rects=[...root.querySelectorAll('.bb-chakra-art-socket')].map(socket=>socket.getBoundingClientRect());
+      const mid=portrait.top+portrait.height/2;
+      const wrapped=rects.every(r=>r.top+r.height/2>=mid&&r.bottom<=innerHeight&&r.left>=0)&&
+        rects[0].top+rects[0].height/2<mid+portrait.height*.3&&rects[1].top+rects[1].height/2>=portrait.bottom-2;
+      const motion=slot.querySelector('.bb-chakra-live-motion'),firstPulse=getComputedStyle(motion).transform;
+      const durations=[...root.querySelectorAll('.bb-chakra-live-atlas[data-visible]')].map(a=>getComputedStyle(a).animationDuration);
       await new Promise(resolve=>setTimeout(resolve,350));
-      return {detached,advances:first!==getComputedStyle(atlas).transform,duration:getComputedStyle(atlas).animationDuration};
+      return {wrapped,advances:first!==getComputedStyle(atlas).transform,pulses:firstPulse!==getComputedStyle(motion).transform,independent:new Set(durations).size===durations.length};
     });
-    assert.deepEqual(chakraMotion,{detached:true,advances:true,duration:'1.6s'},'detached animated chakra energy');
+    assert.deepEqual(chakraMotion,{wrapped:true,advances:true,pulses:true,independent:true},'wrapped independently animated chakra energy');
     const decoded=await page.evaluate(async()=>{
       const art=Object.values(window.BB_CHAKRA_ART);
       return Promise.all(art.map(async path=>{const im=new Image();im.src=path;await im.decode();return [im.naturalWidth,im.naturalHeight]}));

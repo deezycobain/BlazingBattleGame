@@ -23,27 +23,34 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
    const atlas=slots[1].querySelector('.bb-chakra-live-atlas');
    const first=getComputedStyle(atlas).transform;
    const delays=slots.map(g=>parseFloat(getComputedStyle(g.querySelector('.bb-chakra-live-atlas')).animationDelay));
-   const duration=getComputedStyle(atlas).animationDuration;
+   const durations=slots.map(g=>parseFloat(getComputedStyle(g.querySelector('.bb-chakra-live-atlas')).animationDuration));
+   const pulses=slots.map(g=>parseFloat(getComputedStyle(g.querySelector('.bb-chakra-live-motion')).animationDuration));
+   const motion=slots[1].querySelector('.bb-chakra-live-motion'),firstPulse=getComputedStyle(motion).transform;
+   const pulseAnimation=getComputedStyle(motion).animationName;
    const noHalo=!root.querySelector('.bb-chakra-art-glow');
    const sameGeometry=slots.every(g=>['x','y','width','height'].every(k=>g.querySelector('.bb-chakra-art-orb').getAttribute(k)===g.querySelector('.bb-chakra-art-socket').getAttribute(k)));
-   const detached=slots.every(slot=>{const r=slot.querySelector('.bb-chakra-art-socket').getBoundingClientRect();return r.top+r.height*.12>=portrait.bottom-.5&&r.bottom<=innerHeight});
+   const rects=slots.map(g=>g.querySelector('.bb-chakra-art-socket').getBoundingClientRect());
+   const mid=portrait.top+portrait.height/2;
+   const wrapped=rects.every(r=>r.top+r.height/2>=mid&&r.bottom<=innerHeight&&r.left>=0)&&
+    rects[0].top+rects[0].height/2<mid+portrait.height*.3&&rects[1].top+rects[1].height/2>=portrait.bottom-2&&
+    rects[3].top+rects[3].height/2<mid+portrait.height*.3;
    await new Promise(r=>setTimeout(r,350));
-   return {count:slots.length,detached,advances:first!==getComputedStyle(atlas).transform,duration,delays,noHalo,sameGeometry};
+   return {count:slots.length,wrapped,advances:first!==getComputedStyle(atlas).transform,pulsesMove:firstPulse!==getComputedStyle(motion).transform,pulseAnimation,durations,pulses,delays:noHalo&&new Set(delays).size===4,noHalo,sameGeometry};
   });
-  assert.deepEqual(check,{count:4,detached:true,advances:true,duration:'1.6s',delays:[0,-.4,-.8,-1.2],noHalo:true,sameGeometry:true},name+' detached live chakra');
+  assert.deepEqual(check,{count:4,wrapped:true,advances:true,pulsesMove:true,pulseAnimation:'bbChakraOrganicPulse',durations:[1.46,1.73,1.58,1.89],pulses:[1.83,2.37,1.54,2.81],delays:true,noHalo:true,sameGeometry:true},name+' wrapped independent live chakra');
   // Confirm actual 6×4 frame transforms including the row transition and loop.
   const frameResult=await page.evaluate(()=>{
    const atlas=document.querySelector('.bb-chakra-live-atlas'),anim=atlas.getAnimations()[0];
    anim.pause();
    const frames=[0,5,6,12,18,23,24].map(i=>{
-    anim.currentTime=i*(1600/24)+1;
+    anim.currentTime=i*(anim.effect.getTiming().duration/24)+1;
     const m=new DOMMatrix(getComputedStyle(atlas).transform);
     return [m.e,m.f,m.a,m.b,m.c,m.d];
    });
    anim.play();return frames;
   });
   assert.deepEqual(frameResult,[0,5,6,12,18,23,0].map(i=>[-128*(i%6)||0,-128*Math.floor(i/6)||0,1,0,0,1]),name+' exact atlas frame order, no rotation');
-  const visual=()=>page.evaluate(()=>[...document.querySelectorAll('.bb-chakra-art-slot')].map(g=>({tier:g.dataset.tier,preview:g.hasAttribute('data-spend'),event:g.getAttribute('data-feedback'),flash:Number(getComputedStyle(g.querySelector('.bb-chakra-art-flash')).opacity),motion:getComputedStyle(g.querySelector('.bb-chakra-live-atlas')).animationName,dim:Number(getComputedStyle(g.querySelector('.bb-chakra-art-orb')).opacity),outline:g.querySelector('.bb-chakra-art-preview').hasAttribute('data-visible')})));
+  const visual=()=>page.evaluate(()=>[...document.querySelectorAll('.bb-chakra-art-slot')].map(g=>({tier:g.dataset.tier,preview:g.hasAttribute('data-spend'),event:g.getAttribute('data-feedback'),flash:Number(getComputedStyle(g.querySelector('.bb-chakra-art-flash')).opacity),motion:getComputedStyle(g.querySelector('.bb-chakra-live-atlas')).animationName,pulse:getComputedStyle(g.querySelector('.bb-chakra-live-motion')).animationName,dim:Number(getComputedStyle(g.querySelector('.bb-chakra-art-orb')).opacity),outline:g.querySelector('.bb-chakra-art-preview').hasAttribute('data-visible')})));
   await page.evaluate(()=>window.update(4,2));
   let slots=await visual();
   assert.equal(slots.filter(s=>s.preview&&s.motion==='bbChakraLiveFrames'&&s.dim<.5&&s.outline).length,2);
@@ -62,7 +69,7 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
   await page.evaluate(()=>window.update(8));
   assert.ok((await visual()).every(s=>s.tier==='crimson'&&s.motion==='bbChakraLiveFrames'));
   await page.emulateMedia({reducedMotion:'reduce'});
-  assert.ok((await visual()).every(s=>s.motion==='none'),name+' reduced motion');
+  assert.ok((await visual()).every(s=>s.motion==='none'&&s.pulse==='none'),name+' reduced motion');
   console.log(name+' Chakra energy visuals PASS: geometry, 24-cell live atlas, desync, no extra halo, preview, spend/gain duration, crimson, reduced motion');
  }finally{await browser.close()}
 }

@@ -39,8 +39,9 @@ for(let value=0;value<=8;value++){
  const ring=root.querySelector('.bb-chakra-ring'),circles=ring.querySelectorAll('circle');
  assert.equal(circles.length,4);assert.equal(circles.filter(c=>c.classes.has('filled')).length,Math.min(value,4));
  assert.equal(circles.filter(c=>c.classes.has('crimson')).length,Math.max(0,value-4));
- assert.ok(circles.every(c=>+c.attrs.cy>=64&&+c.attrs.r===5.25),'detached shallow arc');
- const groups=ring.querySelectorAll('g');
+ assert.ok(circles.every(c=>+c.attrs.cy>31&&Math.abs(Math.hypot(+c.attrs.cx-31,+c.attrs.cy-31)-32.5)<.01),'lower semicircle');
+ assert.ok(+circles[0].attrs.cy<40&&+circles[3].attrs.cy<40&&+circles[1].attrs.cy>59&&+circles[2].attrs.cy>59,'outer orbs reach portrait midpoint, inner orbs hug bottom');
+ const groups=ring.querySelectorAll('.bb-chakra-art-slot');
  assert.equal(groups.length,4);
  assert.equal(ring.querySelectorAll('image').length,16);
  assert.equal(ring.querySelectorAll('.bb-chakra-art-glow').length,0);
@@ -58,7 +59,7 @@ for(let value=0;value<=8;value++){
 }
 for(const [charge,cost] of [[4,2],[5,4],[8,6],[8,8]]){
  unit.chakra=charge;context.syncChakra(root,unit,null,cost);
- const groups=root.querySelector('.bb-chakra-ring').querySelectorAll('g');
+ const groups=root.querySelector('.bb-chakra-ring').querySelectorAll('.bb-chakra-art-slot');
  for(const [i,g] of groups.entries()){
   const rank=[2,0,1,3][i],level=v=>v>=5+rank?2:v>=1+rank?1:0;
   const spend=level(charge-cost)<level(charge);
@@ -71,7 +72,7 @@ for(const [charge,cost] of [[4,2],[5,4],[8,6],[8,8]]){
 }
 // Preview never creates a spend event. Actual tier loss retains its timed outline.
 unit.chakra=4;context.syncChakra(root,unit,null);now+=1500;context.syncChakra(root,unit,null);
-const slots=root.querySelector('.bb-chakra-ring').querySelectorAll('g');
+const slots=root.querySelector('.bb-chakra-ring').querySelectorAll('.bb-chakra-art-slot');
 context.syncChakra(root,unit,null,4);
 assert.ok(slots.every(g=>'data-spend' in g.attrs&&!('data-feedback' in g.attrs)));
 context.syncChakra(root,unit,null,0);
