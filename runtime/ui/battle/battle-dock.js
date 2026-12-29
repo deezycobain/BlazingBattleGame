@@ -93,25 +93,28 @@ function syncChakra(el,unit,sub,spendCost=0){
   ring.dataset.style=orbs?'orbs':'segments';ring.replaceChildren();
   for(let i=0;i<orbSlots;i++){
    const seg=document.createElementNS(ring.namespaceURI,'circle');
-   const angle=(138-i*32)*Math.PI/180;
-   const geometry=orbs?{cx:31+27*Math.cos(angle),cy:31+27*Math.sin(angle),r:5.9}:
+   // A shallow, detached arc below the portrait (the visible core, not its halo,
+   // stays outside the portrait). Centre smaller-capacity rows too.
+   const offset=i-(orbSlots-1)/2;
+   const geometry=orbs?{cx:31+14.2*offset,cy:67-2*Math.abs(offset),r:5.25}:
     {cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'};
    for(const [key,val] of Object.entries(geometry))seg.setAttribute(key,val);
    if(!orbs){ring.appendChild(seg);continue}
    const group=document.createElementNS(ring.namespaceURI,'g');
    group.classList.add('bb-chakra-art-slot');
-   group.style.animationDelay=(-i*.12)+'s';
+   group.style.setProperty('--bb-chakra-phase',(-i*.27)+'s');
    group.appendChild(seg); // geometry/state anchor; official images cover it
    for(const layer of ['glow','socket','orb','flash']){
     const image=document.createElementNS(ring.namespaceURI,'image');
     image.classList.add('bb-chakra-art-'+layer);
-    for(const [k,v] of Object.entries({x:geometry.cx-8.5,y:geometry.cy-8.5,width:17,height:17}))image.setAttribute(k,v);
+    const size=layer==='glow'?21:15.5;
+    for(const [k,v] of Object.entries({x:geometry.cx-size/2,y:geometry.cy-size/2,width:size,height:size}))image.setAttribute(k,v);
     group.appendChild(image);
    }
    ring.appendChild(group);
   }
  }
- const previous=el._bbChakra;
+ const previous=el._bbChakra,now=performance.now();
  const future=spendCost>0&&spendCost<=value?value-spendCost:value;
  const rankOrder=orbSlots===4?[2,0,1,3]:Array.from({length:orbSlots},(_,i)=>i);
  [...ring.querySelectorAll('circle')].forEach((seg,i)=>{
@@ -130,15 +133,35 @@ function syncChakra(el,unit,sub,spendCost=0){
    image.toggleAttribute('data-visible',!!href);
    return image;
   };
-  setLayer('glow',level===2?'redGlow':level===1?'blueGlow':null);
+  // Feedback belongs to the actual slot transition, never to Jutsu selection.
+  // Keep the old tier for a spent-to-empty halo, not an extra charged orb.
+  const oldLevel=previous?.unit===unit?chakraSlotLevel(previous.value,rank):level;
+  if(previous?.unit!==unit||group._bbFeedback?.until<=now){
+   group._bbFlash?.cancel();group._bbFeedback=null;group.removeAttribute('data-feedback');
+  }
+  const changed=oldLevel!==level;
+  if(changed){
+   group._bbFlash?.cancel();
+   const kind=level>oldLevel?'gain':'spend';
+   group._bbFeedback={kind,level:oldLevel,until:now+(kind==='gain'?1050:1200)};
+   group.setAttribute('data-feedback',kind);
+  }
+  const feedback=group._bbFeedback,glowLevel=level||(feedback?.kind==='spend'?feedback.level:0);
+  setLayer('glow',glowLevel===2?'redGlow':glowLevel===1?'blueGlow':null);
   setLayer('socket',ready?'readySocket':'socket');
-  const orb=setLayer('orb',level===2?(preview?'ultimateSpend':'ultimate'):level===1?(preview?'regularSpend':'regular'):null);
-  const flash=setLayer('flash','flash');
-  if(previous?.unit&&previous.unit!==unit){group._bbGain?.cancel();group._bbFlash?.cancel();}
-  if(previous?.unit===unit&&chakraSlotLevel(previous.value,rank)<level&&!reducedMotion.matches){
-   group._bbGain?.cancel();group._bbFlash?.cancel();
-   group._bbGain=orb.animate([{transform:'scale(.8)'},{transform:'scale(1.08)',offset:.65},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});
-   group._bbFlash=flash.animate([{opacity:.85},{opacity:0}],{duration:160,easing:'ease-out'});
+  setLayer('orb',level===2?(preview?'ultimateSpend':'ultimate'):level===1?(preview?'regularSpend':'regular'):null);
+  const flash=setLayer('flash',feedback?.kind==='gain'?'flash':feedback?.kind==='spend'?'spendOutline':null);
+  // The independent flash layer never overrides the core's spinning animation.
+  // Reduced motion gets a static, timed highlight instead.
+  if(changed&&!reducedMotion?.matches&&typeof flash.animate==='function'){
+   const gain=feedback.kind==='gain';
+   group._bbFlash=flash.animate(gain?[
+    {opacity:1,transform:'scale(.85)'},{opacity:.92,transform:'scale(1.24)',offset:.18},
+    {opacity:.58,transform:'scale(1.1)',offset:.56},{opacity:0,transform:'scale(1.38)'}
+   ]:[
+    {opacity:1,transform:'scale(1)'},{opacity:.9,transform:'scale(1.16)',offset:.22},
+    {opacity:.6,transform:'scale(1.12)',offset:.64},{opacity:0,transform:'scale(1.42)'}
+   ],{duration:feedback.until-now,easing:'ease-out',fill:'forwards'});
   }
  });
  let count=el.querySelector('.bb-chakra-count');if(!count){count=document.createElement('span');count.className='bb-chakra-count';el.appendChild(count)}count.textContent=value+'/'+max;count.toggleAttribute('data-extra-capacity',orbs&&max>8);
@@ -150,7 +173,7 @@ function syncChakra(el,unit,sub,spendCost=0){
  if(previous?.unit===unit&&previous.value!==value){
   const delta=value-previous.value;
   el.dataset.chakraChange=delta>0?'gain':'spend';
-  el._bbChakraUntil=performance.now()+850;
+  el._bbChakraUntil=now+(orbs?1250:850);
   const worn=landscape?.matches;
   if(!worn||!reducedMotion.matches){
    if(worn&&!orbs&&delta>0){
@@ -169,10 +192,10 @@ function syncChakra(el,unit,sub,spendCost=0){
    }
    float.textContent=(delta>0?'+':'')+delta;
    float.getAnimations().forEach(animation=>animation.cancel());
-   float.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-16px)'}],{duration:worn?420:850,fill:'forwards'});
+   float.animate(orbs?[{opacity:1,transform:'translateY(0)'},{opacity:1,transform:'translateY(-5px)',offset:.55},{opacity:0,transform:'translateY(-14px)'}]:[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-16px)'}],{duration:orbs?1150:worn?420:850,fill:'forwards'});
   }
  }
- if(performance.now()>el._bbChakraUntil)delete el.dataset.chakraChange;
+ if(now>el._bbChakraUntil)delete el.dataset.chakraChange;
  el._bbChakra={unit,value};el.classList.toggle('jutsu-ready',!!window.BlazingChakra?.available(unit));
  const reserveEl=el.querySelector('.bb-reserve-portrait');let reserveCount=reserveEl.querySelector('.bb-reserve-chakra');if(!reserveCount){reserveCount=document.createElement('span');reserveCount.className='bb-reserve-chakra';reserveEl.appendChild(reserveCount)}reserveCount.textContent=sub?`${sub.chakra}/${sub.maxChakra}`:'';reserveEl.style.backgroundImage=sub?chakraGradient(sub.chakra,sub.maxChakra):'';reserveEl.setAttribute('aria-label',sub?`Swap to ${sub.name}, chakra ${sub.chakra} of ${sub.maxChakra}`:'No reserve unit');
 }

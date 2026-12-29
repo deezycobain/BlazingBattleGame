@@ -279,7 +279,8 @@
   }
 }
 
-/* Official asset stack: every transparent square shares the same center/size. */
+/* V0.11.8 — detached chakra arc, spinning core and independent luminous halo.
+   All artwork is the original official layered pack; no generated replacement. */
 @media (orientation:landscape) {
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] {
     inset:-5px; width:calc(100% + 10px); height:calc(100% + 10px); z-index:3;
@@ -287,28 +288,73 @@
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] circle {
     visibility:hidden;
   }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot {
+    --bb-orb-spin:2.35s; --bb-orb-breath:1.65s;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-tier="crimson"] {
+    --bb-orb-spin:1.75s; --bb-orb-breath:1.2s;
+  }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot image {
     transform-box:fill-box;transform-origin:center;pointer-events:none;
   }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot image:not([data-visible]) {visibility:hidden;}
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-glow {opacity:.66;}
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-glow {opacity:.85;}
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot:not([data-tier="empty"]) .bb-chakra-art-glow {
-    animation:bbChakraArtGlow 1.6s ease-in-out infinite;
+    animation:bbChakraArtGlow var(--bb-orb-breath) ease-in-out infinite;
+    animation-delay:var(--bb-chakra-phase,0s);
   }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot:not([data-tier="empty"]) .bb-chakra-art-orb {
-    animation:bbChakraArtPulse 1.6s ease-in-out infinite;
+    animation:bbChakraArtSpin var(--bb-orb-spin) linear infinite;
+    animation-delay:var(--bb-chakra-phase,0s);
   }
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-tier="crimson"] image {animation-duration:1.1s!important;}
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-ultimate-ready] .bb-chakra-art-glow {opacity:.85;}
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-spend] .bb-chakra-art-glow {animation:none;opacity:.24;}
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-spend] .bb-chakra-art-orb {animation:none;}
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-ultimate-ready] .bb-chakra-art-glow {
+    animation-name:bbChakraUltimateGlow;
+  }
+  /* Armed cost stays visibly dimmed, outlined and breathing until cast/cancel. */
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-spend] .bb-chakra-art-glow {
+    animation:bbChakraPreviewGlow 1s ease-in-out infinite;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-spend] .bb-chakra-art-orb {
+    animation:bbChakraPreviewCore 1s ease-in-out infinite;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-tier="empty"][data-feedback="spend"] .bb-chakra-art-glow {
+    animation:bbChakraSpentGlow 1.2s ease-out forwards;
+  }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-flash {opacity:0;}
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-team {bottom:10px;}
-  @keyframes bbChakraArtPulse {50%{transform:scale(1.03)}}
-  @keyframes bbChakraArtGlow {0%,100%{opacity:.55}50%{opacity:.85}}
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-feedback] .bb-chakra-art-flash {opacity:.9;}
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock [data-chakra-change="spend"] .bb-chakra-ring[data-style="orbs"] {filter:none;}
+  /* Reserve bottom safe-area clearance for the detached row and its halo. */
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-team {bottom:18px;}
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-chakra-change] .bb-chakra-float {
+    display:block!important; font-size:12px; top:-4px; right:0; color:#adf3ff;
+    text-shadow:0 0 4px #05a9ff,0 1px 3px #000;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-chakra-change="spend"] .bb-chakra-float {
+    color:#ffe7b1;text-shadow:0 0 4px #ffac49,0 1px 3px #000;
+  }
+  @keyframes bbChakraArtSpin {
+    0%{transform:rotate(0deg) scale(1)} 50%{transform:rotate(180deg) scale(1.08)}
+    100%{transform:rotate(360deg) scale(1)}
+  }
+  @keyframes bbChakraArtGlow {
+    0%,100%{opacity:.42;transform:scale(.82)} 50%{opacity:1;transform:scale(1.17)}
+  }
+  @keyframes bbChakraUltimateGlow {
+    0%,100%{opacity:.64;transform:scale(.9)} 50%{opacity:1;transform:scale(1.22)}
+  }
+  @keyframes bbChakraPreviewGlow {
+    0%,100%{opacity:.30;transform:scale(.86)} 50%{opacity:.88;transform:scale(1.12)}
+  }
+  @keyframes bbChakraPreviewCore {
+    0%,100%{opacity:.82;transform:scale(.98)} 50%{opacity:1;transform:scale(1.08)}
+  }
+  @keyframes bbChakraSpentGlow {
+    from{opacity:.92;transform:scale(.9)} to{opacity:0;transform:scale(1.35)}
+  }
 }
 @media (prefers-reduced-motion:reduce) {
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot image {animation:none!important;}
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-spend] .bb-chakra-art-glow {opacity:.45;}
 }
 
 @media (orientation:landscape) {

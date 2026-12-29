@@ -18,7 +18,8 @@ const document={createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),
 const art=JSON.parse(fs.readFileSync('assets/ui/combat/chakra-bubbles-v1/manifest.json','utf8'));
 for(const path of Object.values(art)){const b=fs.readFileSync(path);assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP')}
 const window={BLAZING_UNIT_DATA:{},BB_CHAKRA_ART:art};
-const context=vm.createContext({document,window,performance:{now:()=>0},landscape:{matches:true},reducedMotion:{matches:true}});
+let now=0;
+const context=vm.createContext({document,window,performance:{now:()=>now},landscape:{matches:true},reducedMotion:{matches:true}});
 vm.runInContext(fs.readFileSync('runtime/combat/chakra-system.js','utf8'),context);
 const full=fs.readFileSync('runtime/ui/battle/battle-dock.js','utf8');
 // Verify the real arena codegen too; duplicate lexical names can pass raw syntax checks.
@@ -38,7 +39,7 @@ for(let value=0;value<=8;value++){
  const ring=root.querySelector('.bb-chakra-ring'),circles=ring.querySelectorAll('circle');
  assert.equal(circles.length,4);assert.equal(circles.filter(c=>c.classes.has('filled')).length,Math.min(value,4));
  assert.equal(circles.filter(c=>c.classes.has('crimson')).length,Math.max(0,value-4));
- assert.ok(circles.every(c=>+c.attrs.cy>31));
+ assert.ok(circles.every(c=>+c.attrs.cy>=64&&+c.attrs.r===5.25),'detached shallow arc');
  const groups=ring.querySelectorAll('g');
  assert.equal(groups.length,4);
  assert.equal(ring.querySelectorAll('image').length,16);
@@ -62,6 +63,28 @@ for(const [charge,cost] of [[4,2],[5,4],[8,6],[8,8]]){
  context.syncChakra(root,unit,null,0);
  assert.ok(groups.every(g=>!('data-spend' in g.attrs)));
 }
+// Preview never creates a spend event. Actual tier loss retains its old
+// halo for a timed highlight, even when the socket is now empty.
+unit.chakra=4;context.syncChakra(root,unit,null);now+=1500;context.syncChakra(root,unit,null);
+const slots=root.querySelector('.bb-chakra-ring').querySelectorAll('g');
+context.syncChakra(root,unit,null,4);
+assert.ok(slots.every(g=>'data-spend' in g.attrs&&!('data-feedback' in g.attrs)));
+context.syncChakra(root,unit,null,0);
+unit.chakra=0;context.syncChakra(root,unit,null);
+assert.ok(slots.every(g=>g.attrs['data-feedback']==='spend'&&g.dataset.tier==='empty'&&g.querySelector('.bb-chakra-art-glow').getAttribute('href')===art.blueGlow&&g.querySelector('.bb-chakra-art-flash').getAttribute('href')===art.spendOutline));
+now+=600;context.syncChakra(root,unit,null);
+assert.ok(slots.every(g=>g.attrs['data-feedback']==='spend'));
+now+=650;context.syncChakra(root,unit,null);
+assert.ok(slots.every(g=>!('data-feedback' in g.attrs)&&g.querySelector('.bb-chakra-art-glow').getAttribute('href')===null));
+unit.chakra=1;context.syncChakra(root,unit,null);
+assert.equal(slots[1].attrs['data-feedback'],'gain');
+assert.equal(slots[1].querySelector('.bb-chakra-art-flash').getAttribute('href'),art.flash);
+now+=650;context.syncChakra(root,unit,null);
+assert.equal(slots[1].attrs['data-feedback'],'gain');
+now+=450;context.syncChakra(root,unit,null);
+assert.ok(!('data-feedback' in slots[1].attrs));
+const other={...unit};context.syncChakra(root,other,null);
+assert.ok(slots.every(g=>!('data-feedback' in g.attrs)),'swap must not inherit feedback');
 for(const cost of [2,4,6]){
  const id='cost'+cost;window.BLAZING_UNIT_DATA[id]={id,display_name:id,combat:{chakra_max:8},abilities:{jutsu:{cost}}};
  const actor={name:id,unit_id:id,chakra:8,maxChakra:8,hp:100,maxHp:100};const C=window.BlazingChakra;
