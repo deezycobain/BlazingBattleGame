@@ -10,7 +10,11 @@ const player=(x,y,hp=100)=>({x,y,active:0,units:[{hp,maxHp:100,chakra:4}]});
 const enemy=(id,x,y,hp=100)=>({bbBasicEnemyId:id,x,y,hp,maxHp:100,bbArenaWave:1});
 const players=[player(160,320),player(300,400),player(190,480)];
 let p=T.plan(enemy('road_rookie',880,400),players,[],bounds);
-assert.equal(p.attack,false);assert.ok(p.pos.x<880&&p.pos.x>600,'no cross-map teleport');
+assert.equal(p.attack,true);assert.ok(p.pos.x<400&&d({x:880,y:400},p.pos)>T.ROLES.road_rookie.move,'full-width enemy reach');
+for(const id of Object.keys(T.ROLES))for(const [from,to] of [[{x:880,y:500},{x:50,y:280}],[{x:50,y:280},{x:880,y:500}]]){
+ const target=player(to.x,to.y),choice=T.plan(enemy(id,from.x,from.y),[target],[],bounds);
+ assert.ok(choice.attack&&d(choice.pos,target)<=T.REACH&&d(from,choice.pos)>T.ROLES[id].move,id+' can cross full floor both directions');
+}
 p=T.plan(enemy('mist_rogue',350,400,20),players,[],bounds);
 assert.equal(p.mode,'evade');assert.equal(p.attack,false);assert.ok(d(p.pos,players[1])>90);
 const e=enemy('mist_rogue',350,400,20);e.bbArenaLastEvade=true;

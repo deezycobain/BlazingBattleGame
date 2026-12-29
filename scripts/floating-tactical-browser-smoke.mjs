@@ -51,7 +51,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   assert.ok(!layout.art.includes('linear-gradient')&&layout.art.includes('tokyo-beyond-panorama.webp'),'no fabricated surround, aligned original map');
   assert.ok(Math.abs(layout.point.x-480)<.01&&Math.abs(layout.point.y-420)<.01,'input and lighting preserve original world coordinates');
   assert.ok(layout.teamWidth<layout.fieldWidth*.22&&layout.cardWidth>=44&&layout.cardHeight>=44&&layout.ringVisible&&layout.ringSegments>0,'small seals, real chakra and full touch targets');
-  assert.ok(layout.queueTop>=0&&layout.queueTop<12&&layout.queueHeight<36&&layout.chipWidth<=24&&layout.chipRadius==='2px'&&layout.chipTransform!=='none'&&layout.sealClip.startsWith('polygon')&&layout.portraits>0);
+  assert.ok(layout.queueTop>=0&&layout.queueTop<12&&layout.queueHeight<36&&layout.chipWidth<=24&&layout.chipRadius==='2px'&&layout.chipTransform!=='none'&&layout.sealClip==='none'&&layout.portraits>0);
   assert.ok(layout.canvasTop>=layout.fieldTop-2&&layout.canvasBottom>=layout.fieldBottom-2,'full app viewport has no black horizontal bars');
   assert.ok(layout.waveWidth<85&&layout.pause.w>=44&&layout.pause.h>=44&&Math.abs(layout.pause.right)<2&&Math.abs(layout.pause.top)<2&&layout.hidden==='none');
   assert.ok(Math.abs(layout.framing.fighterScale-1)<.001&&layout.framing.depthScale[0]<.86&&layout.framing.depthScale[1]>1.14,'Tokyo native framing strengthens depth without changing combat');

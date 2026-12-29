@@ -25,7 +25,7 @@
     const depthBounds=(preferFullWidth||nativePanorama())&&flatMaster?.walkBounds||walkBounds;
     const top=ironveil?235:depthBounds.top,bottom=ironveil?516:depthBounds.bottom;
     const depth=Math.max(0,Math.min(1,(y-top)/(bottom-top)));
-    return (floatingCamera ? .84+.32*depth : .88+.24*depth)*fighterPresentationScale();
+    return (floatingCamera ? .79+.42*depth : .88+.24*depth)*fighterPresentationScale();
   }
   const scenicLayers = cinematic ? ['atmosphere', 'foreground'].map(key => ({
     key, ...cinematic.layers[key], ready: false, x: 0, y: 0,

@@ -69,17 +69,20 @@ let bbArenaDragPointerId=null;`);
 // comes from a multi-target Basic, not single hits, enemy actions or Jutsu.
 export function withDeferredConfiguredReturn(controller){
  controller=replaceOne(controller,'requestFrame=requestAnimationFrame})','deferReturn=false,requestFrame=requestAnimationFrame})');
- // Nio has a short punch: don't reposition him to a fixed standoff point
- // when the target is already physically within reach. Approach only the
- // missing distance, and keep the same configured impact/recovery timeline.
- controller=replaceOne(controller,'const contact=contactPoint({from,target,state,bounds,padding:8}),distance=Math.hypot(contact.x-from.x,contact.y-from.y);',`const nioPunch=unitName==='Nio';
- const nioDistance=nioPunch?Math.hypot(target.x-from.x,target.y-from.y):0;
- const nioReach=nioPunch?Math.max(14,Number(target.r)||19)+28:0;
- const contact=nioPunch
-  ? (nioDistance<=nioReach?{...from}:constrainPoint({state,point:{x:target.x-(target.x-from.x)*nioReach/nioDistance,y:target.y-(target.y-from.y)*nioReach/nioDistance},from,bounds,padding:8}))
+ // Nio and Johnny have authored circular Basic ranges. Once the drag-release
+ // position is in that range, play the strike in place; don't run to an
+ // arbitrary presentation standoff. Real chain travel remains intact.
+ controller=replaceOne(controller,'const contact=contactPoint({from,target,state,bounds,padding:8}),distance=Math.hypot(contact.x-from.x,contact.y-from.y);',`const plantedBasic=unitName==='Nio'||unitName==='Johnny Fore';
+ const targetDistance=plantedBasic?Math.hypot(target.x-from.x,target.y-from.y):0;
+ const targetRadius=Math.max(14,Number(target.r)||19);
+ const strikeReach=targetRadius+(Number(unitData?.combat?.basic_shape?.r)||(unitName==='Johnny Fore'?60:43));
+ const approachReach=targetRadius+28;
+ const contact=plantedBasic
+  ? (targetDistance<=strikeReach?{...from}:constrainPoint({state,point:{x:target.x-(target.x-from.x)*approachReach/targetDistance,y:target.y-(target.y-from.y)*approachReach/targetDistance},from,bounds,padding:8}))
   : contactPoint({from,target,state,bounds,padding:8});
- const distance=Math.hypot(contact.x-from.x,contact.y-from.y),nioStationary=nioPunch&&distance<.01;`);
- controller=replaceOne(controller,'const t=Math.min(1,elapsed/approachMs),moveEase=', 'const t=nioStationary?1:Math.min(1,elapsed/approachMs),moveEase=');
+ const distance=Math.hypot(contact.x-from.x,contact.y-from.y),stationaryBasic=plantedBasic&&distance<.01;`);
+ controller=replaceOne(controller,'const t=Math.min(1,elapsed/approachMs),moveEase=', 'const t=stationaryBasic?1:Math.min(1,elapsed/approachMs),moveEase=');
+ controller=replaceOne(controller,'onTiming?.(hesitationMs+approachMs+timing.totalMs+returnMs);','onTiming?.(stationaryBasic?timing.totalMs:hesitationMs+approachMs+timing.totalMs+returnMs);');
  controller=replaceOne(controller,"if(phase==='approach'){", "if(phase==='approach'){if(live.bbArenaChainHeld)delete live.bbArenaChainHeld[unitName];");
  return replaceOne(controller,"if(elapsed<timing.totalMs)return requestFrame(step);phase='return';",`if(elapsed<timing.totalMs)return requestFrame(step);
    if(deferReturn){
@@ -88,7 +91,7 @@ export function withDeferredConfiguredReturn(controller){
     complete(live);
     return;
    }
-   if(nioStationary){
+   if(stationaryBasic){
     delete live.positions[unitName];
     if(live.attackPose)delete live.attackPose[unitName];
     clearFacing(live,unitName);
@@ -102,8 +105,8 @@ export const arenaChainReturnRuntime=`function bbArenaReturnChain(homes,token,on
  const live=S.anim;
  const legs=[...homes].map(([name,home])=>({name,home,from:live?.positions?.[name]})).filter(leg=>{
   if(!leg.from)return false;
-  // A chain that finishes at Nio's drag-release position needs no return run.
-  if(leg.name==='Nio'&&d(leg.from,leg.home)<.01){
+  // Any chain already at its drag-release position needs no return run.
+  if(d(leg.from,leg.home)<.01){
    delete live.positions[leg.name];
    if(live.bbArenaChainHeld)delete live.bbArenaChainHeld[leg.name];
    window.BlazingAttackPresentation.clearFacing(live,leg.name);

@@ -39,7 +39,9 @@ function segmentGap(from,to,b){
 function plan(enemy,players,allies,bounds,random=()=>.5){
  const role=ROLES[enemy.bbBasicEnemyId]||ROLES.road_rookie;
  const wave=Math.max(1,Math.min(3,enemy.bbArenaWave||1));
- const limit=role.move+12*(wave-1);
+ // Full legal floor is reachable; role mobility is a preference, not a hard wall.
+ const preferred=role.move+12*(wave-1);
+ const limit=Math.hypot(bounds.right-bounds.left,bounds.bottom-bounds.top);
  const blockers=[...players,...allies];
  const nearest=p=>Math.min(...players.map(t=>dist(p,t)));
  const ranked=players.map((p,i)=>{
@@ -51,7 +53,8 @@ function plan(enemy,players,allies,bounds,random=()=>.5){
  if(!ranked.length)return null;
  const points=[{x:enemy.x,y:enemy.y}];
  // Sample reachable positions across the field, including exact melee arcs.
- for(let r=36;r<=limit;r+=36)for(let i=0;i<20;i++){
+ const radii=new Set([...Array.from({length:Math.floor(preferred/36)},(_,i)=>(i+1)*36),preferred,limit*.25,limit*.5,limit*.75,limit]);
+ for(const r of radii)for(let i=0;i<20;i++){
   const a=i*Math.PI/10;points.push(clamp({x:enemy.x+Math.cos(a)*r,y:enemy.y+Math.sin(a)*r},bounds));
  }
  for(const {p} of ranked)for(let i=0;i<24;i++){
@@ -82,7 +85,7 @@ function plan(enemy,players,allies,bounds,random=()=>.5){
     return sum-(ax*bx+ay*by)/Math.max(1,Math.hypot(ax,ay)*Math.hypot(bx,by));
    },0)/allies.length:0;
    const score=(attack?245:0)-Math.max(0,distance-REACH)*1.25-targetScore*.35
-     -spacing(pos)*1.55-dist(enemy,pos)*.12+flank*role.flank
+     -spacing(pos)*1.55-dist(enemy,pos)*.12-Math.max(0,dist(enemy,pos)-preferred)*.06+flank*role.flank
      +(attack?Math.max(0,contacts-1)*role.cluster+links*role.combo:0);
    if(!best||score>best.score)best={pos,target,attack,score,limit,mode:attack?role.name:'advance'};
   }

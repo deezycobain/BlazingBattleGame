@@ -220,8 +220,7 @@
   [data-bb-floating-tactical] #bbIronveilLauncher .bb-arena-picker::after { height:22px; }
 }
 
-/* V0.10.7 — cast-metal shuriken seals. A circular portrait and real chakra
-   segments remain legible inside the four-point silhouette. No new art assets. */
+/* Circular movement portraits, with the existing compact turn-order diamonds. */
 @media (orientation:landscape) {
   [data-bb-floating-tactical] #battleScreen #bbBattleDock { --float-card:clamp(48px,6vw,56px); --float-gap:4px; }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit {
@@ -233,11 +232,7 @@
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.armed {
     --seal-metal:#236678; --seal-edge:#a4f4ef;
   }
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit::before {
-    content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-    clip-path:polygon(50% 0%,62% 24%,100% 50%,76% 62%,50% 100%,38% 76%,0% 50%,24% 38%);
-    background:conic-gradient(from 0deg,var(--seal-edge),#20232a 16%,var(--seal-metal) 25%,var(--seal-edge) 28%,#20232a 41%,var(--seal-metal) 50%,var(--seal-edge) 53%,#20232a 66%,var(--seal-metal) 75%,var(--seal-edge) 78%,#20232a 91%,var(--seal-metal));
-  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit::before {content:none!important;display:none!important;}
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-portrait { position:relative; }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring { inset:-5px; width:calc(100% + 10px); height:calc(100% + 10px); }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.active .bb-chakra-ring circle.filled { stroke:#b2eff0; }
@@ -287,20 +282,20 @@
 /* Chakra orbs: one luminous node per real charge. The portrait remains the tap target. */
 @media (orientation:landscape) {
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] {
-    inset:-9px; width:calc(100% + 18px); height:calc(100% + 18px); z-index:3;
+    inset:-5px; width:calc(100% + 10px); height:calc(100% + 10px); z-index:3;
   }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] circle {
-    fill:#15222c; stroke:#6a7a83; stroke-width:1.1; filter:none;
+    fill:#071b3b; stroke:#4377a6; stroke-width:1.05; filter:none;
   }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] circle.filled {
-    fill:#8ffff0; stroke:#ecffff; stroke-width:.9; filter:drop-shadow(0 0 2px #32dcfb) drop-shadow(0 0 3px #22a4ff);
+    fill:var(--bb-orb-fill,#36aaff); stroke:#a9efff; stroke-width:.75; filter:drop-shadow(0 0 2px #13b8ff) drop-shadow(0 0 4px #006dff);
     animation:bbChakraOrbBreathe 2.4s ease-in-out infinite;
   }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.jutsu-ready .bb-chakra-ring[data-style="orbs"] circle.filled {
-    fill:#d4ffff; stroke:#fff; animation-duration:1.3s;
+    stroke:#e1faff; animation-duration:1.3s;
   }
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.armed .bb-chakra-ring[data-style="orbs"] circle.filled {fill:#fff;stroke:#9ffbff;}
-  @keyframes bbChakraOrbBreathe { 50% {opacity:.55} }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.armed .bb-chakra-ring[data-style="orbs"] circle.filled {stroke:#fff;filter:drop-shadow(0 0 3px #29cfff) drop-shadow(0 0 5px #0078ff);}
+  @keyframes bbChakraOrbBreathe { 50% {opacity:.70} }
 }
 @media (prefers-reduced-motion:reduce) {
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] circle.filled {animation:none!important;}

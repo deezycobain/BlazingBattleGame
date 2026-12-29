@@ -129,6 +129,8 @@ for (const name of browserNames) {
       assert.equal(art.framing.artHorizontalScale,1);
       assert.ok(art.lighting.ready,id+' lighting mask');
       assert.ok(art.walkBounds.bottom-art.walkBounds.top>=150,id+' expanded floor');
+      assert.equal(art.walkBounds.top,map.walkBounds.top);
+      assert.ok(Math.abs(art.framing.depthScale[0]-.79)<.001&&Math.abs(art.framing.depthScale[1]-1.21)<.001,id+' stronger perspective without changing combat scale at midpoint');
       {
         const grade=await page.evaluate(async()=>{
           const light=window.BlazingArenaLighting, state=window.BlazingIronveil.snapshot(), b=state.walkBounds;
@@ -191,8 +193,8 @@ for (const name of browserNames) {
     const orbVisual=await page.evaluate(()=>{
       const rings=[...document.querySelectorAll('.bb-dock-unit .bb-chakra-ring')];
       const lit=rings.flatMap(r=>[...r.querySelectorAll('circle.filled')]);
-      return rings.length>0&&rings.every(r=>r.dataset.style==='orbs'&&[...r.children].every(c=>!c.hasAttribute('stroke-dasharray')))&&
-        lit.length>0&&lit.every(c=>getComputedStyle(c).animationName==='bbChakraOrbBreathe')&&
+      return rings.length>0&&rings.every(r=>r.dataset.style==='orbs'&&[...r.querySelectorAll('circle')].every(c=>!c.hasAttribute('stroke-dasharray'))&&!!r.querySelector('radialGradient'))&&
+        lit.length>0&&lit.every(c=>getComputedStyle(c).animationName==='bbChakraOrbBreathe'&&getComputedStyle(c).fill.includes('bbChakraEnergy'))&&[...document.querySelectorAll('.bb-dock-unit')].every(c=>getComputedStyle(c,'::before').content==='none')&&
         [...document.querySelectorAll('.bb-chakra-count')].every(c=>getComputedStyle(c).display==='none');
     });
     assert.equal(orbVisual,true,'Visible chakra orbs, not bars');

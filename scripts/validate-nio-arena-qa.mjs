@@ -138,8 +138,8 @@ const appSpan=1536/707*540;
 assert.ok(Math.abs(wideArena.snapshot().view.width-appSpan)<.01);
 assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-height'))-707)<.01);
 assert.ok(Math.abs(parseFloat(fieldStyles.get('--bb-ironveil-canvas-width'))-1536)<.01);
-assert.equal(wideArena.actorScale(275),.84);
-assert.ok(Math.abs(wideArena.actorScale(512)-1.16)<1e-9);
+assert.equal(wideArena.actorScale(275),.79);
+assert.ok(Math.abs(wideArena.actorScale(512)-1.21)<1e-9);
 assert.deepEqual({...wideArena.encounterBounds},wideBounds);
 assert.ok(wideArena.snapshot().framing.visibleWidthRatio>.80&&wideArena.snapshot().framing.visibleWidthRatio<.83,'old 8:3 plate requires horizontal crop in a 2.17:1 viewport');
 const appRect={left:0,top:0,width:1536,height:707};
@@ -179,7 +179,7 @@ for(const h of [707,620]) {
     assert.ok(aw>=1536-.01&&ah>=h-.01,'art covers viewport');
     assert.ok(Math.abs(aw/ah-ratio)<.001,'art preserves native proportions');
     assert.ok(Math.abs(Math.min(aw/1536,ah/h)-1)<.001,'minimum scale, no extra zoom');
-    if(wide){assert.equal(b.top,302);assert.equal(b.bottom,516);assert.ok(Math.abs(a.actorScale(b.top)-.84)<.001&&Math.abs(a.actorScale(b.bottom)-1.16)<.001);}
+    if(wide){assert.equal(b.top,302);assert.equal(b.bottom,516);assert.ok(Math.abs(a.actorScale(b.top)-.79)<.001&&Math.abs(a.actorScale(b.bottom)-1.21)<.001);}
   }
 }
 console.log('Ashen and Ashline PASS: standalone/browser dimensions, uniform minimum coverage.');

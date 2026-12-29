@@ -67,7 +67,9 @@ function bbArenaAdvanceWave(){
  const choice=window.BlazingArenaTactics.plan(e,candidates,aliveEnemies().filter(a=>a!==e),BATTLE_BOUNDS,Math.random);
  if(!choice){e.gauge=0;return finishAction()}
  const from={x:e.x,y:e.y},to=choice.pos,start=performance.now();
- const duration=Math.max(180,Math.min(e.bbBasicEnemyId==='cinder_brute'?850:530,d(from,to)*(e.bbBasicEnemyId==='cinder_brute'?4.5:2.2)));
+ const heavy=e.bbBasicEnemyId==='cinder_brute';
+ // Travel across the full floor is animated, not teleported; retain slower heavy movement.
+ const duration=Math.max(180,Math.min(heavy?1460:1100,d(from,to)*(heavy?4.5:2.2)));
  const anim={positions:{}};S.anim=anim;
  e.bbArenaLastEvade=choice.mode==='evade';
  S.log=e.name+(choice.attack?' is maneuvering for an attack.':choice.mode==='evade'?' is retreating to open ground.':' is repositioning.');
@@ -79,6 +81,8 @@ function bbArenaAdvanceWave(){
   e.x=to.x;e.y=to.y;delete anim.positions[e.name];
   e.rotation=Math.atan2(choice.target.y-e.y,choice.target.x-e.x);
   if(!choice.attack){e.gauge=0;return finishAction()}
+  // Refresh the token-bound watchdog when long travel transitions to windup.
+  armActionWatchdog('enemy windup',token);
   anim.showEnemyRange=e;
   setTimeout(()=>{if(actionTokenAlive(token)&&S===state&&S.anim===anim)cpuAttack(e,choice.target)},360);
  }

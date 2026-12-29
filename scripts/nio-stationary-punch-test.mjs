@@ -22,7 +22,7 @@ const tick=ms=>{now+=ms;const q=queue.splice(0);q.forEach(cb=>cb(now))};
 const running=()=>!!(anim.positions.Nio&&!anim.attackPose.Nio&&!anim.bbArenaChainHeld?.Nio);
 const equalPoint=(a,b)=>{assert.equal(a.x,b.x);assert.equal(a.y,b.y)};
 const untilDone=()=>{for(let i=0;i<200&&queue.length;i++)tick(16);assert.equal(queue.length,0)};
-for(const target of [{x:433,y:380,r:19},{x:370,y:390,r:19},{x:400,y:420,r:19},{x:447,y:380,r:19},{x:400,y:380,r:19}]){
+for(const target of [{x:433,y:380,r:19},{x:370,y:390,r:19},{x:400,y:420,r:19},{x:447,y:380,r:19},{x:460,y:380,r:19},{x:400,y:380,r:19}]){
  reset();run(target);tick(16);equalPoint(anim.positions.Nio,home);assert.ok(anim.attackPose.Nio);assert.equal(running(),false);
  for(let i=0;i<60&&queue.length;i++){tick(16);assert.equal(running(),false);if(anim.positions.Nio)equalPoint(anim.positions.Nio,home)}
  assert.equal(hits,1);assert.equal(done,1);assert.equal(anim.positions.Nio,undefined);assert.equal(anim.attackPose.Nio,undefined);assert.equal(anim.facing.Nio,undefined);
@@ -40,6 +40,16 @@ assert.equal(hits,2);assert.equal(done,3);assert.equal(queue.length,0);assert.eq
 reset();run({x:489,y:380,r:19},{deferReturn:true});untilDone();const moved={...anim.positions.Nio};assert.ok(moved.x>home.x);
 run({x:moved.x+33,y:moved.y,r:19},{from:moved,deferReturn:true});untilDone();
 ctx.bbArenaReturnChain(new Map([['Nio',home]]),1,()=>done++);assert.equal(watchdogs,1);assert.equal(running(),true);untilDone();assert.equal(hits,2);assert.equal(done,3);assert.equal(anim.positions.Nio,undefined);
+// Johnny's longer swing can use the full authored circular range too.
+for(const target of [{x:470,y:380,r:19},{x:400,y:450,r:19},{x:360,y:420,r:19}]){
+ reset();run(target,{name:'Johnny Fore'});tick(16);equalPoint(anim.positions['Johnny Fore'],home);assert.ok(anim.attackPose['Johnny Fore']);
+ while(queue.length){tick(16);if(anim.positions['Johnny Fore']){equalPoint(anim.positions['Johnny Fore'],home);assert.ok(anim.attackPose['Johnny Fore']);}}
+ assert.equal(hits,1);assert.equal(done,1);assert.equal(anim.positions['Johnny Fore'],undefined);
+}
+reset();run({x:470,y:380,r:19},{name:'Johnny Fore',deferReturn:true});untilDone();
+ctx.bbArenaReturnChain(new Map([['Johnny Fore',home]]),1,()=>done++);
+assert.equal(watchdogs,0);assert.equal(queue.length,0);assert.equal(done,2);
+reset();run({x:520,y:380,r:19},{name:'Johnny Fore'});tick(16);assert.equal(anim.attackPose['Johnny Fore'],undefined);untilDone();assert.equal(hits,1);assert.equal(done,1);
 // Other units retain the old approach, and invalidated actions cannot deal damage.
 reset();run({x:433,y:380,r:19},{name:'Other'});tick(16);assert.equal(anim.attackPose.Other,undefined);untilDone();assert.equal(hits,1);assert.equal(done,1);
 reset();run({x:433,y:380,r:19});tick(16);active=false;tick(500);assert.equal(hits,0);assert.equal(done,0);
