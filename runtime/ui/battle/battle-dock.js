@@ -103,8 +103,8 @@ function syncChakra(el,unit,sub,spendCost=0){
    const seg=document.createElementNS(ring.namespaceURI,'circle');
    // Hug the lower half of the portrait, from just below its horizontal
    // midpoint to the bottom. Smaller capacity arcs remain centered.
-   const angle=(orbSlots===1?0:(i/(orbSlots-1)-.5)*160)*Math.PI/180;
-   const geometry=orbs?{cx:31+32.5*Math.sin(angle),cy:31+32.5*Math.cos(angle),r:5.25}:
+   const angle=(orbSlots===1?0:(i/(orbSlots-1)-.5)*144)*Math.PI/180;
+   const geometry=orbs?{cx:31+31.5*Math.sin(angle),cy:31+31.5*Math.cos(angle),r:6.3}:
     {cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'};
    for(const [key,val] of Object.entries(geometry))seg.setAttribute(key,val);
    if(!orbs){ring.appendChild(seg);continue}
@@ -120,7 +120,7 @@ function syncChakra(el,unit,sub,spendCost=0){
    group.style.setProperty('--bb-chakra-counterturn',(-turn*(8+i*2))+'deg');
    group.style.setProperty('--bb-orb-origin',geometry.cx+'px '+geometry.cy+'px');
    group.appendChild(seg); // geometry/state anchor; official images cover it
-   const size=14.5;
+   const size=17.5;
    const placement={x:geometry.cx-size/2,y:geometry.cy-size/2,width:size,height:size};
    for(const layer of ['socket','orb','preview','flash']){
     const image=document.createElementNS(ring.namespaceURI,layer==='orb'?'svg':'image');

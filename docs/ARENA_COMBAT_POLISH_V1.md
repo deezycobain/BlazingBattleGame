@@ -30,3 +30,7 @@
 - Four same-size socket cells follow a 160-degree lower semicircle with the side orbs near the portrait midline. Increased inter-seat clearance and left inset protect against clipping.
 - Retain the official 24-frame atlases and their order. Per-seat and per-slot stable phase and loop durations (1.46–1.94s), independent 1.54–2.92s breathing cycles with subtle alternating rotation, and brightness modulation make the orbs drift organically. No new glow overlay or generated art; reduced motion disables both animations.
 - Chakra state, spend preview, gain/spend feedback, QA, and legacy HUD unchanged.
+
+### V0.11.11: tighter chakra fit
+- Reuploaded V3 ZIP and both PNG masters match V0.11.9 recorded SHA-256 exactly. Reuse the existing verified runtime textures; no duplicate uploads or re-encoding.
+- Four 17.5-unit cells (previously 14.5) follow a 144-degree lower arc at radius 31.5, tightening the gaps while remaining wrapped. Existing independent animation and tier mechanics unchanged.
