@@ -102,13 +102,22 @@ function syncChakra(el,unit,sub,spendCost=0){
    if(!orbs){ring.appendChild(seg);continue}
    const group=document.createElementNS(ring.namespaceURI,'g');
    group.classList.add('bb-chakra-art-slot');
-   group.style.setProperty('--bb-chakra-phase',(-i*.27)+'s');
+   group.style.setProperty('--bb-chakra-phase',(-i*.4)+'s');
    group.appendChild(seg); // geometry/state anchor; official images cover it
-   for(const layer of ['glow','socket','orb','flash']){
-    const image=document.createElementNS(ring.namespaceURI,'image');
+   const size=14.5;
+   const placement={x:geometry.cx-size/2,y:geometry.cy-size/2,width:size,height:size};
+   for(const layer of ['socket','orb','preview','flash']){
+    const image=document.createElementNS(ring.namespaceURI,layer==='orb'?'svg':'image');
     image.classList.add('bb-chakra-art-'+layer);
-    const size=layer==='glow'?21:15.5;
-    for(const [k,v] of Object.entries({x:geometry.cx-size/2,y:geometry.cy-size/2,width:size,height:size}))image.setAttribute(k,v);
+    for(const [k,v] of Object.entries(placement))image.setAttribute(k,v);
+    if(layer==='orb'){
+     // One clipped cell of the 6×4 atlas; the socket and cell share exact geometry.
+     image.setAttribute('viewBox','0 0 128 128');image.setAttribute('overflow','hidden');
+     const atlas=document.createElementNS(ring.namespaceURI,'image');
+     atlas.classList.add('bb-chakra-live-atlas');
+     atlas.setAttribute('width','768');atlas.setAttribute('height','512');
+     image.appendChild(atlas);
+    }
     group.appendChild(image);
    }
    ring.appendChild(group);
@@ -134,7 +143,6 @@ function syncChakra(el,unit,sub,spendCost=0){
    return image;
   };
   // Feedback belongs to the actual slot transition, never to Jutsu selection.
-  // Keep the old tier for a spent-to-empty halo, not an extra charged orb.
   const oldLevel=previous?.unit===unit?chakraSlotLevel(previous.value,rank):level;
   if(previous?.unit!==unit||group._bbFeedback?.until<=now){
    group._bbFlash?.cancel();group._bbFeedback=null;group.removeAttribute('data-feedback');
@@ -143,15 +151,21 @@ function syncChakra(el,unit,sub,spendCost=0){
   if(changed){
    group._bbFlash?.cancel();
    const kind=level>oldLevel?'gain':'spend';
-   group._bbFeedback={kind,level:oldLevel,until:now+(kind==='gain'?1050:1200)};
+   group._bbFeedback={kind,until:now+(kind==='gain'?1050:1200)};
    group.setAttribute('data-feedback',kind);
   }
-  const feedback=group._bbFeedback,glowLevel=level||(feedback?.kind==='spend'?feedback.level:0);
-  setLayer('glow',glowLevel===2?'redGlow':glowLevel===1?'blueGlow':null);
+  const feedback=group._bbFeedback;
   setLayer('socket',ready?'readySocket':'socket');
-  setLayer('orb',level===2?(preview?'ultimateSpend':'ultimate'):level===1?(preview?'regularSpend':'regular'):null);
+  const orb=group.querySelector('.bb-chakra-art-orb'),atlas=orb.querySelector('.bb-chakra-live-atlas');
+  const atlasHref=level===2?art.ultimateLive:level===1?art.regularLive:null;
+  if(atlasHref){if(atlas.getAttribute('href')!==atlasHref)atlas.setAttribute('href',atlasHref);}
+  else if(atlas.getAttribute('href')!==null)atlas.removeAttribute('href');
+  orb.toggleAttribute('data-visible',!!atlasHref);
+  atlas.toggleAttribute('data-visible',!!atlasHref);
+  // Preview dims the live art but never stops the frame sequence or spends chakra.
+  setLayer('preview',preview?'spendOutline':null);
   const flash=setLayer('flash',feedback?.kind==='gain'?'flash':feedback?.kind==='spend'?'spendOutline':null);
-  // The independent flash layer never overrides the core's spinning animation.
+  // The independent flash layer never overrides the live atlas animation.
   // Reduced motion gets a static, timed highlight instead.
   if(changed&&!reducedMotion?.matches&&typeof flash.animate==='function'){
    const gain=feedback.kind==='gain';

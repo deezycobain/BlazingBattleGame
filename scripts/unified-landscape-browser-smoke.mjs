@@ -194,7 +194,7 @@ for (const name of browserNames) {
       const rings=[...document.querySelectorAll('.bb-dock-unit .bb-chakra-ring')];
       const lit=rings.flatMap(r=>[...r.querySelectorAll('.bb-chakra-art-slot[data-tier="blue"],.bb-chakra-art-slot[data-tier="crimson"]')]);
       return rings.length>0&&rings.every(r=>r.dataset.style==='orbs'&&r.querySelectorAll('.bb-chakra-art-slot').length===4&&[...r.querySelectorAll('.bb-chakra-art-socket')].every(c=>c.getAttribute('href')?.includes('chakra-bubbles-v1/')))&&
-        lit.length>0&&lit.every(c=>getComputedStyle(c.querySelector('.bb-chakra-art-orb')).animationName==='bbChakraArtSpin'&&c.querySelector('.bb-chakra-art-orb').getAttribute('href')?.includes('chakra-bubbles-v1/'))&&[...document.querySelectorAll('.bb-dock-unit')].every(c=>getComputedStyle(c,'::before').content==='none')&&
+        lit.length>0&&lit.every(c=>getComputedStyle(c.querySelector('.bb-chakra-live-atlas')).animationName==='bbChakraLiveFrames'&&c.querySelector('.bb-chakra-live-atlas').getAttribute('href')?.includes('_live_24f_128_sheet.webp')&&!c.querySelector('.bb-chakra-art-glow'))&&[...document.querySelectorAll('.bb-dock-unit')].every(c=>getComputedStyle(c,'::before').content==='none')&&
         [...document.querySelectorAll('.bb-chakra-count')].every(c=>getComputedStyle(c).display==='none');
     });
     assert.equal(orbVisual,true,'Visible official chakra art, not bars');
@@ -204,20 +204,20 @@ for (const name of browserNames) {
       const portrait=root.querySelector('.bb-dock-portrait').getBoundingClientRect();
       const slot=root.querySelector('.bb-chakra-art-slot[data-tier="blue"],.bb-chakra-art-slot[data-tier="crimson"]');
       if(!slot)return {missing:true};
-      const orb=slot.querySelector('.bb-chakra-art-orb'),glow=slot.querySelector('.bb-chakra-art-glow');
-      const first=getComputedStyle(orb).transform,firstGlow=getComputedStyle(glow).opacity;
+      const atlas=slot.querySelector('.bb-chakra-live-atlas');
+      const first=getComputedStyle(atlas).transform;
       const detached=[...root.querySelectorAll('.bb-chakra-art-socket')].every(socket=>{
         const r=socket.getBoundingClientRect();return r.top+r.height*.12>=portrait.bottom-.5&&r.bottom<=innerHeight;
       });
       await new Promise(resolve=>setTimeout(resolve,350));
-      return {detached,rotates:first!==getComputedStyle(orb).transform,breathes:firstGlow!==getComputedStyle(glow).opacity};
+      return {detached,advances:first!==getComputedStyle(atlas).transform,duration:getComputedStyle(atlas).animationDuration};
     });
-    assert.deepEqual(chakraMotion,{detached:true,rotates:true,breathes:true},'detached animated chakra energy');
+    assert.deepEqual(chakraMotion,{detached:true,advances:true,duration:'1.6s'},'detached animated chakra energy');
     const decoded=await page.evaluate(async()=>{
       const art=Object.values(window.BB_CHAKRA_ART);
       return Promise.all(art.map(async path=>{const im=new Image();im.src=path;await im.decode();return [im.naturalWidth,im.naturalHeight]}));
     });
-    assert.deepEqual(decoded,Array.from({length:11},()=>[256,256]),'all official art loads with matching canvas');
+    assert.deepEqual(decoded,[[256,256],[256,256],[256,256],[256,256],[768,512],[768,512]],'all official layers and live atlases decode');
     const walletBefore=await page.evaluate(()=>window.BlazingEconomy.load());
     await tap('#bbBattlePauseButton');
     await tap('[data-pause-action="map"]');

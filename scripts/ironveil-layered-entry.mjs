@@ -205,11 +205,11 @@ export async function createIronveilEntry(landscape) {
   for(const name of kitArt)await fs.access('dist/'+kitDirectory+name+'.png');
   const kitPreloads=kitArt.map(name=>'<link rel="preload" as="image" fetchpriority="low" href="'+kitDirectory+name+'.png">').join('\n');
   const chakraArt=JSON.parse(await fs.readFile('dist/assets/ui/combat/chakra-bubbles-v1/manifest.json','utf8'));
-  const chakraKeys=['empty','socket','regular','ultimate','blueGlow','redGlow','flash','spendOutline','regularSpend','ultimateSpend','readySocket'];
+  const chakraKeys=['socket','flash','spendOutline','readySocket','regularLive','ultimateLive'];
   if(Object.keys(chakraArt).length!==chakraKeys.length||chakraKeys.some(key=>typeof chakraArt[key]!=='string')||new Set(Object.values(chakraArt)).size!==chakraKeys.length)throw Error('Incomplete official chakra art');
   const chakraPreloads=[];
   for(const file of Object.values(chakraArt)){
-    if(!/^assets\/ui\/combat\/chakra-bubbles-v1\/\d{2}_chakra_[a-z_]+\.webp$/.test(file))throw Error('Invalid chakra art path: '+file);
+    if(!/^assets\/ui\/combat\/chakra-bubbles-v1\/(?:\d{2}_chakra_[a-z_]+|chakra_(?:regular|ultimate)_live_24f_128_sheet)\.webp$/.test(file))throw Error('Invalid chakra art path: '+file);
     await fs.access('dist/'+file);
     chakraPreloads.push('<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="'+file+'">');
   }

@@ -43,12 +43,17 @@ for(let value=0;value<=8;value++){
  const groups=ring.querySelectorAll('g');
  assert.equal(groups.length,4);
  assert.equal(ring.querySelectorAll('image').length,16);
+ assert.equal(ring.querySelectorAll('.bb-chakra-art-glow').length,0);
  const ranks=[2,0,1,3];
  for(let i=0;i<4;i++){
   const tier=value>=5+ranks[i]?'crimson':value>=1+ranks[i]?'blue':'empty';
   assert.equal(groups[i].dataset.tier,tier);
   assert.equal(groups[i].querySelector('.bb-chakra-art-socket').getAttribute('href'),value===8?art.readySocket:art.socket);
-  assert.equal(groups[i].querySelector('.bb-chakra-art-orb').getAttribute('href'),tier==='crimson'?art.ultimate:tier==='blue'?art.regular:null);
+  const orb=groups[i].querySelector('.bb-chakra-art-orb'),socket=groups[i].querySelector('.bb-chakra-art-socket');
+  assert.equal(orb.querySelector('.bb-chakra-live-atlas').getAttribute('href'),tier==='crimson'?art.ultimateLive:tier==='blue'?art.regularLive:null);
+  for(const k of ['x','y','width','height'])assert.equal(orb.getAttribute(k),socket.getAttribute(k));
+  assert.equal(orb.getAttribute('viewBox'),'0 0 128 128');
+  assert.equal(orb.getAttribute('overflow'),'hidden');
  }
 }
 for(const [charge,cost] of [[4,2],[5,4],[8,6],[8,8]]){
@@ -58,24 +63,24 @@ for(const [charge,cost] of [[4,2],[5,4],[8,6],[8,8]]){
   const rank=[2,0,1,3][i],level=v=>v>=5+rank?2:v>=1+rank?1:0;
   const spend=level(charge-cost)<level(charge);
   assert.equal('data-spend' in g.attrs,spend);
-  if(spend)assert.equal(g.querySelector('.bb-chakra-art-orb').getAttribute('href'),level(charge)===2?art.ultimateSpend:art.regularSpend);
+  assert.equal(g.querySelector('.bb-chakra-art-preview').getAttribute('href'),spend?art.spendOutline:null);
+  assert.equal(g.querySelector('.bb-chakra-live-atlas').getAttribute('href'),level(charge)===2?art.ultimateLive:level(charge)===1?art.regularLive:null);
  }
  context.syncChakra(root,unit,null,0);
  assert.ok(groups.every(g=>!('data-spend' in g.attrs)));
 }
-// Preview never creates a spend event. Actual tier loss retains its old
-// halo for a timed highlight, even when the socket is now empty.
+// Preview never creates a spend event. Actual tier loss retains its timed outline.
 unit.chakra=4;context.syncChakra(root,unit,null);now+=1500;context.syncChakra(root,unit,null);
 const slots=root.querySelector('.bb-chakra-ring').querySelectorAll('g');
 context.syncChakra(root,unit,null,4);
 assert.ok(slots.every(g=>'data-spend' in g.attrs&&!('data-feedback' in g.attrs)));
 context.syncChakra(root,unit,null,0);
 unit.chakra=0;context.syncChakra(root,unit,null);
-assert.ok(slots.every(g=>g.attrs['data-feedback']==='spend'&&g.dataset.tier==='empty'&&g.querySelector('.bb-chakra-art-glow').getAttribute('href')===art.blueGlow&&g.querySelector('.bb-chakra-art-flash').getAttribute('href')===art.spendOutline));
+assert.ok(slots.every(g=>g.attrs['data-feedback']==='spend'&&g.dataset.tier==='empty'&&g.querySelector('.bb-chakra-live-atlas').getAttribute('href')===null&&g.querySelector('.bb-chakra-art-flash').getAttribute('href')===art.spendOutline));
 now+=600;context.syncChakra(root,unit,null);
 assert.ok(slots.every(g=>g.attrs['data-feedback']==='spend'));
 now+=650;context.syncChakra(root,unit,null);
-assert.ok(slots.every(g=>!('data-feedback' in g.attrs)&&g.querySelector('.bb-chakra-art-glow').getAttribute('href')===null));
+assert.ok(slots.every(g=>!('data-feedback' in g.attrs)&&g.querySelector('.bb-chakra-art-flash').getAttribute('href')===null));
 unit.chakra=1;context.syncChakra(root,unit,null);
 assert.equal(slots[1].attrs['data-feedback'],'gain');
 assert.equal(slots[1].querySelector('.bb-chakra-art-flash').getAttribute('href'),art.flash);
