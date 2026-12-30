@@ -46,10 +46,10 @@ for(let value=0;value<=8;value++){
  assert.equal(groups.length,4);
  assert.equal(ring.querySelectorAll('image').length,16);
  assert.equal(ring.querySelectorAll('.bb-chakra-art-glow').length,0);
- const ranks=[2,0,1,3];
+ const ranks=[0,1,2,3];
  for(let i=0;i<4;i++){
   const tier=value>=5+ranks[i]?'crimson':value>=1+ranks[i]?'blue':'empty';
-  assert.equal(groups[i].dataset.tier,tier);
+  assert.equal(groups[i].dataset.tier,tier,'left-to-right tier at charge '+value+' slot '+i);
   assert.equal(groups[i].querySelector('.bb-chakra-art-socket').getAttribute('href'),value===8?art.readySocket:art.socket);
   const orb=groups[i].querySelector('.bb-chakra-art-orb'),socket=groups[i].querySelector('.bb-chakra-art-socket');
   assert.equal(orb.querySelector('.bb-chakra-live-atlas').getAttribute('href'),tier==='crimson'?art.ultimateLive:tier==='blue'?art.regularLive:null);
@@ -63,7 +63,7 @@ for(const [charge,cost] of [[4,2],[5,4],[8,6],[8,8]]){
  unit.chakra=charge;context.syncChakra(root,unit,null,cost);
  const groups=root.querySelector('.bb-chakra-ring').querySelectorAll('.bb-chakra-art-slot');
  for(const [i,g] of groups.entries()){
-  const rank=[2,0,1,3][i],level=v=>v>=5+rank?2:v>=1+rank?1:0;
+  const rank=i,level=v=>v>=5+rank?2:v>=1+rank?1:0;
   const spend=level(charge-cost)<level(charge);
   assert.equal('data-spend' in g.attrs,spend);
   assert.equal(g.querySelector('.bb-chakra-art-preview').getAttribute('href'),spend?art.spendOutline:null);
@@ -85,12 +85,12 @@ assert.ok(slots.every(g=>g.attrs['data-feedback']==='spend'));
 now+=650;context.syncChakra(root,unit,null);
 assert.ok(slots.every(g=>!('data-feedback' in g.attrs)&&g.querySelector('.bb-chakra-art-flash').getAttribute('href')===null));
 unit.chakra=1;context.syncChakra(root,unit,null);
-assert.equal(slots[1].attrs['data-feedback'],'gain');
-assert.equal(slots[1].querySelector('.bb-chakra-art-flash').getAttribute('href'),art.flash);
+assert.equal(slots[0].attrs['data-feedback'],'gain');
+assert.equal(slots[0].querySelector('.bb-chakra-art-flash').getAttribute('href'),art.flash);
 now+=650;context.syncChakra(root,unit,null);
-assert.equal(slots[1].attrs['data-feedback'],'gain');
+assert.equal(slots[0].attrs['data-feedback'],'gain');
 now+=450;context.syncChakra(root,unit,null);
-assert.ok(!('data-feedback' in slots[1].attrs));
+assert.ok(!('data-feedback' in slots[0].attrs));
 const other={...unit};context.syncChakra(root,other,null);
 assert.ok(slots.every(g=>!('data-feedback' in g.attrs)),'swap must not inherit feedback');
 for(const cost of [2,4,6]){

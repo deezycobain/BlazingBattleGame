@@ -145,10 +145,10 @@ function syncChakra(el,unit,sub,spendCost=0){
  }
  const previous=el._bbChakra,now=performance.now();
  const future=spendCost>0&&spendCost<=value?value-spendCost:value;
- const rankOrder=orbSlots===4?[2,0,1,3]:Array.from({length:orbSlots},(_,i)=>i);
+ // Both blue (1–4) and crimson (5–8) fill in visual left-to-right order.
  [...ring.querySelectorAll('circle')].forEach((seg,i)=>{
   if(!orbs){seg.classList.toggle('filled',i<value);seg.classList.toggle('crimson',false);return}
-  const rank=rankOrder[i],level=chakraSlotLevel(value,rank),next=chakraSlotLevel(future,rank);
+  const rank=i,level=chakraSlotLevel(value,rank),next=chakraSlotLevel(future,rank);
   const group=seg.parentNode,preview=next<level,ready=value>=8&&max>=8;
   seg.classList.toggle('filled',level>0);seg.classList.toggle('crimson',level===2);
   const tier=level===2?'crimson':level===1?'blue':'empty';

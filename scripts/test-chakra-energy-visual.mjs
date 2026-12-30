@@ -35,8 +35,14 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
    const wrapped=rects.every(r=>r.top+r.height/2>=mid&&r.bottom<=innerHeight&&r.left>=0)&&
     rects[0].top+rects[0].height/2<mid+portrait.height*.36&&rects[1].top+rects[1].height/2>=portrait.bottom-2&&
     rects[3].top+rects[3].height/2<mid+portrait.height*.36;
-   await new Promise(r=>setTimeout(r,350));
-   return {count:slots.length,wrapped,advances:first!==getComputedStyle(atlas).transform,pulsesMove:firstPulse!==getComputedStyle(motion).transform,pulseAnimation,durations,pulses,pulseDelays,delays:noHalo&&new Set(delays).size===4,noHalo,sameGeometry};
+   let advances=false,pulsesMove=false;
+   const deadline=performance.now()+2200;
+   while(performance.now()<deadline&&!(advances&&pulsesMove)){
+    await new Promise(r=>setTimeout(r,80));
+    advances ||= first!==getComputedStyle(atlas).transform;
+    pulsesMove ||= firstPulse!==getComputedStyle(motion).transform;
+   }
+   return {count:slots.length,wrapped,advances,pulsesMove,pulseAnimation,durations,pulses,pulseDelays,delays:noHalo&&new Set(delays).size===4,noHalo,sameGeometry};
   });
   assert.deepEqual(check,{count:4,wrapped:true,advances:true,pulsesMove:true,pulseAnimation:'bbChakraOrganicPulse',durations:[1.46,1.73,1.58,1.89],pulses:[2.2,2.2,2.2,2.2],pulseDelays:[0,.19,.38,.57],delays:true,noHalo:true,sameGeometry:true},name+' wrapped independent live chakra');
   // Sample a shared timeline at the first orb's peak: the leftmost orb
@@ -78,7 +84,12 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
   await page.evaluate(()=>window.update(1));
   await page.waitForTimeout(400);
   slots=await visual();
-  assert.ok(slots[1].event==='gain'&&slots[1].flash>.1,name+' gain still visible after 400ms');
+  assert.ok(slots[0].event==='gain'&&slots[0].flash>.1,name+' gain still visible after 400ms');
+  assert.deepEqual(slots.map(s=>s.tier),['blue','empty','empty','empty'],name+' first charge at left');
+  for(let value=2;value<=8;value++){
+   await page.evaluate(value=>window.update(value),value);
+   assert.deepEqual((await visual()).map(s=>s.tier),Array.from({length:4},(_,i)=>value>=5+i?'crimson':value>=1+i?'blue':'empty'),name+' ordered charge '+value);
+  }
   await page.evaluate(()=>window.update(8));
   assert.ok((await visual()).every(s=>s.tier==='crimson'&&s.motion==='bbChakraLiveFrames'));
   const spin=await page.evaluate(()=>{
