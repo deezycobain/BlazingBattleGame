@@ -85,7 +85,7 @@ for (const entry of ['legacy-portrait.html', 'index.html']) {
     const frames = [], timeouts = [];
     let token = 0, attacks = 0;
     const context = vm.createContext({
-      S, window:{}, W:960, BATTLE_BOUNDS:{ top:275, bottom:512 }, performance:{now:()=>0},
+      S, window:{BlazingUltimate:{tickBurn:()=>null}}, W:960, BATTLE_BOUNDS:{ top:275, bottom:512 }, performance:{now:()=>0},
       beginActionToken:()=>++token, actionTokenAlive:value=>value===token, armActionWatchdog(){},
       pairAlive:()=>true, ensureFront(){}, front:value=>value, hits:()=>true, normalShape:()=>({}),
       clampToBattlefield:value=>value, d:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), resolveEnemyOverlap(){},

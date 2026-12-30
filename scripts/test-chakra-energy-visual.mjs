@@ -91,6 +91,10 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
    assert.deepEqual((await visual()).map(s=>s.tier),Array.from({length:4},(_,i)=>value>=5+i?'crimson':value>=1+i?'blue':'empty'),name+' ordered charge '+value);
   }
   await page.evaluate(()=>window.update(8));
+  assert.ok(await page.evaluate(()=>{const h=document.querySelector('.bb-chakra-ready-halo');return h.hasAttribute('data-visible')&&getComputedStyle(h).visibility==='visible'&&getComputedStyle(h).animationName==='bbUltimateHaloBreathe'}),name+' supplied halo visible only when ready');
+  await page.evaluate(()=>window.update(7));
+  assert.ok(await page.evaluate(()=>getComputedStyle(document.querySelector('.bb-chakra-ready-halo')).visibility==='hidden'));
+  await page.evaluate(()=>window.update(8));
   assert.ok((await visual()).every(s=>s.tier==='crimson'&&s.motion==='bbChakraLiveFrames'));
   const spin=await page.evaluate(()=>{
    const g=document.querySelector('.bb-chakra-ultimate-spin'),anim=g.getAnimations()[0];
@@ -103,6 +107,7 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.bb-chakra-ultimate-spin')].every(g=>getComputedStyle(g).animationName==='none')),name+' reduced motion spin');
   assert.ok((await visual()).every(s=>s.motion==='none'&&s.pulse==='none'),name+' reduced motion');
+  if(process.env.BB_HUD_SCREENSHOT)await page.screenshot({path:process.env.BB_HUD_SCREENSHOT});
   console.log(name+' Chakra energy visuals PASS: geometry, 24-cell live atlas, desync, no extra halo, preview, spend/gain duration, crimson, reduced motion');
  }finally{await browser.close()}
 }

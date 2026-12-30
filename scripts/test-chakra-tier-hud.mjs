@@ -41,10 +41,12 @@ for(let value=0;value<=8;value++){
  assert.equal(circles.filter(c=>c.classes.has('crimson')).length,Math.max(0,value-4));
  assert.ok(circles.every(c=>+c.attrs.cy>31&&Math.abs(Math.hypot(+c.attrs.cx-31,+c.attrs.cy-31)-30.5)<.01),'lower semicircle');
  assert.ok(+circles[0].attrs.cy<50&&+circles[3].attrs.cy<50&&+circles[1].attrs.cy>59&&+circles[2].attrs.cy>59,'compact lower arc, inner orbs hug bottom');
- assert.ok(circles.slice(1).every((c,i)=>Math.hypot(+c.attrs.cx-+circles[i].attrs.cx,+c.attrs.cy-+circles[i].attrs.cy)<20),'tighter neighboring centers');
+ assert.ok(circles.slice(1).every((c,i)=>Math.hypot(+c.attrs.cx-+circles[i].attrs.cx,+c.attrs.cy-+circles[i].attrs.cy)<21),'tighter neighboring centers');
+ const halo=ring.querySelector('.bb-chakra-ready-halo');
+ assert.equal('data-visible' in halo.attrs,value===8);
  const groups=ring.querySelectorAll('.bb-chakra-art-slot');
  assert.equal(groups.length,4);
- assert.equal(ring.querySelectorAll('image').length,16);
+ assert.equal(ring.querySelectorAll('image').length,17);
  assert.equal(ring.querySelectorAll('.bb-chakra-art-glow').length,0);
  const ranks=[0,1,2,3];
  for(let i=0;i<4;i++){
@@ -54,7 +56,7 @@ for(let value=0;value<=8;value++){
   const orb=groups[i].querySelector('.bb-chakra-art-orb'),socket=groups[i].querySelector('.bb-chakra-art-socket');
   assert.equal(orb.querySelector('.bb-chakra-live-atlas').getAttribute('href'),tier==='crimson'?art.ultimateLive:tier==='blue'?art.regularLive:null);
   for(const k of ['x','y','width','height'])assert.equal(orb.getAttribute(k),socket.getAttribute(k));
-  assert.equal(orb.getAttribute('width'),'17.5');
+  assert.equal(orb.getAttribute('width'),'25.5');
   assert.equal(orb.getAttribute('viewBox'),'0 0 128 128');
   assert.equal(orb.getAttribute('overflow'),'hidden');
  }

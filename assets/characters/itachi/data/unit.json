@@ -91,7 +91,14 @@
       },
       "presentation": {
         "runtime_driver": "bbItachiAmaterasu",
-        "duration_ms": 2300
+        "duration_ms": 4660,
+        "cast_duration_ms": 340,
+        "flight_duration_ms": 320,
+        "impact_duration_ms": 4000,
+        "ignition_at_ms": 250,
+        "stagger_ms": 130,
+        "stagger_max_ms": 520,
+        "animation_kind": "basic_attack"
       }
     }
   },

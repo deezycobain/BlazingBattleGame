@@ -26,3 +26,24 @@ assert.equal(map.abilities.fireball_jutsu.slot,'jutsu');assert.equal(map.abiliti
 const shot=U.camera({start:0,total:2300,actor:{x:150,y:300},targets:[{x:240,y:310},{x:320,y:310}]},1000,{left:0,width:1000,height:600},false);
 assert.ok(shot.zoom>1&&shot.zoom<=1.24);assert.ok(shot.x>=1000/(2*shot.zoom));assert.equal(U.camera({start:0,total:2300},1000,{left:0,width:1000,height:600},true),null);
 console.log('Itachi ultimate PASS: distinct costs, one commit/gain, nearest + radius splash, 3 capped burn ticks, refresh, lethal burn, no duplicate turn tick.');
+
+const t=U.timing(3);
+assert.equal(t.release,340);assert.equal(t.arrival,660);assert.equal(t.ignition,250);assert.equal(t.stagger(1),130);assert.equal(t.total,4920);
+assert.equal(U.frameAt(-1),null);assert.equal(U.frameAt(4000),null);
+for(let i=0;i<120;i++){const f=U.frameAt(i*1000/30);assert.equal(f.index,i);assert.equal(f.page,Math.floor(i/20));assert.equal(f.sx,i%5*256);assert.equal(f.sy,Math.floor(i%20/5)*256)}
+const atlas=JSON.parse(fs.readFileSync('assets/characters/itachi/vfx/ultimate/amaterasu/manifest.json'));
+for(const p of atlas.paths){const b=fs.readFileSync('assets/characters/itachi/vfx/ultimate/amaterasu/'+p);assert.equal(b.subarray(8,12).toString(),'WEBP')}
+console.log('Amaterasu Crossing PASS: 120 nonlooping cells, ground anchor metadata, release/ignition/stagger timing.');
+
+// Test the real generated cast body driver with controlled timeline beats.
+const entry=fs.readFileSync('scripts/itachi-ultimate-entry.mjs','utf8');
+const castSource=entry.slice(entry.indexOf('function bbItachiAmaterasu(unit'),entry.indexOf('\nfunction bbArenaCrowCast(',entry.indexOf('function bbItachiAmaterasu(unit')));
+const hits=[],actor={name:'Itachi'},enemies=[{x:20,y:40,hp:200},{x:50,y:40,hp:200}];
+let tick,complete,watchdog,finished=0;
+const state={floaters:[],anim:{attackPose:{}}};
+const castContext=vm.createContext({window:{BlazingUltimate:{...U,impact:(u,e,p)=>{hits.push([e,p]);return {amount:1}}}},S:state,ACTIVE_ACTION_TOKEN:7,performance:{now:()=>0},armActionWatchdog:(reason,token,ms)=>watchdog=ms,bbArenaCastTimeline:(name,from,target,pose,fx,onTick,onDone)=>{state.anim.attackPose[name]=pose;tick=onTick;complete=onDone},addFloat(){},handleEnemyKO(){},recoil(){},checkVictoryKillshot(){},finishAction(){finished++},actor,enemies,spec});
+vm.runInContext(castSource+'\nbbItachiAmaterasu(actor,{x:0,y:40},enemies,spec)',castContext);
+assert.equal(state.anim.attackPose.Itachi.kind,'basic_attack');
+assert.equal(watchdog,U.timing(2).total+1800);
+tick(909);assert.equal(hits.length,0);tick(910);assert.equal(hits.length,1);tick(910);assert.equal(hits.length,1);tick(1039);assert.equal(hits.length,1);tick(1040);assert.equal(hits.length,2);tick(1380);assert.equal(state.anim.attackPose.Itachi,undefined);assert.equal(tick(4789),false);assert.equal(tick(4790),true);complete();assert.equal(finished,1);
+console.log('Authored cast driver PASS: body recovery, staggered impact exactly once, complete four-second playback, scoped watchdog.');

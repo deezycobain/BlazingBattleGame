@@ -336,9 +336,10 @@
         },
         "amaterasu": {
           "resource_id": "itachi.vfx.ultimate.amaterasu",
-          "type": "procedural",
+          "type": "spritesheet",
           "renderer": "BlazingUltimate.drawCast",
-          "usage": "Original black-violet ignition, spread, and persistent burn flames."
+          "usage": "Supplied Amaterasu Crossing 120-frame nonlooping VFX, six WebP pages.",
+          "path": "assets/characters/itachi/vfx/ultimate/amaterasu/manifest.json"
         }
       }
     },

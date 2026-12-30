@@ -1,0 +1,24 @@
+{
+  "source": "amaterasu_crossing_4s_package.zip",
+  "sha256": "a6bf0608f958d983cee0187c845edecf4959e1dcc2f91295a3c6ddfe4fb03e5d",
+  "fps": 30,
+  "frame_count": 120,
+  "duration_ms": 4000,
+  "loop": false,
+  "anchor_normalized": [
+    0.5,
+    0.83
+  ],
+  "pages": 6,
+  "columns": 5,
+  "rows": 4,
+  "cell_size": 256,
+  "paths": [
+    "atlas-0.webp",
+    "atlas-1.webp",
+    "atlas-2.webp",
+    "atlas-3.webp",
+    "atlas-4.webp",
+    "atlas-5.webp"
+  ]
+}

@@ -104,6 +104,12 @@ function syncChakra(el,unit,sub,spendCost=0){
  const orbSlots=orbs?Math.min(4,max):max;
  if(ring.querySelectorAll('circle').length!==orbSlots||ring.dataset.style!==(orbs?'orbs':'segments')){
   ring.dataset.style=orbs?'orbs':'segments';ring.replaceChildren();
+  if(orbs&&art.ultimateHalo){
+   const halo=document.createElementNS(ring.namespaceURI,'image');
+   halo.classList.add('bb-chakra-ready-halo');
+   for(const [key,val] of Object.entries({x:-13,y:38,width:88,height:39,href:art.ultimateHalo}))halo.setAttribute(key,val);
+   ring.appendChild(halo);
+  }
   // Stable per-seat rhythms: no per-frame randomization or animation restarts.
   const seatIndex=Math.max(0,Array.prototype.indexOf.call(el.parentElement?.children||[],el))%3;
   const rhythms=[
@@ -114,7 +120,7 @@ function syncChakra(el,unit,sub,spendCost=0){
   for(let i=0;i<orbSlots;i++){
    const seg=document.createElementNS(ring.namespaceURI,'circle');
    // Tighter lower portrait arc; smaller capacity arcs remain centered.
-   const angle=(orbSlots===1?0:(i/(orbSlots-1)-.5)*112)*Math.PI/180;
+   const angle=(orbSlots===1?0:(i/(orbSlots-1)-.5)*116)*Math.PI/180;
    const geometry=orbs?{cx:31+30.5*Math.sin(angle),cy:31+30.5*Math.cos(angle),r:6.3}:
     {cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'};
    for(const [key,val] of Object.entries(geometry))seg.setAttribute(key,val);
@@ -132,7 +138,12 @@ function syncChakra(el,unit,sub,spendCost=0){
    group.style.setProperty('--bb-chakra-counterturn',(-turn*(8+i*2))+'deg');
    group.style.setProperty('--bb-orb-origin',geometry.cx+'px '+geometry.cy+'px');
    group.appendChild(seg); // geometry/state anchor; official images cover it
-   const size=17.5;
+   const bezel=document.createElementNS(ring.namespaceURI,'path');
+   bezel.classList.add('bb-chakra-bezel');
+   const x=geometry.cx,y=geometry.cy,r=9.8;
+   bezel.setAttribute('d','M '+(x-r)+' '+y+' a '+r+' '+r+' 0 1 0 '+(2*r)+' 0 a '+r+' '+r+' 0 1 0 '+(-2*r)+' 0');
+   group.appendChild(bezel);
+   const size=25.5;
    const placement={x:geometry.cx-size/2,y:geometry.cy-size/2,width:size,height:size};
    for(const layer of ['socket','orb','preview','flash']){
     const image=document.createElementNS(ring.namespaceURI,layer==='orb'?'svg':'image');
@@ -156,6 +167,8 @@ function syncChakra(el,unit,sub,spendCost=0){
    ring.appendChild(group);
   }
  }
+ const halo=ring.querySelector('.bb-chakra-ready-halo');
+ if(halo)halo.toggleAttribute('data-visible',value>=8&&max>=8);
  const previous=el._bbChakra,now=performance.now();
  const future=spendCost>0&&spendCost<=value?value-spendCost:value;
  // Both blue (1–4) and crimson (5–8) fill in visual left-to-right order.

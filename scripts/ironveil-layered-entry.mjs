@@ -205,7 +205,7 @@ export async function createIronveilEntry(landscape) {
   for(const name of kitArt)await fs.access('dist/'+kitDirectory+name+'.png');
   const kitPreloads=kitArt.map(name=>'<link rel="preload" as="image" fetchpriority="low" href="'+kitDirectory+name+'.png">').join('\n');
   const chakraArt=JSON.parse(await fs.readFile('dist/assets/ui/combat/chakra-bubbles-v1/manifest.json','utf8'));
-  const chakraKeys=['socket','flash','spendOutline','readySocket','regularLive','ultimateLive'];
+  const chakraKeys=['socket','flash','spendOutline','readySocket','regularLive','ultimateLive','ultimateHalo'];
   if(Object.keys(chakraArt).length!==chakraKeys.length||chakraKeys.some(key=>typeof chakraArt[key]!=='string')||new Set(Object.values(chakraArt)).size!==chakraKeys.length)throw Error('Incomplete official chakra art');
   const chakraPreloads=[];
   for(const file of Object.values(chakraArt)){

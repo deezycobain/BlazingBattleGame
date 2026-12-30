@@ -26,11 +26,22 @@ export async function assertItachiUltimate(page){
    seat.click();seat.click();window.BlazingBattleDock.sync();
    const proxy=globalThis.eval('attackProxy')(u);
    const marks=[primary,splash,far].map(e=>globalThis.eval('previewHits')(pair,proxy,e));
+   const images=await Promise.all(Array.from({length:6},async(_,i)=>{const im=new Image();im.src='assets/characters/itachi/vfx/ultimate/amaterasu/atlas-'+i+'.webp';await im.decode();return [im.naturalWidth,im.naturalHeight]}));
    globalThis.eval('resolvePlayer')();const token=globalThis.eval('ACTIVE_ACTION_TOKEN'),committed=u.chakra;
+   const pose=s.anim?.attackPose?.[u.name],body={kind:pose?.kind,duration:pose?.duration,frameMs:pose?.frameMs};
+   const fx=s.floaters.find(f=>f.kind==='bbItachiUltimate');
+   if(!fx)throw Error('Missing authored cast');
+
    if(!window.BlazingBattlePause.pause())throw Error('Failed to pause ultimate');
    await sleep(5000);
    const paused={hp:[primary.hp,splash.hp,far.hp],chakra:u.chakra,token:globalThis.eval('ACTIVE_ACTION_TOKEN')};
    window.BlazingBattlePause.resume();
+   // Sample the actual shared timeline as the primary ignites before splash.
+   const staggered=await new Promise((resolve,reject)=>{
+    const deadline=performance.now()+4000;
+    const probe=()=>{if(primary.hp<1000)return resolve(splash.hp===1000);if(performance.now()>deadline)return reject(Error('Primary failed to ignite'));requestAnimationFrame(probe)};
+    requestAnimationFrame(probe);
+   });
    await waitSettled(token);
    const settled={hp:[primary.hp,splash.hp,far.hp],burn:[primary,splash,far].map(e=>R.getStatus(e,'burn')?.turns||0),chakra:u.chakra,phase:s.phase,armed:!!s.bbUltimateArmed};
    const damage=[R.computeScaledDamage(u.attack,spec.damage_multiplier),R.computeScaledDamage(u.attack,spec.splash_multiplier)];
@@ -40,7 +51,7 @@ export async function assertItachiUltimate(page){
    splash.hp=1;s.phase='cpu';s.ready={kind:'enemy',ref:splash};globalThis.eval('cpuTurn')();
    const lethal={hp:splash.hp,burn:R.getStatus(splash,'burn')?.turns||0};
    await waitSettled(globalThis.eval('ACTIVE_ACTION_TOKEN'));
-   return {regular,armed,deselected,marks,token,committed,paused,settled,damage,later,lethal};
+   return {regular,armed,deselected,marks,token,committed,paused,settled,damage,later,lethal,body,images,staggered};
   }finally{
    window.BlazingBattlePause.resume();globalThis.eval('invalidateActions')();
    s.pairs=oldPairs;s.enemies=oldEnemies;for(const [p,x,y] of oldPositions){p.x=x;p.y=y;p.gauge=-100000}
@@ -53,6 +64,9 @@ export async function assertItachiUltimate(page){
  assert.deepEqual(result.deselected,{action:'normal',ultimate:false,chakra:8});
  assert.deepEqual(result.marks,[true,true,false]);
  assert.equal(result.committed,0);
+ assert.deepEqual(result.body,{kind:'basic_attack',duration:1380,frameMs:100});
+ assert.deepEqual(result.images,Array.from({length:6},()=>[1280,1024]));
+ assert.equal(result.staggered,true,'primary must ignite before splash');
  assert.deepEqual(result.paused,{hp:[1000,1000,1000],chakra:0,token:result.token});
  assert.deepEqual(result.settled,{hp:[1000-result.damage[0],1000-result.damage[1],1000],burn:[3,3,0],chakra:1,phase:'charge',armed:false});
  assert.deepEqual(result.later,result.settled.hp);

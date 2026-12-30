@@ -30,48 +30,47 @@ function tickBurn(target,turn){
  const consumed=combat.consumeStatusTurn(target,'burn');
  return {...result,remaining:consumed.after};
 }
-// Original flame shapes, black cores, lavender edges and sparse drifting embers.
-// Deterministic phase by index: no random allocation per frame or new image assets.
-function flame(ctx,x,y,scale,time,alpha=1,seed=0,reduced=false){
- if(alpha<=0||scale<=0)return;
- const t=reduced?0:time/130;
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.globalAlpha*=alpha;
- const aura=ctx.createRadialGradient(0,-21,2,0,-21,62);
- aura.addColorStop(0,'rgba(115,32,230,.42)');aura.addColorStop(.48,'rgba(91,17,150,.22)');aura.addColorStop(1,'rgba(21,0,50,0)');
- ctx.fillStyle=aura;ctx.fillRect(-62,-83,124,124);
- ctx.fillStyle='rgba(9,2,18,.75)';ctx.beginPath();ctx.ellipse(0,0,30,9,0,0,Math.PI*2);ctx.fill();
- for(let i=0;i<7;i++){
-  const phase=seed*1.3+i*2.21+t*.72,w=13+(i%3)*4,dx=(i-3)*8;
-  const h=32+(i%3)*13+Math.sin(phase)*7,lean=Math.sin(phase*.7)*14;
-  ctx.beginPath();ctx.moveTo(dx-w,1);
-  ctx.bezierCurveTo(dx-w*1.25,-h*.3,dx+w*.25,-h*.6,dx+lean,-h);
-  ctx.bezierCurveTo(dx+lean+w*.5,-h*.55,dx+w*1.15,-h*.38,dx+w,0);
-  ctx.quadraticCurveTo(dx,-8,dx-w,1);ctx.closePath();
-  ctx.fillStyle=i%2?'#10051c':'#08030f';ctx.shadowColor='#8c32ff';ctx.shadowBlur=5;ctx.fill();
-  ctx.shadowBlur=0;ctx.strokeStyle=i%3?'rgba(146,65,245,.74)':'rgba(219,163,255,.85)';ctx.lineWidth=1.1;ctx.stroke();
- }
- if(!reduced){ctx.shadowColor='#b46aff';ctx.shadowBlur=5;ctx.fillStyle='#d4a0ff';
-  for(let i=0;i<8;i++){const p=(t*.16+i*.137+seed*.09)%1,dx=Math.sin(i*2.7+t*.22)*(12+20*p);ctx.globalAlpha=alpha*(1-p)*.8;ctx.beginPath();ctx.ellipse(dx,-12-p*76,1.3,2.8,0,0,Math.PI*2);ctx.fill()}
- }
- ctx.restore();
+// Supplied Amaterasu Crossing: 120 ordered cells, split into six low-memory pages.
+const ASSET_ROOT='assets/characters/itachi/vfx/ultimate/amaterasu/';
+const FRAME_MS=1000/30,FRAME_COUNT=120,CELL=256,DURATION=4000,RELEASE=340,FLIGHT=320,IGNITION=250;
+const atlasPages=[];
+function preload(){
+ if(typeof Image==='undefined')return;
+ for(let i=0;i<6;i++)if(!atlasPages[i]){const im=new Image();im.src=ASSET_ROOT+'atlas-'+i+'.webp';atlasPages[i]=im;}
 }
+preload();
+function timing(count){
+ const stagger=i=>Math.min(520,i*130);
+ return {release:RELEASE,flight:FLIGHT,arrival:RELEASE+FLIGHT,ignition:IGNITION,stagger,total:RELEASE+FLIGHT+DURATION+stagger(Math.max(0,count-1))};
+}
+function frameAt(age){
+ if(age<0||age>=DURATION)return null;
+ const index=Math.min(FRAME_COUNT-1,Math.floor(age/FRAME_MS+1e-7)),cell=index%20;
+ return {index,page:Math.floor(index/20),sx:cell%5*CELL,sy:Math.floor(cell/5)*CELL};
+}
+function drawFrame(ctx,x,y,size,age,alpha=1){
+ const frame=frameAt(age);if(!frame)return false;
+ const image=atlasPages[frame.page];if(!image?.complete||!image.naturalWidth)return false;
+ ctx.save();ctx.globalAlpha*=alpha;
+ ctx.drawImage(image,frame.sx,frame.sy,CELL,CELL,x-size*.5,y-size*.83,size,size);
+ ctx.restore();return true;
+}
+function scaleAt(e){return (window.BlazingIronveil?.actorScale(e.y)??1)*clamp((e.r||19)/19,.85,1.35)}
 function drawCast(ctx,fx,now,reduced){
- const age=now-fx.start;if(age<0||age>fx.total)return;
- const wind=clamp(age/fx.impactAt),after=clamp((age-fx.impactAt)/(fx.total-fx.impactAt));
- if(age<fx.impactAt){
-  flame(ctx,fx.actor.x,fx.actor.y+3,.65+.85*wind,age,.75*wind,3,reduced);
-  ctx.save();ctx.globalAlpha=.72*wind;ctx.strokeStyle='#c282ff';ctx.lineWidth=2;
-  ctx.beginPath();ctx.ellipse(fx.primary.x,fx.primary.y,12+32*wind,5+10*wind,0,0,Math.PI*2);ctx.stroke();ctx.restore();
- }else{
-  const fade=1-Math.pow(after,2);
-  for(const [i,e] of fx.targets.entries()){
-   const spread=clamp((age-fx.impactAt-i*70)/260);
-   if(spread<=0)continue;
-   const size=(i===0?1.95:1.45)*(.62+.38*spread);
-   flame(ctx,e.x,e.y+5,size,age,fade,i+1,reduced);
-  }
-  ctx.save();ctx.globalAlpha=.58*fade;ctx.strokeStyle='#b76cff';ctx.lineWidth=2.4;
-  ctx.beginPath();ctx.ellipse(fx.primary.x,fx.primary.y,18+fx.radius*after,7+fx.radius*.38*after,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+ const age=fx.elapsed??(now-fx.start),t=fx.timing;
+ if(age<0||age>=fx.total)return;
+ if(age>=t.release&&age<t.arrival){
+  const p=clamp((age-t.release)/t.flight),scale=scaleAt(fx.actor),dir=fx.primary.x>=fx.actor.x?1:-1;
+  const x0=fx.actor.x+dir*18*scale,y0=fx.actor.y-29*scale,x1=fx.primary.x,y1=fx.primary.y-18*scaleAt(fx.primary);
+  const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p;
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y1-y0,x1-x0));
+  ctx.globalAlpha=.9;ctx.fillStyle='#0c0313';ctx.strokeStyle='#a36aff';ctx.lineWidth=1.5;
+  ctx.shadowColor='#a36aff';ctx.shadowBlur=reduced?0:7;
+  ctx.beginPath();ctx.moveTo(-24,0);ctx.quadraticCurveTo(-7,-8,8,-3);ctx.quadraticCurveTo(15,0,8,3);ctx.quadraticCurveTo(-7,8,-24,0);ctx.fill();ctx.stroke();ctx.restore();
+ }
+ for(const [i,e] of fx.targets.entries()){
+  const local=age-t.arrival-t.stagger(i);
+  drawFrame(ctx,e.x,e.y,(i===0?174:148)*scaleAt(e),local);
  }
 }
 function camera(fx,now,view,reduced){
@@ -87,10 +86,11 @@ function camera(fx,now,view,reduced){
  return {zoom,x:clamp(centerX+((left+right)/2-centerX)*envelope,view.left+hw,view.left+view.width-hw),
  y:clamp(centerY+((top+bottom)/2-centerY)*envelope,hh,view.height-hh),darken:.16*envelope};
 }
-function drawBurn(ctx,target,x,y,now,reduced){
+function drawBurn(ctx,target,x,y,now,reduced,castActive=false){
  const status=window.BlazingCombatRuntime.getStatus(target,'burn');if(!status)return;
- flame(ctx,x,y+3,.64,now,.58,2,reduced);
+ // One authored hold pose for the persistent status; never loop the 4s cinematic.
+ if(!castActive)drawFrame(ctx,x,y,70*scaleAt(target),1550,reduced?.68:.62+.08*Math.sin(now/380));
  ctx.save();ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillStyle='#deacff';ctx.strokeStyle='#210b35';ctx.lineWidth=2.4;const label='BURN '+status.turns;ctx.strokeText(label,x,y-63);ctx.fillText(label,x,y-63);ctx.restore();
 }
-window.BlazingUltimate=Object.freeze({ability,available,targets,impact,tickBurn,drawCast,drawBurn,camera});
+window.BlazingUltimate=Object.freeze({ability,available,targets,impact,tickBurn,drawCast,drawBurn,camera,timing,frameAt,preload});
 })();

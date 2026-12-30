@@ -2,7 +2,7 @@
 // Keep the existing Jutsu action/turn engine and use an explicit tier selection.
 export function withItachiUltimate(html){
  const patch=(a,b)=>{if(html.split(a).length!==2)throw Error('Itachi ultimate anchor mismatch: '+a.slice(0,100));html=html.replace(a,()=>b)};
- patch('<head>','<head><script src="runtime/combat/itachi-ultimate.js"></script>');
+ patch('<head>','<head>'+Array.from({length:6},(_,i)=>'<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="assets/characters/itachi/vfx/ultimate/amaterasu/atlas-'+i+'.webp">').join('')+'<script src="runtime/combat/itachi-ultimate.js"></script>');
  patch('function isUltimateAction(unit){','function isUltimateAction(unit){\n if(S.bbUltimateArmed&&S.action===\'jutsu\'&&window.BlazingUltimate.ability(unit))return true;');
  patch('function previewHits(a,u,b){',`function previewHits(a,u,b){
   if(u.name==='Itachi'&&S.action==='jutsu'){
@@ -46,31 +46,36 @@ export function withItachiUltimate(html){
  patch('function drawActiveLinkSummary(pair,pos,spriteTop){','function drawActiveLinkSummary(pair,pos,spriteTop){\n if(S.bbUltimateArmed)return;');
  patch('const e=item.enemy;\n   const pos=item.pos;',`const e=item.enemy;
    const pos=item.pos;
-   if(e.hp>0)window.BlazingUltimate.drawBurn(ctx,e,pos.x,pos.y,performance.now(),window.matchMedia('(prefers-reduced-motion: reduce)').matches);`);
+   if(e.hp>0)window.BlazingUltimate.drawBurn(ctx,e,pos.x,pos.y,performance.now(),window.matchMedia('(prefers-reduced-motion: reduce)').matches,bbUltimateShot?.targets.includes(e));`);
  patch("}else if(f.kind==='gaaraSandBlast'){",`}else if(f.kind==='bbItachiUltimate'){
      if(actionTokenAlive(f.actionToken))window.BlazingUltimate.drawCast(ctx,f,performance.now(),window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }else if(f.kind==='gaaraSandBlast'){`);
  patch('function bbArenaCrowCast(', `function bbItachiAmaterasu(unit,from,targets,spec){
- const primary=targets[0],pose={kind:'basic_attack',start:performance.now(),duration:spec.presentation.duration_ms,frameMs:90};
- const fx={kind:'bbItachiUltimate',actionToken:ACTIVE_ACTION_TOKEN,start:performance.now(),life:1,actor:from,primary,targets,impactAt:800,total:spec.presentation.duration_ms,radius:spec.spread_radius};
- S.floaters.push(fx);S.jutsuDim={start:performance.now(),alpha:.34,end:null};
- let impacted=false;
+ const primary=targets[0],timing=window.BlazingUltimate.timing(targets.length);
+ // Exactly the established Fireball body kind, frame interval and cast beat;
+ // never invoke its projectile/damage handler. Return to idle after recovery.
+ const pose={kind:'basic_attack',start:performance.now(),duration:1380,frameMs:100};
+ const fx={kind:'bbItachiUltimate',actionToken:ACTIVE_ACTION_TOKEN,start:performance.now(),life:1,actor:from,primary,targets,timing,elapsed:0,impactAt:timing.arrival+timing.ignition,total:timing.total,radius:spec.spread_radius};
+ armActionWatchdog('Amaterasu',ACTIVE_ACTION_TOKEN,timing.total+1800);
+ window.BlazingUltimate.preload();
+ S.floaters.push(fx);S.jutsuDim={start:performance.now(),alpha:.24,end:null};
+ const impacted=new Set();
  bbArenaCastTimeline(unit.name,from,primary,pose,[fx],(elapsed)=>{
-  if(!impacted&&elapsed>=fx.impactAt){
-   impacted=true;
-   for(const [index,enemy] of targets.entries()){
-    if(enemy.hp<=0)continue;
-    const result=window.BlazingUltimate.impact(unit,enemy,index===0,spec);
-    addImpactFlash(enemy.x,enemy.y-20,'#ad60ff');
-    addFloat(enemy.x,enemy.y-45,'-'+result.amount,'#d5a0ff');
-    const dir=Math.sign(enemy.x-from.x)||1;
-    if(enemy.hp<=0)handleEnemyKO(enemy,dir);
-    else{addFloat(enemy.x,enemy.y-65,'BURN','#daafff');recoil(enemy,()=>{},dir,true)}
-   }
-   checkVictoryKillshot();
+  fx.elapsed=elapsed;
+  // The actor must leave its final throw pose while the target flame continues.
+  if(elapsed>=pose.duration&&S.anim?.attackPose?.[unit.name]===pose)delete S.anim.attackPose[unit.name];
+  for(const [index,enemy] of targets.entries()){
+   if(impacted.has(enemy)||elapsed<fx.impactAt+timing.stagger(index))continue;
+   impacted.add(enemy);
+   if(enemy.hp<=0)continue;
+   const result=window.BlazingUltimate.impact(unit,enemy,index===0,spec);
+   addFloat(enemy.x,enemy.y-45,'-'+result.amount,'#d5a0ff');
+   const dir=Math.sign(enemy.x-from.x)||1;
+   if(enemy.hp<=0)handleEnemyKO(enemy,dir);
+   else{addFloat(enemy.x,enemy.y-65,'BURN','#daafff');recoil(enemy,()=>{},dir,true)}
   }
   return elapsed>=fx.total;
- },()=>{if(S.jutsuDim)S.jutsuDim.end=performance.now();finishAction()});
+ },()=>{if(S.jutsuDim)S.jutsuDim.end=performance.now();checkVictoryKillshot();finishAction()});
 }
 function bbArenaCrowCast(`);
  return html;

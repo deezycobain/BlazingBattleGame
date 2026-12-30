@@ -4,5 +4,6 @@
   "spendOutline": "assets/ui/combat/chakra-bubbles-v1/08_chakra_spend_outline.webp",
   "readySocket": "assets/ui/combat/chakra-bubbles-v1/11_chakra_empty_ultimate_ready.webp",
   "regularLive": "assets/ui/combat/chakra-bubbles-v1/chakra_regular_live_24f_128_sheet.webp",
-  "ultimateLive": "assets/ui/combat/chakra-bubbles-v1/chakra_ultimate_live_24f_128_sheet.webp"
+  "ultimateLive": "assets/ui/combat/chakra-bubbles-v1/chakra_ultimate_live_24f_128_sheet.webp",
+  "ultimateHalo": "assets/ui/combat/chakra-bubbles-v1/12_chakra_ultimate_halo.webp"
 }

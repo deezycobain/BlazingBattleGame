@@ -396,3 +396,30 @@
   border-color:#ee75a8;box-shadow:0 0 0 1px #f5c06a,0 0 9px #a43cda;
  }
 }
+
+/* V0.11.16 — reference-matched gold beveled crescent and supplied readiness art. */
+@media (orientation:landscape) {
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock {--float-gap:clamp(15px,2.2vw,21px);}
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-team {bottom:24px;left:15px;}
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit .bb-dock-portrait {
+  border:2px solid #d5a353;
+  box-shadow:0 0 0 2px #171a20,0 0 0 3px #ae8244,0 2px 5px #000c;
+ }
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-bezel {
+  fill:#20252d;stroke:#dcb56b;stroke-width:1.2;pointer-events:none;
+  filter:drop-shadow(0 1px 1px #000);
+ }
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ready-halo {
+  visibility:hidden;pointer-events:none;opacity:0;
+  transform-box:fill-box;transform-origin:center 65%;
+ }
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ready-halo[data-visible] {
+  visibility:visible;opacity:.95;animation:bbUltimateHaloBreathe 2.2s ease-in-out infinite;
+ }
+ @keyframes bbUltimateHaloBreathe {
+  0%,100%{opacity:.72;transform:scale(.98)} 50%{opacity:1;transform:scale(1.045)}
+ }
+}
+@media (prefers-reduced-motion:reduce) {
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ready-halo {animation:none!important;}
+}

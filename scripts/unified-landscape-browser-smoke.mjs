@@ -222,7 +222,7 @@ for (const name of browserNames) {
       const art=Object.values(window.BB_CHAKRA_ART);
       return Promise.all(art.map(async path=>{const im=new Image();im.src=path;await im.decode();return [im.naturalWidth,im.naturalHeight]}));
     });
-    assert.deepEqual(decoded,[[256,256],[256,256],[256,256],[256,256],[768,512],[768,512]],'all official layers and live atlases decode');
+    assert.deepEqual(decoded,[[256,256],[256,256],[256,256],[256,256],[768,512],[768,512],[512, 226]],'all official layers and live atlases decode');
     for(const actor of ['Johnny Fore','Nio'])await assertPausedJutsu(page,actor);
     await assertPausedJutsu(page,'Itachi',{viaPortrait:true,charge:4});
     await assertPausedJutsu(page,'Itachi',{viaPortrait:true,charge:8});

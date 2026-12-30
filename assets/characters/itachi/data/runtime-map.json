@@ -99,6 +99,16 @@
       ],
       "vfx": {
         "cast": "itachi.vfx.ultimate.amaterasu"
+      },
+      "projectile_presentation": {
+        "trajectory": "direct",
+        "cast_duration_ms": 340,
+        "flight_duration_ms": 320,
+        "impact_duration_ms": 4000,
+        "ignition_at_ms": 250,
+        "stagger_ms": 130,
+        "stagger_max_ms": 520,
+        "asset_path": "assets/characters/itachi/vfx/ultimate/amaterasu/manifest.json"
       }
     }
   },
