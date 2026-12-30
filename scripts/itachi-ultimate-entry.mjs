@@ -8,7 +8,9 @@ export function withItachiUltimate(html){
  patch('sizeScale=1,bbShadowPass=false){', 'sizeScale=1,bbShadowPass=false){\n const bbAmaterasuFx=!isEnemy&&name===\'Itachi\'?S.floaters?.find(f=>f.kind===\'bbItachiUltimate\'&&actionTokenAlive(f.actionToken)&&f.elapsed<2000):null;\n const bbAmaterasuBase=bbAmaterasuFx&&!bbShadowPass?ctx.getTransform():null;');
  patch('let spriteRef=sprite?getRenderableSprite(sprite,name):null;', "if(bbAmaterasuFx&&idleFrames?.[0]?.complete)sprite=idleFrames[0];\n let spriteRef=sprite?getRenderableSprite(sprite,name):null;");
  patch('if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);', 'if(bbAmaterasuFx){\n     if(!bbShadowPass)window.BlazingUltimate.recordMouth(ctx,bbAmaterasuBase,bbAmaterasuFx,w,h,spriteY);\n     window.BlazingUltimate.drawBody(ctx,{x,y,lift},bbAmaterasuFx.elapsed,spriteRef,w,h,spriteY,bbShadowPass);\n   }else if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);');
- patch('if(e.hp<=0 && !renderWhileKO(e.name))return;', "if(e.hp<=0 && !renderWhileKO(e.name)&&!S.floaters?.some(f=>f.kind==='bbItachiUltimate'&&actionTokenAlive(f.actionToken)&&f.pendingKO?.has(e)))return;");
+ // Extend the shared render-only KO predicate rather than patching individual
+ // scene filters, which are rewritten by the landscape postprocessors.
+ patch('function renderWhileKO(name){', "function renderWhileKO(name){\n if(S.floaters?.some(f=>f.kind==='bbItachiUltimate'&&actionTokenAlive(f.actionToken)&&f.pendingKO&&[...f.pendingKO].some(e=>e.name===name)))return true;");
  patch('function isUltimateAction(unit){','function isUltimateAction(unit){\n if(S.bbUltimateArmed&&S.action===\'jutsu\'&&window.BlazingUltimate.ability(unit))return true;');
  patch('function previewHits(a,u,b){',`function previewHits(a,u,b){
   if(u.name==='Itachi'&&S.action==='jutsu'){
