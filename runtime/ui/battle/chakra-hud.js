@@ -242,7 +242,10 @@ function tick(now){
   }
  }
  if([...mounted].some(hud=>!hud.paused&&!hud.dead&&hud.queue.length))wake();
- else if(mounted.size)idleTimer=setTimeout(wake,1000/12);
+ else if(mounted.size)idleTimer=setTimeout(()=>{
+  idleTimer=0;
+  tick(performance.now());
+ },1000/12);
 }
 function sync(seat,unit,scope,cost,previewCost,paused,dead){
  let hud=seats.get(seat);

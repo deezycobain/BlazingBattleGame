@@ -85,7 +85,7 @@ for(const [name,engine] of engines){
    const bounds=await page.evaluate(()=>{
     const units=window.actors.map(({seat})=>{
      const p=seat.querySelector('.bb-dock-portrait').getBoundingClientRect(),d=p.width;
-     return {left:p.left-.32*d,right:p.right+.32*d,top:p.top-.04*d,bottom:p.bottom+.57*d,d};
+     return {left:p.left-.32*d,right:p.right+.32*d,top:p.top-.04*d,bottom:p.bottom+.62*d,d};
     });
     return units.every((u,i)=>u.left>=0&&u.top>=0&&u.bottom<=innerHeight&&u.right<=innerWidth&&u.d>=24&&u.d<=40&&(!i||units[i-1].right<=u.left));
    });

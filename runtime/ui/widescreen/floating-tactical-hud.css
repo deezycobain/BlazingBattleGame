@@ -289,6 +289,4 @@
  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.active .bb-dock-portrait{outline:1px solid #fff0b2}
  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit.armed .bb-dock-portrait{outline:1px solid #85eaf5}
  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-count[data-extra-capacity]{display:block!important;position:absolute;top:0;left:0;font-size:8px;color:#fff;background:#101725e8;border-radius:4px;padding:1px 3px;pointer-events:none}
- [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-chakra-change] .bb-chakra-float{display:block!important;font-size:12px;top:-4px;right:0;color:#adf3ff;text-shadow:0 1px 3px #000}
- [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-chakra-change="spend"] .bb-chakra-float{color:#ffe7b1}
 }

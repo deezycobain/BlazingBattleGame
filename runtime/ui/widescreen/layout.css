@@ -518,7 +518,6 @@ html[data-bb-widescreen] {
   [data-bb-widescreen] #bbBattleDock .bb-worn-jutsu:not(:disabled)::before { animation: none; opacity: .78 }
   [data-bb-widescreen] #battleScreen #bbBattleDock :is(.bb-worn-jutsu, .bb-turn-label, #bbTeamHealthFill),
   [data-bb-widescreen] #bbBattleDock .bb-dock-unit::before { transition: none }
-  [data-bb-widescreen] #bbBattleDock .bb-chakra-float { display: none }
 }
 
 [data-bb-widescreen] :is(#bbWidescreenSettings, #bbIronveilLauncher) a {

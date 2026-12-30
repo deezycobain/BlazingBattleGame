@@ -186,7 +186,7 @@
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-reserve-chakra { color: #d1f5f5; background: #13262e; font-size: 7px; }
 
   /* Exact numeric fallback for non-floating layouts; the V3 art owns charge visuals. */
-  [data-bb-ironveil] #battleScreen #bbBattleDock :is(.bb-chakra-float,.bb-reserve-chakra) { display: none !important; }
+  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-reserve-chakra { display: none !important; }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-count {
     display: flex; align-items: center; justify-content: flex-start; align-self: start; justify-self: stretch;
     gap: 0; padding: 0; margin-top: 4px; min-width: 0; min-height: 8px;
