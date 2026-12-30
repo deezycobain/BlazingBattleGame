@@ -66,7 +66,7 @@
     },
     "amaterasu": {
       "slot": "ultimate",
-      "animation_id": "itachi.animation.basic_attack",
+      "animation_id": "itachi.animation.amaterasu_cast",
       "runtime_handler": "bbItachiAmaterasu",
       "cost_source": "abilities.ultimate.cost",
       "gameplay_actions": [
@@ -98,17 +98,23 @@
         }
       ],
       "vfx": {
-        "cast": "itachi.vfx.ultimate.amaterasu"
+        "cast": "itachi.vfx.ultimate.amaterasu",
+        "blown": "itachi.vfx.ultimate.amaterasu_blown"
       },
       "projectile_presentation": {
         "trajectory": "direct",
-        "cast_duration_ms": 340,
-        "flight_duration_ms": 320,
+        "cast_duration_ms": 700,
+        "flight_duration_ms": 800,
         "impact_duration_ms": 4000,
         "ignition_at_ms": 250,
         "stagger_ms": 130,
         "stagger_max_ms": 520,
-        "asset_path": "assets/characters/itachi/vfx/ultimate/amaterasu/manifest.json"
+        "asset_path": "assets/characters/itachi/vfx/ultimate/amaterasu/manifest.json",
+        "release_at_ms": 700,
+        "blown_duration_ms": 1500,
+        "cast_asset_path": "assets/characters/itachi/sprites/runtime/ultimate/amaterasu/manifest.json",
+        "blown_asset_path": "assets/characters/itachi/vfx/ultimate/amaterasu-blown/manifest.json",
+        "actor_duration_ms": 2000
       }
     }
   },

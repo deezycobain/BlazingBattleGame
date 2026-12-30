@@ -42,15 +42,50 @@
         "sprites/runtime/idle/frame_12.png"
       ],
       "frame_ms": [
-        100,100,100,100,100,100,100,100,100,100,100,100
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "loop": true
     },
     "run": {
       "frames": [
-        "sprites/runtime/run/frame_01.png","sprites/runtime/run/frame_02.png","sprites/runtime/run/frame_03.png","sprites/runtime/run/frame_04.png","sprites/runtime/run/frame_05.png","sprites/runtime/run/frame_06.png","sprites/runtime/run/frame_07.png","sprites/runtime/run/frame_08.png","sprites/runtime/run/frame_09.png","sprites/runtime/run/frame_10.png","sprites/runtime/run/frame_11.png","sprites/runtime/run/frame_12.png"
+        "sprites/runtime/run/frame_01.png",
+        "sprites/runtime/run/frame_02.png",
+        "sprites/runtime/run/frame_03.png",
+        "sprites/runtime/run/frame_04.png",
+        "sprites/runtime/run/frame_05.png",
+        "sprites/runtime/run/frame_06.png",
+        "sprites/runtime/run/frame_07.png",
+        "sprites/runtime/run/frame_08.png",
+        "sprites/runtime/run/frame_09.png",
+        "sprites/runtime/run/frame_10.png",
+        "sprites/runtime/run/frame_11.png",
+        "sprites/runtime/run/frame_12.png"
       ],
-      "frame_ms": [85,85,85,85,85,85,85,85,85,85,85,85],
+      "frame_ms": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
       "loop": true
     },
     "basic_attack": {
@@ -69,7 +104,18 @@
         "sprites/runtime/attack/basic/frame_12.png"
       ],
       "frame_ms": [
-        85,85,85,85,85,85,85,85,85,85,85,85
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
       ],
       "loop": false,
       "events": [
@@ -93,13 +139,21 @@
             0
           ],
           "form": [
-            1,2
+            1,
+            2
           ],
           "flight": [
-            3,4,5,6,7
+            3,
+            4,
+            5,
+            6,
+            7
           ],
           "impact": [
-            8,9,10,11
+            8,
+            9,
+            10,
+            11
           ]
         },
         "direction_safe_mirror": true,
@@ -161,6 +215,15 @@
         "vfx/jutsu/tsukuyomi/target/frame_04.png",
         "vfx/jutsu/tsukuyomi/target/frame_05.png"
       ]
+    },
+    "amaterasu_cast": {
+      "animation_id": "itachi.animation.amaterasu_cast",
+      "atlas_manifest": "sprites/runtime/ultimate/amaterasu/manifest.json",
+      "frame_count": 60,
+      "fps": 30,
+      "loop": false,
+      "release_frame": 22,
+      "vfx_manifest": "vfx/ultimate/amaterasu-blown/manifest.json"
     }
   },
   "integration_status": {

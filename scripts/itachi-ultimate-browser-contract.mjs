@@ -26,7 +26,8 @@ export async function assertItachiUltimate(page){
    seat.click();seat.click();window.BlazingBattleDock.sync();
    const proxy=globalThis.eval('attackProxy')(u);
    const marks=[primary,splash,far].map(e=>globalThis.eval('previewHits')(pair,proxy,e));
-   const images=await Promise.all(Array.from({length:6},async(_,i)=>{const im=new Image();im.src='assets/characters/itachi/vfx/ultimate/amaterasu/atlas-'+i+'.webp';await im.decode();return [im.naturalWidth,im.naturalHeight]}));
+   const paths=[...Array.from({length:6},(_,i)=>'vfx/ultimate/amaterasu/atlas-'+i+'.webp'),...Array.from({length:3},(_,i)=>'sprites/runtime/ultimate/amaterasu/atlas-'+i+'.webp'),...Array.from({length:3},(_,i)=>'vfx/ultimate/amaterasu-blown/atlas-'+i+'.webp')];
+   const images=await Promise.all(paths.map(async path=>{const im=new Image();im.src='assets/characters/itachi/'+path;await im.decode();return [im.naturalWidth,im.naturalHeight]}));
    globalThis.eval('resolvePlayer')();const token=globalThis.eval('ACTIVE_ACTION_TOKEN'),committed=u.chakra;
    const pose=s.anim?.attackPose?.[u.name],body={kind:pose?.kind,duration:pose?.duration,frameMs:pose?.frameMs};
    const fx=s.floaters.find(f=>f.kind==='bbItachiUltimate');
@@ -64,8 +65,8 @@ export async function assertItachiUltimate(page){
  assert.deepEqual(result.deselected,{action:'normal',ultimate:false,chakra:8});
  assert.deepEqual(result.marks,[true,true,false]);
  assert.equal(result.committed,0);
- assert.deepEqual(result.body,{kind:'basic_attack',duration:1380,frameMs:100});
- assert.deepEqual(result.images,Array.from({length:6},()=>[1280,1024]));
+ assert.deepEqual(result.body,{kind:'amaterasu_cast',duration:2000,frameMs:1000/30});
+ assert.deepEqual(result.images,[...Array.from({length:6},()=>[1280,1024]),...Array.from({length:3},()=>[2560,512]),[2304,288],[2304,288],[2304,144]]);
  assert.equal(result.staggered,true,'primary must ignite before splash');
  assert.deepEqual(result.paused,{hp:[1000,1000,1000],chakra:0,token:result.token});
  assert.deepEqual(result.settled,{hp:[1000-result.damage[0],1000-result.damage[1],1000],burn:[3,3,0],chakra:1,phase:'charge',armed:false});

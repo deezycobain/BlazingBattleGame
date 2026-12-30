@@ -1,0 +1,28 @@
+{
+  "source": "amaterasu_blown_fire_1p5s_package.zip",
+  "fps": 30,
+  "frame_count": 45,
+  "duration_ms": 1500,
+  "loop": false,
+  "cell_size": [
+    256,
+    144
+  ],
+  "columns": 9,
+  "rows_per_page": 2,
+  "frames_per_page": 18,
+  "origin_anchor_normalized": [
+    0.105,
+    0.479
+  ],
+  "plume_front_normalized": [
+    0.92,
+    0.48
+  ],
+  "arrival_after_release_ms": 800,
+  "pages": [
+    "atlas-0.webp",
+    "atlas-1.webp",
+    "atlas-2.webp"
+  ]
+}
