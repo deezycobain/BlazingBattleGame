@@ -95,6 +95,27 @@ function chakraGradient(value,maxValue){
 }
 // Four authored sockets; charges 5–8 upgrade the blue orb's own rim.
 function chakraSlotLevel(value,rank){return value>=5+rank?2:value>=1+rank?1:0}
+// One low-frequency clock for the mounted HUD; SVG presentation attributes work
+// in WebKit without relying on compositor animation of an SVG image transform.
+const bbChakraLiveGroups=new Set();
+let bbChakraClock=null;
+function bbChakraFrame(now,rank){return (Math.floor(now*12/1000)+rank*6)%24}
+function bbChakraTick(){
+ bbChakraClock=null;
+ const now=performance.now();
+ for(const group of bbChakraLiveGroups){
+  if(!group.isConnected||!group.closest('#battleScreen')?.classList.contains('active')){bbChakraLiveGroups.delete(group);continue;}
+  if(reducedMotion?.matches||document.hidden||group.dataset.tier==='empty')continue;
+  const image=group.querySelector('.bb-chakra-live-atlas'),frame=bbChakraFrame(now,Number(group.dataset.rank));
+  if(image.dataset.frame!==String(frame)){image.dataset.frame=String(frame);image.setAttribute('transform','translate('+(-128*(frame%6))+' '+(-128*Math.floor(frame/6))+')');}
+ }
+ if(bbChakraLiveGroups.size)bbChakraClock=setTimeout(bbChakraTick,1000/12);
+}
+function bbChakraRegister(group){
+ if(typeof setTimeout!=='function'||reducedMotion?.matches)return;
+ bbChakraLiveGroups.add(group);
+ if(bbChakraClock===null)bbChakraTick();
+}
 function syncChakra(el,unit,sub,spendCost=0){
  const portrait=el.querySelector('.bb-dock-portrait'),art=window.BB_CHAKRA_ART;
  const max=Math.max(0,Math.trunc(unit.maxChakra||0)),value=Math.max(0,Math.min(max,Math.trunc(unit.chakra||0))),slots=Math.min(4,max);
@@ -103,22 +124,23 @@ function syncChakra(el,unit,sub,spendCost=0){
  if(!ring){back=svg('svg','bb-chakra-back',{viewBox:'0 0 62 62','aria-hidden':'true'});portrait.appendChild(back);ring=svg('svg','bb-chakra-ring',{viewBox:'0 0 62 62','aria-hidden':'true'});portrait.appendChild(ring)}
  if(art&&(ring.dataset.style!=='orbs'||ring.querySelectorAll('.bb-chakra-art-slot').length!==slots)){
   ring.dataset.style='orbs';ring.replaceChildren();back.replaceChildren();
-  const haloPlacement={x:31-46.75,y:49.2,width:93.5,height:46.75};
-  back.appendChild(svg('image','bb-chakra-shadow',{...haloPlacement,href:art.shadow}));
+  const haloPlacement={x:31-48,y:40,width:96,height:54};
+  back.appendChild(svg('image','bb-chakra-shadow',{x:-9,y:56,width:80,height:30,href:art.shadow}));
   back.appendChild(svg('image','bb-chakra-ready-halo',{...haloPlacement,href:art.ultimateHalo}));
   ring.appendChild(svg('image','bb-chakra-icon-frame',{x:-2.1,y:-2.1,width:66.2,height:66.2,href:art.frame}));
   // Painter order matches the supplied reference; data-rank remains left-to-right.
   for(const rank of (slots===4?[0,3,1,2]:Array.from({length:slots},(_,i)=>i))){
-   const angle=(slots===4?[-50,-17,17,50][rank]:slots===1?0:(rank/(slots-1)-.5)*100)*Math.PI/180;
-   const cx=31+34.64*Math.sin(angle),cy=31+34.64*Math.cos(angle),size=27.26;
+   const angle=(slots===4?[-54,-18,18,54][rank]:slots===1?0:(rank/(slots-1)-.5)*108)*Math.PI/180;
+   const cx=31+36.5*Math.sin(angle),cy=31+36.5*Math.cos(angle),size=26.5;
    const placement={x:cx-size/2,y:cy-size/2,width:size,height:size};
    const group=svg('g','bb-chakra-art-slot');group.dataset.rank=String(rank);
    group.style.setProperty('--bb-chakra-phase',(-rank*.5)+'s');
    group.appendChild(svg('circle','bb-chakra-state',{cx,cy,r:1}));
    group.appendChild(svg('image','bb-chakra-art-socket',{...placement,href:art.socket}));
-   const orb=svg('svg','bb-chakra-art-orb',{...placement,viewBox:'0 0 128 128',overflow:'hidden'});
-   orb.appendChild(svg('image','bb-chakra-live-atlas',{width:768,height:512,href:art.blueAtlas}));
-   orb.appendChild(svg('image','bb-chakra-still',{width:128,height:128,href:art.blueStill}));
+   const orb=svg('svg','bb-chakra-art-orb',{...placement,viewBox:'-16 -16 160 160',overflow:'hidden'});
+   const viewport=svg('svg','bb-chakra-energy-window',{x:0,y:0,width:128,height:128,viewBox:'0 0 128 128',overflow:'hidden'});
+   viewport.appendChild(svg('image','bb-chakra-live-atlas',{width:768,height:512,href:art.blueAtlas}));
+   viewport.appendChild(svg('image','bb-chakra-still',{width:128,height:128,href:art.blueStill}));orb.appendChild(viewport);
    group.appendChild(orb);
    for(const [cls,href] of [['ultimate',art.ultimateRim],['next',art.nextRim],['preview',art.costRim]])group.appendChild(svg('image','bb-chakra-art-'+cls,{...placement,href}));
    group.appendChild(svg('path','bb-chakra-gain-spark',{d:`M ${cx} ${cy-2} l 1 2 -1 2 -1 -2 z`,fill:'#c6f7ff'}));
@@ -133,6 +155,7 @@ function syncChakra(el,unit,sub,spendCost=0){
  for(const group of ring.querySelectorAll('.bb-chakra-art-slot')){
   const rank=Number(group.dataset.rank),level=chakraSlotLevel(value,rank),next=chakraSlotLevel(future,rank),old=same?chakraSlotLevel(previous.value,rank):level;
   group.dataset.tier=level===2?'charged':level===1?'blue':'empty';
+  bbChakraRegister(group);
   const seg=group.querySelector('circle');seg.classList.toggle('filled',level>0);seg.classList.toggle('charged',level===2);
   group.toggleAttribute('data-spend',next<level);group.toggleAttribute('data-dim',future!==value&&level>0&&next===level);
   group.querySelector('.bb-chakra-art-orb').toggleAttribute('data-visible',level>0);
@@ -235,4 +258,5 @@ function sync(){
 }
 window.BlazingBattleDock=Object.freeze({sync,syncTurnStrip,roadJutsuEligibility,syncRoadJutsuControl,drawArenaSwapPulse});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();window.addEventListener('resize',sync,{passive:true});window.visualViewport?.addEventListener('resize',sync,{passive:true});setInterval(sync,80);
 })();
+
 

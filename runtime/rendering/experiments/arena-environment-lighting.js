@@ -69,7 +69,8 @@
     misses++;
     // Legacy profiles retain the original bitmap in sunlight; graded variants are bounded, small
     // cached surfaces (no Canvas filters, full-screen effects or per-frame reads).
-    const scale=Math.min(1,(profile.colorGrade?384:256)/Math.max(sw,sh));
+    const john=typeof image.src==='string'&&/\/johnny_fore\//.test(image.src);
+    const scale=Math.min(1,(john?512:profile.colorGrade?384:256)/Math.max(sw,sh));
     const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale));
     const grade=profile.colorGrade;
     const ctx=c.getContext('2d',grade?{willReadFrequently:true}:undefined);
@@ -133,5 +134,6 @@
     snapshot(){return {ready:Boolean(mask),enabled,columns:COLUMNS,rows:ROWS,worldLeft,worldWidth,worldHeight,pixels,hits,misses};}
   });
 })();
+
 
 

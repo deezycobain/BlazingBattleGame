@@ -36,43 +36,20 @@
 #bbBattleDock .bb-chakra-art-orb:is([data-visible],[data-draining]){visibility:visible}
 #bbBattleDock .bb-chakra-art-slot :is(.bb-chakra-art-ultimate,.bb-chakra-art-next,.bb-chakra-art-preview){visibility:hidden}
 #bbBattleDock .bb-chakra-art-slot [data-visible]{visibility:visible}
-#bbBattleDock .bb-chakra-live-atlas{transform-origin:0 0;animation:bbChakraLiveFrames 2s steps(1,end) infinite;animation-delay:var(--bb-chakra-phase,0s)}
-#bbBattleDock .bb-chakra-art-slot[data-tier="empty"] .bb-chakra-live-atlas{animation-play-state:paused}
+#bbBattleDock .bb-chakra-live-atlas{transform-origin:0 0;transform-box:view-box}
+#bbBattleDock .bb-chakra-shadow{opacity:.34}
+#bbBattleDock .bb-chakra-energy-window{overflow:hidden}
 #bbBattleDock .bb-chakra-still{display:none}
 #bbBattleDock .bb-chakra-art-slot[data-dim] .bb-chakra-art-orb{opacity:.55}
 #bbBattleDock .bb-chakra-art-next[data-visible]{animation:bbChakraNext .9s ease-in-out infinite alternate}
 @keyframes bbChakraNext{from{opacity:.45}to{opacity:1}}
-#bbBattleDock .bb-chakra-ready-halo{opacity:0;visibility:hidden;mix-blend-mode:screen;transform-box:fill-box;transform-origin:center top}
+#bbBattleDock .bb-chakra-ready-halo{opacity:0;visibility:hidden;mix-blend-mode:normal;transform-box:fill-box;transform-origin:center top}
 #bbBattleDock .bb-chakra-ready-halo[data-visible]{visibility:visible;animation:bbUltimateHaloBreathe 1.4s ease-in-out infinite alternate}
 #bbBattleDock .bb-chakra-ready-halo[data-transition="ignite"]{animation:bbUltimateIgnite .35s ease-out both}
 #bbBattleDock .bb-chakra-ready-halo[data-transition="collapse"]{visibility:visible;animation:bbUltimateCollapse .35s ease-out both}
 @keyframes bbUltimateHaloBreathe{from{opacity:.82;transform:scale(1)}to{opacity:1;transform:scale(1.035)}}
 @keyframes bbUltimateIgnite{from{opacity:0;transform:scale(.65)}55%{opacity:1;filter:brightness(1.4)}to{opacity:1;transform:scale(1)}}
 @keyframes bbUltimateCollapse{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.65)}}
-@keyframes bbChakraLiveFrames{0.00000000%{transform:translate(0px,0px)}
-4.16666667%{transform:translate(-128px,0px)}
-8.33333333%{transform:translate(-256px,0px)}
-12.50000000%{transform:translate(-384px,0px)}
-16.66666667%{transform:translate(-512px,0px)}
-20.83333333%{transform:translate(-640px,0px)}
-25.00000000%{transform:translate(0px,-128px)}
-29.16666667%{transform:translate(-128px,-128px)}
-33.33333333%{transform:translate(-256px,-128px)}
-37.50000000%{transform:translate(-384px,-128px)}
-41.66666667%{transform:translate(-512px,-128px)}
-45.83333333%{transform:translate(-640px,-128px)}
-50.00000000%{transform:translate(0px,-256px)}
-54.16666667%{transform:translate(-128px,-256px)}
-58.33333333%{transform:translate(-256px,-256px)}
-62.50000000%{transform:translate(-384px,-256px)}
-66.66666667%{transform:translate(-512px,-256px)}
-70.83333333%{transform:translate(-640px,-256px)}
-75.00000000%{transform:translate(0px,-384px)}
-79.16666667%{transform:translate(-128px,-384px)}
-83.33333333%{transform:translate(-256px,-384px)}
-87.50000000%{transform:translate(-384px,-384px)}
-91.66666667%{transform:translate(-512px,-384px)}
-95.83333333%{transform:translate(-640px,-384px)}100%{transform:translate(0px,0px)}}
 @media(prefers-reduced-motion:reduce){#bbBattleDock .bb-chakra-live-atlas{display:none}#bbBattleDock .bb-chakra-still{display:block}#bbBattleDock :is(.bb-chakra-art-next,.bb-chakra-ready-halo){animation:none!important}#bbBattleDock .bb-chakra-ready-halo[data-visible]{opacity:1}#bbBattleDock .bb-chakra-ready-halo:not([data-visible]){visibility:hidden}}
 
 #bbBattleDock .bb-chakra-gain-spark,#bbBattleDock .bb-chakra-ignite-sweep{opacity:0;pointer-events:none}
@@ -81,3 +58,4 @@
 #bbBattleDock .bb-chakra-ring[data-ignition] .bb-chakra-ignite-sweep{stroke-dasharray:5 95;animation:bbChakraSweep .35s ease-out both}
 @keyframes bbChakraSweep{from{opacity:1;stroke-dashoffset:0}to{opacity:0;stroke-dashoffset:-95}}
 @media(prefers-reduced-motion:reduce){#bbBattleDock :is(.bb-chakra-gain-spark,.bb-chakra-ignite-sweep){animation:none!important}}
+

@@ -5,9 +5,19 @@ export function withItachiUltimate(html){
  patch('<head>','<head>'+Array.from({length:6},(_,i)=>'<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="assets/characters/itachi/vfx/ultimate/amaterasu/atlas-'+i+'.webp">').join('')+['sprites/runtime/ultimate/amaterasu','vfx/ultimate/amaterasu-blown'].flatMap(root=>Array.from({length:3},(_,i)=>'<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="assets/characters/itachi/'+root+'/atlas-'+i+'.webp">')).join('')+'<script src="runtime/combat/itachi-ultimate.js"></script>');
  // Use the authored cast only during Amaterasu. Preserve the idle canvas
  // registration, current depth, locked facing, lighting and both shadow/body passes.
- patch('sizeScale=1,bbShadowPass=false){', 'sizeScale=1,bbShadowPass=false){\n const bbAmaterasuFx=!isEnemy&&name===\'Itachi\'?S.floaters?.find(f=>f.kind===\'bbItachiUltimate\'&&actionTokenAlive(f.actionToken)&&f.elapsed<2000):null;\n const bbAmaterasuBase=bbAmaterasuFx&&!bbShadowPass?ctx.getTransform():null;');
+ patch('sizeScale=1,bbShadowPass=false){', 'sizeScale=1,bbShadowPass=false){\n const bbAmaterasuFx=!isEnemy&&name===\'Itachi\'?S.floaters?.find(f=>f.kind===\'bbItachiUltimate\'&&actionTokenAlive(f.actionToken)&&f.elapsed<2000):null;\n const bbAmaterasuBase=(bbAmaterasuFx||isEnemy)&&!bbShadowPass?ctx.getTransform():null;');
  patch('let spriteRef=sprite?getRenderableSprite(sprite,name):null;', "if(bbAmaterasuFx&&idleFrames?.[0]?.complete)sprite=idleFrames[0];\n let spriteRef=sprite?getRenderableSprite(sprite,name):null;");
- patch('if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);', 'if(bbAmaterasuFx){\n     if(!bbShadowPass)window.BlazingUltimate.recordMouth(ctx,bbAmaterasuBase,bbAmaterasuFx,w,h,spriteY);\n     window.BlazingUltimate.drawBody(ctx,{x,y,lift},bbAmaterasuFx.elapsed,spriteRef,w,h,spriteY,bbShadowPass);\n   }else if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);');
+ patch('if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);', 'if(bbAmaterasuFx){\n     if(!bbShadowPass)window.BlazingUltimate.recordMouth(ctx,bbAmaterasuBase,bbAmaterasuFx,w,h,spriteY);\n     window.BlazingUltimate.drawBody(ctx,{x,y,lift},bbAmaterasuFx.elapsed,spriteRef,w,h,spriteY,bbShadowPass);\n   }else if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else {if(isEnemy)window.BlazingUltimate.recordEnemy(ctx,bbAmaterasuBase,lift,spriteRef,-w/2,spriteY,w,h);window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);}');
+ // Bind actual enemy objects during the body pass (same-name enemies stay distinct).
+ const bodyStart=html.indexOf(' // BODY PASS — depth sorted.');
+ const bodyEnd=html.indexOf(' // OVERHEAD PASS',bodyStart);
+ if(bodyStart<0||bodyEnd<0)throw Error('Amaterasu body pass missing');
+ const body=html.slice(bodyStart,bodyEnd);
+ const calls=[...body.matchAll(/drawUnit\([^;]*?\);/g)].filter(m=>m[0].includes('e.spriteKey')||m[0].includes('e.sizeScale'));
+ if(calls.length!==1)throw Error('Amaterasu enemy body call mismatch '+calls.length);
+ const enemyCall=calls[0][0];
+ patch(body,body.replace(enemyCall,'window.BlazingUltimate.withTarget(item.enemy,()=>'+enemyCall.slice(0,-1)+');'));
+ patch('window.BlazingArenaLighting.capture(ctx,{x,y}),name,','window.BlazingUltimate.captureEnemy(ctx,window.BlazingArenaLighting.capture(ctx,{x,y}),bbAmaterasuBase,lift),name,');
  // Extend the shared render-only KO predicate rather than patching individual
  // scene filters, which are rewritten by the landscape postprocessors.
  patch('function renderWhileKO(name){', "function renderWhileKO(name){\n if(S.floaters?.some(f=>f.kind==='bbItachiUltimate'&&actionTokenAlive(f.actionToken)&&f.pendingKO&&[...f.pendingKO].some(e=>e.name===name)))return true;");
@@ -98,3 +108,4 @@ export function withItachiUltimate(html){
 function bbArenaCrowCast(`);
  return html;
 }
+

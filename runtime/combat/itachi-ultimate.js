@@ -95,21 +95,60 @@ function frameAt(age){
  const index=Math.min(FRAME_COUNT-1,Math.floor(age/FRAME_MS+1e-7)),cell=index%20;
  return {index,page:Math.floor(index/20),sx:cell%5*CELL,sy:Math.floor(cell/5)*CELL};
 }
-function drawFrame(ctx,x,y,size,age,alpha=1){
+function drawFrame(ctx,x,y,size,age,alpha=1,width=size){
  const frame=frameAt(age);if(!frame)return false;
  const image=atlasPages[frame.page];if(!image?.complete||!image.naturalWidth)return false;
  ctx.save();ctx.globalAlpha*=alpha;
- ctx.drawImage(image,frame.sx,frame.sy,CELL,CELL,x-size*.5,y-size*.83,size,size);
+ ctx.drawImage(image,frame.sx,frame.sy,CELL,CELL,x-width*.5,y-size*.83,width,size);
  ctx.restore();return true;
 }
 function scaleAt(e){return (window.BlazingIronveil?.actorScale(e.y)??1)*clamp((e.r||19)/19,.85,1.35)}
+// The body pass records the same source crop and transform as the enemy renderer.
+// A small alpha mask is cached per source/crop; no full battlefield readback.
+const enemyGeometry=new WeakMap(),alphaBounds=new WeakMap();
+let activeTarget=null;
+function withTarget(target,draw){const prior=activeTarget;activeTarget=target;try{return draw()}finally{activeTarget=prior}}
+function visibleBounds(image,sx,sy,sw,sh){
+ let cached=alphaBounds.get(image);if(!cached){cached=new Map();alphaBounds.set(image,cached)}
+ const key=[sx,sy,sw,sh].join(':');if(cached.has(key))return cached.get(key);
+ let bounds={left:0,top:0,right:1,bottom:1};
+ try{
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(image,sx,sy,sw,sh,0,0,64,64);const d=g.getImageData(0,0,64,64).data;
+  let l=64,t=64,r=-1,b=-1;
+  for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3]>40){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+  if(r>=l&&b>=t)bounds={left:l/64,top:t/64,right:(r+1)/64,bottom:(b+1)/64};
+ }catch{}
+ cached.set(key,bounds);return bounds;
+}
+function recordEnemy(ctx,base,lift,image,...args){
+ if(!activeTarget||!base||!image?.naturalWidth)return;
+ let sx=0,sy=0,sw=image.naturalWidth,sh=image.naturalHeight,x,y,w,h;
+ if(args.length===4)[x,y,w,h]=args;else if(args.length===8)[sx,sy,sw,sh,x,y,w,h]=args;else return;
+ const b=visibleBounds(image,sx,sy,sw,sh),m=base.inverse().multiply(ctx.getTransform());
+ const point=(u,v)=>({x:m.a*(x+w*u)+m.c*(y+h*v)+m.e,y:m.b*(x+w*u)+m.d*(y+h*v)+m.f});
+ const corners=[point(b.left,b.top),point(b.right,b.top),point(b.left,b.bottom),point(b.right,b.bottom)];
+ const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y),height=Math.max(...ys)-Math.min(...ys),width=Math.max(...xs)-Math.min(...xs);
+ if(height>0&&width>0)enemyGeometry.set(activeTarget,{x:activeTarget.x,y:Math.max(...ys)+(Number(lift)||0),height,width});
+}
+function captureEnemy(ctx,renderer,base,lift){
+ if(!activeTarget)return renderer;
+ return new Proxy(renderer,{get(t,k){if(k==='drawImage')return (image,...args)=>{recordEnemy(ctx,base,lift,image,...args);return t.drawImage(image,...args)};const v=Reflect.get(t,k,t);return typeof v==='function'?v.bind(t):v},set(t,k,v){return Reflect.set(t,k,v,t)}});
+}
+function engulfGeometry(target,primary=true){
+ const rendered=enemyGeometry.get(target),scale=scaleAt(target);
+ if(!rendered)return {measured:false,x:target.x,y:target.y+12*scale,height:(primary?174:148)*scale,width:(primary?174:148)*scale};
+ const height=rendered.height*1.48;
+ return {measured:true,x:rendered.x,y:rendered.y,height,width:Math.max(height,rendered.width*1.4)};
+}
 function drawCast(ctx,fx,now,reduced){
  const age=fx.elapsed??(now-fx.start),t=fx.timing;
  if(age<0||age>=fx.total)return;
  drawBlown(ctx,fx,age);
  for(const [i,e] of fx.targets.entries()){
   const local=age-t.arrival-t.stagger(i);
-  drawFrame(ctx,e.x,e.y,(i===0?174:148)*scaleAt(e),local);
+  const g=engulfGeometry(e,i===0);
+  drawFrame(ctx,g.x,g.y,g.height,local,1,g.width);
  }
 }
 function camera(fx,now,view,reduced){
@@ -131,5 +170,6 @@ function drawBurn(ctx,target,x,y,now,reduced,castActive=false){
  if(!castActive)drawFrame(ctx,x,y,70*scaleAt(target),1550,reduced?.68:.62+.08*Math.sin(now/380));
  ctx.save();ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillStyle='#deacff';ctx.strokeStyle='#210b35';ctx.lineWidth=2.4;const label='BURN '+status.turns;ctx.strokeText(label,x,y-63);ctx.fillText(label,x,y-63);ctx.restore();
 }
-window.BlazingUltimate=Object.freeze({ability,available,targets,impact,tickBurn,drawCast,drawBurn,camera,timing,frameAt,bodyFrameAt,blownFrameAt,drawBody,mouthAnchor,recordMouth,preload});
+window.BlazingUltimate=Object.freeze({ability,available,targets,impact,tickBurn,drawCast,drawBurn,camera,timing,frameAt,bodyFrameAt,blownFrameAt,drawBody,mouthAnchor,recordMouth,withTarget,recordEnemy,captureEnemy,engulfGeometry,preload});
 })();
+

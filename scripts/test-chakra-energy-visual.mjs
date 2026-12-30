@@ -23,11 +23,13 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
    const report=await page.evaluate(async()=>{
     const root=document.querySelector('.bb-dock-unit'),p=root.querySelector('.bb-dock-portrait').getBoundingClientRect();
     const slots=[...root.querySelectorAll('.bb-chakra-art-slot')].sort((a,b)=>+a.dataset.rank-+b.dataset.rank);
-    const atlas=slots[0].querySelector('.bb-chakra-live-atlas'),first=getComputedStyle(atlas).transform;
-    await new Promise(r=>setTimeout(r,350));
-    return {count:slots.length,phase:slots.map(g=>parseFloat(getComputedStyle(g.querySelector('.bb-chakra-live-atlas')).animationDelay)),duration:getComputedStyle(atlas).animationDuration,advances:first!==getComputedStyle(atlas).transform,within:slots.every(g=>{const r=g.querySelector('.bb-chakra-art-socket').getBoundingClientRect();return r.top+r.height/2>p.top+p.height/2&&r.bottom<=innerHeight&&r.left>=0}),halo:getComputedStyle(root.querySelector('.bb-chakra-ready-halo')).visibility};
+    const atlas=slots[0].querySelector('.bb-chakra-live-atlas');
+    const frames=[];for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,90));frames.push(Number(atlas.dataset.frame))}
+    const phase=slots.map(g=>(Number(g.querySelector('.bb-chakra-live-atlas').dataset.frame)-Number(atlas.dataset.frame)+24)%24);
+    const sampled=frames.every(f=>Number.isInteger(f)&&f>=0&&f<24)&&new Set(frames).size>=6;
+    return {count:slots.length,phase,advances:sampled,geometry:slots.every(g=>g.querySelector('.bb-chakra-art-orb').getAttribute('viewBox')==='-16 -16 160 160'&&g.querySelector('.bb-chakra-live-atlas').getAttribute('transform')!==null),within:slots.every(g=>{const r=g.querySelector('.bb-chakra-art-socket').getBoundingClientRect();return r.top+r.height/2>p.top+p.height/2&&r.bottom<=innerHeight&&r.left>=0}),halo:getComputedStyle(root.querySelector('.bb-chakra-ready-halo')).visibility};
    });
-   assert.deepEqual(report,{count:4,phase:[0,-.5,-1,-1.5],duration:'2s',advances:true,within:true,halo:'hidden'},name+' wrapped 12fps atlas');
+   assert.deepEqual(report,{count:4,phase:[0,6,12,18],advances:true,geometry:true,within:true,halo:'hidden'},name+' wrapped 12fps atlas');
    await page.evaluate(()=>window.update(8,4));await page.waitForTimeout(450);await page.evaluate(()=>window.update(8,4));
    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.bb-chakra-art-slot')].every(g=>g.dataset.tier==='charged'&&g.hasAttribute('data-spend')&&g.querySelector('.bb-chakra-art-ultimate').hasAttribute('data-visible'))&&getComputedStyle(document.querySelector('.bb-chakra-ready-halo')).visibility==='visible'));
    await page.evaluate(()=>window.update(6,1));await page.waitForTimeout(450);await page.evaluate(()=>window.update(6,1));
@@ -43,3 +45,4 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
   console.log(name+' V3 chakra art PASS: asset geometry, 24 frames/2s, phase, preview, halo, bright/red backgrounds, reduced motion');
  }finally{await browser.close()}
 }
+

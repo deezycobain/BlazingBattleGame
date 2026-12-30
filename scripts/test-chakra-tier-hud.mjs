@@ -31,6 +31,7 @@ const generatorContext=vm.createContext({replaceOne:(source,before,after)=>{
 vm.runInContext(generator,generatorContext);
 new vm.Script(generatorContext.withArenaPremiumHud(full));
 vm.runInContext(full.slice(full.indexOf('function chakraGradient('),full.indexOf('function statusLabel(')),context);
+for(let i=0;i<48;i++)for(let rank=0;rank<4;rank++)assert.equal(context.bbChakraFrame((i+.01)*1000/12,rank),(i+rank*6)%24);
 const root=new Node('button');
 for(const n of ['bb-dock-portrait','bb-reserve-portrait']){const e=new Node('span');e.className=n;root.appendChild(e)}
 const unit={name:'test',chakra:0,maxChakra:8};
@@ -48,6 +49,7 @@ for(let value=0;value<=8;value++){
   assert.equal(has(g.querySelector('.bb-chakra-art-ultimate'),'data-visible'),charged);
   assert.equal(has(g.querySelector('.bb-chakra-art-next'),'data-visible'),value<8&&i===value%4);
   assert.equal(g.querySelector('.bb-chakra-live-atlas').getAttribute('href'),art.blueAtlas);
+  assert.equal(g.querySelector('.bb-chakra-art-orb').getAttribute('viewBox'),'-16 -16 160 160');
   for(const layer of ['orb','ultimate','next','preview'])for(const attr of ['x','y','width','height'])assert.equal(g.querySelector('.bb-chakra-art-'+layer).getAttribute(attr),g.querySelector('.bb-chakra-art-socket').getAttribute(attr));
  }
  for(let cost=1;cost<=value;cost++){
@@ -69,3 +71,4 @@ for(const cost of [2,4,6,8]){
 }
 unit.maxChakra=10;unit.chakra=10;context.syncChakra(root,unit,null);assert.equal(root.querySelector('.bb-chakra-count').textContent,'10/10');assert.ok(has(root.querySelector('.bb-chakra-count'),'data-extra-capacity'));
 console.log('V3 four-bubble HUD PASS: 0–8, cost preview, rim progression, gain/spend, exact cost, extra capacity');
+

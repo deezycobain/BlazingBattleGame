@@ -43,6 +43,7 @@ export async function assertItachiUltimate(page){
     const probe=()=>{if(primary.hp<1000)return resolve(splash.hp===1000);if(performance.now()>deadline)return reject(Error('Primary failed to ignite'));requestAnimationFrame(probe)};
     requestAnimationFrame(probe);
    });
+   const geometry=[primary,splash].map(e=>window.BlazingUltimate.engulfGeometry(e));
    await waitSettled(token);
    const settled={hp:[primary.hp,splash.hp,far.hp],burn:[primary,splash,far].map(e=>R.getStatus(e,'burn')?.turns||0),chakra:u.chakra,phase:s.phase,armed:!!s.bbUltimateArmed};
    const damage=[R.computeScaledDamage(u.attack,spec.damage_multiplier),R.computeScaledDamage(u.attack,spec.splash_multiplier)];
@@ -52,7 +53,7 @@ export async function assertItachiUltimate(page){
    splash.hp=1;s.phase='cpu';s.ready={kind:'enemy',ref:splash};globalThis.eval('cpuTurn')();
    const lethal={hp:splash.hp,burn:R.getStatus(splash,'burn')?.turns||0};
    await waitSettled(globalThis.eval('ACTIVE_ACTION_TOKEN'));
-   return {regular,armed,deselected,marks,token,committed,paused,settled,damage,later,lethal,body,images,staggered};
+   return {regular,armed,deselected,marks,token,committed,paused,settled,damage,later,lethal,body,images,staggered,geometry};
   }finally{
    window.BlazingBattlePause.resume();globalThis.eval('invalidateActions')();
    s.pairs=oldPairs;s.enemies=oldEnemies;for(const [p,x,y] of oldPositions){p.x=x;p.y=y;p.gauge=-100000}
@@ -68,9 +69,11 @@ export async function assertItachiUltimate(page){
  assert.deepEqual(result.body,{kind:'amaterasu_cast',duration:2000,frameMs:1000/30});
  assert.deepEqual(result.images,[...Array.from({length:6},()=>[1280,1024]),...Array.from({length:3},()=>[2560,512]),[2304,288],[2304,288],[2304,144]]);
  assert.equal(result.staggered,true,'primary must ignite before splash');
+ assert.ok(result.geometry.every(g=>g.measured&&g.height>0&&g.width>0),'actual enemy body geometry must feed engulf');
  assert.deepEqual(result.paused,{hp:[1000,1000,1000],chakra:0,token:result.token});
  assert.deepEqual(result.settled,{hp:[1000-result.damage[0],1000-result.damage[1],1000],burn:[3,3,0],chakra:1,phase:'charge',armed:false});
  assert.deepEqual(result.later,result.settled.hp);
  assert.equal(result.lethal.hp,0);
  console.log('Itachi ultimate browser PASS: real portrait cycling, matching target preview, 8 cost, pause-resume, exact primary/splash, three-turn burn and lethal enemy tick.');
 }
+
