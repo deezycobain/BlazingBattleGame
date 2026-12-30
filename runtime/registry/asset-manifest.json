@@ -277,6 +277,13 @@
           "required_runtime_frames": 6,
           "renderer": "BlazingFrameRuntime",
           "usage": "Six-frame Tsukuyomi casting body animation; full-screen and target illusion artwork remain separate VFX resources."
+        },
+        "amaterasu_cast": {
+          "resource_id": "itachi.animation.amaterasu_cast",
+          "type": "spritesheet",
+          "renderer": "BlazingUltimate.drawBody",
+          "usage": "Supplied 60-frame 30 FPS nonlooping cast on three WebP pages.",
+          "path": "assets/characters/itachi/sprites/runtime/ultimate/amaterasu/manifest.json"
         }
       },
       "vfx": {
@@ -340,6 +347,13 @@
           "renderer": "BlazingUltimate.drawCast",
           "usage": "Supplied Amaterasu Crossing 120-frame nonlooping VFX, six WebP pages.",
           "path": "assets/characters/itachi/vfx/ultimate/amaterasu/manifest.json"
+        },
+        "amaterasu_blown": {
+          "resource_id": "itachi.vfx.ultimate.amaterasu_blown",
+          "type": "spritesheet",
+          "renderer": "BlazingUltimate.drawCast",
+          "usage": "Supplied 45-frame 30 FPS mouth-anchored blown-fire VFX on three WebP pages.",
+          "path": "assets/characters/itachi/vfx/ultimate/amaterasu-blown/manifest.json"
         }
       }
     },
