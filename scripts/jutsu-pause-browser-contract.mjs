@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // Stage two living targets regardless of encounter RNG; only the first is in range.
 export async function assertPausedJutsu(page,name){
  const result=await page.evaluate(async name=>{
-  const s=eval('S'),front=eval('front'),bounds=eval('BATTLE_BOUNDS');
+  const s=globalThis.eval('S'),front=globalThis.eval('front'),bounds=globalThis.eval('BATTLE_BOUNDS');
   const pair=s.pairs.find(p=>front(p)?.name===name);
   const template=s.enemies.find(e=>e.hp>0);
   if(!pair||!template)throw Error('Missing actor or encounter: '+name);
@@ -12,7 +12,7 @@ export async function assertPausedJutsu(page,name){
   const oldPairs=s.pairs,oldEnemies=s.enemies;
   const oldPositions=oldPairs.map(p=>[p,p.x,p.y]);
   const u=front(pair),cost=window.BlazingChakra.cost(u);
-  const ability=eval('canonicalUnit')(name).abilities.jutsu;
+  const ability=globalThis.eval('canonicalUnit')(name).abilities.jutsu;
   const initial=u.maxChakra;
   const makeEnemy=(x,y)=>({...template,x,y,hp:50000,maxHp:50000,gauge:-100000,defense:0,statusEffects:{}});
   const primary=makeEnemy(bounds.left+(bounds.right-bounds.left)*.36+65,(bounds.top+bounds.bottom)/2);
@@ -22,21 +22,21 @@ export async function assertPausedJutsu(page,name){
    pair.x=primary.x-65;pair.y=primary.y;pair.gauge=-100000;
    u.chakra=initial;u.rotation=0;
    s.phase='player';s.ready={kind:'pair',ref:pair};s.action='jutsu';s.anim=null;
-   const proxy=eval('attackProxy')(u);
-   const eligible=s.enemies.filter(e=>eval('hits')(pair,proxy,e));
+   const proxy=globalThis.eval('attackProxy')(u);
+   const eligible=s.enemies.filter(e=>globalThis.eval('hits')(pair,proxy,e));
    if(!eligible.includes(primary))throw Error('Fixture primary outside attack field: '+name);
    if(name==='Itachi'&&eligible.includes(secondary))throw Error('Fixture secondary inside attack field');
    const expected=window.BlazingCombatRuntime.mitigatedDamage(u.jutsuDamage,primary.defense).damage;
-   eval('resolvePlayer')();
-   const token=eval('ACTIVE_ACTION_TOKEN');
+   globalThis.eval('resolvePlayer')();
+   const token=globalThis.eval('ACTIVE_ACTION_TOKEN');
    const committed=u.chakra;
    // Pause before the first impact, beyond the old watchdog deadline.
    if(!window.BlazingBattlePause.pause())throw Error('Failed to pause');
    await sleep(5000);
-   const paused={hp:primary.hp,secondary:secondary.hp,chakra:u.chakra,phase:s.phase,token:eval('ACTIVE_ACTION_TOKEN')};
+   const paused={hp:primary.hp,secondary:secondary.hp,chakra:u.chakra,phase:s.phase,token:globalThis.eval('ACTIVE_ACTION_TOKEN')};
    window.BlazingBattlePause.resume();
    const until=performance.now()+9000;
-   while(s.bbChakraTurn||eval('ACTIVE_ACTION_TOKEN')===token||s.anim){
+   while(s.bbChakraTurn||globalThis.eval('ACTIVE_ACTION_TOKEN')===token||s.anim){
     if(performance.now()>until)throw Error('Cast did not settle: '+name);
     await sleep(40);
    }
@@ -46,7 +46,7 @@ export async function assertPausedJutsu(page,name){
     later:{hp:primary.hp,secondary:secondary.hp,chakra:u.chakra},closed:!s.bbChakraTurn&&!s.anim};
   }finally{
    window.BlazingBattlePause.resume();
-   eval('invalidateActions')();
+   globalThis.eval('invalidateActions')();
    s.pairs=oldPairs;s.enemies=oldEnemies;
    for(const [p,x,y] of oldPositions){p.x=x;p.y=y;p.gauge=-100000}
    for(const e of oldEnemies)e.gauge=-100000;
