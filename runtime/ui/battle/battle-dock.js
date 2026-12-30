@@ -148,7 +148,8 @@ function syncChakra(el,unit,sub,spendCost=0){
    for(const layer of ['socket','orb','preview','flash']){
     const image=document.createElementNS(ring.namespaceURI,layer==='orb'?'svg':'image');
     image.classList.add('bb-chakra-art-'+layer);
-    for(const [k,v] of Object.entries(placement))image.setAttribute(k,v);
+    const layerPlacement=layer==='orb'?{x:geometry.cx-9.75,y:geometry.cy-9.75,width:19.5,height:19.5}:placement;
+    for(const [k,v] of Object.entries(layerPlacement))image.setAttribute(k,v);
     if(layer==='orb'){
      // One clipped cell of the 6×4 atlas; the socket and cell share exact geometry.
      image.setAttribute('viewBox','0 0 128 128');image.setAttribute('overflow','hidden');
@@ -164,6 +165,7 @@ function syncChakra(el,unit,sub,spendCost=0){
      spin.classList.add('bb-chakra-ultimate-spin');spin.appendChild(image);motion.appendChild(spin);group.appendChild(motion);
     }else group.appendChild(image);
    }
+   const rim=document.createElementNS(ring.namespaceURI,'path');rim.classList.add('bb-chakra-bezel-rim');rim.setAttribute('d',bezel.getAttribute('d'));group.appendChild(rim);
    ring.appendChild(group);
   }
  }

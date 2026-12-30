@@ -55,8 +55,9 @@ for(let value=0;value<=8;value++){
   assert.equal(groups[i].querySelector('.bb-chakra-art-socket').getAttribute('href'),value===8?art.readySocket:art.socket);
   const orb=groups[i].querySelector('.bb-chakra-art-orb'),socket=groups[i].querySelector('.bb-chakra-art-socket');
   assert.equal(orb.querySelector('.bb-chakra-live-atlas').getAttribute('href'),tier==='crimson'?art.ultimateLive:tier==='blue'?art.regularLive:null);
-  for(const k of ['x','y','width','height'])assert.equal(orb.getAttribute(k),socket.getAttribute(k));
-  assert.equal(orb.getAttribute('width'),'25.5');
+  for(const [x,w] of [['x','width'],['y','height']])assert.ok(Math.abs(+orb.getAttribute(x)+ +orb.getAttribute(w)/2- +socket.getAttribute(x)- +socket.getAttribute(w)/2)<.0001);
+  assert.equal(orb.getAttribute('width'),'19.5');assert.equal(socket.getAttribute('width'),'25.5');
+  assert.ok(groups[i].querySelector('.bb-chakra-bezel-rim'));
   assert.equal(orb.getAttribute('viewBox'),'0 0 128 128');
   assert.equal(orb.getAttribute('overflow'),'hidden');
  }

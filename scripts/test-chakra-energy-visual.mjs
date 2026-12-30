@@ -29,7 +29,7 @@ for(const [name,engine] of local?[['chromium',chromium]]:[['chromium',chromium],
    const motion=slots[1].querySelector('.bb-chakra-live-motion'),firstPulse=getComputedStyle(motion).transform;
    const pulseAnimation=getComputedStyle(motion).animationName;
    const noHalo=!root.querySelector('.bb-chakra-art-glow');
-   const sameGeometry=slots.every(g=>['x','y','width','height'].every(k=>g.querySelector('.bb-chakra-art-orb').getAttribute(k)===g.querySelector('.bb-chakra-art-socket').getAttribute(k)));
+   const sameGeometry=slots.every(g=>{const a=g.querySelector('.bb-chakra-art-orb'),b=g.querySelector('.bb-chakra-art-socket');return +a.getAttribute('width')<+b.getAttribute('width')&&[['x','width'],['y','height']].every(([x,w])=>Math.abs(+a.getAttribute(x)+ +a.getAttribute(w)/2- +b.getAttribute(x)- +b.getAttribute(w)/2)<.001)&&!!g.querySelector('.bb-chakra-bezel-rim')});
    const rects=slots.map(g=>g.querySelector('.bb-chakra-art-socket').getBoundingClientRect());
    const mid=portrait.top+portrait.height/2;
    const wrapped=rects.every(r=>r.top+r.height/2>=mid&&r.bottom<=innerHeight&&r.left>=0)&&
