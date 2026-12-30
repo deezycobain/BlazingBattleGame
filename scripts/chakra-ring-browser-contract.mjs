@@ -20,33 +20,38 @@ export async function readChakraRings(probe = false) {
       noninteractive: style?.pointerEvents === 'none'
     };
   };
+  async function waitForValue(button,value){
+    const ring=button.querySelector('.bb-chakra-ring');
+    if(ring?.dataset.style!=='orbs')return;
+    const expected=Math.min(8,value),deadline=performance.now()+4000;
+    while(Number(ring.dataset.chakra)!==expected){
+      if(performance.now()>deadline)throw Error('Chakra visual transition did not settle at '+expected);
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
+  }
   window.BlazingBattleDock.sync();
+  // The fixture can seed several seats immediately before this probe. Inspect
+  // their rendered counts after each visual queue catches up to gameplay.
+  await Promise.all(units.map(button=>waitForValue(button,front(button._bbPair).chakra)));
   const rings = units.map(info);
   if (!probe) return { rings };
   const active = units.find(button => button.classList.contains('active'));
   if (!active) throw Error('No active fighter to test Chakra segment updates');
   const unit = front(active._bbPair), original = unit.chakra;
   const reduced = original === 0 ? Math.min(1, unit.maxChakra) : original - 1;
-  async function waitForValue(value){
-    const deadline=performance.now()+2000;
-    while(Number(active.querySelector('.bb-chakra-ring').dataset.chakra)!==Math.min(8,value)){
-      if(performance.now()>deadline)throw Error('Chakra visual transition did not settle');
-      await new Promise(resolve=>requestAnimationFrame(resolve));
-    }
-  }
   try {
     const tiers=[];
     if(active.querySelector('.bb-chakra-ring')?.dataset.style==='orbs'){
       for(let v=0;v<=Math.min(8,unit.maxChakra);v++){
         unit.chakra=v;window.BlazingBattleDock.sync();
-        await waitForValue(v);tiers.push(info(active));
+        await waitForValue(active,v);tiers.push(info(active));
       }
       unit.chakra=original;window.BlazingBattleDock.sync();
     }
-    if(active.querySelector('.bb-chakra-ring')?.dataset.style==='orbs')await waitForValue(original);
+    await waitForValue(active,original);
     unit.chakra = reduced;
     window.BlazingBattleDock.sync();
-    if(active.querySelector('.bb-chakra-ring')?.dataset.style==='orbs')await waitForValue(reduced);
+    await waitForValue(active,reduced);
     return { rings, tiers, changed: info(active), delta: active.dataset.chakraChange,
       expectedDelta: reduced > original ? 'gain' : 'spend' };
   } finally {
