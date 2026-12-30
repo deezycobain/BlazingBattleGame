@@ -42,10 +42,11 @@ function restore(unit,ledger){
  unit.maxChakra=integer(d.combat.chakra_max)+sum(unit.bbChakra.effects||[],'chakra_capacity');
  unit.jutsuCost=cost(unit);normalize(unit);
 }
-function cost(unit){const d=data(unit);return d?.abilities?.jutsu?Math.max(0,integer(d.abilities.jutsu.cost)-sum(unit.bbChakra?.effects||perks(unit),'jutsu_cost_reduction')):Infinity}
-function available(unit){normalize(unit);return !!data(unit)?.abilities?.jutsu&&data(unit)?.readiness?.jutsu!==false&&!window.BlazingCombatRuntime?.hasStatus(unit,'silence')&&unit.chakra>=cost(unit)}
+function ability(unit,tier='jutsu'){return data(unit)?.abilities?.[tier==='ultimate'?'ultimate':'jutsu']||null}
+function cost(unit,tier='jutsu'){const a=ability(unit,tier);return a?Math.max(0,integer(a.cost)-sum(unit.bbChakra?.effects||perks(unit),'jutsu_cost_reduction')):Infinity}
+function available(unit,tier='jutsu'){normalize(unit);return !!ability(unit,tier)&&data(unit)?.readiness?.jutsu!==false&&!window.BlazingCombatRuntime?.hasStatus(unit,'silence')&&unit.chakra>=cost(unit,tier)}
 function change(unit,amount){const before=normalize(unit);unit.chakra=Math.max(0,Math.min(unit.maxChakra,before+Math.trunc(amount)));return unit.chakra-before}
-function commit(unit,token){token=session+":"+token;initialize(unit);if(unit.bbChakra?.cast===token)return false;if(!available(unit))return false;change(unit,-cost(unit));unit.bbChakra.cast=token;return true}
+function commit(unit,token,tier='jutsu'){token=session+":"+token;initialize(unit);if(unit.bbChakra?.cast===token)return false;if(!available(unit,tier))return false;change(unit,-cost(unit,tier));unit.bbChakra.cast=token;return true}
 function complete(unit,token,partner=null){
  token=session+":"+token;initialize(unit);
  if(!unit.bbChakra||unit.bbChakra.completed===token)return 0;
@@ -74,5 +75,5 @@ function checkpoint(s){
 function labels(unit,partner){
  if(!partner){try{const team=globalThis.eval('getActiveTeam()'),d=data(unit),i=team.indexOf(d?.display_name);if(i>=0)partner={name:team[i%2?i-1:i+1]}}catch{}}
  return perks(unit,partner).map(p=>`${p.synergy?'Synergy · ':''}${p.label||p.effect.replaceAll('_',' ')} +${p.amount}`)}
-window.BlazingChakra=Object.freeze({capabilities,configure,data,perks,initialize,initializePair,restore,normalize,cost,available,commit,complete,checkpoint,labels});
+window.BlazingChakra=Object.freeze({capabilities,configure,data,perks,initialize,initializePair,restore,normalize,ability,cost,available,commit,complete,checkpoint,labels});
 })();

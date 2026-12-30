@@ -57,7 +57,7 @@ async function run(name,type){
     idleLoaded:await waitLoaded(idle),runLoaded:await waitLoaded(runFrames),basicLoaded:await waitLoaded(basic),jutsuLoaded:await waitLoaded(jutsu),crowFramesLoaded:await waitLoaded(crowFrames),
     scaleContract:{version:visual?.version||'',base:Number(visual?.baseRendererScale)||0,itachi:Number(visual?.legacySourceCompensation?.Itachi)||0},
     markers:{
-     basic:html.includes('animateItachiCrowStrike'),jutsu:html.includes('animateItachiAmaterasu'),
+     basic:html.includes('animateItachiCrowStrike'),jutsu:html.includes('animateItachiFireball'),
      scale:html.includes('blazing-fighter-visual-standard')&&html.includes('bbFighterVisualScale=bbVisualContract.baseRendererScale')&&html.includes('bbSourceCompensation=bbVisualContract.legacySourceCompensation[name]??1'),
      motion:html.includes("const itachiMotionFrames=name==='Itachi'")&&html.includes('ITACHI_RUN_FRAMES')&&html.includes('if(heldName&&Math.abs(pt.x-previousDragX)>=1.25)')&&html.includes('if(!isEnemy&&actor?.name&&S.drag&&S.dragUnitName===actor.name&&Number.isFinite(S.dragFacing))'),
      crowFlock:html.includes('ITACHI_CROW_ATTACK_VFX_FRAMES')&&html.includes('vfx/basic/crows/runtime/frame_12.png')&&html.includes('drawItachiCrowFrame')
@@ -80,7 +80,7 @@ async function run(name,type){
   await page.waitForFunction(()=>!globalThis.eval('S').anim&&globalThis.eval('S').phase==='charge');
   await assertPausedJutsu(page,'Itachi');
   if(errors.length)throw new Error(`pageerror: ${errors.join(' | ')}`);
-  console.log(`Itachi battle smoke PASS (${name}): canonical fighter scale contract, Crow Chakra Strike, and current Amaterasu pause/resume verified.`);
+  console.log(`Itachi battle smoke PASS (${name}): canonical fighter scale contract, Crow Chakra Strike, and current Fireball pause/resume verified.`);
   await context.close();
  }finally{if(browser)await browser.close().catch(()=>{})}
 }

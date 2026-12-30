@@ -381,3 +381,18 @@
     display:block!important; position:absolute; top:0; left:0; font-size:8px; color:#fff; background:#101725e8; border-radius:4px; padding:1px 3px; pointer-events:none;
   }
 }
+
+/* Selected ability only; portraits and orbit positions remain unchanged. */
+@media (orientation:landscape) {
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-cast-label]::after {
+  content:attr(data-bb-cast-label);position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);
+  white-space:nowrap;font-size:8px;letter-spacing:.04em;padding:3px 5px;
+  background:#142334ee;color:#b9f4ff;border:1px solid #5ba4bd;border-radius:4px;pointer-events:none;z-index:8;
+ }
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-ultimate-selected]::after {
+  color:#f4c3ff;background:#20102e;border-color:#a66be3;
+ }
+ [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-unit[data-bb-ultimate-selected] .bb-dock-portrait {
+  border-color:#ee75a8;box-shadow:0 0 0 1px #f5c06a,0 0 9px #a43cda;
+ }
+}

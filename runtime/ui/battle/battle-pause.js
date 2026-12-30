@@ -94,8 +94,8 @@ function setPaused(next){
   const caster=s?.bbChakraTurn?.unit?.name;
   if(s?.phase==='resolve'&&s.action==='jutsu'&&['Nio','Itachi'].includes(caster)){
    const shift=(obj,keys)=>{for(const key of keys)if(Number.isFinite(obj?.[key]))obj[key]+=elapsed};
-   shift(s.anim?.attackPose?.[caster],['start']);
-   for(const f of s.floaters||[])if(['nioEnergyBeam','itachiAmaterasu'].includes(f.kind))shift(f,['start','lastImpactAt']);
+   if(!s.bbUltimateArmed)shift(s.anim?.attackPose?.[caster],['start']);
+   for(const f of s.floaters||[])if(['nioEnergyBeam','itachiFireball'].includes(f.kind))shift(f,['start','lastImpactAt']);
    shift(s.jutsuDim,['start','end']);
   }
   ui.root.classList.remove('active');document.body.classList.remove('bb-battle-paused');

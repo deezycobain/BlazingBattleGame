@@ -1,3 +1,4 @@
+import {assertItachiUltimate} from './itachi-ultimate-browser-contract.mjs';
 import {assertPausedJutsu} from './jutsu-pause-browser-contract.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -225,6 +226,7 @@ for (const name of browserNames) {
     for(const actor of ['Johnny Fore','Nio'])await assertPausedJutsu(page,actor);
     await assertPausedJutsu(page,'Itachi',{viaPortrait:true,charge:4});
     await assertPausedJutsu(page,'Itachi',{viaPortrait:true,charge:8});
+    await assertItachiUltimate(page);
     const walletBefore=await page.evaluate(()=>window.BlazingEconomy.load());
     await tap('#bbBattlePauseButton');
     await tap('[data-pause-action="map"]');

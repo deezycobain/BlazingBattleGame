@@ -321,18 +321,24 @@
           "renderer": "BlazingFrameRuntime",
           "usage": "Twelve-frame authored side-angle crow flock with flapping wings, red smoke, red lightning, and target impact."
         },
-        "amaterasu_projectile": {
+        "fireball_projectile": {
           "resource_id": "uploaded-v3.fireball.projectile",
           "path": "assets/vfx/uploaded-v3/fireball/projectile/",
           "required_runtime_frames": 8,
-          "renderer": "animateItachiAmaterasu",
-          "usage": "September 27 fire atlas rendered as black-violet Amaterasu without altering the uploaded PNGs."
+          "renderer": "animateItachiFireball",
+          "usage": "Approved fire atlas with warm color and increased scale."
         },
-        "amaterasu_impact": {
+        "fireball_impact": {
           "resource_id": "uploaded-v3.fireball.impact",
           "path": "assets/vfx/uploaded-v3/fireball/impact/",
           "required_runtime_frames": 8,
-          "renderer": "animateItachiAmaterasu"
+          "renderer": "animateItachiFireball"
+        },
+        "amaterasu": {
+          "resource_id": "itachi.vfx.ultimate.amaterasu",
+          "type": "procedural",
+          "renderer": "BlazingUltimate.drawCast",
+          "usage": "Original black-violet ignition, spread, and persistent burn flames."
         }
       }
     },

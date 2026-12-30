@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview, feature/v0.11.3-battlefield-lighting, feature/v0.11.4-arena-quick-switch, feature/v0.11.5-combat-polish, feature/v0.11.6-grounded-chakra, feature/v0.11.7-official-chakra-art, feature/v0.11.8-living-chakra, feature/v0.11.9-live-chakra-v3, feature/v0.11.10-organic-chakra, feature/v0.11.11-chakra-fit, feature/v0.11.12-engineering-stabilization, feature/v0.11.13-chakra-wave, feature/v0.11.14-chakra-order]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview, feature/v0.11.3-battlefield-lighting, feature/v0.11.4-arena-quick-switch, feature/v0.11.5-combat-polish, feature/v0.11.6-grounded-chakra, feature/v0.11.7-official-chakra-art, feature/v0.11.8-living-chakra, feature/v0.11.9-live-chakra-v3, feature/v0.11.10-organic-chakra, feature/v0.11.11-chakra-fit, feature/v0.11.12-engineering-stabilization, feature/v0.11.13-chakra-wave, feature/v0.11.14-chakra-order, feature/v0.11.15-itachi-ultimate]
   pull_request:
     branches: [main, dev]
 permissions:
@@ -42,6 +42,7 @@ jobs:
           node scripts/native-map-preview-test.mjs
           node scripts/arena-color-grade-test.mjs
           node scripts/arena-actor-shadows-test.mjs
+          node scripts/test-itachi-ultimate.mjs
           node scripts/test-chakra-tier-hud.mjs
           node scripts/test-chakra-energy-visual.mjs
       - name: Chromium and WebKit unified regressions

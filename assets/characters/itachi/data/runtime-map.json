@@ -37,10 +37,10 @@
         "runtime_path": "assets/characters/itachi/vfx/basic/crows/runtime/"
       }
     },
-    "amaterasu": {
+    "fireball_jutsu": {
       "slot": "jutsu",
       "animation_id": "itachi.animation.basic_attack",
-      "runtime_handler": "animateItachiAmaterasu",
+      "runtime_handler": "animateItachiFireball",
       "cost_source": "abilities.jutsu.cost",
       "gameplay_actions": [
         {
@@ -61,7 +61,44 @@
         "cast_duration_ms": 340,
         "flight_duration_ms": 520,
         "impact_duration_ms": 520,
-        "tint": "black_violet_flame"
+        "tint": "warm_fire"
+      }
+    },
+    "amaterasu": {
+      "slot": "ultimate",
+      "animation_id": "itachi.animation.basic_attack",
+      "runtime_handler": "bbItachiAmaterasu",
+      "cost_source": "abilities.ultimate.cost",
+      "gameplay_actions": [
+        {
+          "event": "on_impact",
+          "action_id": "damage_target",
+          "parameters": {
+            "multiplier_source": "abilities.ultimate.damage_multiplier"
+          },
+          "target_selector": "primary_target"
+        },
+        {
+          "event": "on_impact",
+          "action_id": "damage_targets",
+          "parameters": {
+            "multiplier_source": "abilities.ultimate.splash_multiplier"
+          },
+          "target_selector": "nearby_enemies"
+        },
+        {
+          "event": "on_impact",
+          "action_id": "apply_status_targets",
+          "parameters": {
+            "effect": "burn",
+            "turns": 3,
+            "damage_source": "abilities.ultimate.burn"
+          },
+          "target_selector": "surviving_targets"
+        }
+      ],
+      "vfx": {
+        "cast": "itachi.vfx.ultimate.amaterasu"
       }
     }
   },

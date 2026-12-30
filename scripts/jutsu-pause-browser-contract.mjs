@@ -31,7 +31,7 @@ export async function assertPausedJutsu(page,name,{viaPortrait=false,charge=null
     const seat=[...document.querySelectorAll('#bbBattleDock .bb-dock-unit')].find(el=>el._bbPair===pair);
     if(!seat||seat.disabled)throw Error('Itachi portrait unavailable at '+initial+' Chakra');
     seat.click();
-    if(s.action!=='jutsu')throw Error('Itachi portrait did not arm Amaterasu at '+initial+' Chakra');
+    if(s.action!=='jutsu')throw Error('Itachi portrait did not arm Fireball at '+initial+' Chakra');
    }
    const proxy=globalThis.eval('attackProxy')(u);
    const eligible=s.enemies.filter(e=>globalThis.eval('hits')(pair,proxy,e));
@@ -64,7 +64,7 @@ export async function assertPausedJutsu(page,name,{viaPortrait=false,charge=null
    s.anim=null;s.ready=null;s.bbChakraTurn=null;s.phase='charge';s.action='normal';
   }
  },{name,viaPortrait,charge});
- if(name==='Itachi')assert.equal(result.ability,'amaterasu','current Itachi Jutsu');
+ if(name==='Itachi')assert.equal(result.ability,'fireball_jutsu','current Itachi Jutsu');
  assert.equal(result.committed,result.initial-result.cost,name+' exact chakra spend');
  assert.deepEqual(result.paused,{hp:50000,secondary:50000,chakra:result.committed,phase:'resolve',token:result.token},name+' five-second pause must freeze action');
  assert.deepEqual(result.settled,{hp:50000-result.expected,secondary:50000,chakra:Math.min(result.capacity,result.committed+1),phase:'charge'},name+' exact damage, one chakra gain, completed turn');

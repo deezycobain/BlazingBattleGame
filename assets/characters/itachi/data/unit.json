@@ -55,8 +55,8 @@
       }
     },
     "jutsu": {
-      "id": "amaterasu",
-      "name": "Amaterasu",
+      "id": "fireball_jutsu",
+      "name": "Fireball Jutsu",
       "cost": 4,
       "damage_multiplier": 1.82,
       "delivery": "projectile",
@@ -64,13 +64,34 @@
       "ultimate": false,
       "target_mode": "single",
       "presentation": {
-        "runtime_driver": "animateItachiAmaterasu",
+        "runtime_driver": "animateItachiFireball",
         "cast_duration_ms": 340,
         "flight_duration_ms": 520,
         "impact_duration_ms": 520,
-        "screen_dim_alpha": 0.14,
+        "screen_dim_alpha": 0.08,
         "body_facing_mode": "target_locked",
         "projectile_origin_mode": "forward_facing"
+      },
+      "single_target_selector": "nearest_in_shape"
+    },
+    "ultimate": {
+      "id": "amaterasu",
+      "name": "Amaterasu",
+      "cost": 8,
+      "category": "ultimate",
+      "ultimate": true,
+      "target_mode": "primary_and_nearby",
+      "damage_multiplier": 2.65,
+      "splash_multiplier": 1.55,
+      "spread_radius": 104,
+      "burn": {
+        "turns": 3,
+        "damage_percent_max_hp": 0.06,
+        "max_damage_per_turn": 18
+      },
+      "presentation": {
+        "runtime_driver": "bbItachiAmaterasu",
+        "duration_ms": 2300
       }
     }
   },
@@ -95,13 +116,13 @@
     "basic_attack": true,
     "jutsu": true,
     "recoil": false,
-    "notes": "September 27 test presentation: Chakra/Jutsu is Amaterasu, using the uploaded fire sequence tinted black-violet at runtime. The earlier Tsukuyomi files remain archived and are not deleted.",
+    "notes": "Fireball Jutsu is the regular 4-chakra cast. Amaterasu is an 8-chakra primary-and-nearby cast with three enemy-turn burn; archived Tsukuyomi art unchanged.",
     "animation_map": true
   },
   "balance": {
     "status": "provisional",
-    "pass": "september27-amaterasu-test",
-    "notes": "Amaterasu is a single-target, 4-chakra test Jutsu with provisional 1.82x damage. Tune after seeing its timing and target readability in battle."
+    "pass": "v0.11.15-itachi-ultimate",
+    "notes": "Provisional: 1.82x Fireball, 2.65x Amaterasu primary, 1.55x splash; burn 6% max HP capped at 18 raw per enemy turn for three turns."
   },
   "animation_standard": {
     "version": "v0.7-itachi-initial",

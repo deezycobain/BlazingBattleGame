@@ -26,12 +26,12 @@ function blockingJutsuStatus(unit){
  return Object.values(bag).some(status=>String(status?.id||'').toLowerCase()==='silence'&&Number(status?.turns)>0);
 }
 function roadJutsuEligibility(s,pair){
- const unit=pair?read('front')?.(pair):null,data=unitData(unit),ability=data?.abilities?.jutsu;
- const rawCost=Number(unit?.jutsuCost??ability?.cost),cost=window.BlazingChakra?.cost(unit)??(Number.isFinite(rawCost)?Math.max(0,rawCost):Infinity);
+ const unit=pair?read('front')?.(pair):null,data=unitData(unit),tier=s?.bbUltimateArmed&&window.BlazingUltimate?.ability(unit)?'ultimate':'jutsu',ability=data?.abilities?.[tier];
+ const rawCost=Number(unit?.jutsuCost??ability?.cost),cost=window.BlazingChakra?.cost(unit,tier)??(Number.isFinite(rawCost)?Math.max(0,rawCost):Infinity);
  const chakra=Math.max(0,Number(unit?.chakra)||0),ready=data?.readiness?.jutsu!==false&&!!ability;
  const ownsTurn=!!(s&&pair&&s.phase==='player'&&s.ready?.kind==='pair'&&s.ready.ref===pair);
  const unlocked=!window.BlazingRoadCamera?.isCombatLocked?.()&&!window.BlazingBattlePause?.isPaused?.()&&!s?.bbPaused&&!s?.anim&&!s?.drag;
- return {unit,data,ability,cost,chakra,enabled:ownsTurn&&unlocked&&ready&&!blockingJutsuStatus(unit)&&chakra>=cost};
+ return {unit,data,ability,tier,cost,chakra,enabled:ownsTurn&&unlocked&&ready&&!blockingJutsuStatus(unit)&&chakra>=cost};
 }
 function syncRoadJutsuControl(s,pair=s?.ready?.kind==='pair'?s.ready.ref:null){
  if(!s||!pair)return null;
@@ -43,7 +43,20 @@ function syncRoadJutsuControl(s,pair=s?.ready?.kind==='pair'?s.ready.ref:null){
 }
 function setBackdrop(field){const canvas=document.getElementById('game'),bg=canvas?.style?.backgroundImage||'';if(bg&&bg!=='none')field.style.setProperty('--bb-road-backdrop',bg)}
 function sizeField(field){const r=field?.getBoundingClientRect?.();if(!r||!(r.width>0&&r.height>0))return;const width=Math.max(r.width,r.height*(2/3)),height=width*1.5;field.style.setProperty('--bb-field-width',`${width}px`);field.style.setProperty('--bb-field-height',`${height}px`)}
-function toggleJutsu(pair){const s=read('S');if(!s||s.ready?.ref!==pair||window.BlazingRoadCamera?.isCombatLocked?.())return;const normal=control('normal'),jutsu=control('jutsu');if(!normal||!jutsu)return;syncRoadJutsuControl(s,pair);if(isJutsuArmed()){normal.click();return}if(!jutsu.disabled)jutsu.click()}
+function toggleJutsu(pair){
+ const s=read('S');if(!s||s.ready?.ref!==pair||window.BlazingRoadCamera?.isCombatLocked?.())return;
+ const normal=control('normal'),jutsu=control('jutsu');if(!normal||!jutsu)return;
+ const eligibility=syncRoadJutsuControl(s,pair);
+ if(isJutsuArmed()){
+  if(!s.bbUltimateArmed&&eligibility?.enabled&&window.BlazingUltimate?.available(eligibility.unit)){
+   s.bbUltimateArmed=true;
+   s.log='Amaterasu selected — release to ignite the nearest target and spread to nearby enemies.';
+   read('updateUI')?.();sync();return;
+  }
+  normal.click();return;
+ }
+ if(!jutsu.disabled)jutsu.click();
+}
 const arenaSwapTimes=new WeakMap();
 function drawArenaSwapPulse(ctx,pair,pos,now=performance.now()){
  const started=arenaSwapTimes.get(pair);
@@ -304,7 +317,7 @@ function sync(){
    if(sub&&landscape.matches)el.setAttribute('aria-keyshortcuts','ArrowRight');else el.removeAttribute('aria-keyshortcuts');
    el.toggleAttribute('data-bb-can-swap',!!sub&&sub.hp>0&&s.phase==='player'&&s.ready?.ref===pair&&!s.drag&&!s.anim?.settle&&!control('swap')?.disabled);
   }
-  const active=s.ready?.ref===pair,roadAlive=s.bbRunMode==='road'?(shared?.alive??hp>0):unit.hp>0,portraitRing=el.querySelector('.bb-dock-portrait'),statuses=statusMarkup(unit),statusRoot=el.querySelector('.bb-dock-statuses'),element=elementInfo(unit),elementRoot=el.querySelector('.bb-dock-element');el.querySelector('small').textContent=unit.name;el.querySelector('em').textContent='';statusRoot.innerHTML=statuses;statusRoot.hidden=!statuses;elementRoot.hidden=!element;if(element){elementRoot.textContent=element.mark;elementRoot.className='bb-dock-element '+element.element.toLowerCase();elementRoot.setAttribute('aria-label',element.element+' element');}portraitRing.style.backgroundImage='none';syncChakra(el,unit,sub,active&&armed&&roadAlive?eligibility?.cost:0);el.classList.toggle('active',active&&roadAlive);el.classList.toggle('armed',active&&armed&&roadAlive);el.classList.toggle('ko',!roadAlive);el.disabled=!active||!roadAlive||window.BlazingRoadCamera?.isCombatLocked?.();el.setAttribute('aria-pressed',active&&armed?'true':'false');el.setAttribute('aria-label',!roadAlive?`${unit.name}, team defeated`:`${unit.name}, chakra ${unit.chakra} of ${unit.maxChakra}${statuses?`, ${statusRoot.textContent.trim()}`:''}${active?(', tap main portrait to toggle jutsu'+(sub&&sub.hp>0?', tap reserve portrait to switch':'')):''}`)});while(team.children.length>(s.pairs||[]).length)team.lastChild.remove();
+  const active=s.ready?.ref===pair,roadAlive=s.bbRunMode==='road'?(shared?.alive??hp>0):unit.hp>0,portraitRing=el.querySelector('.bb-dock-portrait'),statuses=statusMarkup(unit),statusRoot=el.querySelector('.bb-dock-statuses'),element=elementInfo(unit),elementRoot=el.querySelector('.bb-dock-element');el.querySelector('small').textContent=unit.name;el.querySelector('em').textContent='';statusRoot.innerHTML=statuses;statusRoot.hidden=!statuses;elementRoot.hidden=!element;if(element){elementRoot.textContent=element.mark;elementRoot.className='bb-dock-element '+element.element.toLowerCase();elementRoot.setAttribute('aria-label',element.element+' element');}portraitRing.style.backgroundImage='none';syncChakra(el,unit,sub,active&&armed&&roadAlive?eligibility?.cost:0);el.classList.toggle('active',active&&roadAlive);el.classList.toggle('armed',active&&armed&&roadAlive);el.toggleAttribute('data-bb-ultimate-selected',active&&armed&&roadAlive&&eligibility?.tier==='ultimate');if(active&&armed&&roadAlive&&window.BlazingUltimate?.ability(unit))el.dataset.bbCastLabel=(eligibility?.tier==='ultimate'?'AMATERASU · ':'FIREBALL · ')+eligibility.cost;else delete el.dataset.bbCastLabel;el.classList.toggle('ko',!roadAlive);el.disabled=!active||!roadAlive||window.BlazingRoadCamera?.isCombatLocked?.();el.setAttribute('aria-pressed',active&&armed?'true':'false');el.setAttribute('aria-label',!roadAlive?`${unit.name}, team defeated`:`${unit.name}, chakra ${unit.chakra} of ${unit.maxChakra}${statuses?`, ${statusRoot.textContent.trim()}`:''}${active?((window.BlazingUltimate?.available(unit)?', tap portrait to cycle Basic, Fireball, Amaterasu':', tap main portrait to toggle jutsu')+(sub&&sub.hp>0?', tap reserve portrait to switch':'')):''}`)});while(team.children.length>(s.pairs||[]).length)team.lastChild.remove();
 }
 window.BlazingBattleDock=Object.freeze({sync,syncTurnStrip,roadJutsuEligibility,syncRoadJutsuControl,drawArenaSwapPulse});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();window.addEventListener('resize',sync,{passive:true});window.visualViewport?.addEventListener('resize',sync,{passive:true});setInterval(sync,80);
 })();

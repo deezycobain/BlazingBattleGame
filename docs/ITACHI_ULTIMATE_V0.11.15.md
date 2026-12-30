@@ -1,0 +1,6 @@
+# V0.11.15 — Itachi two-tier Jutsu playtest
+- Basic and regular Fireball (4 Chakra) remain available; full Chakra unlocks the separate 8-Chakra Amaterasu. Tap the active portrait to cycle Basic → Fireball → Amaterasu → Basic (when affordable).
+- Regular Fireball uses the approved fire art, warm tint, larger flight and impact. Ultimate uses original procedural black/violet fire, dimming, short bounded camera push, target spread, and persistent burn feedback.
+- Provisional balance: 1.82x Fireball, 2.65x primary Amaterasu, 1.55x nearby targets within 104 battlefield units of the primary; burn for 3 enemy turns (6% max HP, capped at 18 raw damage/tick, defense mitigation). Reapplication refreshes, doesn't stack. Damage and chakra commit occur once; personal turn completion retains the standard +1 Chakra.
+- Ultimate is wired in the unified landscape entry, including arena/Road/Castle. Historical alternate entry points retain their old regular combat controls. No artwork assets removed or generated.
+- Acceptance: deterministic local mechanics and runtime map tests; Chromium and WebKit unified portrait cycling, target marks, pause/resume, damage, burn, turn completion, and lethal burn. User visual and balance approval remains required.

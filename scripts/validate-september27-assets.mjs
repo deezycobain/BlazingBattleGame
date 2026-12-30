@@ -44,7 +44,7 @@ for(const [rel,count] of [
 ])if(await countFrames(rel)!==count)fail(rel+' must contain '+count+' runtime frames');
 
 const itachi=await readJson('assets/characters/itachi/data/unit.json');
-if(itachi.abilities?.jutsu?.id!=='amaterasu'||itachi.abilities?.jutsu?.presentation?.runtime_driver!=='animateItachiAmaterasu')fail('Itachi must route Chakra/Jutsu to Amaterasu');
+if(itachi.abilities?.jutsu?.id!=='fireball_jutsu'||itachi.abilities?.jutsu?.presentation?.runtime_driver!=='animateItachiFireball')fail('Itachi must route regular Chakra/Jutsu to Fireball');
 const post=await fs.readFile(path.join(root,'scripts/september27-asset-integration-postprocess.mjs'),'utf8');
-for(const marker of ['SEPTEMBER27_BODY_RUNTIME','frames.slice(1,-1).reverse()','bbSeptember27Scale','SEPTEMBER27_VFX','animateItachiAmaterasu','animateGaaraSandBlast','animateSolarNarutoRasengan',"au.name==='Egyptian Gaara'","au.name==='Solar Pharaoh Naruto'","kind:'uploadedFireball'","f.kind==='gaaraSandBlast'","f.kind==='solarNarutoRasengan",'lazy VFX decoding'])if(!post.includes(marker))fail('postprocess marker missing: '+marker);
+for(const marker of ['SEPTEMBER27_BODY_RUNTIME','frames.slice(1,-1).reverse()','bbSeptember27Scale','SEPTEMBER27_VFX','animateItachiFireball','animateGaaraSandBlast','animateSolarNarutoRasengan',"au.name==='Egyptian Gaara'","au.name==='Solar Pharaoh Naruto'","kind:'uploadedFireball'","f.kind==='gaaraSandBlast'","f.kind==='solarNarutoRasengan",'lazy VFX decoding'])if(!post.includes(marker))fail('postprocess marker missing: '+marker);
 console.log('September 27 asset validation PASS: smooth Egyptian idle sequences, balanced Gaara scale, Basic-owned Sand Blast/Sun Rasengan VFX, and neutral placeholder Jutsu contracts are intact.');

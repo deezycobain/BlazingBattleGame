@@ -24,7 +24,7 @@ for(const driver of ['animateSeptember27Projectile','animateNioEnergyBeam','bbAr
    hit(){damage++;enemy.hp--}});
   vm.runInContext(globals+'\n'+extract(driver),ctx);
   vm.runInContext('beginActionToken();armActionWatchdog();',ctx);
-  if(driver==='animateSeptember27Projectile')vm.runInContext("animateSeptember27Projectile('Itachi',{x:0,y:50},enemy,hit,finishAction,{kind:'itachiAmaterasu'})",ctx);
+  if(driver==='animateSeptember27Projectile')vm.runInContext("animateSeptember27Projectile('Itachi',{x:0,y:50},enemy,hit,finishAction,{kind:'itachiFireball'})",ctx);
   if(driver==='animateNioEnergyBeam')vm.runInContext("animateNioEnergyBeam('Nio',{x:0,y:50},enemy,hit,finishAction)",ctx);
   if(driver==='bbArenaCastTimeline')vm.runInContext("let hitOnce=false;bbArenaCastTimeline('John',{x:0,y:50},enemy,{start:0},[],elapsed=>{if(elapsed>=1200&&!hitOnce){hitOnce=true;hit()}return elapsed>=2100},finishAction)",ctx);
   const advance=until=>{while(queue.size){const [id,t]=[...queue].sort((a,b)=>a[1].at-b[1].at)[0];if(t.at>until)break;queue.delete(id);now=t.at;t.cb(now)}now=until};

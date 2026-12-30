@@ -85,7 +85,7 @@ function animateSeptember27Projectile(unitName,from,enemy,onImpact,onDone,{kind,
   },flight);
  },cast);
 }
-function animateItachiAmaterasu(unitName,from,enemy,onImpact,onDone){return animateSeptember27Projectile(unitName,from,enemy,onImpact,onDone,{kind:'itachiAmaterasu',cast:340,flight:520,impact:520,dim:.14})}
+function animateItachiFireball(unitName,from,enemy,onImpact,onDone){return animateSeptember27Projectile(unitName,from,enemy,onImpact,onDone,{kind:'itachiFireball',cast:340,flight:520,impact:520,dim:.08})}
 function animateGaaraSandBlast(unitName,from,enemy,onImpact,onDone){return animateSeptember27Projectile(unitName,from,enemy,onImpact,onDone,{kind:'gaaraSandBlast',cast:360,flight:560,impact:420})}
 function animateSolarNarutoRasengan(unitName,from,enemy,onImpact,onDone){return animateSeptember27Projectile(unitName,from,enemy,onImpact,onDone,{kind:'solarNarutoRasengan',cast:350,flight:520,impact:440,dim:.08})}
 `;
@@ -191,11 +191,11 @@ const vfx=`}else if(f.kind==='uploadedFireball'){
      const age=performance.now()-f.start,flight=Math.max(1,f.flightDuration||560),impact=Math.max(1,f.impactHold||300),travel=Math.min(1,age/flight),ease=1-Math.pow(1-travel,2.25),x=f.from.x+(f.to.x-f.from.x)*ease,y=f.from.y+(f.to.y-f.from.y)*ease-7*Math.sin(Math.PI*travel);
      if(age<=flight){if(!drawSeptember27VfxFrame(ctx,'fireballProjectile',travel,x,y,70,{rotation:Math.atan2(f.to.y-f.from.y,f.to.x-f.from.x)})){ctx.fillStyle='#ff7020';ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();}}
      else{const t=Math.min(1,(age-flight)/impact);if(!drawSeptember27VfxFrame(ctx,'fireballImpact',t,f.to.x,f.to.y,104,{alpha:1-t})){ctx.strokeStyle='rgba(255,130,20,'+(1-t)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.to.x,f.to.y,18+42*t,0,Math.PI*2);ctx.stroke();}}
-    }else if(f.kind==='itachiAmaterasu'){
+    }else if(f.kind==='itachiFireball'){
      const age=performance.now()-f.start,flight=Math.max(1,f.flightDuration||520),impact=Math.max(1,f.impactDuration||520),travel=Math.min(1,age/flight),ease=1-Math.pow(1-travel,2.35),x=f.from.x+(f.to.x-f.from.x)*ease,y=f.from.y+(f.to.y-f.from.y)*ease-9*Math.sin(Math.PI*travel);
-     const filter='grayscale(1) contrast(1.95) brightness(.30) drop-shadow(0 0 7px rgba(110,34,180,.95))';
-     if(age<=flight){if(!drawSeptember27VfxFrame(ctx,'fireballProjectile',travel,x,y,68,{filter,rotation:Math.atan2(f.to.y-f.from.y,f.to.x-f.from.x)})){ctx.fillStyle='#18051f';ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill();}}
-     else{const t=Math.min(1,(age-flight)/impact);drawSeptember27VfxFrame(ctx,'fireballImpact',t,f.to.x,f.to.y,112,{filter,alpha:1-t});ctx.save();ctx.globalCompositeOperation='screen';ctx.strokeStyle='rgba(164,68,255,'+(1-t)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.to.x,f.to.y,20+40*t,0,Math.PI*2);ctx.stroke();ctx.restore();}
+     const filter='saturate(1.23) contrast(1.08)';
+     if(age<=flight){if(!drawSeptember27VfxFrame(ctx,'fireballProjectile',travel,x,y,89,{filter,rotation:Math.atan2(f.to.y-f.from.y,f.to.x-f.from.x)})){ctx.fillStyle='#ff7020';ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.fill();}}
+     else{const t=Math.min(1,(age-flight)/impact);drawSeptember27VfxFrame(ctx,'fireballImpact',t,f.to.x,f.to.y,144,{filter,alpha:1-t});ctx.save();ctx.globalCompositeOperation='screen';ctx.strokeStyle='rgba(255,130,20,'+(1-t)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.to.x,f.to.y,20+40*t,0,Math.PI*2);ctx.stroke();ctx.restore();}
     }else if(f.kind==='gaaraSandBlast'){
      const age=performance.now()-f.start,flight=Math.max(1,f.flightDuration||560),impact=Math.max(1,f.impactDuration||420),travel=Math.min(1,age/flight),ease=1-Math.pow(1-travel,2.1),x=f.from.x+(f.to.x-f.from.x)*ease,y=f.from.y+(f.to.y-f.from.y)*ease-5*Math.sin(Math.PI*travel),direction=f.to.x>=f.from.x?1:-1;
      if(age<=flight){if(!drawSeptember27VfxFrame(ctx,'sandBlast',travel,x,y,78,{flip:direction,rotation:Math.atan2(f.to.y-f.from.y,f.to.x-f.from.x)})){ctx.save();ctx.translate(x,y);ctx.scale(direction,1);ctx.fillStyle='rgba(214,169,82,.88)';for(let n=0;n<8;n++){const d=n*7-24;ctx.beginPath();ctx.arc(d,Math.sin(n*1.7+travel*8)*10,3+n%3,0,Math.PI*2);ctx.fill()}ctx.restore();}}
@@ -210,9 +210,9 @@ if(!html.includes("f.kind==='uploadedFireball'")){
 }
 
 const jutsuSource="const runActiveJutsu=u.name==='Sub-Zero'?animateFreezeBlast:u.name==='Itachi'?animateItachiTsukuyomi:u.name==='Madara'?animateMadaraTruthSeekingOrb:animateLunge;\n   const activeFrom=from;\n   const activeTarget=(u.name==='Sub-Zero'||u.name==='Itachi'||u.name==='Madara')?enemy:to;";
-const jutsuTarget="const runActiveJutsu=u.name==='Sub-Zero'?animateFreezeBlast:u.name==='Itachi'?animateItachiAmaterasu:u.name==='Obito'?animateObitoFireball:u.name==='Madara'?animateMadaraTruthSeekingOrb:animateLunge;\n   const activeFrom=from;\n   const activeTarget=(u.name==='Sub-Zero'||u.name==='Itachi'||u.name==='Obito'||u.name==='Madara')?enemy:to;";
+const jutsuTarget="const runActiveJutsu=u.name==='Sub-Zero'?animateFreezeBlast:u.name==='Itachi'?animateItachiFireball:u.name==='Obito'?animateObitoFireball:u.name==='Madara'?animateMadaraTruthSeekingOrb:animateLunge;\n   const activeFrom=from;\n   const activeTarget=(u.name==='Sub-Zero'||u.name==='Itachi'||u.name==='Obito'||u.name==='Madara')?enemy:to;";
 if(html.includes(jutsuSource))html=html.replace(jutsuSource,jutsuTarget);
-else if(!html.includes("u.name==='Itachi'?animateItachiAmaterasu:u.name==='Obito'?animateObitoFireball"))fail('Jutsu dispatcher anchor missing');
+else if(!html.includes("u.name==='Itachi'?animateItachiFireball:u.name==='Obito'?animateObitoFireball"))fail('Jutsu dispatcher anchor missing');
 
 const basicSource="    }else if(au.name==='Madara'){\n      runBasicAttack=animateMadaraTruthSeekingStaff;basicTarget=to;\n    }else if(au.name==='Senku'){";
 const basicTarget="    }else if(au.name==='Egyptian Gaara'){\n      runBasicAttack=animateGaaraSandBlast;basicTarget=enemy;\n    }else if(au.name==='Solar Pharaoh Naruto'){\n      runBasicAttack=animateSolarNarutoRasengan;basicTarget=enemy;\n    }else if(au.name==='Madara'){\n      runBasicAttack=animateMadaraTruthSeekingStaff;basicTarget=to;\n    }else if(au.name==='Senku'){";
@@ -224,10 +224,10 @@ const recoilJutsuTarget="if(enemy.hp<=0)handleEnemyKO(enemy,jDir); else if(u.nam
 if(html.includes(recoilJutsuSource))html=html.replace(recoilJutsuSource,recoilJutsuTarget);
 else if(!html.includes(recoilJutsuTarget))fail('Jutsu recoil anchor missing');
 
-for(const marker of ['SEPTEMBER27_BODY_RUNTIME','frames.slice(1,-1).reverse()','projectilePoseSequence','frameSequence:projectilePoseSequence','bbSeptember27Scale',"name==='Scorpion'?1.38:name==='Mashle'?1.46:1","name==='Egyptian Gaara'?1.25:1",'Math.floor(elapsed/attackState.frameMs)','const attackSequence=','const uploadedBasicFrames=UPLOADED_CHARACTER_MOTION.has(name)',"name!=='Egyptian Gaara'&&name!=='Solar Pharaoh Naruto'","const bbScorpionRunGuard=name==='Scorpion'",'if(bbScorpionRunGuard)ctx.restore()','UPLOADED_CHARACTER_MOTION.has(name)?UPLOADED_CHARACTER_MOTION.idle(name)','const ghostFlip=facingFlip(ghostDir<0?Math.PI:0,name)','if(!isEnemy&&actor?.name&&S.drag&&S.dragUnitName===actor.name&&Number.isFinite(S.dragFacing))','if(heldName&&Math.abs(pt.x-previousDragX)>=1.25)','if(actor?.name&&S.drag&&S.dragUnitName===actor.name&&Number.isFinite(S.dragFacing)){','SEPTEMBER27_VFX','animateItachiAmaterasu',"u.name==='Obito'?animateObitoFireball",'animateGaaraSandBlast','animateSolarNarutoRasengan',"kind:'uploadedFireball'","f.kind==='uploadedFireball'","f.kind==='itachiAmaterasu'","f.kind==='gaaraSandBlast'","f.kind==='solarNarutoRasengan",'Egyptian Gaara','Solar Pharaoh Naruto',"au.name==='Egyptian Gaara'",'ctx.shadowColor=\'#ffb420\'']){if(!html.includes(marker))fail('missing final marker '+marker)}
+for(const marker of ['SEPTEMBER27_BODY_RUNTIME','frames.slice(1,-1).reverse()','projectilePoseSequence','frameSequence:projectilePoseSequence','bbSeptember27Scale',"name==='Scorpion'?1.38:name==='Mashle'?1.46:1","name==='Egyptian Gaara'?1.25:1",'Math.floor(elapsed/attackState.frameMs)','const attackSequence=','const uploadedBasicFrames=UPLOADED_CHARACTER_MOTION.has(name)',"name!=='Egyptian Gaara'&&name!=='Solar Pharaoh Naruto'","const bbScorpionRunGuard=name==='Scorpion'",'if(bbScorpionRunGuard)ctx.restore()','UPLOADED_CHARACTER_MOTION.has(name)?UPLOADED_CHARACTER_MOTION.idle(name)','const ghostFlip=facingFlip(ghostDir<0?Math.PI:0,name)','if(!isEnemy&&actor?.name&&S.drag&&S.dragUnitName===actor.name&&Number.isFinite(S.dragFacing))','if(heldName&&Math.abs(pt.x-previousDragX)>=1.25)','if(actor?.name&&S.drag&&S.dragUnitName===actor.name&&Number.isFinite(S.dragFacing)){','SEPTEMBER27_VFX','animateItachiFireball',"u.name==='Obito'?animateObitoFireball",'animateGaaraSandBlast','animateSolarNarutoRasengan',"kind:'uploadedFireball'","f.kind==='uploadedFireball'","f.kind==='itachiFireball'","f.kind==='gaaraSandBlast'","f.kind==='solarNarutoRasengan",'Egyptian Gaara','Solar Pharaoh Naruto',"au.name==='Egyptian Gaara'",'ctx.shadowColor=\'#ffb420\'']){if(!html.includes(marker))fail('missing final marker '+marker)}
 for(const [index,script] of [...html.matchAll(/<script(?:[^>]*)>([\s\S]*?)<\/script>/g)].map(match=>match[1]).filter(code=>code.trim()).entries()){
  try{new vm.Script(script,{filename:`generated-inline-${index}.js`})}
  catch(error){fail(`generated inline script ${index} has invalid syntax: ${error.message}`)}
 }
 await fs.writeFile(file,html);
-console.log('September 27 asset integration PASS: Egyptian Gaara, Solar Pharaoh Naruto, new fireball, Amaterasu, Sand Blast, and Sun Rasengan are test-ready with lazy VFX decoding.');
+console.log('September 27 asset integration PASS: Egyptian Gaara, Solar Pharaoh Naruto, new fireball, Itachi Fireball Jutsu, Sand Blast, and Sun Rasengan are test-ready with lazy VFX decoding.');

@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const data=JSON.parse(fs.readFileSync('assets/characters/itachi/data/unit.json','utf8'));
+const window={BLAZING_UNIT_DATA:{itachi:data}},context=vm.createContext({window,console,Math});
+for(const path of ['runtime/combat/combat-runtime.js','runtime/combat/chakra-system.js','runtime/combat/itachi-ultimate.js'])vm.runInContext(fs.readFileSync(path,'utf8'),context);
+const C=window.BlazingChakra,U=window.BlazingUltimate,R=window.BlazingCombatRuntime;
+const unit=C.initialize({name:'Itachi',attack:40,chakra:4,maxChakra:8,hp:74,maxHp:74});
+assert.equal(C.ability(unit).id,'fireball_jutsu');assert.equal(C.cost(unit),4);assert.equal(C.cost(unit,'ultimate'),8);
+assert.ok(C.available(unit));assert.equal(U.available(unit),false);assert.equal(C.commit(unit,'low','ultimate'),false);assert.equal(unit.chakra,4);
+unit.chakra=8;assert.ok(U.available(unit));assert.ok(C.commit(unit,'cast','ultimate'));assert.equal(unit.chakra,0);assert.equal(C.commit(unit,'cast','jutsu'),false);assert.equal(C.complete(unit,'cast'),1);assert.equal(C.complete(unit,'cast'),0);
+const spec=U.ability(unit),make=(x,y,hp=200)=>({x,y,hp,maxHp:hp,defense:0});
+const primary=make(60,0),splash=make(140,0),far=make(185,0),dead=make(65,0,0),outside=make(0,220);
+const selected=U.targets({x:0,y:0},[splash,primary,dead],[far,splash,primary,splash,dead,outside],spec);
+assert.equal(selected.length,2);assert.equal(selected[0],primary);assert.equal(selected[1],splash);
+assert.equal(U.targets({x:0,y:0},[],[primary],spec).length,0);
+assert.equal(U.impact(unit,primary,true,spec).amount,106);assert.equal(U.impact(unit,splash,false,spec).amount,62);
+assert.equal(far.hp,200);assert.equal(R.hasStatus(far,'burn'),false);
+assert.equal(R.getStatus(primary,'burn').turns,3);
+for(let i=0;i<3;i++){const ready={};assert.equal(U.tickBurn(primary,ready).amount,12);assert.equal(U.tickBurn(primary,ready),null);assert.equal(R.getStatus(primary,'burn')?.turns||0,2-i)}
+assert.equal(U.tickBurn(primary,{}),null);assert.equal(primary.hp,58);
+const survivor=make(0,0,1000);U.impact(unit,survivor,true,spec);const first=U.tickBurn(survivor,{});assert.equal(first.amount,18);U.impact(unit,survivor,false,spec);assert.equal(R.getStatus(survivor,'burn').turns,3,'refresh, not stack');
+const last=make(0,0,1000);U.impact(unit,last,true,spec);last.hp=1;assert.ok(U.tickBurn(last,{}).defeated);assert.equal(U.tickBurn(last,{}),null);
+const map=JSON.parse(fs.readFileSync('assets/characters/itachi/data/runtime-map.json','utf8'));
+assert.equal(map.abilities.fireball_jutsu.slot,'jutsu');assert.equal(map.abilities.amaterasu.slot,'ultimate');
+const shot=U.camera({start:0,total:2300,actor:{x:150,y:300},targets:[{x:240,y:310},{x:320,y:310}]},1000,{left:0,width:1000,height:600},false);
+assert.ok(shot.zoom>1&&shot.zoom<=1.24);assert.ok(shot.x>=1000/(2*shot.zoom));assert.equal(U.camera({start:0,total:2300},1000,{left:0,width:1000,height:600},true),null);
+console.log('Itachi ultimate PASS: distinct costs, one commit/gain, nearest + radius splash, 3 capped burn ticks, refresh, lethal burn, no duplicate turn tick.');
