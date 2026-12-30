@@ -2,12 +2,12 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 let html=await fs.readFile('dist/index.html','utf8');
 const replace=(from,to)=>{if(html.split(from).length!==2)throw Error('Chakra V2 anchor mismatch: '+from.slice(0,100));html=html.replace(from,to)};
-const art=JSON.parse(await fs.readFile('dist/assets/ui/combat/chakra-four-bubble-v3/manifest.json','utf8'));
-const keys=["socket","blueStill","blueAtlas","frame","shadow","ultimateHalo","nextRim","costRim","ultimateRim"];
-if(Object.keys(art).length!==keys.length||keys.some(k=>typeof art[k]!=='string'||!art[k].startsWith('assets/ui/combat/chakra-four-bubble-v3/')||!art[k].endsWith('.webp')))throw Error('Chakra V3 manifest incomplete');
+const art=JSON.parse(await fs.readFile('dist/assets/ui/combat/chakra-exact-v5/manifest.json','utf8'));
+const keys=["socket", "blueStill", "crimsonStill", "blueAtlas", "crimsonAtlas", "frame", "frameGlow", "shadow", "nextGold", "nextCrimson", "costRim", "ultimateRim", "halo1Ready", "halo1Charging", "halo2Ready", "halo2Charging", "halo3Ready", "halo3Charging", "halo4Ready", "halo4Charging"]
+if(Object.keys(art).length!==keys.length||keys.some(k=>typeof art[k]!=='string'||!art[k].startsWith('assets/ui/combat/chakra-exact-v5/')||!art[k].endsWith('.webp')))throw Error('Chakra V5 manifest incomplete');
 for(const file of Object.values(art))await fs.access('dist/'+file);
 html=html.replace('<head>','<head><script>window.BB_CHAKRA_ART=Object.freeze('+JSON.stringify(art)+');</script>');
-html=html.replace('<head>','<head><script src="runtime/combat/chakra-system.js"></script><script src="runtime/animation/general-movement.js"></script>');
+html=html.replace('<head>','<head><script src="runtime/combat/chakra-system.js"></script><script src="runtime/ui/battle/chakra-hud.js"></script><script src="runtime/animation/general-movement.js"></script>');
 replace(' u.chakra=start===\'full\'?u.maxChakra:Math.max(0,Math.min(u.maxChakra,start));',` u.chakra=start==='full'?u.maxChakra:Math.max(0,Math.min(u.maxChakra,start));
  window.BlazingChakra.initialize(u);`);
 replace('function resolvePlayer(){',`function resolvePlayer(){

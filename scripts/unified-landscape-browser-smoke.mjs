@@ -195,11 +195,11 @@ for (const name of browserNames) {
     const orbVisual=await page.evaluate(()=>{
       const rings=[...document.querySelectorAll('.bb-dock-unit .bb-chakra-ring')];
       const lit=rings.flatMap(r=>[...r.querySelectorAll('.bb-chakra-art-slot:not([data-tier="empty"])')]);
-      return rings.length>0&&rings.every(r=>r.dataset.style==='orbs'&&r.querySelectorAll('.bb-chakra-art-slot').length===4&&[...r.querySelectorAll('.bb-chakra-art-socket')].every(c=>c.getAttribute('href')?.includes('chakra-four-bubble-v3/')))&&
-        lit.length>0&&lit.every(c=>getComputedStyle(c.querySelector('.bb-chakra-live-atlas')).animationName==='bbChakraLiveFrames'&&c.querySelector('.bb-chakra-live-atlas').getAttribute('href')?.endsWith('chakra_orb_blue_sheet.webp'))&&
+      return rings.length>0&&rings.every(r=>r.dataset.style==='orbs'&&r.querySelectorAll('.bb-chakra-art-slot').length===4&&[...r.querySelectorAll('.bb-chakra-art-socket')].every(c=>c.getAttribute('href')?.includes('chakra-exact-v5/')))&&
+        lit.length>0&&lit.every(c=>c.querySelector('.bb-chakra-live-atlas').getAttribute('href')?.match(/chakra_orb_(blue|crimson)_sheet_6x4_256\.webp$/))&&
         [...document.querySelectorAll('.bb-chakra-count')].every(c=>getComputedStyle(c).display==='none');
     });
-    assert.equal(orbVisual,true,'V3 authored four-bubble HUD');
+    assert.equal(orbVisual,true,'V5 authored four-bubble HUD');
     const initialItachi=await page.evaluate(()=>globalThis.eval('S').pairs.flatMap(p=>p.units).find(u=>u.name==='Itachi')?.chakra);
     if(initialItachi!==undefined)assert.equal(initialItachi,8,'Itachi starts at full chakra');
     const chakraMotion=await page.evaluate(async()=>{
@@ -208,13 +208,14 @@ for (const name of browserNames) {
       const slots=[...root.querySelectorAll('.bb-chakra-art-slot')].sort((a,b)=>+a.dataset.rank-+b.dataset.rank);
       const rects=slots.map(g=>g.querySelector('.bb-chakra-art-socket').getBoundingClientRect());
       const atlas=slots.find(g=>g.dataset.tier!=='empty')?.querySelector('.bb-chakra-live-atlas');if(!atlas)return false;
-      const first=getComputedStyle(atlas).transform;
+      const first=atlas.getAttribute('transform');
       await new Promise(r=>setTimeout(r,350));
-      return rects.every(r=>r.top+r.height/2>portrait.top+portrait.height/2&&r.bottom<=innerHeight&&r.left>=0)&&first!==getComputedStyle(atlas).transform&&new Set(slots.map(g=>getComputedStyle(g.querySelector('.bb-chakra-live-atlas')).animationDelay)).size===4;
+      return rects.every(r=>r.top+r.height/2>portrait.top+portrait.height/2&&r.bottom<=innerHeight&&r.left>=0)&&first!==atlas.getAttribute('transform')&&slots.filter(g=>g.dataset.tier!=='empty').every(g=>{const image=g.querySelector('.bb-chakra-live-atlas');return (+image.dataset.frame-+atlas.dataset.frame+24)%24===((+g.dataset.rank-+atlas.closest('.bb-chakra-art-slot').dataset.rank+4)%4)*6});
     });
-    assert.equal(chakraMotion,true,'V3 wrapped, staggered live chakra');
+    assert.equal(chakraMotion,true,'V5 wrapped, staggered live chakra');
+    await page.screenshot({path:`test-artifacts/chakra-v5-${name}-arena-mobile.png`});
     const decoded=await page.evaluate(async()=>Promise.all(Object.values(window.BB_CHAKRA_ART).map(async path=>{const im=new Image();im.src=path;await im.decode();return [im.naturalWidth,im.naturalHeight]})));
-    assert.deepEqual(decoded,[[256,256],[256,256],[768,512],[256,256],[512,256],[512,256],[256,256],[256,256],[256,256]]);
+    assert.deepEqual(decoded,[[256,256],[256,256],[256,256],[1536,1024],[1536,1024],[512,512],[512,512],[1024,640],[256,256],[256,256],[256,256],[256,256],...Array.from({length:8},()=>[1024,640])]);
     for(const actor of ['Johnny Fore','Nio'])await assertPausedJutsu(page,actor);
     await assertPausedJutsu(page,'Itachi',{viaPortrait:true,charge:4});
     await assertPausedJutsu(page,'Itachi',{viaPortrait:true,charge:8});

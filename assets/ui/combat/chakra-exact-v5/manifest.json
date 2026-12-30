@@ -1,0 +1,22 @@
+{
+  "socket": "assets/ui/combat/chakra-exact-v5/chakra_socket_empty.webp",
+  "blueStill": "assets/ui/combat/chakra-exact-v5/chakra_orb_blue_full.webp",
+  "crimsonStill": "assets/ui/combat/chakra-exact-v5/chakra_orb_crimson_full.webp",
+  "blueAtlas": "assets/ui/combat/chakra-exact-v5/chakra_orb_blue_sheet_6x4_256.webp",
+  "crimsonAtlas": "assets/ui/combat/chakra-exact-v5/chakra_orb_crimson_sheet_6x4_256.webp",
+  "frame": "assets/ui/combat/chakra-exact-v5/icon_frame_gold.webp",
+  "frameGlow": "assets/ui/combat/chakra-exact-v5/frame_ready_glow_overlay.webp",
+  "shadow": "assets/ui/combat/chakra-exact-v5/arc_shadow_soft.webp",
+  "nextGold": "assets/ui/combat/chakra-exact-v5/rim_next_gold_overlay.webp",
+  "nextCrimson": "assets/ui/combat/chakra-exact-v5/rim_next_crimson_overlay.webp",
+  "costRim": "assets/ui/combat/chakra-exact-v5/rim_cost_preview_overlay.webp",
+  "ultimateRim": "assets/ui/combat/chakra-exact-v5/rim_ultimate_rosegold_overlay.webp",
+  "halo1Ready": "assets/ui/combat/chakra-exact-v5/ultimate_halo_stage1_ready.webp",
+  "halo1Charging": "assets/ui/combat/chakra-exact-v5/ultimate_halo_stage1_charging.webp",
+  "halo2Ready": "assets/ui/combat/chakra-exact-v5/ultimate_halo_stage2_ready.webp",
+  "halo2Charging": "assets/ui/combat/chakra-exact-v5/ultimate_halo_stage2_charging.webp",
+  "halo3Ready": "assets/ui/combat/chakra-exact-v5/ultimate_halo_stage3_ready.webp",
+  "halo3Charging": "assets/ui/combat/chakra-exact-v5/ultimate_halo_stage3_charging.webp",
+  "halo4Ready": "assets/ui/combat/chakra-exact-v5/ultimate_halo_stage4_ready.webp",
+  "halo4Charging": "assets/ui/combat/chakra-exact-v5/ultimate_halo_stage4_charging.webp"
+}
