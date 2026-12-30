@@ -279,7 +279,7 @@
   }
 }
 
-/* V0.11.10 — lower semicircle, independent live-orb loops and organic breathing.
+/* V0.11.13 — compact lower arc, traveling breathing wave, crimson rotation.
    Pulse the supplied artwork only; no extra halo or replacement art. */
 @media (orientation:landscape) {
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ring[data-style="orbs"] {
@@ -303,15 +303,29 @@
     pointer-events:none;
   }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot:not([data-tier="empty"]) .bb-chakra-live-motion {
-    animation:bbChakraOrganicPulse var(--bb-chakra-breath,2s) ease-in-out infinite;
+    animation:bbChakraOrganicPulse var(--bb-chakra-breath,2.2s) ease-in-out infinite both;
     animation-delay:var(--bb-chakra-breath-phase,0s);
+  }
+  /* Rotate only the crimson live cell; sockets, previews and gain/spend flashes stay planted. */
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ultimate-spin {
+    transform-box:view-box; transform-origin:var(--bb-orb-origin,31px 31px);
+    pointer-events:none;
+  }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-tier="crimson"] .bb-chakra-ultimate-spin {
+    animation:bbChakraUltimateSpin 1.65s linear infinite;
+    animation-direction:var(--bb-ultimate-spin-direction,normal);
+    filter:saturate(1.18) brightness(1.12);
+  }
+  @keyframes bbChakraUltimateSpin {
+    from{transform:rotate(0deg)}
+    to{transform:rotate(360deg)}
   }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-spend] .bb-chakra-art-orb {opacity:.42;}
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-preview {opacity:.92;}
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-flash {opacity:0;}
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot[data-feedback] .bb-chakra-art-flash {opacity:.9;}
   [data-bb-floating-tactical] #battleScreen #bbBattleDock [data-chakra-change="spend"] .bb-chakra-ring[data-style="orbs"] {filter:none;}
-  /* Side orbs reach the portrait's midline; leave room between seats and
+  /* Compact lower arc leaves room between seats and
      at the left safe area to avoid overlap during the breathing peak. */
   [data-bb-floating-tactical] #battleScreen #bbBattleDock {--float-card:clamp(48px,6.8vw,60px);--float-gap:clamp(7px,.85vw,10px);}
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-dock-team {bottom:18px;left:8px;}
@@ -358,7 +372,8 @@
 }
 @media (prefers-reduced-motion:reduce) {
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-art-slot image,
-  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-live-motion {animation:none!important;}
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-live-motion,
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-chakra-ultimate-spin {animation:none!important;}
 }
 
 @media (orientation:landscape) {

@@ -39,9 +39,9 @@ for(let value=0;value<=8;value++){
  const ring=root.querySelector('.bb-chakra-ring'),circles=ring.querySelectorAll('circle');
  assert.equal(circles.length,4);assert.equal(circles.filter(c=>c.classes.has('filled')).length,Math.min(value,4));
  assert.equal(circles.filter(c=>c.classes.has('crimson')).length,Math.max(0,value-4));
- assert.ok(circles.every(c=>+c.attrs.cy>31&&Math.abs(Math.hypot(+c.attrs.cx-31,+c.attrs.cy-31)-31.5)<.01),'lower semicircle');
- assert.ok(+circles[0].attrs.cy<42&&+circles[3].attrs.cy<42&&+circles[1].attrs.cy>59&&+circles[2].attrs.cy>59,'outer orbs reach portrait midpoint, inner orbs hug bottom');
- assert.ok(circles.slice(1).every((c,i)=>Math.hypot(+c.attrs.cx-+circles[i].attrs.cx,+c.attrs.cy-+circles[i].attrs.cy)<26),'tighter neighboring centers');
+ assert.ok(circles.every(c=>+c.attrs.cy>31&&Math.abs(Math.hypot(+c.attrs.cx-31,+c.attrs.cy-31)-30.5)<.01),'lower semicircle');
+ assert.ok(+circles[0].attrs.cy<50&&+circles[3].attrs.cy<50&&+circles[1].attrs.cy>59&&+circles[2].attrs.cy>59,'compact lower arc, inner orbs hug bottom');
+ assert.ok(circles.slice(1).every((c,i)=>Math.hypot(+c.attrs.cx-+circles[i].attrs.cx,+c.attrs.cy-+circles[i].attrs.cy)<20),'tighter neighboring centers');
  const groups=ring.querySelectorAll('.bb-chakra-art-slot');
  assert.equal(groups.length,4);
  assert.equal(ring.querySelectorAll('image').length,16);

@@ -96,15 +96,13 @@ function syncChakra(el,unit,sub,spendCost=0){
   const rhythms=[
    [1.46,1.73,1.58,1.89],[1.68,1.51,1.94,1.62],[1.82,1.56,1.71,1.49]
   ][seatIndex];
-  const breaths=[
-   [1.83,2.37,1.54,2.81],[2.16,1.67,2.63,1.92],[2.48,1.76,2.92,2.08]
-  ][seatIndex];
+  // The internal art stays independent; breathing travels left to right.
+  const breath=2.2;
   for(let i=0;i<orbSlots;i++){
    const seg=document.createElementNS(ring.namespaceURI,'circle');
-   // Hug the lower half of the portrait, from just below its horizontal
-   // midpoint to the bottom. Smaller capacity arcs remain centered.
-   const angle=(orbSlots===1?0:(i/(orbSlots-1)-.5)*144)*Math.PI/180;
-   const geometry=orbs?{cx:31+31.5*Math.sin(angle),cy:31+31.5*Math.cos(angle),r:6.3}:
+   // Tighter lower portrait arc; smaller capacity arcs remain centered.
+   const angle=(orbSlots===1?0:(i/(orbSlots-1)-.5)*112)*Math.PI/180;
+   const geometry=orbs?{cx:31+30.5*Math.sin(angle),cy:31+30.5*Math.cos(angle),r:6.3}:
     {cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'};
    for(const [key,val] of Object.entries(geometry))seg.setAttribute(key,val);
    if(!orbs){ring.appendChild(seg);continue}
@@ -113,8 +111,9 @@ function syncChakra(el,unit,sub,spendCost=0){
    const phase=(i+seatIndex*1.37)*.37;
    group.style.setProperty('--bb-chakra-phase',(-phase).toFixed(3)+'s');
    group.style.setProperty('--bb-chakra-loop',rhythms[i]+'s');
-   group.style.setProperty('--bb-chakra-breath',breaths[i]+'s');
-   group.style.setProperty('--bb-chakra-breath-phase',(-(.19+phase*.81)).toFixed(3)+'s');
+   group.style.setProperty('--bb-chakra-breath',breath+'s');
+   group.style.setProperty('--bb-chakra-breath-phase',(i*.19+seatIndex*.08).toFixed(3)+'s');
+   group.style.setProperty('--bb-ultimate-spin-direction',(i+seatIndex)%2?'reverse':'normal');
    const turn=(i+seatIndex)%2===0?1:-1;
    group.style.setProperty('--bb-chakra-turn',(turn*(12+i*3))+'deg');
    group.style.setProperty('--bb-chakra-counterturn',(-turn*(8+i*2))+'deg');
@@ -136,7 +135,9 @@ function syncChakra(el,unit,sub,spendCost=0){
     }
     if(layer==='orb'){
      const motion=document.createElementNS(ring.namespaceURI,'g');
-     motion.classList.add('bb-chakra-live-motion');motion.appendChild(image);group.appendChild(motion);
+     motion.classList.add('bb-chakra-live-motion');
+     const spin=document.createElementNS(ring.namespaceURI,'g');
+     spin.classList.add('bb-chakra-ultimate-spin');spin.appendChild(image);motion.appendChild(spin);group.appendChild(motion);
     }else group.appendChild(image);
    }
    ring.appendChild(group);

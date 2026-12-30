@@ -210,7 +210,7 @@ for (const name of browserNames) {
       const rects=[...root.querySelectorAll('.bb-chakra-art-socket')].map(socket=>socket.getBoundingClientRect());
       const mid=portrait.top+portrait.height/2;
       const wrapped=rects.every(r=>r.top+r.height/2>=mid&&r.bottom<=innerHeight&&r.left>=0)&&
-        rects[0].top+rects[0].height/2<mid+portrait.height*.3&&rects[1].top+rects[1].height/2>=portrait.bottom-2;
+        rects[0].top+rects[0].height/2<mid+portrait.height*.36&&rects[1].top+rects[1].height/2>=portrait.bottom-2;
       const motion=slot.querySelector('.bb-chakra-live-motion'),firstPulse=getComputedStyle(motion).transform;
       const durations=[...root.querySelectorAll('.bb-chakra-live-atlas[data-visible]')].map(a=>getComputedStyle(a).animationDuration);
       await new Promise(resolve=>setTimeout(resolve,350));
