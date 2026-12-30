@@ -93,23 +93,32 @@ for(const [name,engine] of engines){
    await page.screenshot({path:`test-artifacts/chakra-v5-${name}-states-${i*3}-${i*3+2}.png`});
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.evaluate(()=>{
+  const gained=await page.evaluate(async()=>{
    window.update(0,3,6);
    window.actors[0].scope={};
    window.update(0,3,6);
-   window.update(0,6,6);
-  });
-  const gained=await page.evaluate(async()=>{
+   const ring=window.actors[0].seat.querySelector('.bb-chakra-ring');
    const counts=[];
-   const start=performance.now();
-   while(performance.now()-start<550){
-    const current=window.read(0).value;
-    if(counts.at(-1)!==current)counts.push(current);
-    await new Promise(requestAnimationFrame);
-   }
+   await new Promise((resolve,reject)=>{
+    const observer=new MutationObserver(()=>{
+     const value=Number(ring.dataset.chakra);
+     counts.push(value);
+     if(value===6){
+      observer.disconnect();
+      clearTimeout(deadline);
+      resolve();
+     }
+    });
+    const deadline=setTimeout(()=>{
+     observer.disconnect();
+     reject(new Error('Chakra gain did not reach 6: '+counts.join(',')));
+    },4000);
+    observer.observe(ring,{attributes:true,attributeFilter:['data-chakra']});
+    window.update(0,6,6);
+   });
    return counts;
   });
-  assert.deepEqual(gained.filter(value=>value!==3),[4,5,6]);
+  assert.deepEqual(gained,[4,5,6]);
   const immediate=await page.evaluate(()=>{
    window.update(0,2,6);
    window.update(0,7,6);
