@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import {withPausedActions} from './paused-action-entry.mjs';
 import { withRosterReset } from './roster-reset-entry.mjs';
 import {withCommonFire} from './common-fire-entry.mjs';
 import { replaceOne } from './widescreen-preview-entry.mjs';
@@ -96,7 +97,7 @@ function resetRoster(source, options) {
   for (const path of embeddedPaths(source)) if (!used.has(path)) retiredArt.add(path);
   return result;
 }
-html=resetRoster(withCommonFire(html), { unified: true });
+html=withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true});
 await fs.writeFile('dist/ironveil-qa.html',withCommonFire(await fs.readFile('dist/ironveil-qa.html','utf8')));
 
 for (const match of html.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -117,7 +118,7 @@ await fs.writeFile('dist/widescreen.html', html);
 await fs.writeFile(index, html);
 for (const name of ['ironveil-qa', 'ironveil-layered', 'widescreen-qa', 'legacy-widescreen', 'legacy-portrait', 'landscape']) {
   const path = `dist/${name}.html`;
-  await fs.writeFile(path, resetRoster(await fs.readFile(path, 'utf8')));
+  await fs.writeFile(path, withPausedActions(resetRoster(await fs.readFile(path, 'utf8')),{required:name==='legacy-portrait'}));
 }
 // Keep an extracted image whenever another entry or a stylesheet still uses it.
 async function findSharedArt(dir) {

@@ -2,7 +2,7 @@
 'use strict';
 const ROOT_ID='bbBattlePause';
 const BUTTON_ID='bbBattlePauseButton';
-let paused=false,pausedAt=0;
+let paused=false,pausedAt=0,pausedTotal=0;
 
 function state(){try{return typeof S!=='undefined'?S:null}catch{return null}}
 function battle(){return document.getElementById('battleScreen')}
@@ -84,9 +84,20 @@ function setPaused(next){
   document.getElementById('bbPauseKicker').textContent=modeLabel();
   ui.root.querySelector('[data-pause-action="resume"]')?.focus({preventScroll:true});
  }else{
-  const elapsed=pausedAt?performance.now()-pausedAt:0;
+  const elapsed=performance.now()-pausedAt;
+  pausedTotal+=elapsed;
   paused=false;pausedAt=0;
   const s=syncPauseState();if(s&&Number.isFinite(s._chargeSince))s._chargeSince+=elapsed;
+  // The timer-driven active casts use wall-clock timestamps for presentation.
+  // Move their timestamps forward by the same pause duration as the action clock.
+  // Johnny and the arena Maou driver already do this in their own RAF timeline.
+  const caster=s?.bbChakraTurn?.unit?.name;
+  if(s?.phase==='resolve'&&s.action==='jutsu'&&['Nio','Itachi'].includes(caster)){
+   const shift=(obj,keys)=>{for(const key of keys)if(Number.isFinite(obj?.[key]))obj[key]+=elapsed};
+   shift(s.anim?.attackPose?.[caster],['start']);
+   for(const f of s.floaters||[])if(['nioEnergyBeam','itachiAmaterasu'].includes(f.kind))shift(f,['start','lastImpactAt']);
+   shift(s.jutsuDim,['start','end']);
+  }
   ui.root.classList.remove('active');document.body.classList.remove('bb-battle-paused');
  }
  sync();return paused;
@@ -161,7 +172,7 @@ document.addEventListener('keydown',event=>{
 });
 window.addEventListener('blur',()=>{if(active()&&!resultsOpen()&&!paused)setPaused(true)});
 window.addEventListener('resize',()=>{const button=document.getElementById(BUTTON_ID);if(button)positionButton(button)},{passive:true});
-window.BlazingBattlePause=Object.freeze({isPaused:()=>paused,pause:()=>setPaused(true),resume:()=>setPaused(false),exitBattle,sync,restoreRoadReset});
+window.BlazingBattlePause=Object.freeze({isPaused:()=>paused,activeTime:()=>performance.now()-pausedTotal-(paused?performance.now()-pausedAt:0),pause:()=>setPaused(true),resume:()=>setPaused(false),exitBattle,sync,restoreRoadReset});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{ensure();sync()},{once:true});else{ensure();sync()}
 setInterval(sync,220);
 })();
