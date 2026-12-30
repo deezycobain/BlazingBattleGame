@@ -185,31 +185,15 @@
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-reserve-portrait::after { inset: -10px; }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-reserve-chakra { color: #d1f5f5; background: #13262e; font-size: 7px; }
 
-  /* One quiet row of chakra pips: each lit icon is a charge. No duplicate
-     number, orb, or bar. Keep the exact live value for accessibility/logic. */
-  [data-bb-ironveil] #battleScreen #bbBattleDock :is(.bb-chakra-ring,.bb-chakra-value,.bb-chakra-float,.bb-reserve-chakra) { display: none !important; }
+  /* Exact numeric fallback for non-floating layouts; the V3 art owns charge visuals. */
+  [data-bb-ironveil] #battleScreen #bbBattleDock :is(.bb-chakra-float,.bb-reserve-chakra) { display: none !important; }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-count {
     display: flex; align-items: center; justify-content: flex-start; align-self: start; justify-self: stretch;
     gap: 0; padding: 0; margin-top: 4px; min-width: 0; min-height: 8px;
     color: #e3f2f1; background: none;
   }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-count::before { content: none; }
-  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail {
-    display: flex; flex: 0 1 82px; max-width: 82px; min-width: 0;
-    height: auto; gap: clamp(1px,.24vw,3px); align-items: center; transform: none; padding: 0;
-  }
-  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail[hidden] { display: none !important; }
-  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail > span {
-    flex: 1 1 0; min-width: 0; max-width: 7px; aspect-ratio: 1; border-radius: 50%;
-    border: 1px solid #66777c9c; background: #20282b; box-sizing: border-box;
-  }
-  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail > .filled {
-    background: #77d4dc; border-color: #a1e5e7; box-shadow: 0 0 3px #77d4dc26;
-  }
-  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.jutsu-ready .bb-chakra-rail > .filled { background: #a1e7e9; }
-  [data-bb-ironveil] #battleScreen #bbBattleDock [data-chakra-change="gain"] .bb-chakra-rail > .filled { filter: brightness(1.18); }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-statuses { inset: auto var(--seat-safe-end) 3px auto; max-width: 48px; }
-  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit:has(.bb-dock-statuses:not([hidden])) .bb-chakra-rail { max-width: 46px; }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-status-badge { background: #583d3d; border: 1px solid #c39888; border-radius: 3px; width: 24px; height: 17px; filter: none; }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-status-badge b { font-size: 6px; text-shadow: none; }
 
@@ -274,19 +258,16 @@
 @media (orientation: landscape) and (max-width: 780px) {
   [data-bb-ironveil] #battleScreen #bbBattleDock { --portrait-width: calc(var(--portrait-height) * 1.26); }
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit { column-gap: 3px; }
-  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail { gap: 1px; }
 }
 @media (orientation: landscape) and (max-width: 640px) {
   /* Reclaim portrait width so the icon row remains readable on compact phones. */
   [data-bb-ironveil] #battleScreen #bbBattleDock { --portrait-width: calc(var(--portrait-height) * 1.04); }
-  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail { gap: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit { transition: none; }
 }
 @media (orientation: landscape) and (prefers-reduced-motion: no-preference) {
   [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit.active { animation: bbLacquerSelect 360ms ease-out; }
-  [data-bb-ironveil] #battleScreen #bbBattleDock [data-chakra-change="gain"] .bb-chakra-rail > .filled { animation: bbLacquerSelect 420ms ease-out; }
   @keyframes bbLacquerSelect { from { filter: brightness(1.23); } to { filter: brightness(1); } }
 }
 
@@ -340,24 +321,8 @@
  [data-bb-ironveil] #battleScreen #bbBattleDock .bb-dock-unit:has(>.bb-reserve-portrait:not([hidden])) .bb-dock-statuses {
    right:calc(44px + clamp(8px,1.15vw,17px));max-width:38px;
  }
- [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail {
-   flex:0 1 68px;max-width:68px;gap:clamp(1px,.19vw,2.5px);
- }
- [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail>span {
-   max-width:5.5px;
- }
- [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail>.filled {
-   background:#81dce8;border-color:#b8f2f5;box-shadow:0 0 4px #65ddeda0;
- }
 }
 @media (orientation:landscape) and (prefers-reduced-motion:no-preference) {
- [data-bb-ironveil] #battleScreen #bbBattleDock .bb-chakra-rail>.filled {
-   animation:bbChakraBreathe 2.8s ease-in-out infinite;
- }
- @keyframes bbChakraBreathe {
-   0%,100%{box-shadow:0 0 2px #66cedb77;filter:brightness(.94)}
-   50%{box-shadow:0 0 6px #83edf7bb;filter:brightness(1.18)}
- }
 }
 
 /* Wave count uses the existing lacquer/ripple art language, not a new HUD slab. */

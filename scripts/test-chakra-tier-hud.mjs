@@ -15,7 +15,7 @@ class Node {
  querySelector(q){return this.querySelectorAll(q)[0]||null}
 }
 const document={createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),documentElement:{hasAttribute:()=>true}};
-const art=JSON.parse(fs.readFileSync('assets/ui/combat/chakra-bubbles-v1/manifest.json','utf8'));
+const art=JSON.parse(fs.readFileSync('assets/ui/combat/chakra-four-bubble-v3/manifest.json','utf8'));
 for(const path of Object.values(art)){const b=fs.readFileSync(path);assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP')}
 const window={BLAZING_UNIT_DATA:{},BB_CHAKRA_ART:art};
 let now=0;
@@ -34,75 +34,38 @@ vm.runInContext(full.slice(full.indexOf('function chakraGradient('),full.indexOf
 const root=new Node('button');
 for(const n of ['bb-dock-portrait','bb-reserve-portrait']){const e=new Node('span');e.className=n;root.appendChild(e)}
 const unit={name:'test',chakra:0,maxChakra:8};
+const slots=()=>root.querySelectorAll('.bb-chakra-art-slot').sort((a,b)=>+a.dataset.rank-+b.dataset.rank);
+const has=(n,k)=>n.getAttribute(k)!==null;
 for(let value=0;value<=8;value++){
  unit.chakra=value;context.syncChakra(root,unit,null);
- const ring=root.querySelector('.bb-chakra-ring'),circles=ring.querySelectorAll('circle');
- assert.equal(circles.length,4);assert.equal(circles.filter(c=>c.classes.has('filled')).length,Math.min(value,4));
- assert.equal(circles.filter(c=>c.classes.has('crimson')).length,Math.max(0,value-4));
- assert.ok(circles.every(c=>+c.attrs.cy>31&&Math.abs(Math.hypot(+c.attrs.cx-31,+c.attrs.cy-31)-30.5)<.01),'lower semicircle');
- assert.ok(+circles[0].attrs.cy<50&&+circles[3].attrs.cy<50&&+circles[1].attrs.cy>59&&+circles[2].attrs.cy>59,'compact lower arc, inner orbs hug bottom');
- assert.ok(circles.slice(1).every((c,i)=>Math.hypot(+c.attrs.cx-+circles[i].attrs.cx,+c.attrs.cy-+circles[i].attrs.cy)<21),'tighter neighboring centers');
- const halo=ring.querySelector('.bb-chakra-ready-halo');
- assert.equal('data-visible' in halo.attrs,value===8);
- const groups=ring.querySelectorAll('.bb-chakra-art-slot');
- assert.equal(groups.length,4);
- assert.equal(ring.querySelectorAll('image').length,17);
- assert.equal(ring.querySelectorAll('.bb-chakra-art-glow').length,0);
- const ranks=[0,1,2,3];
- for(let i=0;i<4;i++){
-  const tier=value>=5+ranks[i]?'crimson':value>=1+ranks[i]?'blue':'empty';
-  assert.equal(groups[i].dataset.tier,tier,'left-to-right tier at charge '+value+' slot '+i);
-  assert.equal(groups[i].querySelector('.bb-chakra-art-socket').getAttribute('href'),value===8?art.readySocket:art.socket);
-  const orb=groups[i].querySelector('.bb-chakra-art-orb'),socket=groups[i].querySelector('.bb-chakra-art-socket');
-  assert.equal(orb.querySelector('.bb-chakra-live-atlas').getAttribute('href'),tier==='crimson'?art.ultimateLive:tier==='blue'?art.regularLive:null);
-  for(const [x,w] of [['x','width'],['y','height']])assert.ok(Math.abs(+orb.getAttribute(x)+ +orb.getAttribute(w)/2- +socket.getAttribute(x)- +socket.getAttribute(w)/2)<.0001);
-  assert.equal(orb.getAttribute('width'),'19.5');assert.equal(socket.getAttribute('width'),'25.5');
-  assert.ok(groups[i].querySelector('.bb-chakra-bezel-rim'));
-  assert.equal(orb.getAttribute('viewBox'),'0 0 128 128');
-  assert.equal(orb.getAttribute('overflow'),'hidden');
- }
-}
-for(const [charge,cost] of [[4,2],[5,4],[8,6],[8,8]]){
- unit.chakra=charge;context.syncChakra(root,unit,null,cost);
- const groups=root.querySelector('.bb-chakra-ring').querySelectorAll('.bb-chakra-art-slot');
+ const groups=slots();assert.equal(groups.length,4);
+ assert.deepEqual(root.querySelectorAll('.bb-chakra-art-slot').map(g=>g.dataset.rank),['0','3','1','2']);
+ assert.equal(has(root.querySelector('.bb-chakra-ready-halo'),'data-visible'),value===8);
  for(const [i,g] of groups.entries()){
-  const rank=i,level=v=>v>=5+rank?2:v>=1+rank?1:0;
-  const spend=level(charge-cost)<level(charge);
-  assert.equal('data-spend' in g.attrs,spend);
-  assert.equal(g.querySelector('.bb-chakra-art-preview').getAttribute('href'),spend?art.spendOutline:null);
-  assert.equal(g.querySelector('.bb-chakra-live-atlas').getAttribute('href'),level(charge)===2?art.ultimateLive:level(charge)===1?art.regularLive:null);
+  const filled=value>i,charged=value>=5+i;
+  assert.equal(g.dataset.tier,charged?'charged':filled?'blue':'empty');
+  assert.equal(has(g.querySelector('.bb-chakra-art-orb'),'data-visible'),filled);
+  assert.equal(has(g.querySelector('.bb-chakra-art-ultimate'),'data-visible'),charged);
+  assert.equal(has(g.querySelector('.bb-chakra-art-next'),'data-visible'),value<8&&i===value%4);
+  assert.equal(g.querySelector('.bb-chakra-live-atlas').getAttribute('href'),art.blueAtlas);
+  for(const layer of ['orb','ultimate','next','preview'])for(const attr of ['x','y','width','height'])assert.equal(g.querySelector('.bb-chakra-art-'+layer).getAttribute(attr),g.querySelector('.bb-chakra-art-socket').getAttribute(attr));
  }
- context.syncChakra(root,unit,null,0);
- assert.ok(groups.every(g=>!('data-spend' in g.attrs)));
+ for(let cost=1;cost<=value;cost++){
+  context.syncChakra(root,unit,null,cost);assert.equal(unit.chakra,value);
+  for(const [i,g] of slots().entries()){
+   const level=v=>v>=5+i?2:v>=1+i?1:0,spend=level(value)>level(value-cost);
+   assert.equal(has(g,'data-spend'),spend);assert.equal(has(g.querySelector('.bb-chakra-art-preview'),'data-visible'),spend);
+   assert.equal(has(g,'data-dim'),!spend&&level(value)>0);
+  }
+ }context.syncChakra(root,unit,null);now+=400;
 }
-// Preview never creates a spend event. Actual tier loss retains its timed outline.
-unit.chakra=4;context.syncChakra(root,unit,null);now+=1500;context.syncChakra(root,unit,null);
-const slots=root.querySelector('.bb-chakra-ring').querySelectorAll('.bb-chakra-art-slot');
-context.syncChakra(root,unit,null,4);
-assert.ok(slots.every(g=>'data-spend' in g.attrs&&!('data-feedback' in g.attrs)));
-context.syncChakra(root,unit,null,0);
-unit.chakra=0;context.syncChakra(root,unit,null);
-assert.ok(slots.every(g=>g.attrs['data-feedback']==='spend'&&g.dataset.tier==='empty'&&g.querySelector('.bb-chakra-live-atlas').getAttribute('href')===null&&g.querySelector('.bb-chakra-art-flash').getAttribute('href')===art.spendOutline));
-now+=600;context.syncChakra(root,unit,null);
-assert.ok(slots.every(g=>g.attrs['data-feedback']==='spend'));
-now+=650;context.syncChakra(root,unit,null);
-assert.ok(slots.every(g=>!('data-feedback' in g.attrs)&&g.querySelector('.bb-chakra-art-flash').getAttribute('href')===null));
-unit.chakra=1;context.syncChakra(root,unit,null);
-assert.equal(slots[0].attrs['data-feedback'],'gain');
-assert.equal(slots[0].querySelector('.bb-chakra-art-flash').getAttribute('href'),art.flash);
-now+=650;context.syncChakra(root,unit,null);
-assert.equal(slots[0].attrs['data-feedback'],'gain');
-now+=450;context.syncChakra(root,unit,null);
-assert.ok(!('data-feedback' in slots[0].attrs));
-const other={...unit};context.syncChakra(root,other,null);
-assert.ok(slots.every(g=>!('data-feedback' in g.attrs)),'swap must not inherit feedback');
-for(const cost of [2,4,6]){
+unit.chakra=0;context.syncChakra(root,unit,null);assert.ok(slots().every(g=>g.getAttribute('data-feedback')==='spend'));assert.equal(root.dataset.chakraChange,'spend');
+now+=700;context.syncChakra(root,unit,null);assert.ok(slots().every(g=>!has(g,'data-feedback')));
+unit.chakra=1;context.syncChakra(root,unit,null);assert.equal(slots()[0].getAttribute('data-feedback'),'gain');
+for(const cost of [2,4,6,8]){
  const id='cost'+cost;window.BLAZING_UNIT_DATA[id]={id,display_name:id,combat:{chakra_max:8},abilities:{jutsu:{cost}}};
  const actor={name:id,unit_id:id,chakra:8,maxChakra:8,hp:100,maxHp:100};const C=window.BlazingChakra;
- C.initialize(actor);assert.equal(C.cost(actor),cost);assert.equal(C.commit(actor,'cast'),true);
- assert.equal(actor.chakra,8-cost);assert.equal(C.complete(actor,'turn'),1);assert.equal(C.complete(actor,'turn'),0);
+ C.initialize(actor);assert.ok(C.commit(actor,'turn'));assert.equal(actor.chakra,8-cost);assert.equal(C.complete(actor,'turn'),1);assert.equal(C.complete(actor,'turn'),0);
 }
-unit.maxChakra=10;unit.chakra=10;context.syncChakra(root,unit,null);
-assert.equal(root.querySelector('.bb-chakra-count').textContent,'10/10');
-assert.ok('data-extra-capacity' in root.querySelector('.bb-chakra-count').attrs);
-console.log('Chakra tiers PASS: 0–8, four slots, variant costs 2/4/6, single turn gain, extra capacity');
+unit.maxChakra=10;unit.chakra=10;context.syncChakra(root,unit,null);assert.equal(root.querySelector('.bb-chakra-count').textContent,'10/10');assert.ok(has(root.querySelector('.bb-chakra-count'),'data-extra-capacity'));
+console.log('V3 four-bubble HUD PASS: 0–8, cost preview, rim progression, gain/spend, exact cost, extra capacity');

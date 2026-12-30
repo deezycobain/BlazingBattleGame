@@ -204,18 +204,7 @@ export async function createIronveilEntry(landscape) {
   const kitArt=['lacquer','ripple-engraving','seat-normal','seat-gold','seat-cyan','portrait-mask','portrait-rim-normal','portrait-rim-gold','portrait-rim-cyan','jutsu-normal','jutsu-gold','jutsu-cyan','turn-tab','utility-shell'];
   for(const name of kitArt)await fs.access('dist/'+kitDirectory+name+'.png');
   const kitPreloads=kitArt.map(name=>'<link rel="preload" as="image" fetchpriority="low" href="'+kitDirectory+name+'.png">').join('\n');
-  const chakraArt=JSON.parse(await fs.readFile('dist/assets/ui/combat/chakra-bubbles-v1/manifest.json','utf8'));
-  const chakraKeys=['socket','flash','spendOutline','readySocket','regularLive','ultimateLive','ultimateHalo'];
-  if(Object.keys(chakraArt).length!==chakraKeys.length||chakraKeys.some(key=>typeof chakraArt[key]!=='string')||new Set(Object.values(chakraArt)).size!==chakraKeys.length)throw Error('Incomplete official chakra art');
-  const chakraPreloads=[];
-  for(const file of Object.values(chakraArt)){
-    if(!/^assets\/ui\/combat\/chakra-bubbles-v1\/(?:\d{2}_chakra_[a-z_]+|chakra_(?:regular|ultimate)_live_24f_128_sheet)\.webp$/.test(file))throw Error('Invalid chakra art path: '+file);
-    await fs.access('dist/'+file);
-    chakraPreloads.push('<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="'+file+'">');
-  }
   patch('</head>', `${kitPreloads}
-${chakraPreloads.join('\n')}
-<script>window.BB_CHAKRA_ART=Object.freeze(${JSON.stringify(chakraArt)});</script>
 <script>if(!window.__BB_LEGACY_HUD&&new URLSearchParams(location.search).get('hud')!=='legacy'){document.documentElement.setAttribute('data-bb-floating-tactical','');document.title='Blazing Battle V0.10.14 · Arena';}</script>
 <link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
 <link rel="stylesheet" href="runtime/ui/widescreen/floating-tactical-hud.css">

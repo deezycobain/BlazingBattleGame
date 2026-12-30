@@ -1,0 +1,3 @@
+# V0.11.18 — Chakra four-bubble art replacement
+
+The supplied V3 pack replaces the prior `chakra-bubbles-v1` runtime assets and floating HUD rendering. Four physical blue orbs fill from left to right; charge 5–8 applies rose-gold rims left to right. At 8/8 the supplied crimson halo appears behind the arc. Cost previews mark affected ranks, and unselected filled orbs dim. 24 frames at 12 FPS, offset by 6 frames per orb; reduced motion uses the supplied still. Itachi starts at 8/8 via canonical unit data and the QA starting-chakra override; saved checkpoint state, turn gain and costs are unchanged. Archive skins unrelated to the active floating HUD are not removed.

@@ -1,0 +1,11 @@
+{
+  "socket": "assets/ui/combat/chakra-four-bubble-v3/chakra_socket_empty.webp",
+  "blueStill": "assets/ui/combat/chakra-four-bubble-v3/chakra_orb_blue_full.webp",
+  "blueAtlas": "assets/ui/combat/chakra-four-bubble-v3/chakra_orb_blue_sheet.webp",
+  "frame": "assets/ui/combat/chakra-four-bubble-v3/icon_frame_gold.webp",
+  "shadow": "assets/ui/combat/chakra-four-bubble-v3/arc_shadow_soft.webp",
+  "ultimateHalo": "assets/ui/combat/chakra-four-bubble-v3/ultimate_halo_4bubble.webp",
+  "nextRim": "assets/ui/combat/chakra-four-bubble-v3/rim_next_gold_overlay.webp",
+  "costRim": "assets/ui/combat/chakra-four-bubble-v3/rim_cost_preview_overlay.webp",
+  "ultimateRim": "assets/ui/combat/chakra-four-bubble-v3/rim_ultimate_rosegold_overlay.webp"
+}

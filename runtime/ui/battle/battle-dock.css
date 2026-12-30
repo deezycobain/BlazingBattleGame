@@ -23,4 +23,61 @@
 #bbBattleDock .bb-dock-statuses{position:absolute;z-index:8;right:1px;top:42px;display:flex;gap:1px;max-width:46px;justify-content:flex-end;pointer-events:none}#bbBattleDock .bb-dock-statuses[hidden]{display:none!important}#bbBattleDock .bb-status-badge{position:relative;display:block;width:23px;height:23px;background:url('../../../assets/ui/battle/blazing-archive/status-medallion.png') center/100% 100% no-repeat;filter:drop-shadow(0 1px 2px #000)}#bbBattleDock .bb-status-badge b{position:absolute;left:50%;top:50%;translate:-50% -48%;font:900 4px/1 system-ui;color:#fff7cc;text-shadow:0 1px 2px #2a0000;letter-spacing:-.1px}#bbBattleDock .bb-status-badge em{position:absolute;right:-2px;bottom:-1px;display:grid;place-items:center;min-width:9px;height:9px;padding:0 1px;border:1px solid #e9cd77;border-radius:9px;background:#211115;color:#fff3bc;font:900 6px/9px system-ui;font-style:normal;text-shadow:0 1px 1px #000}.bb-status-badge.stun{filter:drop-shadow(0 0 3px #e94f50)}.bb-status-badge.bind,.bb-status-badge.immobilize,.bb-status-badge.immobilized{filter:hue-rotate(195deg) drop-shadow(0 0 3px #4ac8ff)}
 #bbBattleDock .bb-dock-actions{display:none!important}#battleScreen #bbBattleDock #phase{position:absolute!important;left:50%!important;bottom:2px!important;transform:translateX(-50%)!important;display:block!important;text-align:center!important;font:700 7px/9px system-ui!important;height:9px!important;color:#a99b82!important;margin:0!important;white-space:nowrap}#battleScreen #reset{display:none!important}
 @media(max-height:720px){#bbBattleDock{min-height:103px}#bbBattleDock .bb-dock-unit{height:68px}#bbBattleDock .bb-dock-portrait{width:54px;height:54px}#bbBattleDock .bb-reserve-portrait{width:27px;height:27px;left:-9px;bottom:-5px}}@media(min-width:701px){#bbBattleDock{padding-left:max(var(--bb-battle-safe-left),calc((100vw - 600px)/2));padding-right:max(var(--bb-battle-safe-right),calc((100vw - 600px)/2))}}
-#bbBattleDock .bb-chakra-ring{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}#bbBattleDock .bb-chakra-ring circle{stroke:#243947;transition:stroke .25s,filter .25s}#bbBattleDock .bb-chakra-ring .filled{stroke:#43cfff;filter:drop-shadow(0 0 2px #48bdff)}#bbBattleDock .bb-chakra-count{position:absolute;z-index:9;right:4px;bottom:13px;padding:1px 3px;border-radius:5px;background:#111d2a;color:#c7f4ff;font:800 9px/11px system-ui;pointer-events:none}#bbBattleDock .bb-reserve-chakra{position:absolute;bottom:-5px;left:0;right:0;border-radius:4px;background:#111d2a;color:#c7f4ff;font:800 6px/8px system-ui}#bbBattleDock .bb-chakra-float{position:absolute;z-index:10;top:2px;right:0;color:#8fe5ff;text-shadow:0 1px 3px #000;font:900 14px system-ui;pointer-events:none;opacity:0}#bbBattleDock .bb-dock-unit.jutsu-ready .bb-chakra-ring{animation:bbChakraReady 1.6s ease-in-out infinite}#bbBattleDock [data-chakra-change="spend"] .bb-chakra-ring{filter:brightness(1.8)}@keyframes bbChakraReady{50%{filter:drop-shadow(0 0 3px #34bdff)}}@media(prefers-reduced-motion:reduce){#bbBattleDock .bb-chakra-ring{animation:none!important}#bbBattleDock .bb-chakra-ring circle{transition:none}}
+#bbBattleDock .bb-chakra-count{position:absolute;z-index:9;right:4px;bottom:13px;padding:1px 3px;border-radius:5px;background:#111d2a;color:#c7f4ff;font:800 9px/11px system-ui;pointer-events:none}#bbBattleDock .bb-reserve-chakra{position:absolute;bottom:-5px;left:0;right:0;border-radius:4px;background:#111d2a;color:#c7f4ff;font:800 6px/8px system-ui}#bbBattleDock .bb-chakra-float{position:absolute;z-index:10;top:2px;right:0;color:#8fe5ff;text-shadow:0 1px 3px #000;font:900 14px system-ui;pointer-events:none;opacity:0}
+
+/* Four-bubble V3 — sole live chakra art renderer. */
+#bbBattleDock :is(.bb-chakra-ring,.bb-chakra-back){position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;display:block!important;animation:none!important;filter:none!important}
+#bbBattleDock .bb-chakra-back{z-index:0}
+#bbBattleDock .bb-dock-portrait>.bb-active-art{position:relative;z-index:1}
+#bbBattleDock .bb-chakra-ring{z-index:3}
+#bbBattleDock .bb-chakra-state{visibility:hidden}
+#bbBattleDock .bb-chakra-art-slot image,#bbBattleDock .bb-chakra-art-orb{pointer-events:none;transform-box:fill-box;transform-origin:center}
+#bbBattleDock .bb-chakra-art-orb{overflow:hidden;visibility:hidden}
+#bbBattleDock .bb-chakra-art-orb:is([data-visible],[data-draining]){visibility:visible}
+#bbBattleDock .bb-chakra-art-slot :is(.bb-chakra-art-ultimate,.bb-chakra-art-next,.bb-chakra-art-preview){visibility:hidden}
+#bbBattleDock .bb-chakra-art-slot [data-visible]{visibility:visible}
+#bbBattleDock .bb-chakra-live-atlas{transform-origin:0 0;animation:bbChakraLiveFrames 2s steps(1,end) infinite;animation-delay:var(--bb-chakra-phase,0s)}
+#bbBattleDock .bb-chakra-art-slot[data-tier="empty"] .bb-chakra-live-atlas{animation-play-state:paused}
+#bbBattleDock .bb-chakra-still{display:none}
+#bbBattleDock .bb-chakra-art-slot[data-dim] .bb-chakra-art-orb{opacity:.55}
+#bbBattleDock .bb-chakra-art-next[data-visible]{animation:bbChakraNext .9s ease-in-out infinite alternate}
+@keyframes bbChakraNext{from{opacity:.45}to{opacity:1}}
+#bbBattleDock .bb-chakra-ready-halo{opacity:0;visibility:hidden;mix-blend-mode:screen;transform-box:fill-box;transform-origin:center top}
+#bbBattleDock .bb-chakra-ready-halo[data-visible]{visibility:visible;animation:bbUltimateHaloBreathe 1.4s ease-in-out infinite alternate}
+#bbBattleDock .bb-chakra-ready-halo[data-transition="ignite"]{animation:bbUltimateIgnite .35s ease-out both}
+#bbBattleDock .bb-chakra-ready-halo[data-transition="collapse"]{visibility:visible;animation:bbUltimateCollapse .35s ease-out both}
+@keyframes bbUltimateHaloBreathe{from{opacity:.82;transform:scale(1)}to{opacity:1;transform:scale(1.035)}}
+@keyframes bbUltimateIgnite{from{opacity:0;transform:scale(.65)}55%{opacity:1;filter:brightness(1.4)}to{opacity:1;transform:scale(1)}}
+@keyframes bbUltimateCollapse{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.65)}}
+@keyframes bbChakraLiveFrames{0.00000000%{transform:translate(0px,0px)}
+4.16666667%{transform:translate(-128px,0px)}
+8.33333333%{transform:translate(-256px,0px)}
+12.50000000%{transform:translate(-384px,0px)}
+16.66666667%{transform:translate(-512px,0px)}
+20.83333333%{transform:translate(-640px,0px)}
+25.00000000%{transform:translate(0px,-128px)}
+29.16666667%{transform:translate(-128px,-128px)}
+33.33333333%{transform:translate(-256px,-128px)}
+37.50000000%{transform:translate(-384px,-128px)}
+41.66666667%{transform:translate(-512px,-128px)}
+45.83333333%{transform:translate(-640px,-128px)}
+50.00000000%{transform:translate(0px,-256px)}
+54.16666667%{transform:translate(-128px,-256px)}
+58.33333333%{transform:translate(-256px,-256px)}
+62.50000000%{transform:translate(-384px,-256px)}
+66.66666667%{transform:translate(-512px,-256px)}
+70.83333333%{transform:translate(-640px,-256px)}
+75.00000000%{transform:translate(0px,-384px)}
+79.16666667%{transform:translate(-128px,-384px)}
+83.33333333%{transform:translate(-256px,-384px)}
+87.50000000%{transform:translate(-384px,-384px)}
+91.66666667%{transform:translate(-512px,-384px)}
+95.83333333%{transform:translate(-640px,-384px)}100%{transform:translate(0px,0px)}}
+@media(prefers-reduced-motion:reduce){#bbBattleDock .bb-chakra-live-atlas{display:none}#bbBattleDock .bb-chakra-still{display:block}#bbBattleDock :is(.bb-chakra-art-next,.bb-chakra-ready-halo){animation:none!important}#bbBattleDock .bb-chakra-ready-halo[data-visible]{opacity:1}#bbBattleDock .bb-chakra-ready-halo:not([data-visible]){visibility:hidden}}
+
+#bbBattleDock .bb-chakra-gain-spark,#bbBattleDock .bb-chakra-ignite-sweep{opacity:0;pointer-events:none}
+#bbBattleDock .bb-chakra-art-slot[data-feedback="gain"] .bb-chakra-gain-spark{animation:bbChakraSpark .16s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes bbChakraSpark{from{opacity:1;transform:translate(-7px,-9px) scale(.7)}60%{opacity:1;transform:translate(0,0) scale(1.15)}to{opacity:0;transform:scale(.4)}}
+#bbBattleDock .bb-chakra-ring[data-ignition] .bb-chakra-ignite-sweep{stroke-dasharray:5 95;animation:bbChakraSweep .35s ease-out both}
+@keyframes bbChakraSweep{from{opacity:1;stroke-dashoffset:0}to{opacity:0;stroke-dashoffset:-95}}
+@media(prefers-reduced-motion:reduce){#bbBattleDock :is(.bb-chakra-gain-spark,.bb-chakra-ignite-sweep){animation:none!important}}

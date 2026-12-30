@@ -93,169 +93,68 @@ function chakraGradient(value,maxValue){
  for(let i=0;i<max;i++){const start=i*step,end=(i+1)*step,fillEnd=Math.max(start,end-gap),color=i<filled?'#43c7ea':'#263640';parts.push(`${color} ${start}deg ${fillEnd}deg`,`#111920 ${fillEnd}deg ${end}deg`)}
  return `conic-gradient(from -90deg,${parts.join(',')})`;
 }
-// Official four-slot art uses the same full transparent square for every layer.
+// Four authored sockets; charges 5–8 upgrade the blue orb's own rim.
 function chakraSlotLevel(value,rank){return value>=5+rank?2:value>=1+rank?1:0}
 function syncChakra(el,unit,sub,spendCost=0){
- let ring=el.querySelector('.bb-chakra-ring');
- if(!ring){ring=document.createElementNS('http://www.w3.org/2000/svg','svg');ring.setAttribute('viewBox','0 0 62 62');ring.classList.add('bb-chakra-ring');ring.setAttribute('aria-hidden','true');el.querySelector('.bb-dock-portrait').appendChild(ring)}
- const max=Math.max(0,Math.trunc(unit.maxChakra||0)),value=Math.max(0,Math.min(max,Math.trunc(unit.chakra||0)));
- const art=window.BB_CHAKRA_ART;
- const orbs=!!art&&document.documentElement.hasAttribute('data-bb-floating-tactical')&&landscape?.matches;
- const orbSlots=orbs?Math.min(4,max):max;
- if(ring.querySelectorAll('circle').length!==orbSlots||ring.dataset.style!==(orbs?'orbs':'segments')){
-  ring.dataset.style=orbs?'orbs':'segments';ring.replaceChildren();
-  if(orbs&&art.ultimateHalo){
-   const halo=document.createElementNS(ring.namespaceURI,'image');
-   halo.classList.add('bb-chakra-ready-halo');
-   for(const [key,val] of Object.entries({x:-13,y:38,width:88,height:39,href:art.ultimateHalo}))halo.setAttribute(key,val);
-   ring.appendChild(halo);
-  }
-  // Stable per-seat rhythms: no per-frame randomization or animation restarts.
-  const seatIndex=Math.max(0,Array.prototype.indexOf.call(el.parentElement?.children||[],el))%3;
-  const rhythms=[
-   [1.46,1.73,1.58,1.89],[1.68,1.51,1.94,1.62],[1.82,1.56,1.71,1.49]
-  ][seatIndex];
-  // The internal art stays independent; breathing travels left to right.
-  const breath=2.2;
-  for(let i=0;i<orbSlots;i++){
-   const seg=document.createElementNS(ring.namespaceURI,'circle');
-   // Tighter lower portrait arc; smaller capacity arcs remain centered.
-   const angle=(orbSlots===1?0:(i/(orbSlots-1)-.5)*116)*Math.PI/180;
-   const geometry=orbs?{cx:31+30.5*Math.sin(angle),cy:31+30.5*Math.cos(angle),r:6.3}:
-    {cx:31,cy:31,r:27,fill:'none','stroke-width':3,'stroke-dasharray':`${Math.max(0,169.65/max-2)} 169.65`,'stroke-dashoffset':-i*169.65/max,transform:'rotate(-90 31 31)'};
-   for(const [key,val] of Object.entries(geometry))seg.setAttribute(key,val);
-   if(!orbs){ring.appendChild(seg);continue}
-   const group=document.createElementNS(ring.namespaceURI,'g');
-   group.classList.add('bb-chakra-art-slot');
-   const phase=(i+seatIndex*1.37)*.37;
-   group.style.setProperty('--bb-chakra-phase',(-phase).toFixed(3)+'s');
-   group.style.setProperty('--bb-chakra-loop',rhythms[i]+'s');
-   group.style.setProperty('--bb-chakra-breath',breath+'s');
-   group.style.setProperty('--bb-chakra-breath-phase',(i*.19+seatIndex*.08).toFixed(3)+'s');
-   group.style.setProperty('--bb-ultimate-spin-direction',(i+seatIndex)%2?'reverse':'normal');
-   const turn=(i+seatIndex)%2===0?1:-1;
-   group.style.setProperty('--bb-chakra-turn',(turn*(12+i*3))+'deg');
-   group.style.setProperty('--bb-chakra-counterturn',(-turn*(8+i*2))+'deg');
-   group.style.setProperty('--bb-orb-origin',geometry.cx+'px '+geometry.cy+'px');
-   group.appendChild(seg); // geometry/state anchor; official images cover it
-   const bezel=document.createElementNS(ring.namespaceURI,'path');
-   bezel.classList.add('bb-chakra-bezel');
-   const x=geometry.cx,y=geometry.cy,r=9.8;
-   bezel.setAttribute('d','M '+(x-r)+' '+y+' a '+r+' '+r+' 0 1 0 '+(2*r)+' 0 a '+r+' '+r+' 0 1 0 '+(-2*r)+' 0');
-   group.appendChild(bezel);
-   const size=25.5;
-   const placement={x:geometry.cx-size/2,y:geometry.cy-size/2,width:size,height:size};
-   for(const layer of ['socket','orb','preview','flash']){
-    const image=document.createElementNS(ring.namespaceURI,layer==='orb'?'svg':'image');
-    image.classList.add('bb-chakra-art-'+layer);
-    const layerPlacement=layer==='orb'?{x:geometry.cx-9.75,y:geometry.cy-9.75,width:19.5,height:19.5}:placement;
-    for(const [k,v] of Object.entries(layerPlacement))image.setAttribute(k,v);
-    if(layer==='orb'){
-     // One clipped cell of the 6×4 atlas; the socket and cell share exact geometry.
-     image.setAttribute('viewBox','0 0 128 128');image.setAttribute('overflow','hidden');
-     const atlas=document.createElementNS(ring.namespaceURI,'image');
-     atlas.classList.add('bb-chakra-live-atlas');
-     atlas.setAttribute('width','768');atlas.setAttribute('height','512');
-     image.appendChild(atlas);
-    }
-    if(layer==='orb'){
-     const motion=document.createElementNS(ring.namespaceURI,'g');
-     motion.classList.add('bb-chakra-live-motion');
-     const spin=document.createElementNS(ring.namespaceURI,'g');
-     spin.classList.add('bb-chakra-ultimate-spin');spin.appendChild(image);motion.appendChild(spin);group.appendChild(motion);
-    }else group.appendChild(image);
-   }
-   const rim=document.createElementNS(ring.namespaceURI,'path');rim.classList.add('bb-chakra-bezel-rim');rim.setAttribute('d',bezel.getAttribute('d'));group.appendChild(rim);
+ const portrait=el.querySelector('.bb-dock-portrait'),art=window.BB_CHAKRA_ART;
+ const max=Math.max(0,Math.trunc(unit.maxChakra||0)),value=Math.max(0,Math.min(max,Math.trunc(unit.chakra||0))),slots=Math.min(4,max);
+ const svg=(tag,cls,attrs={})=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);n.classList.add(cls);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
+ let ring=el.querySelector('.bb-chakra-ring'),back=el.querySelector('.bb-chakra-back');
+ if(!ring){back=svg('svg','bb-chakra-back',{viewBox:'0 0 62 62','aria-hidden':'true'});portrait.appendChild(back);ring=svg('svg','bb-chakra-ring',{viewBox:'0 0 62 62','aria-hidden':'true'});portrait.appendChild(ring)}
+ if(art&&(ring.dataset.style!=='orbs'||ring.querySelectorAll('.bb-chakra-art-slot').length!==slots)){
+  ring.dataset.style='orbs';ring.replaceChildren();back.replaceChildren();
+  const haloPlacement={x:31-46.75,y:49.2,width:93.5,height:46.75};
+  back.appendChild(svg('image','bb-chakra-shadow',{...haloPlacement,href:art.shadow}));
+  back.appendChild(svg('image','bb-chakra-ready-halo',{...haloPlacement,href:art.ultimateHalo}));
+  ring.appendChild(svg('image','bb-chakra-icon-frame',{x:-2.1,y:-2.1,width:66.2,height:66.2,href:art.frame}));
+  // Painter order matches the supplied reference; data-rank remains left-to-right.
+  for(const rank of (slots===4?[0,3,1,2]:Array.from({length:slots},(_,i)=>i))){
+   const angle=(slots===4?[-50,-17,17,50][rank]:slots===1?0:(rank/(slots-1)-.5)*100)*Math.PI/180;
+   const cx=31+34.64*Math.sin(angle),cy=31+34.64*Math.cos(angle),size=27.26;
+   const placement={x:cx-size/2,y:cy-size/2,width:size,height:size};
+   const group=svg('g','bb-chakra-art-slot');group.dataset.rank=String(rank);
+   group.style.setProperty('--bb-chakra-phase',(-rank*.5)+'s');
+   group.appendChild(svg('circle','bb-chakra-state',{cx,cy,r:1}));
+   group.appendChild(svg('image','bb-chakra-art-socket',{...placement,href:art.socket}));
+   const orb=svg('svg','bb-chakra-art-orb',{...placement,viewBox:'0 0 128 128',overflow:'hidden'});
+   orb.appendChild(svg('image','bb-chakra-live-atlas',{width:768,height:512,href:art.blueAtlas}));
+   orb.appendChild(svg('image','bb-chakra-still',{width:128,height:128,href:art.blueStill}));
+   group.appendChild(orb);
+   for(const [cls,href] of [['ultimate',art.ultimateRim],['next',art.nextRim],['preview',art.costRim]])group.appendChild(svg('image','bb-chakra-art-'+cls,{...placement,href}));
+   group.appendChild(svg('path','bb-chakra-gain-spark',{d:`M ${cx} ${cy-2} l 1 2 -1 2 -1 -2 z`,fill:'#c6f7ff'}));
    ring.appendChild(group);
   }
+  ring.appendChild(svg('path','bb-chakra-ignite-sweep',{d:'M4.5 53.3 Q31 79 57.5 53.3',fill:'none',stroke:'#ffeb9c','stroke-width':1.5,'stroke-linecap':'round',pathLength:100}));
  }
- const halo=ring.querySelector('.bb-chakra-ready-halo');
- if(halo)halo.toggleAttribute('data-visible',value>=8&&max>=8);
- const previous=el._bbChakra,now=performance.now();
+ const ready=value>=8&&max>=8,previous=el._bbChakra,now=performance.now(),same=previous?.unit===unit;
+ const halo=back.querySelector('.bb-chakra-ready-halo');
+ if(halo){halo.toggleAttribute('data-visible',ready);if(same&&ready!== (previous.value>=8)){halo.dataset.transition=ready?'ignite':'collapse';halo._bbUntil=now+350;}if(!same||now>halo._bbUntil)delete halo.dataset.transition;ring.toggleAttribute('data-ignition',halo.dataset.transition==='ignite');}
  const future=spendCost>0&&spendCost<=value?value-spendCost:value;
- // Both blue (1–4) and crimson (5–8) fill in visual left-to-right order.
- [...ring.querySelectorAll('circle')].forEach((seg,i)=>{
-  if(!orbs){seg.classList.toggle('filled',i<value);seg.classList.toggle('crimson',false);return}
-  const rank=i,level=chakraSlotLevel(value,rank),next=chakraSlotLevel(future,rank);
-  const group=seg.parentNode,preview=next<level,ready=value>=8&&max>=8;
-  seg.classList.toggle('filled',level>0);seg.classList.toggle('crimson',level===2);
-  const tier=level===2?'crimson':level===1?'blue':'empty';
-  if(group.dataset.tier!==tier)group.dataset.tier=tier;
-  group.toggleAttribute('data-spend',preview);
-  group.toggleAttribute('data-ultimate-ready',ready);
-  const setLayer=(layer,name)=>{
-   const image=group.querySelector('.bb-chakra-art-'+layer),href=name?art[name]:'';
-   if(href){if(image.getAttribute('href')!==href)image.setAttribute('href',href);}
-   else if(image.getAttribute('href')!==null)image.removeAttribute('href');
-   image.toggleAttribute('data-visible',!!href);
-   return image;
-  };
-  // Feedback belongs to the actual slot transition, never to Jutsu selection.
-  const oldLevel=previous?.unit===unit?chakraSlotLevel(previous.value,rank):level;
-  if(previous?.unit!==unit||group._bbFeedback?.until<=now){
-   group._bbFlash?.cancel();group._bbFeedback=null;group.removeAttribute('data-feedback');
+ for(const group of ring.querySelectorAll('.bb-chakra-art-slot')){
+  const rank=Number(group.dataset.rank),level=chakraSlotLevel(value,rank),next=chakraSlotLevel(future,rank),old=same?chakraSlotLevel(previous.value,rank):level;
+  group.dataset.tier=level===2?'charged':level===1?'blue':'empty';
+  const seg=group.querySelector('circle');seg.classList.toggle('filled',level>0);seg.classList.toggle('charged',level===2);
+  group.toggleAttribute('data-spend',next<level);group.toggleAttribute('data-dim',future!==value&&level>0&&next===level);
+  group.querySelector('.bb-chakra-art-orb').toggleAttribute('data-visible',level>0);
+  group.querySelector('.bb-chakra-live-atlas').toggleAttribute('data-visible',level>0);
+  group.querySelector('.bb-chakra-art-ultimate').toggleAttribute('data-visible',level===2);
+  group.querySelector('.bb-chakra-art-next').toggleAttribute('data-visible',future===value&&value<max&&value<8&&rank===value%4);
+  group.querySelector('.bb-chakra-art-preview').toggleAttribute('data-visible',next<level);
+  if(!same||now>group._bbUntil)group.removeAttribute('data-feedback');
+  if(old!==level){group.setAttribute('data-feedback',level>old?'gain':'spend');group._bbUntil=now+180;
+   if(!reducedMotion?.matches){
+    const orb=group.querySelector('.bb-chakra-art-orb');group._bbAnim?.cancel();
+    group._bbAnim=orb.animate?.(level>old?[{transform:'scale(1.12)',opacity:.85},{transform:'scale(1)',opacity:1}]:[{transform:'scale(1)',opacity:1},{transform:'scale(.84)',opacity:.35}],{duration:160,easing:'ease-out'});
+    if(level===0){orb.setAttribute('data-draining','');group._bbAnim?.finished.then(()=>orb.removeAttribute('data-draining')).catch(()=>{});}
+   }
   }
-  const changed=oldLevel!==level;
-  if(changed){
-   group._bbFlash?.cancel();
-   const kind=level>oldLevel?'gain':'spend';
-   group._bbFeedback={kind,until:now+(kind==='gain'?1050:1200)};
-   group.setAttribute('data-feedback',kind);
-  }
-  const feedback=group._bbFeedback;
-  setLayer('socket',ready?'readySocket':'socket');
-  const orb=group.querySelector('.bb-chakra-art-orb'),atlas=orb.querySelector('.bb-chakra-live-atlas');
-  const atlasHref=level===2?art.ultimateLive:level===1?art.regularLive:null;
-  if(atlasHref){if(atlas.getAttribute('href')!==atlasHref)atlas.setAttribute('href',atlasHref);}
-  else if(atlas.getAttribute('href')!==null)atlas.removeAttribute('href');
-  orb.toggleAttribute('data-visible',!!atlasHref);
-  atlas.toggleAttribute('data-visible',!!atlasHref);
-  // Preview dims the live art but never stops the frame sequence or spends chakra.
-  setLayer('preview',preview?'spendOutline':null);
-  const flash=setLayer('flash',feedback?.kind==='gain'?'flash':feedback?.kind==='spend'?'spendOutline':null);
-  // The independent flash layer never overrides the live atlas animation.
-  // Reduced motion gets a static, timed highlight instead.
-  if(changed&&!reducedMotion?.matches&&typeof flash.animate==='function'){
-   const gain=feedback.kind==='gain';
-   group._bbFlash=flash.animate(gain?[
-    {opacity:1,transform:'scale(.85)'},{opacity:.92,transform:'scale(1.24)',offset:.18},
-    {opacity:.58,transform:'scale(1.1)',offset:.56},{opacity:0,transform:'scale(1.38)'}
-   ]:[
-    {opacity:1,transform:'scale(1)'},{opacity:.9,transform:'scale(1.16)',offset:.22},
-    {opacity:.6,transform:'scale(1.12)',offset:.64},{opacity:0,transform:'scale(1.42)'}
-   ],{duration:feedback.until-now,easing:'ease-out',fill:'forwards'});
-  }
- });
- let count=el.querySelector('.bb-chakra-count');if(!count){count=document.createElement('span');count.className='bb-chakra-count';el.appendChild(count)}count.textContent=value+'/'+max;count.toggleAttribute('data-extra-capacity',orbs&&max>8);
- if(landscape?.matches&&previous&&previous.unit!==unit){
-  el._bbChakraPulse?.cancel();
-  el.querySelector('.bb-chakra-float')?.getAnimations().forEach(animation=>animation.cancel());
-  delete el.dataset.chakraChange;
+  if(level>0||!same||now>group._bbUntil)group.querySelector('.bb-chakra-art-orb').removeAttribute('data-draining');
  }
- if(previous?.unit===unit&&previous.value!==value){
-  const delta=value-previous.value;
-  el.dataset.chakraChange=delta>0?'gain':'spend';
-  el._bbChakraUntil=now+(orbs?1250:850);
-  const worn=landscape?.matches;
-  if(!worn||!reducedMotion.matches){
-   if(worn&&!orbs&&delta>0){
-    el._bbChakraPulse?.cancel();
-    el._bbChakraPulse=ring.animate([
-     {opacity:1,transform:'scale(1)'},
-     {opacity:.7,transform:'scale(1.09)'},
-     {opacity:1,transform:'scale(1)'}
-    ],{duration:205,easing:'ease-out'});
-   }
-   let float=el.querySelector('.bb-chakra-float');
-   if(!float){
-    float=document.createElement('span');
-    float.className='bb-chakra-float';
-    el.appendChild(float);
-   }
-   float.textContent=(delta>0?'+':'')+delta;
-   float.getAnimations().forEach(animation=>animation.cancel());
-   float.animate(orbs?[{opacity:1,transform:'translateY(0)'},{opacity:1,transform:'translateY(-5px)',offset:.55},{opacity:0,transform:'translateY(-14px)'}]:[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-16px)'}],{duration:orbs?1150:worn?420:850,fill:'forwards'});
-  }
+ let count=el.querySelector('.bb-chakra-count');if(!count){count=document.createElement('span');count.className='bb-chakra-count';el.appendChild(count)}count.textContent=value+'/'+max;count.toggleAttribute('data-extra-capacity',max>8);
+ if(!same){delete el.dataset.chakraChange;el.querySelector('.bb-chakra-float')?.getAnimations?.().forEach(a=>a.cancel());}
+ if(same&&previous.value!==value){
+  const delta=value-previous.value;el.dataset.chakraChange=delta>0?'gain':'spend';el._bbChakraUntil=now+650;
+  if(!reducedMotion?.matches){let f=el.querySelector('.bb-chakra-float');if(!f){f=document.createElement('span');f.className='bb-chakra-float';el.appendChild(f)}f.textContent=(delta>0?'+':'')+delta;f.getAnimations?.().forEach(a=>a.cancel());f.animate?.([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],{duration:650,fill:'forwards'});}
  }
  if(now>el._bbChakraUntil)delete el.dataset.chakraChange;
  el._bbChakra={unit,value};el.classList.toggle('jutsu-ready',!!window.BlazingChakra?.available(unit));

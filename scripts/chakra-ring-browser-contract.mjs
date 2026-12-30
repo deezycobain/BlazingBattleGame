@@ -12,7 +12,7 @@ export function readChakraRings(probe = false) {
     return {
       name: unit.name, max: unit.maxChakra, value: unit.chakra,
       style: ring?.dataset.style,
-      crimson: ring?.querySelectorAll('circle.crimson').length,
+      charged: ring?.querySelectorAll('circle.charged').length,
       segments: ring?.querySelectorAll('circle').length,
       filled: ring?.querySelectorAll('circle.filled').length,
       numeric: button.querySelector(':scope>em')?.textContent?.trim() || '',
@@ -51,13 +51,13 @@ export function assertChakraRings(report, label) {
     const slots=row.style==='orbs'?Math.min(4,row.max):row.max;
     assert.equal(row.segments, slots, label + ': segment count ' + row.name);
     assert.equal(row.filled, Math.max(0, Math.min(slots, Math.trunc(row.value))), label + ': filled segments ' + row.name);
-    assert.equal(row.crimson,row.style==='orbs'?Math.max(0,Math.min(slots,Math.trunc(row.value)-4)):0,label+': crimson slots '+row.name);
+    assert.equal(row.charged,row.style==='orbs'?Math.max(0,Math.min(slots,Math.trunc(row.value)-4)):0,label+': charged slots '+row.name);
     assert.equal(row.numeric, '', label + ': legacy numeric Chakra overlay');
     assert.ok(row.visible && row.noninteractive, label + ': SVG visibility or pointer handling ' + row.name);
   }
   if (report.changed) {
     const original = report.rings.find(row => row.name === report.changed.name);
-    if(original?.value<=8 || original?.style!=='orbs')assert.notEqual([report.changed.filled,report.changed.crimson].join(','), [original?.filled,original?.crimson].join(','), label + ': SVG did not update after Chakra changed');
+    if(original?.value<=8 || original?.style!=='orbs')assert.notEqual([report.changed.filled,report.changed.charged].join(','), [original?.filled,original?.charged].join(','), label + ': SVG did not update after Chakra changed');
     assert.equal(report.delta, report.expectedDelta, label + ': Chakra change feedback');
   }
 }
