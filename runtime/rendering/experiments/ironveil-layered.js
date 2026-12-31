@@ -62,7 +62,7 @@
   let previousScale = 0;
   let previousMaster = false;
   let previousVisibleTop = -1;
-  let cinematicCamera = null;
+  let cinematicCamera = null, cameraScope, cameraReturn = null;
   let pointerFrame;
   const pipes = (selectedMap.id === 'ironveil' ? config.foreground : []).map(prop => ({ ...prop, image: new Image(), mask: [], opacity: 1 }));
   let loadState = 'loading';
@@ -387,9 +387,20 @@
   // Render-only camera. Fit remains the single authority for layout, world span,
   // walk bounds and input. The shot changes neither the backing surface nor CSS
   // sizing, so the dock, pause control and pointer coordinate mapping stay fixed.
-  function setCinematicCamera(ctx, shot) {
+  function setCinematicCamera(ctx, shot, scope, now, reduced=false) {
     const previous = cinematicCamera;
-    cinematicCamera = shot && ['layered','partial','flat','cinematic'].includes(loadState) ? shot : null;
+    if(scope!==cameraScope){cameraScope=scope;cameraReturn=null;cinematicCamera=null;}
+    if(shot&&!reduced&&['layered','partial','flat','cinematic'].includes(loadState)){
+      cinematicCamera=shot;
+      cameraReturn=null;
+    }else if(reduced||!cinematicCamera||!Number.isFinite(now)){
+      cinematicCamera=null;
+      cameraReturn=null;
+    }else{
+      cameraReturn??={shot:cinematicCamera,start:now};
+      cinematicCamera=window.BlazingArenaCinematic.restore(cameraReturn.shot,
+        {left:view.left,width:view.width,height,top:visibleTop},now-cameraReturn.start);
+    }
     if (!cinematicCamera && !previous) return;
     const drawingWidth = wideArt() ? view.width : width;
     const left = wideArt() ? view.left : 0;
@@ -557,6 +568,7 @@
 
   document.addEventListener('visibilitychange', () => { previousFrame = null; });
   window.BlazingIronveil = Object.freeze({
+    get visibleTop(){return visibleTop;},
     ready, actorScale, measure, fit, setCinematicCamera, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
     get masterURL() { return masterURL; },
     get flatURL() { return flatURL; },

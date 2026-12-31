@@ -211,6 +211,7 @@ export async function createIronveilEntry(landscape) {
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
 <script src="runtime/rendering/experiments/arena-lighting-profiles.js"></script>
 <script src="runtime/rendering/experiments/arena-environment-lighting.js"></script>
+<script src="runtime/rendering/experiments/arena-cinematic-camera.js"></script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
 <script src="runtime/rendering/experiments/arena-actor-shadows.js"></script>
 <script src="runtime/rendering/experiments/nio-energy-beam.js?v=rounded-contact-v2"></script>
@@ -223,7 +224,7 @@ export async function createIronveilEntry(landscape) {
  window.BlazingIronveil.fit(ctx,S,BATTLE_BOUNDS,RENDER_DPR);
  const bbNioShot=S.floaters?.find(f=>f.kind==='nioEnergyBeam'&&actionTokenAlive(f.actionToken));
  const bbMaouShot=S.floaters?.find(f=>f.kind==='bbMaouAwakening'&&actionTokenAlive(f.actionToken));
- const bbArena=window.BlazingIronveil,bbShotView={left:bbArena.left,width:bbArena.width,height:H},bbReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const bbArena=window.BlazingIronveil,bbShotView={left:bbArena.left,width:bbArena.width,height:H,top:bbArena.visibleTop},bbReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  bbArena.setCinematicCamera(ctx,bbNioShot?window.BlazingNioBeam.camera(bbNioShot,performance.now(),bbShotView,bbReduced):bbMaouShot?bbArenaMaouShot(bbMaouShot,performance.now(),bbShotView,bbReduced):null);`);
   patch(' let r=cvs.getBoundingClientRect();\n return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};',
     ' return window.BlazingIronveil.inputPoint(cvs,ev,S);');

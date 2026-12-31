@@ -81,13 +81,10 @@ function johnContactBeat(f,t){
  return {point:f.kickPoint,progress:age/JOHN_CONTACT_MS,fade:1-age/JOHN_CONTACT_MS};
 }
 function johnKickCamera(f,now,view,reduced){
- if(reduced)return null;
  const beat=johnContactBeat(f,now-f.start);if(!beat)return null;
- const {left,width,height}=view,age=beat.progress*JOHN_CONTACT_MS;
- // A tiny overscan keeps the map edges covered during the damped impulse.
- const zoom=1+.025*beat.fade,limitX=width/2*(1-1/zoom),limitY=height/2*(1-1/zoom);
- const clamp=(n,m)=>Math.max(-m,Math.min(m,n));
- return {zoom,x:left+width/2+clamp(Math.sin(age*.083)*4*beat.fade,limitX),y:height/2+clamp(Math.sin(age*.11)*2*beat.fade,limitY),darken:0};
+ const age=beat.progress*JOHN_CONTACT_MS;
+ return window.BlazingArenaCinematic.sample('IMPACT',{age,total:JOHN_CONTACT_MS,
+  caster:f.geometry,targets:[f.groundTarget],impactAge:age},view,reduced);
 }
 function johnDrawContact(ctx,f,t){
  const beat=johnContactBeat(f,t);if(!beat)return;

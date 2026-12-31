@@ -30,26 +30,10 @@
  // Pure, bounded two-subject shot. Camera changes only the rendering transform,
  // never a world coordinate, range, walk boundary or pointer calculation.
  function camera(fx,now,view,reduced=false){
-  const t=now-fx.start;
-  if(t<0||t>=TIMING.total||reduced||!view||!fx.actor||!fx.target)return null;
-  const a=fx.actor,b=fx.target,H=view.height||540,W=view.width,L=view.left;
-  if(![a.x,a.y,b.x,b.y,H,W,L].every(Number.isFinite)||H<=0||W<=0)return null;
-  const top=Math.min(a.y-128,b.y-120),bottom=Math.max(a.y+34,b.y+34);
-  const left=Math.min(a.x,b.x)-78,right=Math.max(a.x,b.x)+78;
-  const maxZoom=Math.max(1,Math.min(1.93,W/(right-left),H/(bottom-top)));
-  // Smooth push-in during charge, brisk second push at release, held shot,
-  // then restore exactly before the action hands control back to the player.
-  const settle=smooth(t/420);
-  const release=smooth((t-TIMING.charge)/150);
-  const returnBlend=1-smooth((t-TIMING.charge-TIMING.travel-TIMING.hold)/TIMING.fade);
-  const blend=settle*(.83+.17*release)*returnBlend;
-  const zoom=1+(maxZoom-1)*blend;
-  const cx=mix(L+W/2,(left+right)/2,blend),cy=mix(H/2,(top+bottom)/2,blend);
-  // Stay inside the existing art span, including reflected viewport wings.
-  const halfW=W/(2*zoom),halfH=H/(2*zoom);
-  const age='hitCount' in fx?(Number.isFinite(fx.lastImpactAt)?now-fx.lastImpactAt:Infinity):sample(t).hitAge;
-  const tremor=age>=0&&age<130?Math.sin(age*.095)*2.6*(1-age/130)*blend:0;
-  return {zoom,x:bounded(cx+tremor,L+halfW,L+W-halfW),y:bounded(cy+tremor*.35,halfH,H-halfH),darken:.29*blend};
+  const age=now-fx.start;
+  const impactAge='hitCount' in fx?(Number.isFinite(fx.lastImpactAt)?now-fx.lastImpactAt:Infinity):sample(age).hitAge;
+  return root.BlazingArenaCinematic.sample('POWER',{age,total:TIMING.total,release:TIMING.charge,
+   caster:fx.actor,targets:[fx.target],impactAge},view,reduced);
  }
  function line(ctx,x1,y1,x2,y2,width,color){
   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();

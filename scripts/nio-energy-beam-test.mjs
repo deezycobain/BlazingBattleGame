@@ -17,6 +17,7 @@ const driver=source.match(/function animateNioEnergyBeam\(unitName,from,enemy,on
 const splitter=source.match(/function splitNioPulseDamage\(raw,defense,combat=window\.BlazingCombatRuntime\)\{[\s\S]*?\n\}(?=\nfunction animateNioEnergyBeam)/)[0];
 const system={window:{},console};
 vm.createContext(system);
+vm.runInContext(await fs.readFile('runtime/rendering/experiments/arena-cinematic-camera.js','utf8'),system);
 vm.runInContext(await fs.readFile(path,'utf8'),system);
 const beam=system.window.BlazingNioBeam;
 vm.runInContext(await fs.readFile('runtime/combat/combat-runtime.js','utf8'),system);

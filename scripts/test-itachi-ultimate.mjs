@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const data=JSON.parse(fs.readFileSync('assets/characters/itachi/data/unit.json','utf8'));
 const window={BLAZING_UNIT_DATA:{itachi:data}},context=vm.createContext({window,console,Math});
-for(const path of ['runtime/combat/combat-runtime.js','runtime/combat/chakra-system.js','runtime/combat/itachi-ultimate.js'])vm.runInContext(fs.readFileSync(path,'utf8'),context);
+for(const path of ['runtime/rendering/experiments/arena-cinematic-camera.js','runtime/combat/combat-runtime.js','runtime/combat/chakra-system.js','runtime/combat/itachi-ultimate.js'])vm.runInContext(fs.readFileSync(path,'utf8'),context);
 const C=window.BlazingChakra,U=window.BlazingUltimate,R=window.BlazingCombatRuntime;
 const unit=C.initialize({name:'Itachi',attack:40,chakra:4,maxChakra:8,hp:74,maxHp:74});
 assert.equal(C.ability(unit).id,'fireball_jutsu');assert.equal(C.cost(unit),4);assert.equal(C.cost(unit,'ultimate'),8);

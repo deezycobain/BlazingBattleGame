@@ -152,17 +152,8 @@ function drawCast(ctx,fx,now,reduced){
  }
 }
 function camera(fx,now,view,reduced){
- if(reduced)return null;
- const age=fx.elapsed??(now-fx.start);if(age<0||age>=fx.total)return null;
- const smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
- const envelope=smooth(age/380)*(1-smooth((age-(fx.total-520))/520));
- const points=[fx.actor,...fx.targets],xs=points.map(p=>p.x),ys=points.map(p=>p.y);
- const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys)-85,bottom=Math.max(...ys)+20;
- const maxZoom=Math.max(1,Math.min(1.24,view.width/(right-left+115),view.height/(bottom-top+75)));
- const zoom=1+(maxZoom-1)*envelope,hw=view.width/(2*zoom),hh=view.height/(2*zoom);
- const centerX=view.left+view.width/2,centerY=view.height/2;
- return {zoom,x:clamp(centerX+((left+right)/2-centerX)*envelope,view.left+hw,view.left+view.width-hw),
- y:clamp(centerY+((top+bottom)/2-centerY)*envelope,hh,view.height-hh),darken:.16*envelope};
+ return window.BlazingArenaCinematic.sample('PRECISION',{age:fx.elapsed??now-fx.start,
+  total:fx.total,caster:fx.actor,targets:fx.targets},view,reduced);
 }
 function drawBurn(ctx,target,x,y,now,reduced,castActive=false){
  const status=window.BlazingCombatRuntime.getStatus(target,'burn');if(!status)return;
