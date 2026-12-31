@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
+import {assertCombatDepth} from './combat-depth-browser-contract.mjs';
 
 const base=process.env.BB_SMOKE_URL||'http://127.0.0.1:4174/';
 const baseline=process.env.BB_PRECISION_BASELINE==='1';
@@ -98,6 +99,10 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
       ground:small.ground.y===large.ground.y&&small.ground.x===p.x,chest:large.chest.y<small.chest.y};
     });
     assert.deepEqual(result,{area:[0,1,2],beam:true,cancelled:0,ground:true,chest:true});
+    if(await page.evaluate(()=>window.BB_BUILD_META?.version==='v0.11.23')){
+     const depth=await assertCombatDepth(page);
+     console.log(name+' shadow, ghost and overlapping body order '+JSON.stringify(depth));
+    }
    }
   }
   assert.deepEqual(errors,[]);
