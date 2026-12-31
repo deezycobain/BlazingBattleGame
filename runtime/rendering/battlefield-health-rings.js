@@ -12,7 +12,7 @@ const clamp=(value)=>Math.min(1,Math.max(0,value));
 const smooth=value=>value*value*(3-2*value);
 const mix=(a,b,t)=>a+(b-a)*t;
 const timing=config.timings_ms;
-let memory=new WeakMap(),battle,phaseIndex=0,clock=0,last=0,paused=false,reduced=false;
+let memory=new WeakMap(),battle,phaseIndex=0,clock=0,last=0,paused=false,reduced=false,mapId;
 
 function preload(){
  for(const name of ['ring','ring_elite','pearl_cap','pearl_cap_ring']){
@@ -22,7 +22,8 @@ function preload(){
   assets[name]=image;
  }
 }
-function begin(scope,now,isPaused,reduceMotion){
+function begin(scope,now,isPaused,reduceMotion,map){
+ mapId=map;
  preload();
  if(scope!==battle){
   battle=scope;
@@ -41,7 +42,7 @@ function stateFor(hp,enemy,active,targeted){
  const state=enemy?(targeted?'enemy_targeted':'enemy'):active?'active_ally':
   hp>=1?'inactive_full_ally':low?'inactive_low_ally':'inactive_damaged_ally';
  const values=config.states[state];
- return {...values,fill:low?'low':enemy?'enemy':'player',
+ return {...values,opacity:config.map_visibility_overrides?.[mapId]?.[state]??values.opacity,fill:low?'low':enemy?'enemy':'player',
   pulse_ms:low&&values.pulse_ms?config.states.low_hp.pulse_ms:values.pulse_ms};
 }
 function phaseFor(unit){

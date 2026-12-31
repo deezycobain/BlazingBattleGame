@@ -135,7 +135,7 @@ function bbJohnnyBicycle(unitName,from,enemy,onImpact,onDone){
  const pose={kind:'john_bicycle',start:performance.now(),duration:JOHN_TIMING.total,frameMs:JOHN_TIMING.frameMs};
  const fx={kind:'johnBicycleBall',start:performance.now(),actionToken:ACTIVE_ACTION_TOKEN,life:1,
   geometry:{flip:dir,x:from.x,y:from.y,scale:1,w:95*scale*JOHN_BODY_SCALE,h:95*scale*JOHN_BODY_SCALE,spriteY:12-95*scale+95*scale*(467/512)*(1-JOHN_BODY_SCALE)},
-  groundTarget:{x:enemy.x,y:enemy.y},
+  targetRef:enemy,groundTarget:{x:enemy.x,y:enemy.y},
   to:{x:enemy.x,y:enemy.y-30*(window.BlazingIronveil?.actorScale(enemy.y)??1)},hit:false,kickPoint:null};
  S.floaters.push(fx);
  bbArenaCastTimeline(unitName,from,enemy,pose,[fx],(elapsed,now)=>{

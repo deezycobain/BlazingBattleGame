@@ -89,7 +89,7 @@ function animateNioEnergyBeam(unitName,from,enemy,onImpact,onDone){
  window.BlazingAttackPresentation.lockRotation(state,unitName,dir<0?Math.PI:0);
  const visualScale=window.BlazingIronveil?.actorScale(from.y)??1;
  const beamY=from.y-66*visualScale;
- const fx={kind:'nioEnergyBeam',actionToken:token,start,life:1,hitCount:0,lastImpactAt:null,
+ const fx={kind:'nioEnergyBeam',actionToken:token,start,life:1,hitCount:0,lastImpactAt:null,targetRef:enemy,
   actor:{x:from.x,y:from.y},target:{x:enemy.x,y:enemy.y},
   charge:{x:from.x-dir*15*visualScale,y:from.y-45*visualScale},
   thrust:{x:from.x+dir*20*visualScale,y:beamY},

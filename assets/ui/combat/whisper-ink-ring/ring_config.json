@@ -96,6 +96,11 @@
       "fill": "low"
     }
   },
+  "map_visibility_overrides": {
+    "eclipse-of-the-dunes": {
+      "inactive_damaged_ally": 0.28
+    }
+  },
   "pulse": {
     "easing": "sine smoothstep",
     "value": "pv = smoothstep(0.5+0.5*sin(2*pi*phase-pi/2))",

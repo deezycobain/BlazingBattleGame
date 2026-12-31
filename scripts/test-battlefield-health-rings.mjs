@@ -42,12 +42,15 @@ for(const [engine,browserType] of Object.entries({chromium,webkit})){
      rings.cap(ctx,ring);
     }
    }
-   return {states,first:first.hp,mid:mid.hp,repeat:repeat.ghost,heal:heal.healAge,settled:settled.hp};
+   rings.begin(scope,950,false,true,'eclipse-of-the-dunes');
+   const bright=[rings.stateFor(.75,false,false,false).opacity,rings.stateFor(.3,false,false,false).opacity];
+   return {states,bright,first:first.hp,mid:mid.hp,repeat:repeat.ghost,heal:heal.healAge,settled:settled.hp};
   });
   assert.deepEqual(result.states,[
    [88*1.06,42*1.06,1,3,'player',.5],[88*.98,42*.98,.18,0,'player',0],null,
    [88*.98,42*.98,.45,0,'low',0],[88,42,.92,2,'low',.5],null,[112*1.05,52*1.05,1,3,'enemy',.5]
   ]);
+  assert.deepEqual(result.bright,[.28,.45]);
   assert.deepEqual([result.first,result.mid,result.repeat,result.heal,result.settled],[1,.75,1,0,.8]);
   await page.screenshot({path:`test-artifacts/whisper-ink-${engine}.png`});
   console.log(engine+' HP ring recipient states, clipping layers, damage, healing and reduced motion PASS');

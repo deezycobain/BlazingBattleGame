@@ -11,18 +11,19 @@ export function withBattlefieldHealth(html){
  patch(html.slice(first,end),` // Ground resources share the world transform. Emphasized rings draw last
  // on this layer while the body layer still occludes every back arc.
  const rings=window.BlazingHealthRings;
- rings.begin(S.enemies,window.BlazingArenaShadows.frameTime,!!window.BlazingBattlePause?.isPaused?.(),bbReduced);
+ rings.begin(S.enemies,window.BlazingArenaShadows.frameTime,!!window.BlazingBattlePause?.isPaused?.(),bbReduced,window.BlazingIronveil.selectedMap.id);
  const ringActor=S.ready?.kind==='pair'?front(S.ready.ref):null;
  const ringProxy=ringActor?attackProxy(ringActor):null;
  const ringSupport=ringActor&&S.action==='jutsu'&&isAllySupportJutsu(ringActor);
  const ringItems=[];
  for(const item of scene){
    const enemy=item.kind==='enemy',unit=enemy?item.enemy:item.unit;
-   const active=!enemy&&showPlayer&&item.selected;
+   const active=!enemy&&item.selected;
    item.liveHit=enemy&&unit.hp>0&&showPlayer&&activePair&&!ringSupport&&previewHits(activePair,ringProxy,unit);
    if(!enemy&&unit.hp>0)window.BlazingBattleDock?.drawArenaSwapPulse(ctx,item.pair,item.pos);
    if(enemy&&unit.hp>0)window.BlazingArchiveBattleHud?.drawStatusMarkers?.(ctx,{x:item.pos.x,y:item.pos.y,target:unit});
-   ringItems.push({item,unit,enemy,active,targeted:!!item.liveHit});
+   const castTarget=enemy&&(bbUltimateShot?.targets.includes(unit)||bbNioShot?.targetRef===unit||bbJohnShot?.targetRef===unit);
+   ringItems.push({item,unit,enemy,active,targeted:!!item.liveHit||castTarget});
  }
  ringItems.sort((a,b)=>Number(a.active||a.targeted)-Number(b.active||b.targeted));
  for(const row of ringItems){
