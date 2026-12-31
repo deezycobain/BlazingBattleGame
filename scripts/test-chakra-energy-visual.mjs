@@ -22,7 +22,16 @@ for(const [name,engine] of engines){
   });
   await page.goto('https://chakra-fixture.test/');
   await page.addStyleTag({content:css+'\nhtml{--wide-safe-top:0px;--wide-safe-bottom:0px;--wide-safe-right:0px;--wide-safe-left:0px;} #battleScreen,#bbBattleDock{background:transparent!important}'});
-  await page.evaluate(art=>{window.BB_CHAKRA_ART=art;window.BLAZING_UNIT_DATA={}},manifest);
+  await page.evaluate(art=>{
+   window.BB_CHAKRA_ART=art;
+   window.BLAZING_UNIT_DATA={};
+   const match=window.matchMedia.bind(window);
+   window.matchMedia=query=>{
+    const media=match(query);
+    if(query==='(prefers-reduced-motion: reduce)'&&!window.hudMotionQuery)window.hudMotionQuery=media;
+    return media;
+   };
+  },manifest);
   for(const path of ['runtime/combat/chakra-system.js','runtime/ui/battle/chakra-hud.js'])await page.addScriptTag({content:load(path)});
   await page.evaluate(()=>{
    window.actors=[0,1,2].map(index=>{
@@ -98,7 +107,9 @@ for(const [name,engine] of engines){
    await page.screenshot({path:`test-artifacts/chakra-v5-${name}-states-${i*3}-${i*3+2}.png`});
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.waitForFunction(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // WebKit can update a newly constructed query before the HUD's existing
+  // MediaQueryList has observed the emulated preference change.
+  await page.waitForFunction(()=>window.hudMotionQuery?.matches===false);
   const gained=await page.evaluate(async()=>{
    window.update(0,3,6);
    window.actors[0].scope={};
