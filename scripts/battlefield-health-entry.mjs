@@ -11,7 +11,7 @@ export function withBattlefieldHealth(html){
  patch(html.slice(first,end),` // Ground resources share the world transform. Emphasized rings draw last
  // on this layer while the body layer still occludes every back arc.
  const rings=window.BlazingHealthRings;
- rings.begin(S.enemies,window.BlazingArenaShadows.frameTime,!!window.BlazingBattlePause?.isPaused?.(),bbReduced,window.BlazingIronveil.selectedMap.id);
+ rings.begin(S.enemies,window.BlazingBattlePause?.activeTime?.()??window.BlazingArenaShadows.frameTime,!!window.BlazingBattlePause?.isPaused?.(),bbReduced,window.BlazingIronveil.selectedMap.id);
  const ringActor=S.ready?.kind==='pair'?front(S.ready.ref):null;
  const ringProxy=ringActor?attackProxy(ringActor):null;
  const ringSupport=ringActor&&S.action==='jutsu'&&isAllySupportJutsu(ringActor);

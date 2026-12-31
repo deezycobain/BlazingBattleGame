@@ -101,7 +101,7 @@ function resetRoster(source, options) {
 }
 html=withBattlefieldHealth(withItachiUltimate(withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true})));
 patch('bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null);',
- 'bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null,S.enemies,performance.now(),bbReduced);');
+ 'bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null,S.enemies,window.BlazingBattlePause?.activeTime?.()??performance.now(),bbReduced);');
 patch('<head>','<head><script src="runtime/rendering/experiments/arena-attack-lighting.js"></script>');
 patch(' updateFacing();\n drawField();',` updateFacing();
  drawField();
