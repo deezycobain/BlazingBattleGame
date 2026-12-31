@@ -11,7 +11,7 @@
       52
     ],
     "asset_scale": 4,
-    "anchor": "ring center at sprite feet center, back arc drawn before sprite so sprite occludes it",
+    "anchor": "ring center at semantic world ground anchor, with the back arc occluded by the sprite",
     "arc_start_deg": 90,
     "arc_direction": "clockwise",
     "arc_sweep": "hp_fraction * 360",

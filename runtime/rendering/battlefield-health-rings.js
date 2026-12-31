@@ -14,12 +14,40 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const timing=config.timings_ms;
 let memory=new WeakMap(),battle,phaseIndex=0,clock=0,last=0,paused=false,reduced=false,mapId;
 
+// Grade only the team fill cells once. Retain the alpha, authored shading,
+// hairlines and pearl artwork in the original shared atlases.
+function gradeAtlas(image){
+ const canvas=document.createElement('canvas');
+ canvas.width=image.naturalWidth;
+ canvas.height=image.naturalHeight;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(image,0,0);
+ const width=canvas.width/4,height=canvas.height/4;
+ const colors=[[22,167,101],[192,26,54]];
+ for(let i=0;i<colors.length;i++){
+  const x=(i+2)*width;
+  const pixels=ctx.getImageData(x,0,width,height);
+  const data=pixels.data,tone=colors[i];
+  for(let j=0;j<data.length;j+=4){
+   if(!data[j+3])continue;
+   const light=i===0?data[j+1]:data[j],shade=.32+light/290;
+   const highlight=clamp((light-170)/85);
+   for(let k=0;k<3;k++)data[j+k]=tone[k]*shade+(255-tone[k])*.44*highlight;
+  }
+  ctx.putImageData(pixels,x,0);
+ }
+ return canvas;
+}
+
 function preload(){
  for(const name of ['ring','ring_elite','pearl_cap','pearl_cap_ring']){
   if(assets[name])continue;
   const image=new Image();
-  image.src=root+name+'.webp';
   assets[name]=image;
+  if(name==='ring'||name==='ring_elite')image.addEventListener('load',()=>{
+   assets[name]=gradeAtlas(image);
+  },{once:true});
+  image.src=root+name+'.webp';
  }
 }
 function begin(scope,now,isPaused,reduceMotion,map){
@@ -143,7 +171,7 @@ function staticFill(ctx,g,enemy,elite){
   tileContext.save();
   tileContext.translate(x+tileWidth/2,y+tileHeight/2);
   const tile={...g,width:tileWidth,height:tileHeight,alpha:1};
-  layer(tileContext,tile,enemy?'base_enemy':'base_player');
+  layer(tileContext,tile,enemy?'base_enemy':'base_player',.68);
   segment(tileContext,tile,0,fraction,()=>layer(tileContext,tile,'fill_'+g.v.state.fill));
   tileContext.restore();
  }
@@ -156,12 +184,15 @@ function draw(ctx,unit,foot,{enemy=false,active=false,targeted=false,elite=false
  const v=sample(unit,enemy,active,targeted);
  if(!v)return null;
  const image=assets[elite?'ring_elite':'ring'];
- if(!image?.naturalWidth)return null;
+ if(!(image?.naturalWidth||image?.width))return null;
  const [w,h]=config.geometry[elite?'elite_px':'normal_px'];
  const size=scale*v.state.scale;
  const g={x:foot.x,y:foot.y,width:w*size,height:h*size,image,nativeWidth:w*4,nativeHeight:h*4,alpha:v.alpha,v};
  ctx.save();
  ctx.translate(g.x,g.y);
+ ctx.globalCompositeOperation='source-over';
+ ctx.filter='none';
+ ctx.shadowBlur=0;
  const wake=[.35+.65*v.pulse,clamp((v.pulse-.25)/.75),clamp((v.pulse-.55)/.45)];
  segment(ctx,g,0,v.hp,()=>{
   for(let i=v.state.light_arcs-1;i>=0;i--)layer(ctx,g,'light_'+v.state.fill+'_arc'+(i+1),wake[i]);
@@ -169,7 +200,7 @@ function draw(ctx,unit,foot,{enemy=false,active=false,targeted=false,elite=false
  if(v.damageAge>=timing.damage_flash&&v.hp===v.actual){
   staticFill(ctx,g,enemy,elite);
  }else{
-  layer(ctx,g,enemy?'base_enemy':'base_player');
+  layer(ctx,g,enemy?'base_enemy':'base_player',.68);
   const ghostAlpha=1-clamp((v.damageAge-timing.ghost_arc_hold)/(timing.damage_flash-timing.ghost_arc_hold));
   if(ghostAlpha>0)segment(ctx,g,v.actual,v.ghost,()=>layer(ctx,g,'fill_ghost',.58*ghostAlpha));
   segment(ctx,g,0,v.hp,()=>{
