@@ -245,9 +245,9 @@
       if (supplied) flatMaster = panoramic;
       if (supplied || await load(base, artRoot + selectedMap.file, selectedMap)) {
         flatURL = cinematic ? await frameCinematicBase() : base.src;
-        if(selectedMap.lighting){
+        if(selectedMap.lighting||window.BlazingArenaLightingProfiles?.[selectedMap.id]){
           const artWidth=flatWorldWidth();
-          window.BlazingArenaLighting?.prepare(base,selectedMap.lighting,artWidth,height,(width-artWidth)/2);
+          window.BlazingArenaLighting?.prepare(base,selectedMap.lighting,artWidth,height,(width-artWidth)/2,selectedMap.id);
         }
         if(edgeArt) edgeReady=await load(edgeArt,artRoot+cinematic.edges.file,cinematic.edges);
         if (cinematic) {

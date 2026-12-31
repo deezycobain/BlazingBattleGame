@@ -209,6 +209,7 @@ export async function createIronveilEntry(landscape) {
 <link rel="stylesheet" href="runtime/ui/widescreen/arena-premium-hud.css">
 <link rel="stylesheet" href="runtime/ui/widescreen/floating-tactical-hud.css">
 <script type="application/json" id="bbIronveilManifest">${JSON.stringify(config)}</script>
+<script src="runtime/rendering/experiments/arena-lighting-profiles.js"></script>
 <script src="runtime/rendering/experiments/arena-environment-lighting.js"></script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
 <script src="runtime/rendering/experiments/arena-actor-shadows.js"></script>

@@ -10,7 +10,21 @@
   const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
   const smooth = t => { t=clamp(t); return t*t*(3-2*t); };
 
-  function prepare(image, lighting, width, height, left=0) {
+  function mapProfile(lighting,id){
+    const palette=window.BlazingArenaLightingProfiles?.[id];
+    if(!palette)return lighting;
+    const rgb=hex=>[1,3,5].map(offset=>parseInt(hex.slice(offset,offset+2),16)/255);
+    const ambient=rgb(palette.ambientColor),light=rgb(palette.lightColor);
+    const bounce=palette.reflection?rgb(palette.reflection):[1,1,1];
+    const grade=lighting?.colorGrade;
+    const shadow=ambient.map((v,i)=>clamp((grade?.shadow[i]??1)*(1-palette.ambientIntensity*(1-v)+.035*(bounce[i]-.5)),.36,1.20));
+    const sun=light.map((v,i)=>clamp((grade?.sun[i]??1)*(1+palette.lightIntensity*(v-.5)+.04*(ambient[i]-1)),.36,1.24));
+    return {...lighting,thresholds:lighting?.thresholds??[30,165,-8,28],
+      colorGrade:{key:grade?.key??'luma',thresholds:grade?.thresholds??[-12,20,55,175],shadow,sun},
+      palette:id};
+  }
+  function prepare(image, authored, width, height, left=0,id) {
+    const lighting=mapProfile(authored,id);
     mask=null; lightMask=null; profile=null; cache.clear(); pixels=hits=misses=0;
     if (!lighting || !image?.naturalWidth || !image.naturalHeight) return false;
     const sample = document.createElement('canvas');
@@ -112,7 +126,7 @@
     const shade=shadeAt(actor.x,actor.y+12);
     const strength=clamp(profile.ambient+profile.amount*shade,0,.48);
     const level=profile.colorGrade
-      ?Math.round(sunlightAt(actor.x,actor.y+12)*LEVELS)
+      ?Math.round(sunlightAt(actor.x,actor.y+12)*(profile.palette?4:LEVELS))*(profile.palette?2:1)
       :Math.round(strength/.48*LEVELS);
     if(!profile.colorGrade&&!level)return ctx.drawImage(image,...args);
     try { const tile=tinted(image,sx,sy,sw,sh,level);ctx.drawImage(tile,dx,dy,dw,dh); }
@@ -129,9 +143,9 @@
     });
   }
   window.BlazingArenaLighting=Object.freeze({
-    prepare,shadeAt,sunlightAt,draw,capture,setProjection(w,h,left){worldWidth=w;worldHeight=h;worldLeft=left;},setEnabled(value){enabled=Boolean(value);},
+    prepare,mapProfile,shadeAt,sunlightAt,draw,capture,setProjection(w,h,left){worldWidth=w;worldHeight=h;worldLeft=left;},setEnabled(value){enabled=Boolean(value);},
     get cast(){return profile?.cast;},
-    snapshot(){return {ready:Boolean(mask),enabled,columns:COLUMNS,rows:ROWS,worldLeft,worldWidth,worldHeight,pixels,hits,misses};}
+    snapshot(){return {ready:Boolean(mask),palette:profile?.palette??null,enabled,columns:COLUMNS,rows:ROWS,worldLeft,worldWidth,worldHeight,pixels,hits,misses};}
   });
 })();
 
