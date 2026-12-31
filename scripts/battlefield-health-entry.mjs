@@ -5,6 +5,8 @@ export function withBattlefieldHealth(html){
  const patch=(before,after)=>{html=replaceOne(html,before,after)};
  const config=JSON.parse(readFileSync('assets/ui/combat/whisper-ink-ring/ring_config.json','utf8'));
  patch('<head>',`<head><script>window.BB_HEALTH_RING_CONFIG=${JSON.stringify(config)};</script><script src="runtime/rendering/battlefield-health-rings.js"></script>`);
+ patch("const showPlayer=S.phase==='player'&&S.ready?.kind==='pair'&&(S.drag||S.action==='normal'||S.action==='jutsu');",
+  "const showPlayer=S.phase==='player'&&S.ready?.kind==='pair'&&(S.drag||S.action==='jutsu');");
  const first=html.indexOf(' // RESOURCE PASS — beneath every depth-sorted body');
  const end=html.indexOf(' // BODY PASS — depth sorted.',first);
  if(first<0||end<0)throw Error('Battlefield HP resource pass missing');
