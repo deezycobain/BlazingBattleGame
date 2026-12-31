@@ -77,6 +77,16 @@ jobs:
           done
           curl -fsS "$BB_SMOKE_URL" >/dev/null
           node scripts/run-browser-regressions.mjs legacy
+      - name: Combat precision browser checks
+        if: github.ref_name == 'feature/v0.11.22-combat-precision' && !cancelled()
+        env:
+          BB_SMOKE_URL: http://127.0.0.1:4174/
+        run: |
+          PORT=4174 node scripts/serve-dist.mjs > /tmp/bb-precision-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS "$BB_SMOKE_URL" >/dev/null
+          node scripts/combat-precision-browser-smoke.mjs
       - name: Save browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
