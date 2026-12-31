@@ -100,6 +100,11 @@ function resetRoster(source, options) {
   return result;
 }
 html=withBattlefieldHealth(withItachiUltimate(withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true})));
+patch('<head>','<head><script src="runtime/rendering/experiments/arena-attack-lighting.js"></script>');
+patch(' updateFacing();\n drawField();',` updateFacing();
+ drawField();
+ window.BlazingArenaAttackLighting.begin(performance.now(),bbUltimateShot,bbNioShot,bbJohnShot,window.BlazingNioBeam.timing,JOHN_TIMING);
+ window.BlazingArenaAttackLighting.drawGround(ctx,bbArena.shadowGroundY);`);
 await fs.writeFile('dist/ironveil-qa.html',withCommonFire(await fs.readFile('dist/ironveil-qa.html','utf8')));
 
 for (const match of html.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)) {

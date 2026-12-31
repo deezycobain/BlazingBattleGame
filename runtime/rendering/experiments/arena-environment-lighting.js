@@ -74,9 +74,9 @@
   const shadeAt=(x,y)=>sampleAt(mask,x,y);
   const sunlightAt=(x,y)=>sampleAt(lightMask,x,y);
 
-  function tinted(image,sx,sy,sw,sh,level){
+  function tinted(image,sx,sy,sw,sh,level,extra=null){
     let entries=cache.get(image);
-    const key=[sx,sy,sw,sh,level].join(':');
+    const key=[sx,sy,sw,sh,level,extra?.color].join(':');
     if(entries?.has(key)){
       const found=entries.get(key);cache.delete(image);cache.set(image,entries);hits++;return found;
     }
@@ -84,18 +84,19 @@
     // Legacy profiles retain the original bitmap in sunlight; graded variants are bounded, small
     // cached surfaces (no Canvas filters, full-screen effects or per-frame reads).
     const john=typeof image.src==='string'&&/\/johnny_fore\//.test(image.src);
-    const scale=Math.min(1,(john?512:profile.colorGrade?384:256)/Math.max(sw,sh));
+    const scale=Math.min(1,(john?512:profile?.colorGrade?384:256)/Math.max(sw,sh));
     const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale));
-    const grade=profile.colorGrade;
-    const ctx=c.getContext('2d',grade?{willReadFrequently:true}:undefined);
+    const grade=profile?.colorGrade;
+    const ctx=c.getContext('2d',grade||extra?{willReadFrequently:true}:undefined);
     ctx.drawImage(image,sx,sy,sw,sh,0,0,c.width,c.height);
-    if(grade){
+    if(grade||extra){
       // Multiplicative RGB grading, not a layer of flat paint. Black outlines
       // stay black, and the sprite's alpha is never modified. Only cached
       // variants are read; never read a full combat canvas or the map per frame.
       const tile=ctx.getImageData(0,0,c.width,c.height), data=tile.data;
       const t=level/LEVELS;
-      const gains=grade.shadow.map((v,i)=>v+(grade.sun[i]-v)*t);
+      const gains=(grade?grade.shadow.map((v,i)=>v+(grade.sun[i]-v)*t):[1,1,1])
+        .map((v,i)=>v*(extra?.gains[i]??1));
       for(let i=0;i<data.length;i+=4){
         if(!data[i+3])continue;
         data[i]*=gains[0];data[i+1]*=gains[1];data[i+2]*=gains[2];
@@ -117,23 +118,33 @@
     return c;
   }
   function draw(ctx,actor,image,...args){
-    if (!enabled||!profile||!image?.naturalWidth||!image.naturalHeight) return ctx.drawImage(image,...args);
+    if (!enabled||!image?.naturalWidth||!image.naturalHeight) return ctx.drawImage(image,...args);
     let sx=0,sy=0,sw=image.naturalWidth,sh=image.naturalHeight,dx,dy,dw,dh;
     if(args.length===4)[dx,dy,dw,dh]=args;
     else if(args.length===8)[sx,sy,sw,sh,dx,dy,dw,dh]=args;
     else return ctx.drawImage(image,...args);
     if(![sx,sy,sw,sh,dx,dy,dw,dh].every(Number.isFinite)||sw<=0||sh<=0||dw<=0||dh<=0)return ctx.drawImage(image,...args);
     const shade=shadeAt(actor.x,actor.y+12);
-    const strength=clamp(profile.ambient+profile.amount*shade,0,.48);
-    const level=profile.colorGrade
+    const strength=clamp((profile?.ambient??0)+(profile?.amount??0)*shade,0,.48);
+    const level=profile?.colorGrade
       ?Math.round(sunlightAt(actor.x,actor.y+12)*(profile.palette?4:LEVELS))*(profile.palette?2:1)
       :Math.round(strength/.48*LEVELS);
-    if(!profile.colorGrade&&!level)return ctx.drawImage(image,...args);
-    try { const tile=tinted(image,sx,sy,sw,sh,level);ctx.drawImage(tile,dx,dy,dw,dh); }
-    catch { ctx.drawImage(image,...args); }
+    const extra=window.BlazingArenaAttackLighting?.at(actor.x,actor.y+12);
+    const grade=Boolean(profile?.colorGrade||level);
+    try{
+      const normal=grade?tinted(image,sx,sy,sw,sh,level):null;
+      if(normal)ctx.drawImage(normal,dx,dy,dw,dh);
+      else ctx.drawImage(image,...args);
+      if(extra){
+        const lit=tinted(image,sx,sy,sw,sh,level,extra.profile);
+        const alpha=ctx.globalAlpha;
+        ctx.globalAlpha*=extra.strength;
+        try{ctx.drawImage(lit,dx,dy,dw,dh)}finally{ctx.globalAlpha=alpha}
+      }
+    }catch{ctx.drawImage(image,...args);}
   }
   function capture(ctx,actor){
-    if(!enabled||!profile)return ctx;
+    if(!enabled||(!profile&&!window.BlazingArenaAttackLighting?.at(actor.x,actor.y+12)))return ctx;
     return new Proxy(ctx,{
       get(target,key){
         if(key==='drawImage')return (image,...args)=>draw(target,actor,image,...args);
