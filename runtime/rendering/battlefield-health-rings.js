@@ -114,6 +114,43 @@ function segment(ctx,g,from,to,draw){
  draw();
  ctx.restore();
 }
+// Stable tracks and fill sectors share one bounded surface. Pulsing bands,
+// flashes, ghosts and pearl caps remain independent animated layers.
+const tiles=new Map(), tileWidth=224,tileHeight=104,tileColumns=4,tileCapacity=32;
+let tileSheet=null,tileContext=null;
+function staticFill(ctx,g,enemy,elite){
+ const fraction=Math.round(g.v.hp*512)/512;
+ const key=[enemy,elite,g.v.state.fill,fraction].join('/');
+ let index=tiles.get(key);
+ if(index!==undefined){
+  tiles.delete(key);
+ }else{
+  if(!tileSheet){
+   tileSheet=document.createElement('canvas');
+   tileSheet.width=tileColumns*tileWidth;
+   tileSheet.height=tileCapacity/tileColumns*tileHeight;
+   tileContext=tileSheet.getContext('2d');
+  }
+  index=tiles.size;
+  if(index===tileCapacity){
+   const [oldKey,oldIndex]=tiles.entries().next().value;
+   tiles.delete(oldKey);
+   index=oldIndex;
+  }
+  const x=index%tileColumns*tileWidth,y=Math.floor(index/tileColumns)*tileHeight;
+  tileContext.clearRect(x,y,tileWidth,tileHeight);
+  tileContext.save();
+  tileContext.translate(x+tileWidth/2,y+tileHeight/2);
+  const tile={...g,width:tileWidth,height:tileHeight,alpha:1};
+  layer(tileContext,tile,enemy?'base_enemy':'base_player');
+  segment(tileContext,tile,0,fraction,()=>layer(tileContext,tile,'fill_'+g.v.state.fill));
+  tileContext.restore();
+ }
+ tiles.set(key,index);
+ ctx.globalAlpha=g.alpha;
+ ctx.drawImage(tileSheet,index%tileColumns*tileWidth,Math.floor(index/tileColumns)*tileHeight,
+  tileWidth,tileHeight,-g.width/2,-g.height/2,g.width,g.height);
+}
 function draw(ctx,unit,foot,{enemy=false,active=false,targeted=false,elite=false,scale=1}={}){
  const v=sample(unit,enemy,active,targeted);
  if(!v)return null;
@@ -128,14 +165,18 @@ function draw(ctx,unit,foot,{enemy=false,active=false,targeted=false,elite=false
  segment(ctx,g,0,v.hp,()=>{
   for(let i=v.state.light_arcs-1;i>=0;i--)layer(ctx,g,'light_'+v.state.fill+'_arc'+(i+1),wake[i]);
  });
- layer(ctx,g,enemy?'base_enemy':'base_player');
- const ghostAlpha=1-clamp((v.damageAge-timing.ghost_arc_hold)/(timing.damage_flash-timing.ghost_arc_hold));
- if(ghostAlpha>0)segment(ctx,g,v.actual,v.ghost,()=>layer(ctx,g,'fill_ghost',.58*ghostAlpha));
- segment(ctx,g,0,v.hp,()=>{
-  layer(ctx,g,'fill_'+v.state.fill);
-  if(v.damageAge<timing.damage_flash&&(!reduced||v.damageAge<timing.hp_tween))
-   layer(ctx,g,'fill_ghost',.40*(1-v.damageAge/timing.damage_flash));
- });
+ if(v.damageAge>=timing.damage_flash&&v.hp===v.actual){
+  staticFill(ctx,g,enemy,elite);
+ }else{
+  layer(ctx,g,enemy?'base_enemy':'base_player');
+  const ghostAlpha=1-clamp((v.damageAge-timing.ghost_arc_hold)/(timing.damage_flash-timing.ghost_arc_hold));
+  if(ghostAlpha>0)segment(ctx,g,v.actual,v.ghost,()=>layer(ctx,g,'fill_ghost',.58*ghostAlpha));
+  segment(ctx,g,0,v.hp,()=>{
+   layer(ctx,g,'fill_'+v.state.fill);
+   if(v.damageAge<timing.damage_flash&&(!reduced||v.damageAge<timing.hp_tween))
+    layer(ctx,g,'fill_ghost',.40*(1-v.damageAge/timing.damage_flash));
+  });
+ }
  if(elite||v.prominent||v.healAge<timing.hp_tween)
   layer(ctx,g,'gold_hairline',Math.max((52+(v.prominent?110*v.pulse:0))/255,.70*(1-clamp(v.healAge/timing.hp_tween))));
  ctx.restore();
