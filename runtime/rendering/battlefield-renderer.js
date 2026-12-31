@@ -99,6 +99,20 @@
     ctx.restore();
   }
 
+  function drawWhisperCorners(ctx,x,y,w,h){
+    const length=Math.min(14,w*.2,h*.27);
+    ctx.beginPath();
+    for(const dx of [-1,1])for(const dy of [-1,1]){
+      const cx=dx<0?x:x+w,cy=dy<0?y:y+h;
+      ctx.moveTo(cx-dx*length,cy);
+      ctx.lineTo(cx,cy);
+      ctx.lineTo(cx,cy-dy*length);
+    }
+    ctx.strokeStyle='rgba(250,222,162,.94)';
+    ctx.lineWidth=1.85;
+    ctx.stroke();
+  }
+
   function drawShape(ctx,{origin,shape,rotation=0,color,glow=false,visualOffsetY=0,bounds,precision=false,now=performance.now()}){
     const s=shape;
     if(!s)return;
@@ -114,8 +128,14 @@
       ctx.save();
       const ultimateRed=color==='#ff3548'||color==='#ff3348';
       if(precision){
-        ctx.fillStyle='rgba(243,211,146,.06)';ctx.strokeStyle='rgba(255,227,173,.81)';
-        ctx.lineWidth=1.2;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);ctx.restore();return;
+        ctx.fillStyle='rgba(230,192,126,.032)';
+        ctx.strokeStyle='rgba(235,200,136,.59)';
+        ctx.lineWidth=1;
+        ctx.fillRect(x,y,w,h);
+        ctx.strokeRect(x,y,w,h);
+        drawWhisperCorners(ctx,x,y,w,h);
+        ctx.restore();
+        return;
       }
       ctx.shadowColor=color;ctx.shadowBlur=glow?18:6;
       ctx.fillStyle=glow
@@ -134,8 +154,8 @@
 
     ctx.save();
     ctx.translate(origin.x,origin.y+visualOffsetY);
-    ctx.rotate(rotation||0);
-    ctx.scale(pulse,pulse);
+    if(!precision||s.type!=='circle')ctx.rotate(rotation||0);
+    if(!precision)ctx.scale(pulse,pulse);
 
     if(icyCone){
       drawSubzeroIceCone(ctx,s,breathe,now);
@@ -145,9 +165,20 @@
 
     if(precision){
       ctx.shadowBlur=0;
-      ctx.fillStyle='rgba(243,211,146,.06)';
-      ctx.strokeStyle='rgba(255,227,173,.81)';
-      ctx.lineWidth=1.2;
+      ctx.fillStyle='rgba(230,192,126,.035)';
+      ctx.strokeStyle='rgba(235,200,136,.66)';
+      ctx.lineWidth=1;
+      if(s.type==='circle'){
+        // A soft near-side wash suggests depth without moving or scaling
+        // the true perimeter on the combat plane.
+        const wash=ctx.createLinearGradient(0,-s.r,0,s.r);
+        wash.addColorStop(0,'rgba(230,192,126,.012)');
+        wash.addColorStop(.55,'rgba(230,192,126,.043)');
+        wash.addColorStop(1,'rgba(243,205,140,.095)');
+        ctx.fillStyle=wash;
+        ctx.strokeStyle='rgba(239,205,146,.83)';
+        ctx.lineWidth=1.25;
+      }
     }else if(glow){
       const ultimateRed=color==='#ff3548'||color==='#ff3348';
       ctx.shadowColor=ultimateRed?'rgba(255,28,52,.95)':color;
@@ -187,8 +218,14 @@
       else if(s.type==='square')ctx.rect(-s.s/2,-s.s/2,s.s,s.s);
       else if(s.type==='cross'){
         const h=s.l/2,t=s.t/2;
-        ctx.rect(-h,-t,s.l,s.t);
-        ctx.rect(-t,-h,s.t,s.l);
+        if(precision){
+          ctx.moveTo(-t,-h);
+          for(const [x,y] of [[t,-h],[t,-t],[h,-t],[h,t],[t,t],[t,h],[-t,h],[-t,t],[-h,t],[-h,-t],[-t,-t]])ctx.lineTo(x,y);
+          ctx.closePath();
+        }else{
+          ctx.rect(-h,-t,s.l,s.t);
+          ctx.rect(-t,-h,s.t,s.l);
+        }
       }else if(s.type==='donut'){
         ctx.arc(0,0,s.o,0,Math.PI*2);
         ctx.arc(0,0,s.i,0,Math.PI*2,true);
@@ -200,6 +237,8 @@
     };
 
     path();ctx.fill('evenodd');ctx.stroke();
+    if(precision&&s.type==='rect')drawWhisperCorners(ctx,(s.offset_x||0)-s.w/2,(s.offset_y||0)-s.h/2,s.w,s.h);
+    if(precision&&s.type==='square')drawWhisperCorners(ctx,-s.s/2,-s.s/2,s.s,s.s);
     if(glow&&!precision){
       ctx.shadowBlur=5;ctx.globalAlpha=.92;
       ctx.strokeStyle=(color==='#ff3548'||color==='#ff3348')?'rgba(255,162,172,.94)':'rgba(174,242,255,.92)';

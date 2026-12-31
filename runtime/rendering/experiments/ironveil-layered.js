@@ -550,7 +550,7 @@
       ctx.rect(pipe.x, pipe.y, pipe.width, pipe.height);
       ctx.clip();
       // Only the portion behind a foreground object needs another aiming pass.
-      for (const aim of pipe.aimOverlap) aim.draw(ctx, aim.options);
+      for (const aim of pipe.aimOverlap) if (!aim.options.precision) aim.draw(ctx, aim.options);
       for (const actor of pipe.covered) {
         if (!actor.active) continue;
         ctx.strokeStyle = '#fff1bd';

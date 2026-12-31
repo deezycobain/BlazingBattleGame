@@ -55,6 +55,8 @@ function previewHits(p,proxy,target){
  const confirmed=aimed?resolvePlayerTargets(activePair,attackUnit,proxy,jutsu,ultimate,false):[];
  if(aimed){
    const shape=proxy.shape;
+   // The committed pair position is the floor-plane destination. Sprite
+   // registration offsets and the camera's visual actor scale stay out of range math.
    const options={origin:activePair,shape,rotation:proxy.rotation||0,bounds:BATTLE_BOUNDS,precision:true};
    const draw=window.BlazingBattlefieldRenderer.drawShape;
    window.BlazingIronveil.trackAim(options,point=>hits(activePair,proxy,point),draw);
