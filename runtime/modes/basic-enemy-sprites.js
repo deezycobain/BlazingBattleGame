@@ -11,8 +11,8 @@ const ALPHA_THRESHOLD=18;
 const SAMPLE_STEP=2;
 
 const DEFINITIONS=Object.freeze({
-  ashbound:Object.freeze({id:'ashbound',displayName:'Ashbound Foot Soldier',attackType:'ashblade_slash',fixed:{idle:4,run:6,attack:6,recoil:3,idleMs:145,runMs:90,attackMs:85,recoilMs:100,scale:1}}),
-  cinder_brute:Object.freeze({id:'cinder_brute',displayName:'Cinder Brute',attackType:'overhead_slam',fixed:{idle:4,run:4,attack:6,recoil:4,idleMs:250,runMs:200,attackMs:130,recoilMs:100,scale:1.18}}),
+  ashbound:Object.freeze({id:'ashbound',displayName:'Ashbound Foot Soldier',attackType:'ashblade_slash',fixed:{idle:4,run:6,attack:6,recoil:3,idleMs:145,runMs:90,attackMs:85,recoilMs:100,scale:1,ground:461/512}}),
+  cinder_brute:Object.freeze({id:'cinder_brute',displayName:'Cinder Brute',attackType:'overhead_slam',fixed:{idle:4,run:4,attack:6,recoil:4,idleMs:250,runMs:200,attackMs:130,recoilMs:100,scale:1.18,ground:461/512}}),
   road_rookie:Object.freeze({id:'road_rookie',displayName:'Road Rookie',attackType:'straight_punch'}),
   // The packaged Rogue attack file is byte-for-byte the Purple Scarf Kunoichi idle
   // sheet. Quarantine it until a corrected Rogue attack sheet replaces that asset so
@@ -249,11 +249,13 @@ function drawFixed(ctx,record,{attackState,hitState,moving,idlePhase,sizeScale,u
  const action=recoil?'recoil':attackState?'attack':moving?'run':'idle';
  const frames=record.frames[action],ms=f[action+'Ms'];
  const age=recoil?now-hitState.start:attackState?now-attackState.start:now+idlePhase*7;
- const index=action==='idle'||action==='run'?Math.floor(Math.max(0,age)/ms)%frames.length:Math.min(frames.length-1,Math.floor(Math.max(0,age)/(attackState?.frameMs||ms)));
+ const cadence=action==='attack'?(attackState.frameMs||ms):ms;
+ const step=Math.floor(Math.max(0,age)/cadence);
+ const index=action==='idle'||action==='run'?step%frames.length:Math.min(frames.length-1,step);
  const img=frames[index];
  if(!img?.complete||!img.naturalWidth)return false;
  const h=62*1.12*sizeScale*unitRenderScale*f.scale;
- ctx.drawImage(img,-h/2,12-h*461/512,h,h);
+ ctx.drawImage(img,-h/2,12-h*f.ground,h,h);
  return true;
 }
 function draw(ctx,name,{attackState=null,hitState=null,moving=false,idlePhase=0,sizeScale=1,unitRenderScale=1}={}){
