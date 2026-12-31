@@ -299,6 +299,7 @@ export async function createIronveilEntry(landscape) {
   patch(' // BODY PASS — depth sorted.', ` // Project all shadows onto the ground before drawing any actor.
  window.BlazingArenaShadows.begin(ctx,window.BlazingIronveil.selectedMap.id,performance.now(),window.BlazingIronveil.shadowGroundY);
  for(const item of scene){
+   window.BlazingArenaShadows.bindActor(item);
    const {pos}=item;
    const enemy=item.kind==='enemy';
    ctx.save();

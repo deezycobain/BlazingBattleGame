@@ -12,10 +12,14 @@
     'valley-of-the-titans': { x: .40, y: .20, alpha: .37, color: '#0c2435' },
     devastation:            { x: .58, y: .26, alpha: .48, color: '#151921' },
     'iron-court':           { x: -.60, y: .28, alpha: .52, color: '#10191b' },
+    'absolute-zero':        { x: .24, y: .19, alpha: .30, color: '#15243b', softness: .65, length: .82 },
+    'astral-sanctuary':     { x: .54, y: .28, alpha: .43, color: '#231739', softness: .42, length: 1.08 },
+    'nether-court':         { x: -.34, y: .21, alpha: .38, color: '#30171f', softness: .65, length: .94 },
     'eclipse-of-the-dunes': { x: .76, y: .32, alpha: .56, color: '#241a20' },
   });
 
-  const masks = new Map();
+  const masks = new Map(), contactTiles = new Map(), feet = new WeakMap();
+  let frameActor=null, frameId=0;
   const limit = 128;
   const maxMask = 112;
   let base, inverse, profile = profiles.ironveil, floor = 263, frameTime = 0;
@@ -24,7 +28,10 @@
   function begin(ctx, id, now, groundY = 263) {
     base = ctx.getTransform();
     inverse = base.inverse();
-    profile = window.BlazingArenaLighting?.cast || profiles[id] || profiles.ironveil;
+    const local=profiles[id]||profiles.ironveil;
+    profile={...local,...window.BlazingArenaLighting?.cast};
+    frameActor=null;
+    frameId++;
     floor = groundY;
     frameTime = now;
     projected = contacts = 0;
@@ -32,7 +39,7 @@
 
   function maskFor(image, sx, sy, sw, sh) {
     let crops = masks.get(image);
-    const key = [sx, sy, sw, sh, profile.color].join(':');
+    const key = [sx, sy, sw, sh, profile.color,profile.softness].join(':');
     if (crops?.has(key)) {
       const entry = crops.get(key);
       // Promote the source image; recently animated frames stay hot.
@@ -42,7 +49,7 @@
       return entry;
     }
     misses++;
-    const scale = Math.min(1, maxMask / Math.max(sw, sh));
+    const scale = Math.min(1, maxMask * (1-.45*(profile.softness??.35)) / Math.max(sw, sh));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(sw * scale));
     canvas.height = Math.max(1, Math.round(sh * scale));
@@ -102,20 +109,31 @@
     ctx.clip();
   }
 
+  function contactTile(color){
+    if(contactTiles.has(color))return contactTiles.get(color);
+    const tile=document.createElement('canvas');
+    tile.width=tile.height=48;
+    const context=tile.getContext('2d');
+    const gradient=context.createRadialGradient(24,24,0,24,24,24);
+    gradient.addColorStop(0,color);
+    gradient.addColorStop(.50,color);
+    gradient.addColorStop(1,color+'00');
+    context.fillStyle=gradient;
+    context.fillRect(0,0,48,48);
+    contactTiles.set(color,tile);
+    return tile;
+  }
+
   function contact(ctx, x, y, width, lift) {
+    if(frameActor)feet.set(frameActor,{x,y,frameId});
     const elevated = Math.max(0, Math.min(1, lift / 25));
-    const rx = Math.max(8, Math.min(24, width * .75 + 4)) * (1 + elevated * .28);
+    const rx = Math.max(8, Math.min(38, width * .75 + 4)) * (1 + elevated * .28);
     const ry = Math.max(3, rx * .24) * (1 + elevated * .18);
     ctx.save();
     ctx.translate(x, y + .8);
     ctx.scale(rx, ry);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    g.addColorStop(0, profile.color);
-    g.addColorStop(.50, profile.color);
-    g.addColorStop(1, profile.color + '00');
     ctx.globalAlpha = .57 * (1 - elevated * .72);
-    ctx.fillStyle = g;
-    ctx.fillRect(-1, -1, 2, 2);
+    ctx.drawImage(contactTile(profile.color),-1,-1,2,2);
     ctx.restore();
     contacts++;
   }
@@ -155,9 +173,9 @@
     const footX = m.a * localX + m.c * localY + m.e;
     const visibleFootY = m.b * localX + m.d * localY + m.f;
     const lift = Math.max(0, actor.lift || 0);
-    const groundY = Math.max(floor + 1, visibleFootY + lift);
+    const groundY = visibleFootY + lift;
     const footWidth = Math.hypot(m.a, m.b) * dw * mask.footWidth;
-    const px = profile.x, py = profile.y;
+    const px = profile.x*(profile.length??1), py = profile.y*(profile.length??1);
     // Flatten the upright alpha silhouette onto the plane along the light ray.
     // Grounded feet stay attached; elevated bodies project further away.
     const a = m.a - px * m.b;
@@ -203,7 +221,9 @@
   }
 
   window.BlazingArenaShadows = Object.freeze({
-    begin, draw, capture, fallback,
+    begin,
+    bindActor(item){frameActor=item;},
+    footFor(item){const foot=feet.get(item);return foot?.frameId===frameId?foot:null;}, draw, capture, fallback,
     get frameTime() { return frameTime || performance.now(); },
     snapshot() {
       let cached = 0;
