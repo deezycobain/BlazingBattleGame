@@ -72,12 +72,35 @@ async function run(name,type){
    const s=globalThis.eval('S'),front=globalThis.eval('front'),begin=globalThis.eval('beginActionToken'),animate=globalThis.eval('animateItachiCrowStrike');
    const pair=s.pairs.find(p=>front(p)?.name==='Itachi'),enemy=s.enemies.find(e=>e.hp>0);if(!pair||!enemy)return {error:'missing pair/enemy'};
    enemy.hp=Math.max(500,enemy.hp);enemy.maxHp=Math.max(enemy.hp,enemy.maxHp);s.phase='resolve';s.ready=null;s.anim=null;s.floaters=[];s.enemies.forEach(e=>{e.gauge=-100000});begin();const before=enemy.hp,start=performance.now();let sawCrow=false;
-   const outcome=await new Promise(resolve=>{const sample=setInterval(()=>{if(s.floaters.some(f=>f.kind==='itachiCrowStrike'))sawCrow=true},25);animate('Itachi',{x:pair.x,y:pair.y},enemy,()=>window.BlazingCombatRuntime.execute('damage_target',{target:enemy,damage:1}),()=>{clearInterval(sample);globalThis.eval('finishAction')();resolve({elapsed:performance.now()-start})},'basic_attack');setTimeout(()=>{clearInterval(sample);resolve({timeout:true,elapsed:performance.now()-start})},3200)});
-   return {...outcome,before,after:enemy.hp,sawCrow};
+   // Round initiative can advance out of charge before the next browser poll.
+   // Observe the game's actual phase transition while the action settles.
+   const descriptor=Object.getOwnPropertyDescriptor(s,'phase');
+   let phase=s.phase,resolveCharge,settleDeadline;
+   const returnedToCharge=new Promise(resolve=>{resolveCharge=resolve});
+   Object.defineProperty(s,'phase',{
+    configurable:true,enumerable:descriptor.enumerable,get:()=>phase,
+    set(next){phase=next;if(next==='charge'&&!s.anim)resolveCharge(true)}
+   });
+   try{
+    const outcome=await new Promise(resolve=>{
+     const sample=setInterval(()=>{if(s.floaters.some(f=>f.kind==='itachiCrowStrike'))sawCrow=true},25);
+     const deadline=setTimeout(()=>{clearInterval(sample);resolve({timeout:true,elapsed:performance.now()-start})},3200);
+     animate('Itachi',{x:pair.x,y:pair.y},enemy,()=>window.BlazingCombatRuntime.execute('damage_target',{target:enemy,damage:1}),()=>{
+      clearInterval(sample);clearTimeout(deadline);
+      globalThis.eval('finishAction')();
+      resolve({elapsed:performance.now()-start});
+     },'basic_attack');
+    });
+    if(outcome.timeout)return {...outcome,before,after:enemy.hp,sawCrow};
+    const settled=await Promise.race([returnedToCharge,new Promise(resolve=>{settleDeadline=setTimeout(()=>resolve(false),15000)})]);
+    return {...outcome,before,after:enemy.hp,sawCrow,settled};
+   }finally{
+    clearTimeout(settleDeadline);
+    Object.defineProperty(s,'phase',{...descriptor,value:phase});
+   }
   });
-  if(basicResult.error||basicResult.timeout||!basicResult.sawCrow||basicResult.after!==basicResult.before-1||basicResult.elapsed<1050)throw new Error(`Crow Chakra Strike failed: ${JSON.stringify(basicResult)}`);
+  if(basicResult.error||basicResult.timeout||!basicResult.sawCrow||!basicResult.settled||basicResult.after!==basicResult.before-1||basicResult.elapsed<1050)throw new Error(`Crow Chakra Strike failed: ${JSON.stringify(basicResult)}`);
 
-  await page.waitForFunction(()=>!globalThis.eval('S').anim&&globalThis.eval('S').phase==='charge');
   await assertPausedJutsu(page,'Itachi');
   if(errors.length)throw new Error(`pageerror: ${errors.join(' | ')}`);
   console.log(`Itachi battle smoke PASS (${name}): canonical fighter scale contract, Crow Chakra Strike, and current Fireball pause/resume verified.`);
