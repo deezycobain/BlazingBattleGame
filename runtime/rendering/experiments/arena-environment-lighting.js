@@ -10,10 +10,11 @@
   const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
   const smooth = t => { t=clamp(t); return t*t*(3-2*t); };
 
+  const rgb=hex=>[1,3,5].map(offset=>parseInt(hex.slice(offset,offset+2),16)/255);
+
   function mapProfile(lighting,id){
     const palette=window.BlazingArenaLightingProfiles?.[id];
     if(!palette)return lighting;
-    const rgb=hex=>[1,3,5].map(offset=>parseInt(hex.slice(offset,offset+2),16)/255);
     const ambient=rgb(palette.ambientColor),light=rgb(palette.lightColor);
     const bounce=palette.reflection?rgb(palette.reflection):[1,1,1];
     const grade=lighting?.colorGrade;
@@ -21,7 +22,11 @@
     // the added palette over the full-resolution underlying frame.
     const shade={color:id+'-shade',gains:ambient.map((v,i)=>1-2*palette.ambientIntensity*(1-v)+.12*(bounce[i]-.5))};
     const highlight={color:id+'-sun',gains:light.map((v,i)=>1+2*palette.lightIntensity*(v-.5)+.08*(ambient[i]-1))};
-    return {...lighting,thresholds:lighting?.thresholds??[30,165,-8,28],palette:id,paletteTint:[shade,highlight],
+    const zones=(palette.zones??[]).map((zone,index)=>{
+      const ambient=rgb(zone.ambient),bounce=rgb(zone.reflection);
+      return {...zone,tint:{color:id+'-zone-'+index,gains:ambient.map((v,i)=>.66+.34*v+.57*bounce[i]-.25)}};
+    });
+    return {...lighting,zones,thresholds:lighting?.thresholds??[30,165,-8,28],palette:id,paletteTint:[shade,highlight],
       sampleGrade:grade??{key:'luma',thresholds:[-12,20,55,175]}};
   }
   function prepare(image, authored, width, height, left=0,id) {
@@ -75,6 +80,24 @@
   const shadeAt=(x,y)=>sampleAt(mask,x,y);
   const sunlightAt=(x,y)=>sampleAt(lightMask,x,y);
 
+  function zoneWeight(zone,x,y){
+    if(!zone?.points?.length)return 0;
+    let inside=false,closest=Infinity;
+    const points=zone.points;
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      const ax=worldLeft+points[j][0]*worldWidth,ay=points[j][1]*worldHeight;
+      const bx=worldLeft+points[i][0]*worldWidth,by=points[i][1]*worldHeight;
+      const dx=bx-ax,dy=by-ay;
+      if((ay>y)!==(by>y)&&x<ax+(y-ay)*dx/dy)inside=!inside;
+      const t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));
+      closest=Math.min(closest,(x-ax-dx*t)**2+(y-ay-dy*t)**2);
+    }
+    const distance=Math.sqrt(closest)*(inside?1:-1);
+    const directional=zone.direction?clamp(.85+.28*(
+      ((x-worldLeft)/worldWidth-.5)*zone.direction[0]+(y/worldHeight-.5)*zone.direction[1]),.65,1):1;
+    return zone.intensity*directional*smooth(.5+distance/(zone.transition*2));
+  }
+
   function tinted(image,sx,sy,sw,sh,level,extra=null){
     let entries=cache.get(image);
     const key=[sx,sy,sw,sh,level,extra?.color].join(':');
@@ -125,11 +148,11 @@
     else if(args.length===8)[sx,sy,sw,sh,dx,dy,dw,dh]=args;
     else return ctx.drawImage(image,...args);
     if(![sx,sy,sw,sh,dx,dy,dw,dh].every(Number.isFinite)||sw<=0||sh<=0||dw<=0||dh<=0)return ctx.drawImage(image,...args);
-    const shade=shadeAt(actor.x,actor.y+12);
-    const sunlight=sunlightAt(actor.x,actor.y+12);
+    const ground=window.BlazingArenaAnchors?.ground(actor)??{x:actor.x,y:actor.y+12};
+    const shade=shadeAt(ground.x,ground.y),sunlight=sunlightAt(ground.x,ground.y);
     const strength=clamp((profile?.ambient??0)+(profile?.amount??0)*shade,0,.48);
     const level=profile?.colorGrade?Math.round(sunlight*LEVELS):Math.round(strength/.48*LEVELS);
-    const attack=window.BlazingArenaAttackLighting?.at(actor.x,actor.y+12);
+    const attack=window.BlazingArenaAttackLighting?.at(ground.x,ground.y);
     const palette=profile?.paletteTint?.[sunlight>=.5?1:0];
     let normal;
     try{
@@ -137,7 +160,7 @@
     }catch{}
     if(normal)ctx.drawImage(normal,dx,dy,dw,dh);
     else ctx.drawImage(image,...args);
-    if(!palette&&!attack)return;
+    if(!palette&&!attack&&!profile?.zones?.length)return;
     const alpha=ctx.globalAlpha;
     const overlay=(variant,amount)=>{
       if(!variant)return;
@@ -147,6 +170,10 @@
     };
     try{
       overlay(palette,.32);
+      for(const zone of profile?.zones??[]) {
+        const strength=zoneWeight(zone,ground.x,ground.y);
+        if(strength>.002)overlay(zone.tint,strength);
+      }
       overlay(attack?.profile,attack?.strength);
     }catch{}finally{ctx.globalAlpha=alpha}
   }
@@ -162,7 +189,7 @@
     });
   }
   window.BlazingArenaLighting=Object.freeze({
-    prepare,mapProfile,shadeAt,sunlightAt,draw,capture,setProjection(w,h,left){worldWidth=w;worldHeight=h;worldLeft=left;},setEnabled(value){enabled=Boolean(value);},
+    prepare,mapProfile,shadeAt,sunlightAt,zoneWeight,draw,capture,setProjection(w,h,left){worldWidth=w;worldHeight=h;worldLeft=left;},setEnabled(value){enabled=Boolean(value);},
     get cast(){return profile?.cast;},
     snapshot(){return {ready:Boolean(mask),palette:profile?.palette??null,enabled,columns:COLUMNS,rows:ROWS,worldLeft,worldWidth,worldHeight,pixels,hits,misses};}
   });
