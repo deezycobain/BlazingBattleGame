@@ -242,7 +242,7 @@
     ctx.restore();
   }
 
-  function drawMoveReturnCue(ctx,{origin,current=null,distance,hintRadius,cancelRadius,now=performance.now()}){
+  function drawMoveReturnCue(ctx,{origin,current=null,distance,hintRadius,cancelRadius,groundOffset=14,now=performance.now()}){
     const hint=distance<=hintRadius;
     const cancelReady=distance<=cancelRadius;
     const proximity=1-clamp(distance/hintRadius,0,1);
@@ -254,21 +254,21 @@
       ctx.lineCap='round';ctx.lineWidth=1.45;
       ctx.strokeStyle='rgba(197,238,255,.72)';ctx.shadowColor='rgba(61,196,238,.62)';ctx.shadowBlur=5;
       ctx.setLineDash?.([2.5,5]);ctx.lineDashOffset=-(now/55)%7;
-      ctx.beginPath();ctx.moveTo(origin.x,origin.y+14);ctx.lineTo(current.x,current.y+14);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(origin.x,origin.y+groundOffset);ctx.lineTo(current.x,current.y+groundOffset);ctx.stroke();
       ctx.setLineDash?.([]);
       for(let i=1;i<=steps;i++){
-        const t=i/(steps+1),x=origin.x+dx*t,y=origin.y+dy*t+14;
+        const t=i/(steps+1),x=origin.x+dx*t,y=origin.y+dy*t+groundOffset;
         ctx.globalAlpha=.26+.45*t;ctx.beginPath();ctx.arc(x,y,1.05,0,Math.PI*2);ctx.fillStyle='#d8f7ff';ctx.fill();
       }
       ctx.restore();
-      ctx.save();ctx.translate(current.x,current.y+16);
+      ctx.save();ctx.translate(current.x,current.y+groundOffset+2);
       const pulse=1+.08*Math.sin(now/130);
       ctx.scale(pulse,pulse);ctx.strokeStyle='rgba(133,230,255,.96)';ctx.shadowColor='rgba(47,197,242,.72)';ctx.shadowBlur=8;ctx.lineWidth=1.15;
       ctx.beginPath();ctx.ellipse(0,0,12,4.3,0,0,Math.PI*2);ctx.stroke();
       ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-8,0);ctx.moveTo(8,0);ctx.lineTo(15,0);ctx.stroke();
       ctx.restore();
     }
-    ctx.save();ctx.translate(origin.x,origin.y+18);
+    ctx.save();ctx.translate(origin.x,origin.y+groundOffset+4);
     const alpha=.045+proximity*.11+(cancelReady?.10:0);
     ctx.fillStyle=`rgba(255,255,255,${alpha})`;
     ctx.shadowColor='rgba(255,255,255,.78)';ctx.shadowBlur=cancelReady?8:hint?3:1;

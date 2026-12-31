@@ -213,6 +213,7 @@ export async function createIronveilEntry(landscape) {
 <script src="runtime/rendering/experiments/arena-environment-lighting.js"></script>
 <script src="runtime/rendering/experiments/arena-cinematic-camera.js"></script>
 <script src="runtime/rendering/experiments/ironveil-layered.js"></script>
+<script src="runtime/rendering/experiments/arena-actor-anchors.js"></script>
 <script src="runtime/rendering/experiments/arena-actor-shadows.js"></script>
 <script src="runtime/rendering/experiments/nio-energy-beam.js?v=rounded-contact-v2"></script>
 <script defer src="runtime/ui/widescreen/ironveil-launcher.js"></script>
@@ -298,6 +299,7 @@ export async function createIronveilEntry(landscape) {
   const enemyCode=await fs.readFile('dist/'+enemyPath,'utf8');
   await fs.writeFile('dist/'+arenaEnemyPath,enemyCode.replaceAll('performance.now()', '(window.BlazingArenaShadows.frameTime||performance.now())'));
   patch('src="'+enemyPath+'"','src="'+arenaEnemyPath+'"');
+  patch('origin:S.dragOrigin,current:p,distance:d(p,S.dragOrigin)', 'origin:window.BlazingArenaAnchors.ground(S.dragOrigin),current:window.BlazingArenaAnchors.ground(p),groundOffset:0,distance:d(p,S.dragOrigin)');
   patch(' // BODY PASS — depth sorted.', ` // Project all shadows onto the ground before drawing any actor.
  window.BlazingArenaShadows.begin(ctx,window.BlazingIronveil.selectedMap.id,performance.now(),window.BlazingIronveil.shadowGroundY);
  for(const item of scene){

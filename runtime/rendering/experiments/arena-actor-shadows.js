@@ -147,7 +147,8 @@
       ctx.shadowBlur = 0;
       ctx.filter = 'none';
       clipGround(ctx);
-      contact(ctx, actor.x, actor.y + 13, 15, actor.lift || 0);
+      const ground = window.BlazingArenaAnchors?.ground(actor) ?? { x: actor.x, y: actor.y + 13 };
+      contact(ctx, ground.x, ground.y, 15, actor.lift || 0);
     } finally { ctx.restore(); }
   }
 
@@ -173,7 +174,9 @@
     const footX = m.a * localX + m.c * localY + m.e;
     const visibleFootY = m.b * localX + m.d * localY + m.f;
     const lift = Math.max(0, actor.lift || 0);
-    const groundY = visibleFootY + lift;
+    const ground = window.BlazingArenaAnchors?.ground(actor);
+    const groundX = ground?.x ?? footX;
+    const groundY = ground?.y ?? visibleFootY + lift;
     const footWidth = Math.hypot(m.a, m.b) * dw * mask.footWidth;
     const px = profile.x*(profile.length??1), py = profile.y*(profile.length??1);
     // Flatten the upright alpha silhouette onto the plane along the light ray.
@@ -182,8 +185,8 @@
     const b = -py * m.b;
     const c = m.c - px * m.d;
     const d = -py * m.d;
-    const e = m.e + px * (groundY - m.f);
-    const f = groundY + py * (groundY - m.f);
+    const e = m.e + groundX - footX + px * (visibleFootY + lift - m.f);
+    const f = groundY + py * (visibleFootY + lift - m.f);
 
     ctx.save();
     try {
@@ -193,7 +196,7 @@
       ctx.shadowBlur = 0;
       clipGround(ctx);
       ctx.save();
-      const shade=window.BlazingArenaLighting?.shadeAt(footX,groundY)||0;
+      const shade=window.BlazingArenaLighting?.shadeAt(groundX,groundY)||0;
       // Keep contact anchoring; if direct sunlight is already blocked, reduce
       // the projected silhouette rather than drawing a shadow on a shadow.
       ctx.globalAlpha = profile.alpha * (1 - .72*shade) * (1 - .20 * Math.min(1, lift / 25));
@@ -202,7 +205,7 @@
       ctx.drawImage(mask.canvas, dx, dy, dw, dh);
       ctx.restore();
       projected++;
-      contact(ctx, footX, groundY, footWidth, lift);
+      contact(ctx, groundX, groundY, ground ? 24 * (window.BlazingIronveil?.actorScale(actor.y) ?? 1) : footWidth, lift);
     } finally { ctx.restore(); }
   }
 

@@ -29,7 +29,7 @@ function bbArenaDrawCancelRing(ctx,state,now){
  const origin=state.dragOrigin,magnet=state.bbArenaMagnet;
  if(!state.drag||!origin||!magnet||magnet.origin!==origin)return;
  const hot=magnet.engaged, pulse=(1+Math.sin(now/120))/2;
- const x=origin.x,y=origin.y-1;
+ const {x,y}=window.BlazingArenaAnchors.ground(origin);
  ctx.save();
  ctx.fillStyle=hot?'rgba(255,221,122,.19)':'rgba(224,197,135,.06)';
  ctx.strokeStyle=hot?'rgba(255,235,164,.98)':'rgba(221,198,143,.65)';
