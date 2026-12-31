@@ -106,9 +106,37 @@ const aura=html.indexOf("   if(!bbShadowPass&&active && !visual && !(name==='Sad
 const afterAura=html.indexOf('\n   ctx.globalAlpha=1;\n   if(bbAmaterasuFx)',aura);
 if(aura<0||afterAura<0)throw Error('Unified active sprite aura anchor missing');
 patch(html.slice(aura,afterAura),'');
-// A raised pose never moves the actor to the front of the battlefield.
+// The pickup ghost used to draw from inside the held actor's body pass.
+// Its floor position is the pickup origin, so it belongs below the body stack.
+const ghostStart=html.indexOf('  // BLAZING PICKUP ORIGIN GHOST');
+const ghostEnd=html.indexOf('\n  ctx.save();\n  ctx.translate(x,y-lift);',ghostStart);
+if(ghostStart<0||ghostEnd<0)throw Error('Unified pickup ghost anchor missing');
+const ghost=html.slice(ghostStart,ghostEnd);
+const ghostBody=replaceOne(ghost,
+ 'if(!bbShadowPass&&!isEnemy&&S.drag&&S.dragOrigin&&S.dragUnitName===name){',
+ 'if(S.drag&&S.dragOrigin&&S.dragUnitName===name){').replace('S.dragOrigin?.y??y','gy');
+patch(ghost,'');
+patch('function drawUnit(x,y,', `function drawPickupGhost(name,sizeScale){
+${ghostBody}
+}
+function drawUnit(x,y,`);
+patch(' // BODY PASS — depth sorted.', ` if(S.drag&&activePair){
+   const unit=front(activePair);
+   drawPickupGhost(unit.name,unit.renderScale||1);
+ }
+ // BODY PASS — depth sorted.`);
+
+// The position reflects actual movement on the floor. Pose lift, recoil
+// rotation, sprite dimensions and the camera never enter this sort key.
+patch("   const lifted=selected&&((S.drag&&S.dragVisual)||(S.anim?.settle&&S.dragVisual));\n", '');
 patch('sortY:pos.y+(lifted?10000:0)', 'sortY:window.BlazingArenaAnchors.ground(pos).y');
+patch('pair:p,index:i,unit:u,pos,selected,lifted', 'pair:p,index:i,unit:u,pos,selected');
 patch('sortY:pos.y,\n     enemy:e,pos', 'sortY:window.BlazingArenaAnchors.ground(pos).y,\n     enemy:e,pos');
+
+// Keep the authored KO opacity when the normal sprite branch draws its frame.
+patch(' let activePulse=1;', ' let activePulse=1,koOpacity=1;');
+patch('ctx.globalAlpha=t<.6 ? 1 : 1-((t-.6)/.4);', 'ctx.globalAlpha=koOpacity=t<.6 ? 1 : 1-((t-.6)/.4);');
+patch('   ctx.globalAlpha=1;\n   if(bbAmaterasuFx)', '   ctx.globalAlpha=koOpacity;\n   if(bbAmaterasuFx)');
 patch('bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null);',
  'bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null,S.enemies,window.BlazingBattlePause?.activeTime?.()??performance.now(),bbReduced);');
 patch('<head>','<head><script src="runtime/rendering/experiments/arena-attack-lighting.js"></script>');
