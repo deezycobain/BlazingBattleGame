@@ -90,9 +90,15 @@ for(const [name,engine] of engines){
     return units.every((u,i)=>u.left>=0&&u.top>=0&&u.bottom<=innerHeight&&u.right<=innerWidth&&u.d>=24&&u.d<=40&&(!i||units[i-1].right<=u.left));
    });
    assert.ok(bounds,'measured mobile alpha bounds clear the viewport and neighboring seats');
+   const clearance=await page.evaluate(()=>{
+    const portrait=window.actors[0].seat.querySelector('.bb-dock-portrait').getBoundingClientRect();
+    return [portrait.left-.32*portrait.width,innerHeight-portrait.bottom-.62*portrait.width];
+   });
+   assert.ok(clearance.every(px=>px>=8&&px<=14),`lower-left halo clearance: ${clearance}`);
    await page.screenshot({path:`test-artifacts/chakra-v5-${name}-states-${i*3}-${i*3+2}.png`});
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
   const gained=await page.evaluate(async()=>{
    window.update(0,3,6);
    window.actors[0].scope={};
@@ -100,9 +106,9 @@ for(const [name,engine] of engines){
    const ring=window.actors[0].seat.querySelector('.bb-chakra-ring');
    const counts=[];
    await new Promise((resolve,reject)=>{
-    const observer=new MutationObserver(()=>{
+    const observer=new MutationObserver(records=>{
      const value=Number(ring.dataset.chakra);
-     counts.push(value);
+     counts.push(...records.slice(1).map(record=>Number(record.oldValue)),value);
      if(value===6){
       observer.disconnect();
       clearTimeout(deadline);
@@ -113,7 +119,7 @@ for(const [name,engine] of engines){
      observer.disconnect();
      reject(new Error('Chakra gain did not reach 6: '+counts.join(',')));
     },4000);
-    observer.observe(ring,{attributes:true,attributeFilter:['data-chakra']});
+    observer.observe(ring,{attributes:true,attributeOldValue:true,attributeFilter:['data-chakra']});
     window.update(0,6,6);
    });
    return counts;
