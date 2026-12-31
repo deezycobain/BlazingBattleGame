@@ -17,11 +17,12 @@
     const ambient=rgb(palette.ambientColor),light=rgb(palette.lightColor);
     const bounce=palette.reflection?rgb(palette.reflection):[1,1,1];
     const grade=lighting?.colorGrade;
-    const shadow=ambient.map((v,i)=>clamp((grade?.shadow[i]??1)*(1-palette.ambientIntensity*(1-v)+.035*(bounce[i]-.5)),.36,1.20));
-    const sun=light.map((v,i)=>clamp((grade?.sun[i]??1)*(1+palette.lightIntensity*(v-.5)+.04*(ambient[i]-1)),.36,1.24));
-    return {...lighting,thresholds:lighting?.thresholds??[30,165,-8,28],
-      colorGrade:{key:grade?.key??'luma',thresholds:grade?.thresholds??[-12,20,55,175],shadow,sun},
-      palette:id};
+    // Keep the existing authored tint pass. A small, two-variant tile supplies
+    // the added palette over the full-resolution underlying frame.
+    const shade={color:id+'-shade',gains:ambient.map((v,i)=>1-2*palette.ambientIntensity*(1-v)+.12*(bounce[i]-.5))};
+    const highlight={color:id+'-sun',gains:light.map((v,i)=>1+2*palette.lightIntensity*(v-.5)+.08*(ambient[i]-1))};
+    return {...lighting,thresholds:lighting?.thresholds??[30,165,-8,28],palette:id,paletteTint:[shade,highlight],
+      sampleGrade:grade??{key:'luma',thresholds:[-12,20,55,175]}};
   }
   function prepare(image, authored, width, height, left=0,id) {
     const lighting=mapProfile(authored,id);
@@ -35,7 +36,7 @@
       const {data}=ctx.getImageData(0,0,COLUMNS,ROWS);
       const [dark,light,warm,cool]=lighting.thresholds;
       const result=new Uint8Array(COLUMNS*ROWS);
-      const grade=lighting.colorGrade;
+      const grade=lighting.sampleGrade??lighting.colorGrade;
       const direct=grade?new Uint8Array(COLUMNS*ROWS):null;
       for(let i=0;i<result.length;i++){
         const r=data[i*4],g=data[i*4+1],b=data[i*4+2];
@@ -84,9 +85,9 @@
     // Legacy profiles retain the original bitmap in sunlight; graded variants are bounded, small
     // cached surfaces (no Canvas filters, full-screen effects or per-frame reads).
     const john=typeof image.src==='string'&&/\/johnny_fore\//.test(image.src);
-    const scale=Math.min(1,(john?512:profile?.colorGrade?384:256)/Math.max(sw,sh));
+    const scale=Math.min(1,(extra?144:john?512:profile?.colorGrade?384:256)/Math.max(sw,sh));
     const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale));
-    const grade=profile?.colorGrade;
+    const grade=extra?null:profile?.colorGrade;
     const ctx=c.getContext('2d',grade||extra?{willReadFrequently:true}:undefined);
     ctx.drawImage(image,sx,sy,sw,sh,0,0,c.width,c.height);
     if(grade||extra){
@@ -125,24 +126,31 @@
     else return ctx.drawImage(image,...args);
     if(![sx,sy,sw,sh,dx,dy,dw,dh].every(Number.isFinite)||sw<=0||sh<=0||dw<=0||dh<=0)return ctx.drawImage(image,...args);
     const shade=shadeAt(actor.x,actor.y+12);
+    const sunlight=sunlightAt(actor.x,actor.y+12);
     const strength=clamp((profile?.ambient??0)+(profile?.amount??0)*shade,0,.48);
-    const level=profile?.colorGrade
-      ?Math.round(sunlightAt(actor.x,actor.y+12)*(profile.palette?4:LEVELS))*(profile.palette?2:1)
-      :Math.round(strength/.48*LEVELS);
-    const extra=window.BlazingArenaAttackLighting?.at(actor.x,actor.y+12);
-    const grade=Boolean(profile?.colorGrade||level);
+    const level=profile?.colorGrade?Math.round(sunlight*LEVELS):Math.round(strength/.48*LEVELS);
+    const attack=window.BlazingArenaAttackLighting?.at(actor.x,actor.y+12);
+    const palette=profile?.paletteTint?.[sunlight>=.5?1:0];
+    let normal;
     try{
-      const normal=grade?tinted(image,sx,sy,sw,sh,level):null;
-      if(normal)ctx.drawImage(normal,dx,dy,dw,dh);
-      else ctx.drawImage(image,...args);
-      if(extra){
-        const lit=tinted(image,sx,sy,sw,sh,level,extra.profile);
-        const alpha=ctx.globalAlpha;
-        ctx.globalAlpha*=extra.strength;
-        try{ctx.drawImage(lit,dx,dy,dw,dh)}finally{ctx.globalAlpha=alpha}
-      }
-    }catch{ctx.drawImage(image,...args);}
+      if(profile?.colorGrade||level)normal=tinted(image,sx,sy,sw,sh,level);
+    }catch{}
+    if(normal)ctx.drawImage(normal,dx,dy,dw,dh);
+    else ctx.drawImage(image,...args);
+    if(!palette&&!attack)return;
+    const alpha=ctx.globalAlpha;
+    const overlay=(variant,amount)=>{
+      if(!variant)return;
+      const tile=tinted(image,sx,sy,sw,sh,0,variant);
+      ctx.globalAlpha=alpha*amount;
+      ctx.drawImage(tile,dx,dy,dw,dh);
+    };
+    try{
+      overlay(palette,.32);
+      overlay(attack?.profile,attack?.strength);
+    }catch{}finally{ctx.globalAlpha=alpha}
   }
+
   function capture(ctx,actor){
     if(!enabled||(!profile&&!window.BlazingArenaAttackLighting?.at(actor.x,actor.y+12)))return ctx;
     return new Proxy(ctx,{
