@@ -5,7 +5,7 @@ import {chromium,webkit} from 'playwright';
 const base=process.env.BB_SMOKE_URL||'http://127.0.0.1:4174/';
 const baseline=process.env.BB_PRECISION_BASELINE==='1';
 const artifacts=process.env.BB_PRECISION_ARTIFACTS||'test-artifacts';
-const maps=['crimson-eclipse','void-citadel','ashline','absolute-zero','astral-sanctuary'];
+const maps=(process.env.BB_PRECISION_MAPS||'crimson-eclipse,void-citadel,ashline,absolute-zero,astral-sanctuary').split(',');
 await fs.mkdir(artifacts,{recursive:true});
 
 for(const [name,engine] of Object.entries({chromium,webkit})){
@@ -13,19 +13,26 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
  const browser=await engine.launch();
  try{
   const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+  await page.addInitScript(()=>{
+   const map=new URLSearchParams(location.search).get('precisionMap');
+   if(map)localStorage.setItem('bbArenaMap',map);
+  });
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   for(const map of maps){
-   await page.goto(base,{waitUntil:'domcontentloaded'});
+   const url=new URL(base);
+   url.searchParams.set('waves','2');
+   url.searchParams.set('encounterSeed','combat-precision-v22');
+   url.searchParams.set('precisionMap',map);
+   await page.goto(url.href,{waitUntil:'domcontentloaded'});
    await page.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:60000});
    const profile=page.locator('#bbHomeProfileGate input');
    if(await profile.isVisible()){
     await profile.fill('Combat Preview');
     await page.locator('#bbHomeProfileGate button').tap();
    }
-   await page.locator('#bbHomeApproved [data-nav="battle"]').tap();
-   await page.locator('[data-landscape-arena]').tap();
-   await page.locator('[data-arena-map="'+map+'"]').tap();
+   await page.waitForFunction(()=>window.BlazingArenaLauncher);
+   await page.evaluate(()=>window.BlazingArenaLauncher.open());
    await page.waitForFunction(id=>window.BlazingIronveil?.selectedMap.id===id&&window.BlazingArenaLighting.snapshot().ready,map,{timeout:60000});
    await page.getByRole('button',{name:'Start battle',exact:true}).tap();
    await page.waitForFunction(()=>eval('S.phase==="player"'),null,{timeout:60000});

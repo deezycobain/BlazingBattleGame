@@ -5,6 +5,7 @@ import {withPausedActions} from './paused-action-entry.mjs';
 const input=fs.readFileSync(process.argv[2]||'dist/index.html','utf8');
 const baseline=process.argv.includes('--baseline');
 const html=baseline?input:withPausedActions(input,{required:true});
+const actorAnchors=fs.readFileSync('runtime/rendering/experiments/arena-actor-anchors.js','utf8');
 const globals=html.match(/^let ACTION_WATCHDOG=null;[\s\S]*?(?=^function animateLegacyLunge)/m)?.[0];
 const extract=name=>html.match(new RegExp('^function '+name+'\\([^\\n]*\\)\\{[\\s\\S]*?^\\}', 'm'))?.[0];
 assert.ok(globals);
@@ -22,6 +23,7 @@ for(const driver of ['animateSeptember27Projectile','animateNioEnergyBeam','bbAr
    requestAnimationFrame:cb=>schedule(cb,16),clearMeteorFullscreenFlash(){},
    finishAction(){complete++;finished=true;S.phase='charge';vm.runInContext('invalidateActions()',ctx)},
    hit(){damage++;enemy.hp--}});
+  vm.runInContext(actorAnchors,ctx);
   vm.runInContext(globals+'\n'+extract(driver),ctx);
   vm.runInContext('beginActionToken();armActionWatchdog();',ctx);
   if(driver==='animateSeptember27Projectile')vm.runInContext("animateSeptember27Projectile('Itachi',{x:0,y:50},enemy,hit,finishAction,{kind:'itachiFireball'})",ctx);
