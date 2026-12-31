@@ -1,0 +1,130 @@
+{
+  "name": "Blazing Battle Premium Whisper Ink Ring, Crisp Light Pulse",
+  "no_blur": true,
+  "geometry": {
+    "normal_px": [
+      88,
+      42
+    ],
+    "elite_px": [
+      112,
+      52
+    ],
+    "asset_scale": 4,
+    "anchor": "ring center at sprite feet center, back arc drawn before sprite so sprite occludes it",
+    "arc_start_deg": 90,
+    "arc_direction": "clockwise",
+    "arc_sweep": "hp_fraction * 360",
+    "cap_position": "angle = 90 + 360*hp_fraction; x = cx + rx*cos, y = cy + ry*sin (screen coords, y down)",
+    "light_arc_offsets_px_at_88x42": [
+      4.2,
+      7.8,
+      11.3
+    ],
+    "light_arc_width_px": 1.1
+  },
+  "colors": {
+    "player": [
+      "#126942",
+      "#34A860",
+      "#80D696"
+    ],
+    "enemy": [
+      "#801E26",
+      "#C43E34",
+      "#EE8060"
+    ],
+    "low": [
+      "#AA1C24",
+      "#E6482C",
+      "#FAA060"
+    ],
+    "ghost": [
+      "#D2DAE8",
+      "#F0F4FA",
+      "#FFFFFF"
+    ],
+    "shield": [
+      "#B9DCF5",
+      "#E1F2FF",
+      "#FFFFFF"
+    ]
+  },
+  "gold": "#E8C678",
+  "ivory": "#F5F0E1",
+  "states": {
+    "active_ally": {
+      "opacity": 1.0,
+      "scale": 1.06,
+      "pulse_ms": 2800,
+      "light_arcs": 3
+    },
+    "inactive_damaged_ally": {
+      "opacity": 0.18,
+      "scale": 0.98,
+      "pulse_ms": 0,
+      "light_arcs": 0
+    },
+    "inactive_full_ally": {
+      "opacity": 0.0,
+      "scale": 0.98,
+      "pulse_ms": 0,
+      "light_arcs": 0
+    },
+    "inactive_low_ally": {
+      "opacity": 0.45,
+      "scale": 0.98,
+      "pulse_ms": 0,
+      "light_arcs": 0
+    },
+    "enemy": {
+      "opacity": 0.92,
+      "scale": 1.0,
+      "pulse_ms": 3400,
+      "light_arcs": 2,
+      "phase_offset": "hash(unit_id) % 1"
+    },
+    "enemy_targeted": {
+      "opacity": 1.0,
+      "scale": 1.05,
+      "pulse_ms": 2600,
+      "light_arcs": 3
+    },
+    "low_hp": {
+      "threshold": 0.3,
+      "pulse_ms": 2200,
+      "fill": "low"
+    }
+  },
+  "pulse": {
+    "easing": "sine smoothstep",
+    "value": "pv = smoothstep(0.5+0.5*sin(2*pi*phase-pi/2))",
+    "arc_wake": {
+      "arc1": "0.35+0.65*pv",
+      "arc2": "clamp((pv-0.25)/0.75)",
+      "arc3": "clamp((pv-0.55)/0.45)"
+    },
+    "core_highlight_alpha": "55+75*pv (of 255, front)",
+    "gold_hairline_alpha": "52+110*pv active/targeted, else 52",
+    "cap_ring": "radius +0..20%, alpha 40+85*pv"
+  },
+  "timings_ms": {
+    "state_crossfade": 250,
+    "hp_tween": 250,
+    "damage_flash": 600,
+    "ghost_arc_hold": 450
+  },
+  "draw_order": [
+    "hard ground shadow",
+    "light arcs 3,2,1",
+    "base track and dots",
+    "ghost arc",
+    "shield arc",
+    "fill arc",
+    "gold hairline",
+    "sprite (occludes back arc)",
+    "pearl cap and cap ring"
+  ],
+  "asset_clipping": "ring_fill_* and ring_light_* are full 360 arcs. Clip each with a canvas sector mask from 90deg clockwise sweeping hp_fraction*360, or redraw arcs in canvas using geometry and colors here. Ghost arc clips from new hp to old hp. Shield arc clips from 90deg sweeping shield_fraction*360.",
+  "reduced_motion": "freeze pv at 0.5, keep all visibility states"
+}

@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import {withBattlefieldHealth} from './battlefield-health-entry.mjs';
 import {withItachiUltimate} from './itachi-ultimate-entry.mjs';
 import {withPausedActions} from './paused-action-entry.mjs';
 import { withRosterReset } from './roster-reset-entry.mjs';
@@ -98,7 +99,7 @@ function resetRoster(source, options) {
   for (const path of embeddedPaths(source)) if (!used.has(path)) retiredArt.add(path);
   return result;
 }
-html=withItachiUltimate(withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true}));
+html=withBattlefieldHealth(withItachiUltimate(withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true})));
 await fs.writeFile('dist/ironveil-qa.html',withCommonFire(await fs.readFile('dist/ironveil-qa.html','utf8')));
 
 for (const match of html.matchAll(/<script(?![^>]*application\/json)(?:[^>]*)>([\s\S]*?)<\/script>/g)) {
