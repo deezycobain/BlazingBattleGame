@@ -90,7 +90,7 @@
   ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
  }
  function envelope(ctx,x,y,dx,endY,centerY,width,color,t,reduced,alpha,tipStart){
-  if(width<.1||Math.abs(dx)<.01)return;
+  if(width<.1||Math.hypot(dx,endY-y)<.01)return;
   const segments=24;
   // Each envelope closes at a single rounded nose, NOT a transverse edge.
   // The longitudinal transparency and the radial cap overlap this geometry

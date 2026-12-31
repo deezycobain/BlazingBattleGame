@@ -19,6 +19,8 @@ const system={window:{},console};
 vm.createContext(system);
 vm.runInContext(await fs.readFile('runtime/rendering/experiments/arena-cinematic-camera.js','utf8'),system);
 vm.runInContext(await fs.readFile(path,'utf8'),system);
+vm.runInContext(await fs.readFile('runtime/rendering/experiments/arena-actor-anchors.js','utf8'),system);
+const anchors=system.window.BlazingArenaAnchors;
 const beam=system.window.BlazingNioBeam;
 vm.runInContext(await fs.readFile('runtime/combat/combat-runtime.js','utf8'),system);
 vm.runInContext(splitter,system);
@@ -86,7 +88,7 @@ for(const [a,b] of [
 function exercise({cancelAfter=Infinity,left=false,hp=1000,diagonal=false}={}){
  let now=1000,active=true,damage=0,done=0;const impacts=[];
  const timers=[],S={floaters:[]},anim={attackPose:{}};
- const window={BlazingNioBeam:beam,BlazingAttackPresentation:{
+ const window={BlazingNioBeam:beam,BlazingArenaAnchors:anchors,BlazingAttackPresentation:{
   lockRotation(state,name,rotation){state.facing={[name]:rotation};return rotation},
   clearFacing(state,name){delete state.facing[name]}
  }};
@@ -99,7 +101,8 @@ function exercise({cancelAfter=Infinity,left=false,hp=1000,diagonal=false}={}){
  assert.equal(S.floaters.length,1);
  assert.equal(anim.attackPose.Nio.kind,'nio_kamehameha');
  assert.equal(anim.facing.Nio,left?Math.PI:0,'body stays horizontal regardless of aim');
- assert.equal(S.floaters[0].from.y,S.floaters[0].to.y,'strict horizontal beam even when target depth differs');
+ assert.equal(S.floaters[0].to.y,anchors.body(enemy,enemy).chest.y,'beam endpoint uses the target chest');
+ assert.equal(S.floaters[0].from.y,354,'release stays on the original horizontal hand line');
  assert.equal(S.floaters[0].thrust.y,S.floaters[0].from.y,'horizontal throughout hand thrust');
  assert.equal(anim.attackPose.Nio.frameSequence[7],3);
  assert.equal(anim.attackPose.Nio.frameSequence[8],4);
@@ -124,6 +127,17 @@ console.log('Nio Kamehameha PASS: 6 RGBA frames, independent charge/beam/particl
 
 
 
+function expectedY({from,to},extension){
+ const bend=Math.max(.34,1-76/Math.max(Math.abs(to.x-from.x),1));
+ const t=Math.max(0,Math.min(1,(extension-bend)/(1-bend)));
+ return from.y+(to.y-from.y)*t*t*(3-2*t);
+}
+for(const unit of [{sizeScale:.7},{},{sizeScale:1.8,boss:true}]){
+ const at={x:310,y:390};
+ assert.deepEqual({...anchors.body(at,unit).ground},{x:310,y:402});
+ assert.ok(anchors.body(at,unit).chest.y<at.y);
+}
+
 // All six filled envelopes and the three flowing strands reach zero alpha at
 // their visible end. A larger, feathered radial cap bridges the final ramp.
 for(const to of [{x:300,y:320},{x:-25,y:240},{x:126,y:470},{x:144,y:290}]){
@@ -134,7 +148,7 @@ for(const to of [{x:300,y:320},{x:-25,y:240},{x:126,y:470},{x:144,y:290}]){
   beam.draw(c,fx,now);
   assert.equal(linear.length,9);
   const extension=beam.sample(now).extension;
-  const end={x:fx.from.x+(to.x-fx.from.x)*extension,y:fx.from.y+(to.y-fx.from.y)*extension};
+  const end={x:fx.from.x+(to.x-fx.from.x)*extension,y:expectedY(fx,extension)};
   for(const g of linear){
    assert.ok(Math.abs(g.args[2]-end.x)<.001&&Math.abs(g.args[3]-end.y)<.001);
    assert.equal(g.stops.at(-1)[0],1);assert.ok(g.stops.at(-1)[1].endsWith('00'));
@@ -159,7 +173,7 @@ for(const to of [{x:300,y:320},{x:65,y:345},{x:132,y:430}]){
    createLinearGradient(){return g()},createRadialGradient(...args){blooms.push(args);return g()},closePath(){paths.push(points.slice())}};
   beam.draw(c,fx,t);
   const extension=beam.sample(t).extension;
-  const endX=f.from.x+(to.x-f.from.x)*extension,endY=f.from.y+(to.y-f.from.y)*extension;
+  const endX=f.from.x+(to.x-f.from.x)*extension,endY=expectedY(fx,extension);
   assert.equal(paths.length,6);
   for(const path of paths){
    assert.equal(path.length,50);
