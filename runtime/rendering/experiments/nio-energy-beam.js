@@ -89,8 +89,8 @@
   g.addColorStop(1,'rgba(0,81,255,0)');
   ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
  }
- function envelope(ctx,x,y,dx,dy,ux,uy,width,color,t,reduced,alpha,tipStart){
-  if(width<.1||Math.hypot(dx,dy)<.01)return;
+ function envelope(ctx,x,y,dx,endY,centerY,width,color,t,reduced,alpha,tipStart){
+  if(width<.1||Math.abs(dx)<.01)return;
   const segments=24;
   // Each envelope closes at a single rounded nose, NOT a transverse edge.
   // The longitudinal transparency and the radial cap overlap this geometry
@@ -100,13 +100,13 @@
    const rounded=Math.sqrt(Math.max(0,1-q*q));
    return width*.5*(.42+.58*smooth(k/.28))*(reduced?1:1+.105*Math.sin(k*TAU*2-t*.024))*rounded;
   };
-  ctx.globalAlpha=alpha;ctx.fillStyle=tipGradient(ctx,x,y,x+dx,y+dy,color,tipStart);ctx.beginPath();
+  ctx.globalAlpha=alpha;ctx.fillStyle=tipGradient(ctx,x,y,x+dx,endY,color,tipStart);ctx.beginPath();
   for(let i=0;i<=segments;i++){
    const k=i/segments,w=half(k);
-   const px=x+dx*k-uy*w,py=y+dy*k+ux*w;
+   const px=x+dx*k,py=centerY(k)+w;
    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
   }
-  for(let i=segments;i>=0;i--){const k=i/segments,w=half(k);ctx.lineTo(x+dx*k+uy*w,y+dy*k-ux*w)}
+  for(let i=segments;i>=0;i--){const k=i/segments,w=half(k);ctx.lineTo(x+dx*k,centerY(k)-w)}
   ctx.closePath();ctx.fill();
  }
  function drawBeam(ctx,fx,t,s,reduced){
@@ -115,9 +115,13 @@
   const power=smooth((t-TIMING.charge)/120);
   const palm=fx.thrust||fx.from;
   const x=mix(palm.x,fx.from.x,power),y=mix(palm.y,fx.from.y,power),dx=fx.to.x-x,dy=fx.to.y-y;
-  const length=Math.hypot(dx,dy),ux=length>0.01?dx/length:1,uy=length>0.01?dy/length:0;
-  const endX=x+dx*s.extension,endY=y+dy*s.extension;
-  const ex=endX-x,ey=endY-y;
+  const length=Math.abs(dx),ux=dx<0?-1:1,uy=0;
+  // Keep the beam horizontal at release. Only the terminal portion bends
+  // into the target's chest, with horizontal tangents at both sockets.
+  const bendStart=Math.max(.34,1-76/Math.max(length,1));
+  const pathY=k=>y+dy*smooth((k-bendStart)/(1-bendStart));
+  const centerY=k=>pathY(k*s.extension);
+  const ex=dx*s.extension,endX=x+ex,endY=centerY(1),ey=endY-y;
   const w=(26+11*s.charge)*s.pulse*(.34+.66*s.opacity)*(.64+.36*power);
   ctx.lineCap='round';ctx.lineJoin='round';
   const fade=s.opacity;
@@ -127,12 +131,12 @@
   const tipVisibility=k=>smooth((1-k)/(1-tipStart));
   // Deep blue edge, charged cyan envelope, hot compressed core. The outer
   // glow is wider but translucent, preserving readability of nearby units.
-  envelope(ctx,x,y,ex,ey,ux,uy,w*2.46,'#0958ed',t,reduced,.12*fade,tipStart);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*1.72,'#086df9',t,reduced,.34*fade,tipStart);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*1.23,'#0fbaff',t,reduced,.91*fade,tipStart);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*.78,'#7cf6ff',t,reduced,.97*fade,tipStart);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*.43,'#eaffff',t,reduced,fade,tipStart);
-  envelope(ctx,x,y,ex,ey,ux,uy,w*.18,'#ffffff',t,reduced,fade,tipStart);
+  envelope(ctx,x,y,ex,endY,centerY,w*2.46,'#0958ed',t,reduced,.12*fade,tipStart);
+  envelope(ctx,x,y,ex,endY,centerY,w*1.72,'#086df9',t,reduced,.34*fade,tipStart);
+  envelope(ctx,x,y,ex,endY,centerY,w*1.23,'#0fbaff',t,reduced,.91*fade,tipStart);
+  envelope(ctx,x,y,ex,endY,centerY,w*.78,'#7cf6ff',t,reduced,.97*fade,tipStart);
+  envelope(ctx,x,y,ex,endY,centerY,w*.43,'#eaffff',t,reduced,fade,tipStart);
+  envelope(ctx,x,y,ex,endY,centerY,w*.18,'#ffffff',t,reduced,fade,tipStart);
   const kick=s.hit&&!reduced?1-smooth(s.hitAge/105):0;
   impactBloom(ctx,endX,endY,w*(1+.12*kick),fade*smooth(s.extension/.14)*(.76+.22*kick));
   sphere(ctx,x,y,w*.42,.88*fade);
@@ -143,7 +147,7 @@
    for(let j=0;j<=16;j++){
     const k=j/16,angle=k*TAU*2+i*TAU/3-(reduced?0:t*.021);
     const offset=Math.sin(angle)*w*(.34+.27*smooth(k/.3))*Math.sqrt(tipVisibility(k));
-    const px=x+ex*k-uy*offset,py=y+ey*k+ux*offset;
+    const px=x+ex*k-uy*offset,py=centerY(k)+ux*offset;
     if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
    }
    ctx.stroke();
@@ -153,7 +157,7 @@
   for(let i=0;i<7;i++){
    const k=reduced?(i+1)/8:((t-TIMING.charge)/265+i/7)%1;
    if(k<0||k>s.extension||length*k<8)continue;
-   const cx=x+dx*k,cy=y+dy*k,rr=w*(.38+.43*Math.sin(k*Math.PI));
+   const cx=x+dx*k,cy=pathY(k),rr=w*(.38+.43*Math.sin(k*Math.PI));
    ctx.globalAlpha=(.22+.42*Math.sin(k*Math.PI))*fade*tipVisibility(k/Math.max(.001,s.extension));
    ctx.beginPath();ctx.moveTo(cx-uy*rr,cy+ux*rr);ctx.quadraticCurveTo(cx+ux*rr*.82,cy+uy*rr*.82,cx+uy*rr,cy-ux*rr);ctx.stroke();
   }
@@ -164,7 +168,7 @@
    if(k>s.extension)continue;
    const side=i%2?1:-1,edge=side*w*(.67+(i%7)*.115);
    const drift=reduced?0:Math.sin(t*.013+i)*w*.20;
-   const px=x+dx*k-uy*(edge+drift),py=y+dy*k+ux*(edge+drift);
+   const px=x+dx*k-uy*(edge+drift),py=pathY(k)+ux*(edge+drift);
    ctx.globalAlpha=(.26+.60*Math.sin(k*Math.PI))*fade*tipVisibility(k/Math.max(.001,s.extension));
    const tail=6+i%6*2.2;
    line(ctx,px,py,px-ux*tail-uy*side*3,py-uy*tail+ux*side*3,.9+(i%4)*.55,i%3===0?'#ffffff':'#64eaff');

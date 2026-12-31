@@ -88,13 +88,15 @@ function animateNioEnergyBeam(unitName,from,enemy,onImpact,onDone){
  const dir=enemy.x<from.x?-1:1;
  window.BlazingAttackPresentation.lockRotation(state,unitName,dir<0?Math.PI:0);
  const visualScale=window.BlazingIronveil?.actorScale(from.y)??1;
- const beamY=from.y-66*visualScale;
+ const source=window.BlazingArenaAnchors.body(from,{name:unitName},dir).attack;
+ const chest=window.BlazingArenaAnchors.body(enemy,enemy).chest;
+ const beamY=source.y;
  const fx={kind:'nioEnergyBeam',actionToken:token,start,life:1,hitCount:0,lastImpactAt:null,targetRef:enemy,
   actor:{x:from.x,y:from.y},target:{x:enemy.x,y:enemy.y},
   charge:{x:from.x-dir*15*visualScale,y:from.y-45*visualScale},
   thrust:{x:from.x+dir*20*visualScale,y:beamY},
-  from:{x:from.x+dir*33*visualScale,y:beamY},
-  to:{x:enemy.x,y:beamY}};
+  from:source,
+  to:chest};
  S.floaters.push(fx);
  function clear(){
   S.floaters=S.floaters.filter(item=>item!==fx);
