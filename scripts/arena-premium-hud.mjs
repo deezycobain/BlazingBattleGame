@@ -16,7 +16,8 @@ export function withArenaPremiumHud(source) {
   source=replaceOne(source,'function syncTurnStrip(dock,s){',`function floatingTurnFace(item){
  const name=String(item.name||'?'),initial=name.replace(/\\d+$/,'').trim().split(/\\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()||'').join('')||'?';
  if(!document.documentElement.hasAttribute('data-bb-floating-tactical'))return '';
- const art=portrait({name});
+ const portraitName=item.kind==='enemy'?name.replace(/\\s+\\d+$/, '').trim():name;
+ const art=portrait({name:portraitName});
  const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  return '<span aria-hidden="true" class="bb-turn-face">'+(art?'<img alt="" src="'+safe(art)+'">':safe(initial))+'</span>';
 }
