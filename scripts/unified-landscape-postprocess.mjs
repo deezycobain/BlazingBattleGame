@@ -101,6 +101,9 @@ function resetRoster(source, options) {
   return result;
 }
 html=withCombatPrecisionTargeting(withBattlefieldHealth(withItachiUltimate(withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true}))));
+// A raised pose never moves the actor to the front of the battlefield.
+patch('sortY:pos.y+(lifted?10000:0)', 'sortY:window.BlazingArenaAnchors.ground(pos).y');
+patch('sortY:pos.y,\n     enemy:e,pos', 'sortY:window.BlazingArenaAnchors.ground(pos).y,\n     enemy:e,pos');
 patch('bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null);',
  'bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null,S.enemies,window.BlazingBattlePause?.activeTime?.()??performance.now(),bbReduced);');
 patch('<head>','<head><script src="runtime/rendering/experiments/arena-attack-lighting.js"></script>');

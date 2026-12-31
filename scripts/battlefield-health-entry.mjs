@@ -10,8 +10,7 @@ export function withBattlefieldHealth(html){
  const first=html.indexOf(' // RESOURCE PASS — beneath every depth-sorted body');
  const end=html.indexOf(' // BODY PASS — depth sorted.',first);
  if(first<0||end<0)throw Error('Battlefield HP resource pass missing');
- patch(html.slice(first,end),` // Ground resources share the world transform. Emphasized rings draw last
- // on this layer while the body layer still occludes every back arc.
+ patch(html.slice(first,end),` // Ground rings use the same back-to-front order as the actors.
  const rings=window.BlazingHealthRings;
  rings.begin(S.enemies,window.BlazingBattlePause?.activeTime?.()??window.BlazingArenaShadows.frameTime,!!window.BlazingBattlePause?.isPaused?.(),bbReduced,window.BlazingIronveil.selectedMap.id);
  const ringActor=S.ready?.kind==='pair'?front(S.ready.ref):null;
@@ -27,7 +26,6 @@ export function withBattlefieldHealth(html){
    const castTarget=enemy&&(bbUltimateShot?.targets.includes(unit)||bbNioShot?.targetRef===unit||bbJohnShot?.targetRef===unit);
    ringItems.push({item,unit,enemy,active,targeted:!!item.liveHit||castTarget});
  }
- ringItems.sort((a,b)=>Number(a.active||a.targeted)-Number(b.active||b.targeted));
  for(const row of ringItems){
    const {item,unit,enemy,active,targeted}=row;
    const depth=window.BlazingIronveil.actorScale(item.pos.y);
