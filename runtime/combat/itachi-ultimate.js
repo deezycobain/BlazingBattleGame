@@ -32,15 +32,15 @@ function tickBurn(target,turn){
 }
 // Supplied Amaterasu Crossing: 120 ordered cells, split into six low-memory pages.
 const ASSET_ROOT='assets/characters/itachi/vfx/ultimate/amaterasu/';
-const FRAME_MS=1000/30,FRAME_COUNT=120,CELL=256,DURATION=4000,RELEASE=700,FLIGHT=800,IGNITION=250;
-const CAST_DURATION=2000,BLOWN_DURATION=1500,CAST_ROOT='assets/characters/itachi/sprites/runtime/ultimate/amaterasu/',BLOWN_ROOT='assets/characters/itachi/vfx/ultimate/amaterasu-blown/';
+const FRAME_MS=1000/30,FRAME_COUNT=120,CELL=256,DURATION=2500,DISSIPATION=350,RELEASE=700,FLIGHT=700,IGNITION=120;
+const CAST_DURATION=2200,BLOWN_DURATION=1500,CAST_ROOT='assets/characters/itachi/sprites/runtime/ultimate/amaterasu/',BLOWN_ROOT='assets/characters/itachi/vfx/ultimate/amaterasu-blown/';
 const atlasPages=[],bodyPages=[],blownPages=[];
 function atlasFrame(age,count,perPage,cols,width,height){
  if(age<0||age>=count*1000/30)return null;
  const index=Math.min(count-1,Math.floor(age/FRAME_MS+1e-7)),cell=index%perPage;
  return {index,page:Math.floor(index/perPage),sx:cell%cols*width,sy:Math.floor(cell/cols)*height};
 }
-const bodyFrameAt=age=>atlasFrame(age,60,20,10,256,256);
+const bodyFrameAt=age=>atlasFrame(age<RELEASE?age:RELEASE+(age-RELEASE)*1300/(CAST_DURATION-RELEASE),60,20,10,256,256);
 const blownFrameAt=age=>atlasFrame(age,45,18,9,256,144);
 function ready(image){return !!image?.complete&&image.naturalWidth>0}
 function loadPages(pages,root,count){
@@ -51,7 +51,7 @@ function drawBody(ctx,actor,age,idle,w,h,y,shadowPass){
  const renderer=shadowPass?window.BlazingArenaShadows:window.BlazingArenaLighting;
  const drawIdle=()=>renderer.draw(ctx,actor,idle,-w/2,y,w,h);
  if(!frame||!ready(image))return drawIdle();
- const blend=clamp((age-1820)/180),drawCast=()=>renderer.draw(ctx,actor,image,frame.sx,frame.sy,256,256,-w/2,y,w,h);
+ const blend=clamp((age-(CAST_DURATION-180))/180),drawCast=()=>renderer.draw(ctx,actor,image,frame.sx,frame.sy,256,256,-w/2,y,w,h);
  if(shadowPass)return blend>.5?drawIdle():drawCast();
  ctx.save();const alpha=ctx.globalAlpha;
  ctx.globalAlpha=alpha*(1-blend);drawCast();
@@ -88,11 +88,11 @@ function preload(){
 preload();
 function timing(count){
  const stagger=i=>Math.min(520,i*130);
- return {release:RELEASE,flight:FLIGHT,arrival:RELEASE+FLIGHT,ignition:IGNITION,stagger,total:RELEASE+FLIGHT+DURATION+stagger(Math.max(0,count-1))};
+ return {release:RELEASE,flight:FLIGHT,arrival:RELEASE+FLIGHT,ignition:IGNITION,engulf:DURATION,dissipation:DISSIPATION,cast:CAST_DURATION,stagger,total:RELEASE+FLIGHT+DURATION+stagger(Math.max(0,count-1))};
 }
 function frameAt(age){
  if(age<0||age>=DURATION)return null;
- const index=Math.min(FRAME_COUNT-1,Math.floor(age/FRAME_MS+1e-7)),cell=index%20;
+ const index=Math.min(FRAME_COUNT-1,Math.floor(age*FRAME_COUNT/DURATION+1e-7)),cell=index%20;
  return {index,page:Math.floor(index/20),sx:cell%5*CELL,sy:Math.floor(cell/5)*CELL};
 }
 function drawFrame(ctx,x,y,size,age,alpha=1,width=size){
@@ -148,7 +148,7 @@ function drawCast(ctx,fx,now,reduced){
  for(const [i,e] of fx.targets.entries()){
   const local=age-t.arrival-t.stagger(i);
   const g=engulfGeometry(e,i===0);
-  drawFrame(ctx,g.x,g.y,g.height,local,1,g.width);
+  drawFrame(ctx,g.x,g.y,g.height,local,1-clamp((local-t.engulf+t.dissipation)/t.dissipation),g.width);
  }
 }
 function camera(fx,now,view,reduced){
@@ -166,7 +166,7 @@ function camera(fx,now,view,reduced){
 }
 function drawBurn(ctx,target,x,y,now,reduced,castActive=false){
  const status=window.BlazingCombatRuntime.getStatus(target,'burn');if(!status)return;
- // One authored hold pose for the persistent status; never loop the 4s cinematic.
+ // One authored hold pose for the persistent status, independent of the cinematic.
  if(!castActive)drawFrame(ctx,x,y,70*scaleAt(target),1550,reduced?.68:.62+.08*Math.sin(now/380));
  ctx.save();ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillStyle='#deacff';ctx.strokeStyle='#210b35';ctx.lineWidth=2.4;const label='BURN '+status.turns;ctx.strokeText(label,x,y-63);ctx.fillText(label,x,y-63);ctx.restore();
 }

@@ -28,9 +28,9 @@ assert.ok(shot.zoom>1&&shot.zoom<=1.24);assert.ok(shot.x>=1000/(2*shot.zoom));as
 console.log('Itachi ultimate PASS: distinct costs, one commit/gain, nearest + radius splash, 3 capped burn ticks, refresh, lethal burn, no duplicate turn tick.');
 
 const t=U.timing(3);
-assert.equal(t.release,700);assert.equal(t.arrival,1500);assert.equal(t.ignition,250);assert.equal(t.stagger(1),130);assert.equal(t.total,5760);
-assert.equal(U.frameAt(-1),null);assert.equal(U.frameAt(4000),null);
-for(let i=0;i<120;i++){const f=U.frameAt(i*1000/30);assert.equal(f.index,i);assert.equal(f.page,Math.floor(i/20));assert.equal(f.sx,i%5*256);assert.equal(f.sy,Math.floor(i%20/5)*256)}
+assert.equal(t.release,700);assert.equal(t.arrival,1400);assert.equal(t.ignition,120);assert.equal(t.stagger(1),130);assert.equal(t.total,4160);
+assert.equal(U.frameAt(-1),null);assert.equal(U.frameAt(2500),null);
+for(let i=0;i<120;i++){const f=U.frameAt(i*t.engulf/120);assert.equal(f.index,i);assert.equal(f.page,Math.floor(i/20));assert.equal(f.sx,i%5*256);assert.equal(f.sy,Math.floor(i%20/5)*256)}
 const atlas=JSON.parse(fs.readFileSync('assets/characters/itachi/vfx/ultimate/amaterasu/manifest.json'));
 for(const p of atlas.paths){const b=fs.readFileSync('assets/characters/itachi/vfx/ultimate/amaterasu/'+p);assert.equal(b.subarray(8,12).toString(),'WEBP')}
 console.log('Amaterasu Crossing PASS: 120 nonlooping cells, ground anchor metadata, release/ignition/stagger timing.');
@@ -44,17 +44,17 @@ const state={floaters:[],anim:{attackPose:{}}};
 const castContext=vm.createContext({window:{BlazingUltimate:{...U,impact:(u,e,p)=>{hits.push([e,p]);return {amount:1}}}},S:state,ACTIVE_ACTION_TOKEN:7,performance:{now:()=>0},armActionWatchdog:(reason,token,ms)=>watchdog=ms,bbArenaCastTimeline:(name,from,target,pose,fx,onTick,onDone)=>{state.anim.attackPose[name]=pose;tick=onTick;complete=onDone},addFloat(){},handleEnemyKO(){},recoil(){},checkVictoryKillshot(){},finishAction(){finished++},actor,enemies,spec});
 vm.runInContext(castSource+'\nbbItachiAmaterasu(actor,{x:0,y:40},enemies,spec)',castContext);
 assert.equal(state.anim.attackPose.Itachi.kind,'amaterasu_cast');
-assert.equal(state.anim.attackPose.Itachi.duration,2000);
+assert.equal(state.anim.attackPose.Itachi.duration,2200);
 assert.equal(watchdog,U.timing(2).total+1800);
-tick(1749);assert.equal(hits.length,0);tick(1750);assert.equal(hits.length,1);tick(1750);assert.equal(hits.length,1);tick(1879);assert.equal(hits.length,1);tick(1880);assert.equal(hits.length,2);tick(2000);assert.equal(state.anim.attackPose.Itachi,undefined);assert.equal(tick(5629),false);assert.equal(tick(5630),true);complete();assert.equal(finished,1);
-console.log('Authored cast driver PASS: body recovery, staggered impact exactly once, complete four-second playback, scoped watchdog.');
+tick(1519);assert.equal(hits.length,0);tick(1520);assert.equal(hits.length,1);tick(1520);assert.equal(hits.length,1);tick(1649);assert.equal(hits.length,1);tick(1650);assert.equal(hits.length,2);tick(2200);assert.equal(state.anim.attackPose.Itachi,undefined);assert.equal(tick(4029),false);assert.equal(tick(4030),true);complete();assert.equal(finished,1);
+console.log('Authored cast driver PASS: body recovery, staggered impact exactly once, complete 2.5-second engulf, scoped watchdog.');
 
-for(let i=0;i<60;i++){const f=U.bodyFrameAt(i*1000/30);assert.equal(f.index,i);assert.equal(f.page,Math.floor(i/20));assert.equal(f.sx,i%10*256);assert.equal(f.sy,Math.floor(i%20/10)*256)}
+for(let i=0;i<60;i++){const age=i*1000/30;const f=U.bodyFrameAt(age<700?age:700+(age-700)*1500/1300);assert.equal(f.index,i);assert.equal(f.page,Math.floor(i/20));assert.equal(f.sx,i%10*256);assert.equal(f.sy,Math.floor(i%20/10)*256)}
 for(let i=0;i<45;i++){const f=U.blownFrameAt(i*1000/30);assert.equal(f.index,i);assert.equal(f.page,Math.floor(i/18));assert.equal(f.sx,i%9*256);assert.equal(f.sy,Math.floor(i%18/9)*144)}
-assert.equal(U.bodyFrameAt(2000),null);assert.equal(U.blownFrameAt(1500),null);
+assert.equal(U.bodyFrameAt(2200),null);assert.equal(U.blownFrameAt(1500),null);
 for(const dir of ['assets/characters/itachi/sprites/runtime/ultimate/amaterasu','assets/characters/itachi/vfx/ultimate/amaterasu-blown']){const manifest=JSON.parse(fs.readFileSync(dir+'/manifest.json'));for(const page of manifest.pages){const bytes=fs.readFileSync(dir+'/'+page);assert.equal(bytes.subarray(8,12).toString(),'WEBP')}}
 const lethalEnemy={x:80,y:20,hp:1},lethalState={floaters:[],anim:{attackPose:{}}};let lethalTick,lethalDone,lethalHits=0,koCount=0,recoilCount=0,lethalFinish=0;
 const lethalContext=vm.createContext({window:{BlazingUltimate:{...U,impact:(u,e)=>{e.hp=0;lethalHits++;return {amount:1}}}},S:lethalState,ACTIVE_ACTION_TOKEN:8,performance:{now:()=>0},armActionWatchdog(){},bbArenaCastTimeline:(name,from,target,pose,fx,onTick,onDone)=>{lethalState.anim.attackPose[name]=pose;lethalTick=onTick;lethalDone=onDone},addFloat(){},handleEnemyKO(){koCount++},recoil(){recoilCount++},checkVictoryKillshot(){},finishAction(){lethalFinish++},actor,lethalEnemy,spec});
 vm.runInContext(castSource+'\nbbItachiAmaterasu(actor,{x:0,y:20},[lethalEnemy],spec)',lethalContext);
-lethalTick(1750);assert.equal(lethalHits,1);assert.equal(lethalEnemy.hp,0);assert.equal(koCount,0);assert.ok(lethalState.floaters[0].pendingKO.has(lethalEnemy));lethalTick(2050);lethalTick(2350);assert.equal(recoilCount,3);assert.equal(lethalHits,1);assert.equal(koCount,0);assert.equal(lethalTick(5499),false);assert.equal(lethalTick(5500),true);lethalDone();assert.equal(koCount,1);assert.equal(lethalFinish,1);
-console.log('Dedicated cast / blown flame PASS: ordered 30fps atlas cells, exact one-shot damage, repeated recoil, deferred KO at full duration.');
+lethalTick(1520);assert.equal(lethalHits,1);assert.equal(lethalEnemy.hp,0);assert.equal(koCount,0);assert.ok(lethalState.floaters[0].pendingKO.has(lethalEnemy));lethalTick(1820);lethalTick(2120);assert.equal(recoilCount,3);assert.equal(lethalHits,1);assert.equal(koCount,0);assert.equal(lethalTick(3899),false);assert.equal(lethalTick(3900),true);lethalDone();assert.equal(koCount,1);assert.equal(lethalFinish,1);
+console.log('Dedicated cast / blown flame PASS: ordered authored atlas cells, exact one-shot damage, repeated recoil, deferred KO at full duration.');

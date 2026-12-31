@@ -5,7 +5,7 @@ export function withItachiUltimate(html){
  patch('<head>','<head>'+Array.from({length:6},(_,i)=>'<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="assets/characters/itachi/vfx/ultimate/amaterasu/atlas-'+i+'.webp">').join('')+['sprites/runtime/ultimate/amaterasu','vfx/ultimate/amaterasu-blown'].flatMap(root=>Array.from({length:3},(_,i)=>'<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="assets/characters/itachi/'+root+'/atlas-'+i+'.webp">')).join('')+'<script src="runtime/combat/itachi-ultimate.js"></script>');
  // Use the authored cast only during Amaterasu. Preserve the idle canvas
  // registration, current depth, locked facing, lighting and both shadow/body passes.
- patch('sizeScale=1,bbShadowPass=false){', 'sizeScale=1,bbShadowPass=false){\n const bbAmaterasuFx=!isEnemy&&name===\'Itachi\'?S.floaters?.find(f=>f.kind===\'bbItachiUltimate\'&&actionTokenAlive(f.actionToken)&&f.elapsed<2000):null;\n const bbAmaterasuBase=(bbAmaterasuFx||isEnemy)&&!bbShadowPass?ctx.getTransform():null;');
+ patch('sizeScale=1,bbShadowPass=false){', 'sizeScale=1,bbShadowPass=false){\n const bbAmaterasuFx=!isEnemy&&name===\'Itachi\'?S.floaters?.find(f=>f.kind===\'bbItachiUltimate\'&&actionTokenAlive(f.actionToken)&&f.elapsed<f.timing.cast):null;\n const bbAmaterasuBase=(bbAmaterasuFx||isEnemy)&&!bbShadowPass?ctx.getTransform():null;');
  patch('let spriteRef=sprite?getRenderableSprite(sprite,name):null;', "if(bbAmaterasuFx&&idleFrames?.[0]?.complete)sprite=idleFrames[0];\n let spriteRef=sprite?getRenderableSprite(sprite,name):null;");
  patch('if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);', 'if(bbAmaterasuFx){\n     if(!bbShadowPass)window.BlazingUltimate.recordMouth(ctx,bbAmaterasuBase,bbAmaterasuFx,w,h,spriteY);\n     window.BlazingUltimate.drawBody(ctx,{x,y,lift},bbAmaterasuFx.elapsed,spriteRef,w,h,spriteY,bbShadowPass);\n   }else if(bbShadowPass)window.BlazingArenaShadows.draw(ctx,{x,y,lift},spriteRef,-w/2,spriteY,w,h);\n   else {if(isEnemy)window.BlazingUltimate.recordEnemy(ctx,bbAmaterasuBase,lift,spriteRef,-w/2,spriteY,w,h);window.BlazingArenaLighting.draw(ctx,{x,y},spriteRef,-w/2,spriteY,w,h);}');
  // Bind actual enemy objects during the body pass (same-name enemies stay distinct).
@@ -71,7 +71,7 @@ export function withItachiUltimate(html){
  patch('function bbArenaCrowCast(', `function bbItachiAmaterasu(unit,from,targets,spec){
  const primary=targets[0],timing=window.BlazingUltimate.timing(targets.length);
  // Dedicated authored cast, separate from Fireball and the crow attack.
- const pose={kind:'amaterasu_cast',start:performance.now(),duration:2000,frameMs:1000/30};
+ const pose={kind:'amaterasu_cast',start:performance.now(),duration:timing.cast,frameMs:1000/30};
  const fx={kind:'bbItachiUltimate',actionToken:ACTIVE_ACTION_TOKEN,start:performance.now(),life:1,actor:from,primary,targets,timing,elapsed:0,impactAt:timing.arrival+timing.ignition,total:timing.total,radius:spec.spread_radius,pendingKO:new Set()};
  armActionWatchdog('Amaterasu',ACTIVE_ACTION_TOKEN,timing.total+1800);
  window.BlazingUltimate.preload();
@@ -95,7 +95,7 @@ export function withItachiUltimate(html){
   // Keep defeated targets visible and reeling while their authored engulf plays.
   // HP stays at zero, so no targeting, damage duplication or revival is possible.
   for(const [index,enemy] of targets.entries()){
-   if(!nextRecoil.has(enemy)||elapsed<nextRecoil.get(enemy)||elapsed>=timing.arrival+timing.stagger(index)+4000-170)continue;
+   if(!nextRecoil.has(enemy)||elapsed<nextRecoil.get(enemy)||elapsed>=timing.arrival+timing.stagger(index)+timing.engulf-170)continue;
    recoil(enemy,()=>{},Math.sign(enemy.x-from.x)||1,true);
    nextRecoil.set(enemy,elapsed+300);
   }

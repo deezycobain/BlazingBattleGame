@@ -66,7 +66,7 @@ export async function assertItachiUltimate(page){
  assert.deepEqual(result.deselected,{action:'normal',ultimate:false,chakra:8});
  assert.deepEqual(result.marks,[true,true,false]);
  assert.equal(result.committed,0);
- assert.deepEqual(result.body,{kind:'amaterasu_cast',duration:2000,frameMs:1000/30});
+ assert.deepEqual(result.body,{kind:'amaterasu_cast',duration:2200,frameMs:1000/30});
  assert.deepEqual(result.images,[...Array.from({length:6},()=>[1280,1024]),...Array.from({length:3},()=>[2560,512]),[2304,288],[2304,288],[2304,144]]);
  assert.equal(result.staggered,true,'primary must ignite before splash');
  assert.ok(result.geometry.every(g=>g.measured&&g.height>0&&g.width>0),'actual enemy body geometry must feed engulf');
