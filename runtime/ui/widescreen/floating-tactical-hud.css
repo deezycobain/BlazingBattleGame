@@ -137,6 +137,7 @@
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip :is(b,em) { display:none!important; }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-chip .bb-turn-face { position:absolute; inset:0; display:grid; place-items:center; }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-face img { width:100%; height:100%; object-fit:cover; object-position:50% 12%; }
+  [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-turn-face svg { display:block; width:100%; height:100%; }
   [data-bb-floating-tactical] #battleScreen #bbBattleDock .bb-team-health {
     position:absolute; top:29px; left:3px; width:clamp(68px,10.5vw,110px); height:9px;
     margin:0; background:#261e2399; border:1px solid #b39579; pointer-events:none;
