@@ -30,6 +30,14 @@ for(const [id,counts,ms,scale] of [['ashbound',[4,6,6,3],[145,90,85,100],1],['ci
    const [,x,y,w,h]=draws[0];assert.equal(w,h);assert.equal(x,-h/2);assert.ok(Math.abs(y+h*461/512-12)<1e-9);assert.ok(Math.abs(h-62*1.12*scale)<1e-9);
   }
  }
+ const koFrames=[];
+ for(const elapsed of [0,180,420]){
+  clock=ms[0]+elapsed;
+  assert.equal(sprites.draw({drawImage(frame){koFrames.push(frame)}},numbered,{
+   moving:true,attackState:{start:0},hitState:{kind:'ko',start:ms[0],duration:600}
+  }),true);
+ }
+ assert.ok(koFrames.every(frame=>frame===sprites.fixedFrames(id,'idle')[1]),'hold one registered KO pose');
  assert.ok(fs.existsSync(root+'/card-art.webp'));
 }
 assert.ok(tactics.ROLES.cinder_brute.move<tactics.ROLES.ashbound.move);

@@ -246,9 +246,12 @@ function fixedFrames(name,action){
 function drawFixed(ctx,record,{attackState,hitState,moving,idlePhase,sizeScale,unitRenderScale}){
  const f=record.def.fixed,now=performance.now();
  const recoil=hitState?.kind==='hit'&&now-hitState.start<hitState.duration;
- const action=recoil?'recoil':attackState?'attack':moving?'run':'idle';
+ const ko=hitState?.kind==='ko';
+ const action=ko?'idle':recoil?'recoil':attackState?'attack':moving?'run':'idle';
  const frames=record.frames[action],ms=f[action+'Ms'];
- const age=recoil?now-hitState.start:attackState?now-attackState.start:now+idlePhase*7;
+ // These packs have no KO sheet. Hold their registered stance at the
+ // start of the KO so only the existing fall transform and fade advance.
+ const age=ko?hitState.start+idlePhase*7:recoil?now-hitState.start:attackState?now-attackState.start:now+idlePhase*7;
  const cadence=action==='attack'?(attackState.frameMs||ms):ms;
  const step=Math.floor(Math.max(0,age)/cadence);
  const index=action==='idle'||action==='run'?step%frames.length:Math.min(frames.length-1,step);
