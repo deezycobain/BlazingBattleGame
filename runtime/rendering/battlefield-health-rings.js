@@ -219,6 +219,9 @@ function draw(ctx,unit,foot,{enemy=false,active=false,targeted=false,elite=false
  ctx.restore();
  return g;
 }
+function capBehind(g){
+ return !!g&&Math.sin(start+tau*g.v.hp)<0;
+}
 function cap(ctx,g){
  if(!g||!(g.v.hp>0&&g.v.hp<1))return;
  const {v}=g;
@@ -237,5 +240,5 @@ function cap(ctx,g){
  ctx.restore();
 }
 preload();
-window.BlazingHealthRings=Object.freeze({begin,draw,cap,stateFor});
+window.BlazingHealthRings=Object.freeze({begin,draw,cap,capBehind,stateFor});
 })();

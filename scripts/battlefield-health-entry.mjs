@@ -16,7 +16,6 @@ export function withBattlefieldHealth(html){
  const ringActor=S.ready?.kind==='pair'?front(S.ready.ref):null;
  const ringProxy=ringActor?attackProxy(ringActor):null;
  const ringSupport=ringActor&&S.action==='jutsu'&&isAllySupportJutsu(ringActor);
- const ringItems=[];
  for(const item of scene){
    const enemy=item.kind==='enemy',unit=enemy?item.enemy:item.unit;
    const active=!enemy&&item.selected;
@@ -24,15 +23,13 @@ export function withBattlefieldHealth(html){
    if(!enemy&&unit.hp>0)window.BlazingBattleDock?.drawArenaSwapPulse(ctx,item.pair,item.pos);
    if(enemy&&unit.hp>0)window.BlazingArchiveBattleHud?.drawStatusMarkers?.(ctx,{x:item.pos.x,y:item.pos.y,target:unit});
    const castTarget=enemy&&(bbUltimateShot?.targets.includes(unit)||bbNioShot?.targetRef===unit||bbJohnShot?.targetRef===unit);
-   ringItems.push({item,unit,enemy,active,targeted:!!item.liveHit||castTarget});
- }
- for(const row of ringItems){
-   const {item,unit,enemy,active,targeted}=row;
+   const targeted=!!item.liveHit||castTarget;
    const depth=window.BlazingIronveil.actorScale(item.pos.y);
    const size=enemy?(unit.sizeScale||1):(unit.renderScale||1);
    const elite=enemy&&(size>=1.18||unit.boss===true||unit.bbBasicEnemyId==='cinder_brute');
    const foot=window.BlazingArenaAnchors.ground(item.pos);
-   row.ring=rings.draw(ctx,unit,foot,{enemy,active,targeted,elite,scale:depth*Math.min(1.2,elite?Math.max(1,size/1.18):size)});
+   item.ring=rings.draw(ctx,unit,foot,{enemy,active,targeted,elite,scale:depth*Math.min(1.2,elite?Math.max(1,size/1.18):size)});
+   if(rings.capBehind(item.ring))rings.cap(ctx,item.ring);
  }
 
 `);
@@ -43,7 +40,7 @@ export function withBattlefieldHealth(html){
  patch('     ctx.restore();\n   }\n\n   ctx.save();\n   ctx.globalAlpha=1;\n   window.BlazingUltimate.withTarget',
   '     ctx.restore();\n     }\n   }\n\n   ctx.save();\n   ctx.globalAlpha=1;\n   window.BlazingUltimate.withTarget');
  patch('   if(targetLock){\n     window.BlazingIronveil.protectActor', "   if(targetLock&&targetLock.color!=='#ffffff'){\n     window.BlazingIronveil.protectActor");
- patch(' const atmosphereDelta=window.BlazingIronveil.drawForeground(ctx,performance.now());',
-  ' for(const row of ringItems)rings.cap(ctx,row.ring);\n const atmosphereDelta=window.BlazingIronveil.drawForeground(ctx,performance.now());');
+ patch('     ctx.restore();\n     return;\n   }\n\n   const e=item.enemy;', '     ctx.restore();\n     if(!rings.capBehind(item.ring))rings.cap(ctx,item.ring);\n     return;\n   }\n\n   const e=item.enemy;');
+ patch("   if(targetLock&&targetLock.color!=='#ffffff'){", "   if(!rings.capBehind(item.ring))rings.cap(ctx,item.ring);\n   if(targetLock&&targetLock.color!=='#ffffff'){");
  return html;
 }

@@ -62,7 +62,7 @@ function previewHits(p,proxy,target){
  }
 `);
  const ringStart=html.indexOf(' const ringActor=');
- const items=html.indexOf(' const ringItems',ringStart);
+ const items=html.indexOf(' for(const item of scene)',ringStart);
  if(ringStart<0||items<0)throw Error('Combat precision HP preview anchor missing');
  patch(html.slice(ringStart,items),'');
  patch('item.liveHit=enemy&&unit.hp>0&&showPlayer&&activePair&&!ringSupport&&previewHits(activePair,ringProxy,unit);','item.liveHit=enemy&&confirmed.includes(unit);');
