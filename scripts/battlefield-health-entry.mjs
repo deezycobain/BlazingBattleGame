@@ -29,7 +29,7 @@ export function withBattlefieldHealth(html){
    const {item,unit,enemy,active,targeted}=row;
    const depth=window.BlazingIronveil.actorScale(item.pos.y);
    const size=enemy?(unit.sizeScale||1):(unit.renderScale||1);
-   const elite=enemy&&(size>=1.18||unit.boss===true);
+   const elite=enemy&&(size>=1.18||unit.boss===true||unit.bbBasicEnemyId==='cinder_brute');
    const foot=window.BlazingArenaShadows.footFor?.(item)||{x:item.pos.x,y:item.pos.y+12*depth};
    row.ring=rings.draw(ctx,unit,foot,{enemy,active,targeted,elite,scale:depth*Math.min(1.2,elite?Math.max(1,size/1.18):size)});
  }

@@ -44,6 +44,12 @@ function stateFor(hp,enemy,active,targeted){
  return {...values,fill:low?'low':enemy?'enemy':'player',
   pulse_ms:low&&values.pulse_ms?config.states.low_hp.pulse_ms:values.pulse_ms};
 }
+function phaseFor(unit){
+ const id=String(unit.id??unit.canonical_id??unit.bbBasicEnemyId??unit.name??'unit');
+ let hash=2166136261;
+ for(const char of id)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+ return ((hash>>>0)/4294967296+(++phaseIndex)*.618033988749895)%1;
+}
 function sample(unit,enemy,active,targeted){
  if(unit.hp<=0||!(unit.maxHp>0)){
   memory.delete(unit);
@@ -54,7 +60,7 @@ function sample(unit,enemy,active,targeted){
  if(!data){
   data={hp,from:hp,changed:-Infinity,opacity:state.opacity,opacityFrom:state.opacity,
    opacityChanged:-Infinity,ghost:hp,damage:-Infinity,heal:-Infinity,
-   phase:(++phaseIndex*.618033988749895)%1};
+   phase:phaseFor(unit)};
   memory.set(unit,data);
  }
  const displayed=()=>reduced?data.hp:mix(data.from,data.hp,smooth(clamp((clock-data.changed)/timing.hp_tween)));
