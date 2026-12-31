@@ -101,6 +101,11 @@ function resetRoster(source, options) {
   return result;
 }
 html=withCombatPrecisionTargeting(withBattlefieldHealth(withItachiUltimate(withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true}))));
+// The active ring and turn chip provide the active-state emphasis.
+const aura=html.indexOf("   if(!bbShadowPass&&active && !visual && !(name==='Sadao Maou'&&attackState?.kind==='special')){");
+const afterAura=html.indexOf('\n   ctx.globalAlpha=1;\n   if(bbAmaterasuFx)',aura);
+if(aura<0||afterAura<0)throw Error('Unified active sprite aura anchor missing');
+patch(html.slice(aura,afterAura),'');
 // A raised pose never moves the actor to the front of the battlefield.
 patch('sortY:pos.y+(lifted?10000:0)', 'sortY:window.BlazingArenaAnchors.ground(pos).y');
 patch('sortY:pos.y,\n     enemy:e,pos', 'sortY:window.BlazingArenaAnchors.ground(pos).y,\n     enemy:e,pos');

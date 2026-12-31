@@ -98,9 +98,9 @@
     return zone.intensity*directional*smooth(.5+distance/(zone.transition*2));
   }
 
-  function tinted(image,sx,sy,sw,sh,level,extra=null){
+  function tinted(image,sx,sy,sw,sh,level,extra=null,ambient=null){
     let entries=cache.get(image);
-    const key=[sx,sy,sw,sh,level,extra?.color].join(':');
+    const key=[sx,sy,sw,sh,level,extra?.color,ambient?.color].join(':');
     if(entries?.has(key)){
       const found=entries.get(key);cache.delete(image);cache.set(image,entries);hits++;return found;
     }
@@ -108,7 +108,7 @@
     // Legacy profiles retain the original bitmap in sunlight; graded variants are bounded, small
     // cached surfaces (no Canvas filters, full-screen effects or per-frame reads).
     const john=typeof image.src==='string'&&/\/johnny_fore\//.test(image.src);
-    const scale=Math.min(1,(extra?144:john?512:profile?.colorGrade?384:256)/Math.max(sw,sh));
+    const scale=Math.min(1,(extra?144:john?512:profile?.colorGrade?320:256)/Math.max(sw,sh));
     const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale));
     const grade=extra?null:profile?.colorGrade;
     const ctx=c.getContext('2d',grade||extra?{willReadFrequently:true}:undefined);
@@ -120,7 +120,7 @@
       const tile=ctx.getImageData(0,0,c.width,c.height), data=tile.data;
       const t=level/LEVELS;
       const gains=(grade?grade.shadow.map((v,i)=>v+(grade.sun[i]-v)*t):[1,1,1])
-        .map((v,i)=>v*(extra?.gains[i]??1));
+        .map((v,i)=>ambient?v*.68+ambient.gains[i]*.32:v*(extra?.gains[i]??1));
       for(let i=0;i<data.length;i+=4){
         if(!data[i+3])continue;
         data[i]*=gains[0];data[i+1]*=gains[1];data[i+2]*=gains[2];
@@ -154,13 +154,16 @@
     const level=profile?.colorGrade?Math.round(sunlight*LEVELS):Math.round(strength/.48*LEVELS);
     const attack=window.BlazingArenaAttackLighting?.at(ground.x,ground.y);
     const palette=profile?.paletteTint?.[sunlight>=.5?1:0];
+    // Multiplicative grades can bake the fixed palette mix into the same
+    // cached frame. Zones and attack light still carry continuously varying alpha.
+    const bakedPalette=profile?.colorGrade?palette:null;
     let normal;
     try{
-      if(profile?.colorGrade||level)normal=tinted(image,sx,sy,sw,sh,level);
+      if(profile?.colorGrade||level)normal=tinted(image,sx,sy,sw,sh,level,null,bakedPalette);
     }catch{}
     if(normal)ctx.drawImage(normal,dx,dy,dw,dh);
     else ctx.drawImage(image,...args);
-    if(!palette&&!attack&&!profile?.zones?.length)return;
+    if((!palette||bakedPalette)&&!attack&&!profile?.zones?.length)return;
     const alpha=ctx.globalAlpha;
     const overlay=(variant,amount)=>{
       if(!variant)return;
@@ -169,7 +172,7 @@
       ctx.drawImage(tile,dx,dy,dw,dh);
     };
     try{
-      overlay(palette,.32);
+      if(!bakedPalette)overlay(palette,.32);
       for(const zone of profile?.zones??[]) {
         const strength=zoneWeight(zone,ground.x,ground.y);
         if(strength>.002)overlay(zone.tint,strength);
