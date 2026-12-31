@@ -85,7 +85,7 @@ function johnKickCamera(f,now,view,reduced){
  const origin=f.kickPoint||johnPoint(f.geometry,222,23);
  const dx=f.to.x-origin.x,dy=f.to.y-origin.y,length=Math.hypot(dx,dy)||1;
  return window.BlazingArenaCinematic.impactSequence({
-  age,release:JOHN_TIMING.kick,contact:JOHN_TIMING.impact,travel:JOHN_TIMING.flight,
+  age,toss:JOHN_TIMING.release,release:JOHN_TIMING.kick,contact:JOHN_TIMING.impact,travel:JOHN_TIMING.flight,
   caster:{x:f.geometry.x,y:f.geometry.y-32},
   projectile:johnBallPoint(f,age),target:f.to,
   impactAge:f.hit?now-(f.hitAt??f.start+JOHN_TIMING.impact):-1,

@@ -81,7 +81,7 @@ assert.ok(built.includes("bbJohnShot?johnKickCamera"));
 }
 console.log('Johnny Fore: long narrow auto-aim rectangle, dead/out-of-range exclusion, mirrored aim, shared single-target hooks PASS');
 
-cast();const shot=world.floaters[0],view={left:-130,width:920,height:540};
+cast(530);const shot=world.floaters[0],view={left:-130,width:920,height:540};
 assert.equal(context.johnContactBeat(shot,johnTimings.kick-1),null);
 assert.equal(context.johnKickCamera(shot,-1,view,false),null);
 const anticipation=context.johnKickCamera(shot,johnTimings.kick-1,view,false);
@@ -91,10 +91,13 @@ const contact=context.johnContactBeat(shot,johnTimings.kick+30);
 assert.equal(contact.point,shot.kickPoint);assert.ok(contact.fade>0&&contact.fade<1);
 assert.equal(context.johnContactBeat(shot,johnTimings.kick+150),null);
 assert.equal(context.johnKickCamera(shot,johnTimings.kick+20,view,true),null);
-assert.ok(context.johnKickCamera(shot,johnTimings.kick+150,view,false).zoom>anticipation.zoom);
+const following=context.johnKickCamera(shot,johnTimings.kick+150,view,false);
+assert.ok(following.zoom<anticipation.zoom,'release widens the frame for flight');
+const lateFlight=context.johnKickCamera(shot,johnTimings.impact-20,view,false);
+assert.ok(lateFlight.x>following.x,'tracks the projectile through the directional lane');
 for(let t=0;t<150;t+=5){
  const camera=context.johnKickCamera(shot,johnTimings.kick+t,view,false);
- assert.ok(camera.zoom>=1&&camera.zoom<=1.105);
+ assert.ok(camera.zoom>=1&&camera.zoom<=1.101);
  assert.ok(Math.abs(camera.y-view.height/2)+view.height/(2*camera.zoom)<=view.height/2+.001);
  assert.ok(Math.abs(camera.x-(view.left+view.width/2))+view.width/(2*camera.zoom)<=view.width/2+.001);
 }
@@ -105,9 +108,9 @@ context.johnDrawContact(contactCtx,shot,johnTimings.kick+30);assert.equal(radial
 context.johnDrawContact(contactCtx,shot,johnTimings.kick+150);assert.equal(radial,1);
 assert.equal(impacts,0);tick(johnTimings.impact);assert.equal(impacts,1);
 const impact=context.johnKickCamera(shot,johnTimings.impact+75,view,false);
-assert.ok(impact.zoom>1.13&&impact.zoom<=1.165);
-assert.ok(context.johnKickCamera(shot,johnTimings.impact+290,view,false).zoom<1.01);
-assert.equal(context.johnKickCamera(shot,johnTimings.impact+300,view,false),null);
+assert.ok(impact.zoom>1.17&&impact.zoom<=1.207);
+assert.ok(context.johnKickCamera(shot,johnTimings.impact+335,view,false).zoom<1.01);
+assert.equal(context.johnKickCamera(shot,johnTimings.impact+365,view,false),null);
 assert.equal(context.johnKickCamera(shot,johnTimings.impact+50,view,true),null);
 console.log('Johnny Fore: foot-contact flash, anticipation, flight, impact and bounded camera restoration, reduced motion, unchanged damage timing PASS');
 
