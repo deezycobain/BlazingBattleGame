@@ -2,7 +2,7 @@
 'use strict';
 const profiles=Object.freeze({
  PRECISION:{focus:'midpoint',zoom:1.24,push:380,pull:520,padding:[57.5,122.5,57.5,57.5],pan:1,shake:[0,0],darken:.16},
- IMPACT:{focus:'target',zoom:1.025,push:0,pull:150,pan:0,shake:[4,2],shakeMs:150,darken:0,ease:'linear'},
+ IMPACT:{focus:'target',zoom:1.025,push:0,pull:150,pan:.16,shake:[4,2],shakeMs:150,darken:0,ease:'linear'},
  POWER:{focus:'midpoint',zoom:1.93,push:420,pull:400,padding:[78,128,78,34],pan:1,shake:[2.6,.91],shakeMs:130,darken:.29,release:[.83,150]},
  DEVASTATION:{focus:'midpoint',zoom:1.13,push:440,pull:600,padding:[115,150,115,55],pan:.55,shake:[4,2],shakeMs:180,darken:.14},
  AMBUSH:{focus:'target',zoom:1.19,push:160,pull:300,padding:[55,90,55,35],pan:.92,shake:[2,1],shakeMs:130,darken:.10},
@@ -19,7 +19,7 @@ function within(shot,view){
  const top=view.top??0,halfW=view.width/(2*shot.zoom),halfH=(view.height-top)/(2*shot.zoom);
  return {...shot,x:clamp(shot.x,view.left+halfW,view.left+view.width-halfW),y:clamp(shot.y,top+halfH,view.height-halfH)};
 }
-function sample(name,{age,total,caster,targets=[],impactAge=Infinity,release=0},view,reduced=false){
+function sample(name,{age,total,caster,targets=[],impactAge=Infinity,release=0,pan},view,reduced=false){
  const p=profiles[name];
  if(!p||reduced||age<0||age>=total||!(view?.width>0)||!(view.height>(view.top??0)))return null;
  const points=[caster,...targets].filter(valid);
@@ -35,8 +35,8 @@ function sample(name,{age,total,caster,targets=[],impactAge=Infinity,release=0},
   {x:(left+right)/2,y:(top+bottom)/2+(name==='PRECISION'?0:name==='POWER'?4:0)};
  const shake=impactAge>=0&&impactAge<p.shakeMs?1-impactAge/p.shakeMs:0;
  return within({zoom:mix(1,maxZoom,weight),
-  x:mix(base.x,focus.x,weight*p.pan)+(shake?Math.sin(impactAge*.095)*p.shake[0]*shake:0),
-  y:mix(base.y,focus.y,weight*p.pan)+(shake?Math.sin(impactAge*.11)*p.shake[1]*shake:0),
+  x:mix(base.x,focus.x,weight*(pan??p.pan))+(shake?Math.sin(impactAge*.095)*p.shake[0]*shake:0),
+  y:mix(base.y,focus.y,weight*(pan??p.pan))+(shake?Math.sin(impactAge*.11)*p.shake[1]*shake:0),
   darken:p.darken*weight},view);
 }
 function restore(shot,view,elapsed,duration=220){

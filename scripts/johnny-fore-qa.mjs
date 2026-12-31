@@ -81,9 +81,17 @@ function johnContactBeat(f,t){
  return {point:f.kickPoint,progress:age/JOHN_CONTACT_MS,fade:1-age/JOHN_CONTACT_MS};
 }
 function johnKickCamera(f,now,view,reduced){
- const beat=johnContactBeat(f,now-f.start);if(!beat)return null;
- const age=beat.progress*JOHN_CONTACT_MS;
- return window.BlazingArenaCinematic.sample('IMPACT',{age,total:JOHN_CONTACT_MS,
+ const elapsed=now-f.start,beat=johnContactBeat(f,elapsed);
+ if(beat){
+  const age=beat.progress*JOHN_CONTACT_MS;
+  return window.BlazingArenaCinematic.sample('IMPACT',{age,total:JOHN_CONTACT_MS,pan:0,
+   caster:f.geometry,targets:[f.groundTarget],impactAge:age},view,reduced);
+ }
+ // The original foot-contact impulse precedes the projectile. A separate
+ // short shot reads the real impact, including when a slow frame skips kick.
+ if(!f.hit)return null;
+ const age=elapsed-JOHN_TIMING.impact;
+ return window.BlazingArenaCinematic.sample('IMPACT',{age,total:300,
   caster:f.geometry,targets:[f.groundTarget],impactAge:age},view,reduced);
 }
 function johnDrawContact(ctx,f,t){

@@ -103,6 +103,9 @@ context.johnDrawContact(contactCtx,shot,johnTimings.kick-1);assert.equal(radial,
 context.johnDrawContact(contactCtx,shot,johnTimings.kick+30);assert.equal(radial,1);assert.equal(strokes,8);
 context.johnDrawContact(contactCtx,shot,johnTimings.kick+150);assert.equal(radial,1);
 assert.equal(impacts,0);tick(johnTimings.impact);assert.equal(impacts,1);
+assert.ok(context.johnKickCamera(shot,johnTimings.impact+50,view,false).zoom>1);
+assert.equal(context.johnKickCamera(shot,johnTimings.impact+300,view,false),null);
+assert.equal(context.johnKickCamera(shot,johnTimings.impact+50,view,true),null);
 console.log('Johnny Fore: foot-contact flash, bounded 150ms camera impulse, reduced motion, unchanged damage timing PASS');
 
 // The same uniform run transform is used in both shadow and body passes;
