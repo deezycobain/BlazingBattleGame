@@ -46,7 +46,7 @@ function previewHits(p,proxy,target){
  const jutsu=S.action==='jutsu';
  const showPlayer=!!attackUnit&&attackUnit.hp>0&&S.phase==='player'&&!S.anim
   &&!window.BlazingBattlePause?.isPaused?.()
-  &&(S.drag?!S.bbArenaMagnet?.engaged:jutsu)
+  &&(S.drag?(!S.bbArenaMagnet?.engaged&&d(activePair,S.dragOrigin)>BB_MAGNET_ENTER):jutsu)
   &&(!jutsu||window.BlazingChakra.available(attackUnit,S.bbUltimateArmed?'ultimate':'jutsu'));
  const proxy=showPlayer?attackProxy(attackUnit):null;
  const support=jutsu&&attackUnit&&isAllySupportJutsu(attackUnit);

@@ -12,6 +12,7 @@ const clamp=(value)=>Math.min(1,Math.max(0,value));
 const smooth=value=>value*value*(3-2*value);
 const mix=(a,b,t)=>a+(b-a)*t;
 const timing=config.timings_ms;
+const states=new Map();
 let memory=new WeakMap(),battle,phaseIndex=0,clock=0,last=0,paused=false,reduced=false,mapId;
 
 // Grade only the team fill cells once. Retain the alpha, authored shading,
@@ -51,8 +52,7 @@ function preload(){
  }
 }
 function begin(scope,now,isPaused,reduceMotion,map){
- mapId=map;
- preload();
+ if(mapId!==map){mapId=map;states.clear()}
  if(scope!==battle){
   battle=scope;
   memory=new WeakMap();
@@ -69,9 +69,14 @@ function stateFor(hp,enemy,active,targeted){
  const low=hp<=config.states.low_hp.threshold;
  const state=enemy?(targeted?'enemy_targeted':'enemy'):active?'active_ally':
   hp>=1?'inactive_full_ally':low?'inactive_low_ally':'inactive_damaged_ally';
- const values=config.states[state];
- return {...values,opacity:config.map_visibility_overrides?.[mapId]?.[state]??values.opacity,fill:low?'low':enemy?'enemy':'player',
-  pulse_ms:low&&values.pulse_ms?config.states.low_hp.pulse_ms:values.pulse_ms};
+ const key=state+(low?':low':'');
+ if(!states.has(key)){
+  const values=config.states[state];
+  states.set(key,{...values,opacity:config.map_visibility_overrides?.[mapId]?.[state]??values.opacity,
+   fill:low?'low':enemy?'enemy':'player',
+   pulse_ms:low&&values.pulse_ms?config.states.low_hp.pulse_ms:values.pulse_ms});
+ }
+ return states.get(key);
 }
 function phaseFor(unit){
  const id=String(unit.id??unit.canonical_id??unit.bbBasicEnemyId??unit.name??'unit');
@@ -231,5 +236,6 @@ function cap(ctx,g){
  }
  ctx.restore();
 }
+preload();
 window.BlazingHealthRings=Object.freeze({begin,draw,cap,stateFor});
 })();

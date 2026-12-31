@@ -18,8 +18,7 @@
     'eclipse-of-the-dunes': { x: .76, y: .32, alpha: .56, color: '#241a20' },
   });
 
-  const masks = new Map(), contactTiles = new Map(), feet = new WeakMap();
-  let frameActor=null, frameId=0;
+  const masks = new Map(), contactTiles = new Map();
   const limit = 128;
   const maxMask = 112;
   let base, inverse, profile = profiles.ironveil, floor = 263, frameTime = 0;
@@ -30,8 +29,6 @@
     inverse = base.inverse();
     const local=profiles[id]||profiles.ironveil;
     profile={...local,...window.BlazingArenaLighting?.cast};
-    frameActor=null;
-    frameId++;
     floor = groundY;
     frameTime = now;
     projected = contacts = 0;
@@ -125,7 +122,6 @@
   }
 
   function contact(ctx, x, y, width, lift) {
-    if(frameActor)feet.set(frameActor,{x,y,frameId});
     const elevated = Math.max(0, Math.min(1, lift / 25));
     const rx = Math.max(8, Math.min(38, width * .75 + 4)) * (1 + elevated * .28);
     const ry = Math.max(3, rx * .24) * (1 + elevated * .18);
@@ -225,8 +221,7 @@
 
   window.BlazingArenaShadows = Object.freeze({
     begin,
-    bindActor(item){frameActor=item;},
-    footFor(item){const foot=feet.get(item);return foot?.frameId===frameId?foot:null;}, draw, capture, fallback,
+    draw, capture, fallback,
     get frameTime() { return frameTime || performance.now(); },
     snapshot() {
       let cached = 0;
