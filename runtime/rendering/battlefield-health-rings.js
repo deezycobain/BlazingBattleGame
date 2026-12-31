@@ -24,7 +24,7 @@ function gradeAtlas(image){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.drawImage(image,0,0);
  const width=canvas.width/4,height=canvas.height/4;
- const colors=[[22,167,101],[192,26,54]];
+ const colors=[[22,167,101],[170,18,43]];
  for(let i=0;i<colors.length;i++){
   const x=(i+2)*width;
   const pixels=ctx.getImageData(x,0,width,height);
@@ -32,8 +32,8 @@ function gradeAtlas(image){
   for(let j=0;j<data.length;j+=4){
    if(!data[j+3])continue;
    const light=i===0?data[j+1]:data[j],shade=.32+light/290;
-   const highlight=clamp((light-170)/85);
-   for(let k=0;k<3;k++)data[j+k]=tone[k]*shade+(255-tone[k])*.44*highlight;
+   const highlight=clamp((light-170)/85)*(i===0?.44:.13);
+   for(let k=0;k<3;k++)data[j+k]=tone[k]*shade+(255-tone[k])*highlight;
   }
   ctx.putImageData(pixels,x,0);
  }
