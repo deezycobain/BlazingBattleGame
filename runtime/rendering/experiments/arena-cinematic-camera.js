@@ -39,11 +39,28 @@ function sample(name,{age,total,caster,targets=[],impactAge=Infinity,release=0,p
   y:mix(base.y,focus.y,weight*(pan??p.pan))+(shake?Math.sin(impactAge*.11)*p.shake[1]*shake:0),
   darken:p.darken*weight},view);
 }
+function impactSequence({age,release,contact,travel,caster,projectile,target,impactAge,direction},view,reduced){
+ if(reduced||age<0||age>=contact+300)return null;
+ const base=neutral(view),profile=profiles.IMPACT;
+ const anticipation=smooth(age/240);
+ const flight=smooth((age-release)/Math.min(160,travel));
+ const settle=smooth(Math.max(0,impactAge)/64);
+ const exit=1-smooth((age-contact-96)/204);
+ const pair={x:mix(caster.x,projectile.x,.72),y:mix(caster.y,projectile.y,.72)};
+ const x=mix(mix(caster.x,pair.x,flight),target.x,settle);
+ const y=mix(mix(caster.y,pair.y,flight),target.y,settle);
+ const zoom=1+mix(mix(.075,.105,flight),.165,settle)*anticipation*exit;
+ const track=anticipation*exit;
+ const strength=impactAge>=0&&impactAge<profile.shakeMs
+  ? Math.sin(impactAge*.095)*(1-impactAge/profile.shakeMs) : 0;
+ return within({zoom,x:mix(base.x,x,track)+direction.x*profile.shake[0]*strength,
+  y:mix(base.y,y,track)+direction.y*profile.shake[0]*strength,darken:0},view);
+}
 function restore(shot,view,elapsed,duration=220){
  if(!shot||elapsed>=duration)return null;
  const weight=1-smooth(elapsed/duration),base=neutral(view);
  return within({zoom:mix(1,shot.zoom,weight),x:mix(base.x,shot.x,weight),
   y:mix(base.y,shot.y,weight),darken:(shot.darken||0)*weight},view);
 }
-window.BlazingArenaCinematic=Object.freeze({sample,restore,profiles});
+window.BlazingArenaCinematic=Object.freeze({sample,impactSequence,restore,profiles});
 })();

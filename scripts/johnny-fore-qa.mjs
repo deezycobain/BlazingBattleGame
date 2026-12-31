@@ -81,18 +81,16 @@ function johnContactBeat(f,t){
  return {point:f.kickPoint,progress:age/JOHN_CONTACT_MS,fade:1-age/JOHN_CONTACT_MS};
 }
 function johnKickCamera(f,now,view,reduced){
- const elapsed=now-f.start,beat=johnContactBeat(f,elapsed);
- if(beat){
-  const age=beat.progress*JOHN_CONTACT_MS;
-  return window.BlazingArenaCinematic.sample('IMPACT',{age,total:JOHN_CONTACT_MS,pan:0,
-   caster:f.geometry,targets:[f.groundTarget],impactAge:age},view,reduced);
- }
- // The original foot-contact impulse precedes the projectile. A separate
- // short shot reads the real impact, including when a slow frame skips kick.
- if(!f.hit)return null;
- const age=elapsed-JOHN_TIMING.impact;
- return window.BlazingArenaCinematic.sample('IMPACT',{age,total:300,
-  caster:f.geometry,targets:[f.groundTarget],impactAge:age},view,reduced);
+ const age=now-f.start;
+ const origin=f.kickPoint||johnPoint(f.geometry,222,23);
+ const dx=f.to.x-origin.x,dy=f.to.y-origin.y,length=Math.hypot(dx,dy)||1;
+ return window.BlazingArenaCinematic.impactSequence({
+  age,release:JOHN_TIMING.kick,contact:JOHN_TIMING.impact,travel:JOHN_TIMING.flight,
+  caster:{x:f.geometry.x,y:f.geometry.y-32},
+  projectile:johnBallPoint(f,age),target:f.to,
+  impactAge:f.hit?now-(f.hitAt??f.start+JOHN_TIMING.impact):-1,
+  direction:{x:dx/length,y:dy/length}
+ },view,reduced);
 }
 function johnDrawContact(ctx,f,t){
  const beat=johnContactBeat(f,t);if(!beat)return;
@@ -148,7 +146,7 @@ function bbJohnnyBicycle(unitName,from,enemy,onImpact,onDone){
  S.floaters.push(fx);
  bbArenaCastTimeline(unitName,from,enemy,pose,[fx],(elapsed,now)=>{
   if(!fx.kickPoint&&elapsed>=JOHN_TIMING.kick)fx.kickPoint=johnPoint(S.anim?.johnGeometry||fx.geometry,222,23);
-  if(!fx.hit&&elapsed>=JOHN_TIMING.impact){fx.hit=true;if(enemy.hp>0)onImpact?.();}
+  if(!fx.hit&&elapsed>=JOHN_TIMING.impact){fx.hit=true;fx.hitAt=now;if(enemy.hp>0)onImpact?.();}
   return elapsed>=JOHN_TIMING.total;
  },onDone);
 }
