@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import {withCombatPrecisionTargeting} from './combat-precision-targeting.mjs';
 import {withBattlefieldHealth} from './battlefield-health-entry.mjs';
 import {withItachiUltimate} from './itachi-ultimate-entry.mjs';
 import {withPausedActions} from './paused-action-entry.mjs';
@@ -99,7 +100,7 @@ function resetRoster(source, options) {
   for (const path of embeddedPaths(source)) if (!used.has(path)) retiredArt.add(path);
   return result;
 }
-html=withBattlefieldHealth(withItachiUltimate(withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true})));
+html=withCombatPrecisionTargeting(withBattlefieldHealth(withItachiUltimate(withPausedActions(resetRoster(withCommonFire(html), { unified: true }),{required:true}))));
 patch('bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null);',
  'bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null,S.enemies,window.BlazingBattlePause?.activeTime?.()??performance.now(),bbReduced);');
 patch('<head>','<head><script src="runtime/rendering/experiments/arena-attack-lighting.js"></script>');
