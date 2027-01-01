@@ -152,7 +152,10 @@ function previewHits(p,proxy,target){
    if(item.bbTargetLock)window.BlazingTargetConfirmationLab.ground(ctx,foot,(unit.r||20)*depth,item.bbTargetLock);`);
  patch('(e.sizeScale||1)\n   ));','(e.sizeScale||1),false,item.bbTargetLock,bbUltimateShot?.reactions?.get(e)||S.bbCascadeKO?.get(e)\n   ));');
  patch("   if(linkState.linked)window.BlazingBattlefieldRenderer.drawOverheadLinkIcon(ctx,{x:pos.x,y:playerSpriteTopY(p,selected)-10,strength:linkVisualStrength(p)});", `   if(linkState.linked)window.BlazingBattlefieldRenderer.drawOverheadLinkIcon(ctx,{x:pos.x,y:playerSpriteTopY(p,selected)-10,strength:linkVisualStrength(p)});
-   if(activeProfile&&p===controllable)readability.crown(ctx,pos.x,playerSpriteTopY(p,selected),activeProfile,activeSignal);`);
+   if(activeProfile&&p===controllable){
+     const top=Math.min(playerSpriteTopY(p,selected),window.BlazingArenaAnchors.body(pos,u).head.y);
+     readability.crown(ctx,pos.x,top,activeProfile,activeSignal);
+   }`);
  const before=html.indexOf("   const activePlayer=S.ready",html.indexOf(' // BODY PASS — depth sorted.'));
  const body=html.indexOf('   ctx.save();\n   ctx.globalAlpha=1;\n   window.BlazingUltimate.withTarget',before);
  if(before<0||body<0)throw Error('Combat precision enemy preview anchor missing');
