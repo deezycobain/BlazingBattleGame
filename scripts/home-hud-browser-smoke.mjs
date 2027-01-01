@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from 'playwright';
 import { mkdir } from 'node:fs/promises';
+import assert from 'node:assert/strict';
 
 const BASE=(process.env.BB_SMOKE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
 const EXPECT=(process.env.BB_EXPECT_COMMIT||'').trim();
@@ -116,12 +117,38 @@ async function exercise(browser,name,label,contextOptions){
  const requests=[];
  try{
   const page=await context.newPage();
+  await page.addInitScript(()=>{
+   const installed = {listeners:[], observers:0, timers:[]};
+   window.bbHomeHudInstallations = installed;
+   const installing = ()=>document.currentScript?.src.endsWith('/home-hud-scroll-runtime.js');
+   const listen = EventTarget.prototype.addEventListener;
+   EventTarget.prototype.addEventListener = function(type, ...args) {
+    if (installing()) installed.listeners.push(type);
+    return listen.call(this, type, ...args);
+   };
+   const observe = MutationObserver.prototype.observe;
+   MutationObserver.prototype.observe = function(...args) {
+    if (installing()) installed.observers++;
+    return observe.apply(this, args);
+   };
+   const delay = window.setTimeout;
+   window.setTimeout = function(callback, ms, ...args) {
+    if (installing()) installed.timers.push(ms);
+    return delay.call(this, callback, ms, ...args);
+   };
+  });
   page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(30000);
   page.on('request',request=>requests.push(request.url()));
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   const response=await page.goto(`${BASE}/`,{waitUntil:'domcontentloaded'});
   if(response&&!response.ok())throw new Error(`root HTTP ${response.status()}`);
   await waitHome(page);
+  const installations=await page.evaluate(()=>window.bbHomeHudInstallations);
+  assert.deepEqual(installations,{
+   listeners:['bb:economy','bb:player-profile','bb:unit-progression','pageshow','storage','resize'],
+   observers:1,
+   timers:[0,260,620]
+  }, 'Home HUD must install once');
   const meta=await page.evaluate(()=>window.BB_BUILD_META||null);
   if(EXPECT&&(!meta?.commit||!String(meta.commit).startsWith(EXPECT.slice(0,12))))throw new Error(`commit mismatch: expected ${EXPECT.slice(0,12)}, got ${meta?.commit||'missing'}`);
   await seedLiveData(page);

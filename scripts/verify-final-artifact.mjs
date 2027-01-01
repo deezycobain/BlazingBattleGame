@@ -14,6 +14,8 @@ const MAP_IDS = ['ironveil','moonveil','ashline','crimson-beast-domain','valley-
   'absolute-zero','tokyo-beyond','petrified-kingdom','nether-court','hollow-village','ashen-expanse','void-citadel','crimson-eclipse','imperial-district','astral-sanctuary','jade-sanctuary'];
 const COMMON = { ashbound:'Ashbound Foot Soldier', cinder_brute:'Cinder Brute' };
 const ORIGIN = 'https://artifact.invalid';
+const HOME_HUD = 'runtime/ui/home/home-hud-scroll-runtime.js';
+const HOME_REFERENCE = /assets\/ui\/home\/reference\//i;
 
 function attributes(tag) {
   const result = Object.create(null);
@@ -75,6 +77,16 @@ export async function verifyFinalArtifact(directory) {
     const html = await read(entry, 'entry');
     if (html !== null) pages[entry] = html;
   }
+  const homeHud = await read(HOME_HUD, 'Home HUD');
+  if (homeHud !== null) {
+    requireText(homeHud, [
+      'assets/ui/home/hud/player-profile-scroll.png',
+      'assets/ui/home/hud/gold-currency-scroll.png',
+      'assets/ui/home/hud/embers-currency-scroll.png',
+      'BLAZING COINS', 'bbHudAssets'
+    ], 'Home HUD');
+    if (HOME_REFERENCE.test(homeHud)) fail('Home HUD', 'runtime references design-only art');
+  }
   const main = pages['index.html'];
   if (main) {
     if (pages['widescreen.html'] !== main) fail('entry', 'widescreen.html differs from unified index.html');
@@ -101,6 +113,8 @@ export async function verifyFinalArtifact(directory) {
   for (const entry of ENTRIES) {
     const html = pages[entry];
     if (!html) continue;
+    if (HOME_REFERENCE.test(html)) fail(entry, 'Home HUD references design-only art');
+    let homeHudCount = 0;
     for (const issue of fighterRendererIssues(html)) fail(entry, issue);
     const stripped = html.replace(/<!--[^]*?-->/g, '').replace(/(<script\b[^>]*>)[^]*?<\/script\s*>/gi,'$1');
     for (const m of stripped.matchAll(/<style\b[^>]*>([^]*?)<\/style\s*>/gi))
@@ -115,6 +129,7 @@ export async function verifyFinalArtifact(directory) {
       if (rel?.endsWith('.css')) css.add(rel);
       if (kind === 'script' && rel) {
         const type = (a.type ?? '').trim().toLowerCase();
+        if (rel === HOME_HUD) homeHudCount++;
         if (type === 'module') registerScript(rel, 'module');
         else if (!type || /^(?:text|application)\/(?:java|ecma)script$/.test(type)) registerScript(rel, 'classic');
       }
@@ -132,6 +147,7 @@ export async function verifyFinalArtifact(directory) {
         }
       }
     }
+    if (homeHudCount !== 1) fail(entry, 'expected one Home HUD script, found ' + homeHudCount);
   }
   for (const rel of css) {
     const contents = await read(rel, 'stylesheet');

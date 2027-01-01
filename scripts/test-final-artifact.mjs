@@ -62,6 +62,8 @@ try {
     '<p style="background:url(absent-style.png)">QA</p></body>'));
   await negative('ironveil-qa.html','srcset: missing',s=>s.replace('</body>',
     '<img srcset="data:image/png;base64,AAAA 1x, absent-density.png 2x"></body>'));
+  await negative('ironveil-qa.html','expected one Home HUD script, found 2',s=>s.replace('</body>',
+    '<script src="runtime/ui/home/home-hud-scroll-runtime.js"></script></body>'));
   await negative('ironveil-qa.html','legacy fighter scale in drawUnit',s=>s.replace(
     'const bbVisualContract=window.BLAZING_FIGHTER_VISUAL_STANDARD;',
     'const bbSeptember27Scale=1;const bbVisualContract=window.BLAZING_FIGHTER_VISUAL_STANDARD;'));
