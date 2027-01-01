@@ -78,12 +78,20 @@ function setPaused(next){
  if(next===paused){syncPauseState();return paused}
  if(next){
   if(!active()||resultsOpen())return false;
+  if(window.BlazingPreview?.qa&&window.BlazingDesignLab){
+   const scopes=Object.entries(UNIT_DATA).flatMap(([id,unit])=>[
+    [id,unit.display_name],
+    ...['basic','jutsu','ultimate'].filter(tier=>unit.abilities?.[tier]).map(tier=>[id+'/'+tier,unit.display_name+' · '+tier])
+   ]);
+   window.BlazingDesignLab.mount(ui.root.querySelector('.bb-pause-card'),scopes);
+  }
   paused=true;pausedAt=performance.now();
   syncPauseState();
   ui.root.classList.add('active');document.body.classList.add('bb-battle-paused');
   document.getElementById('bbPauseKicker').textContent=modeLabel();
   ui.root.querySelector('[data-pause-action="resume"]')?.focus({preventScroll:true});
  }else{
+  const lab=ui.root.querySelector('[data-bb-design-lab]');if(lab)lab.open=false;
   const elapsed=performance.now()-pausedAt;
   pausedTotal+=elapsed;
   paused=false;pausedAt=0;
