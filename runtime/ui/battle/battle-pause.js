@@ -78,7 +78,7 @@ function setPaused(next){
  if(next===paused){syncPauseState();return paused}
  if(next){
   if(!active()||resultsOpen())return false;
-  if(window.BlazingPreview?.qa&&window.BlazingDesignLab){
+  if(window.BlazingPreview?.qa&&window.BlazingDesignLab&&!ui.root.querySelector('[data-bb-design-lab]')){
    const scopes=Object.entries(UNIT_DATA).flatMap(([id,unit])=>[
     [id,unit.display_name],
     ...['basic','jutsu','ultimate'].filter(tier=>unit.abilities?.[tier]).map(tier=>[id+'/'+tier,unit.display_name+' · '+tier])

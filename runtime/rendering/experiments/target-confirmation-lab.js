@@ -51,6 +51,8 @@
     const {tile, w, h, pad} = mask;
     ctx.save();
     ctx.globalAlpha *= opacity(config, primary, now, reduced) * (config.style === 'Hybrid' ? .7 : 1);
+    ctx.shadowColor = config.color + '88';
+    ctx.shadowBlur = config.glow * 4;
     ctx.drawImage(tile, x - pad * width / w, y - pad * height / h, tile.width * width / w, tile.height * height / h);
     ctx.restore();
   }

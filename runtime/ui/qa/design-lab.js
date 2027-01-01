@@ -47,6 +47,7 @@
   let presets = new Map();
   let cache = new Map();
   let experimental = false;
+  let openPanel;
 
   function validate(candidate) {
     if (!record(candidate) || candidate.version !== version || !record(candidate.overrides) ||
@@ -94,8 +95,8 @@
     setConfig(next);
   }
 
-  function get(category, character = '', ability = '') {
-    if (!experimental) return defaults[category];
+  function get(category, character = '', ability = '', inspect = false) {
+    if (!experimental && !inspect) return defaults[category];
     const key = [category, character, ability].join(':');
     if (cache.has(key)) return cache.get(key);
     const fields = {...defaults[category]};
@@ -116,6 +117,7 @@
     if (!parent || parent.querySelector('[data-bb-design-lab]')) return;
     const root = document.createElement('details');
     root.dataset.bbDesignLab = '';
+    openPanel = root;
     root.innerHTML = '<summary>Targeting Design Lab</summary><div class="bb-lab-tools"></div>';
     const tools = root.lastChild;
     const toggle = document.createElement('input');
@@ -152,7 +154,7 @@
         const values = config.overrides[scope.value] ?? {};
         const path = category + '.' + key;
         const [character, ability] = scope.value.split('/');
-        const value = experimental ? get(category, character, ability)[key] : values[path] ?? defaults[category][key];
+        const value = get(category, character, ability, true)[key];
         if (input.type === 'checkbox') input.checked = value;
         else input.value = value;
         reset.disabled = !own(values, path);
@@ -218,11 +220,16 @@
       const section = document.createElement('details');
       const summary = document.createElement('summary');
       summary.textContent = {confirmation: 'Enemy confirmation', geometry: 'Attack geometry', amaterasu: 'Amaterasu cascade'}[category];
+      const labels = {
+        range: 'Range', width: 'Width (world units)', depth: 'Depth (world units)',
+        offset: 'Forward offset', centered: 'Center on target', corner: 'Corner radius',
+        delay: 'First secondary delay (ms)', stagger: 'Secondary stagger (ms)',
+      };
       section.append(summary);
       for (const [key, [, type, max, step]] of Object.entries(entries)) {
         const row = document.createElement('div');
         const label = document.createElement('label');
-        label.append(key.replace(/^./, letter => letter.toUpperCase()) + ' ');
+        label.append((labels[key] ?? key.replace(/^./, letter => letter.toUpperCase())) + ' ');
         const input = document.createElement(Array.isArray(type) ? 'select' : 'input');
         if (Array.isArray(type)) for (const option of type) input.add(new Option(option, option));
         else if (typeof type === 'number') {
@@ -236,7 +243,7 @@
             reset.disabled = false;
           }
         });
-        const reset = action('Reset', () => { setField(scope.value, path); return key + ' reset.'; });
+        const reset = action('Reset', () => { setField(scope.value, path); return key + ' reset to its inherited value.'; });
         label.append(input);
         row.append(label, reset);
         section.append(row);
@@ -248,5 +255,5 @@
     parent.append(root);
   }
 
-  window.BlazingDesignLab = Object.freeze({mount, get, enabled: () => experimental});
+  window.BlazingDesignLab = Object.freeze({mount, get, enabled: () => experimental, previewing: () => !!openPanel?.open});
 })();

@@ -106,7 +106,7 @@ function previewHits(p,proxy,target){
  const attackUnit=activePair?front(activePair):null;
  const jutsu=S.action==='jutsu';
  const showPlayer=!!attackUnit&&attackUnit.hp>0&&S.phase==='player'&&!S.anim
-  &&!window.BlazingBattlePause?.isPaused?.()
+  &&(!window.BlazingBattlePause?.isPaused?.()||window.BlazingDesignLab.previewing())
   &&(S.drag?(!S.bbArenaMagnet?.engaged&&d(activePair,S.dragOrigin)>BB_MAGNET_ENTER):jutsu||window.BlazingDesignLab.enabled())
   &&(!jutsu||window.BlazingChakra.available(attackUnit,S.bbUltimateArmed?'ultimate':'jutsu'));
  const proxy=showPlayer?attackProxy(attackUnit):null;
