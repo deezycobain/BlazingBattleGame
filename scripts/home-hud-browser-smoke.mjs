@@ -86,6 +86,7 @@ async function snapshot(page,requests){
   const style=document.getElementById('bb-home-scroll-hud-style')?.textContent||'';
   return {
    viewport:{width:innerWidth,height:innerHeight},
+   landscapeHud:document.documentElement.hasAttribute('data-bb-v09-shell')&&matchMedia('(orientation: landscape)').matches,
    hud:rect(shell?.querySelector('.bb-home-v5-hud')),
    profileBox:rect(shell?.querySelector('.bb-home-v5-profile')),
    coinsBox:rect(coins),embersBox:rect(embers),
@@ -104,12 +105,16 @@ async function snapshot(page,requests){
  },{expected:EXPECTED,requestUrls:requests});
 }
 
-function assertAsset(name,asset,background,expectedPath){
+function assertAsset(name,asset,background,expectedPath,landscapeHud){
  if(!asset)throw new Error(`${name} source asset missing`);
  const path=new URL(asset.currentSrc||asset.src,'https://example.invalid').pathname;
  if(path!==expectedPath)throw new Error(`${name} source path wrong: ${JSON.stringify(asset)}`);
  if(!asset.hidden||!asset.complete||asset.naturalWidth<2000||asset.naturalHeight<700)throw new Error(`${name} approved source must stay hidden but loaded at full resolution: ${JSON.stringify(asset)}`);
- if(!String(background||'').includes(expectedPath))throw new Error(`${name} approved parchment is not the visible background: ${background}`);
+ if(landscapeHud){
+  assert.match(background,/^linear-gradient\(105deg,/, `${name} should use the authored landscape HUD panel`);
+ }else if(!String(background||'').includes(expectedPath)){
+  throw new Error(`${name} approved parchment is not the visible background: ${background}`);
+ }
 }
 
 async function exercise(browser,name,label,contextOptions){
@@ -174,17 +179,17 @@ async function exercise(browser,name,label,contextOptions){
       continue;
      }
      const range=document.createRange();range.selectNodeContents(el);const r=range.getBoundingClientRect();
-     if(unifiedLandscape&&!currency){
-      if(!r.width||!r.height||r.left<parent.left||r.right>parent.right||r.top<parent.top||r.bottom>parent.bottom)throw new Error('Landscape profile name is clipped');
+     if(unifiedLandscape){
+      if(!r.width||!r.height||r.left<parent.left||r.right>parent.right||r.top<parent.top||r.bottom>parent.bottom)throw new Error(`Landscape HUD text is clipped: ${el.textContent}`);
       continue;
      }
      if(r.left<parent.left+parent.width*.37||r.right>parent.left+parent.width*.87||r.top<parent.top+parent.height*.20||r.bottom>parent.top+parent.height*.63)throw new Error(`Text outside authored parchment region: ${el.textContent} ${JSON.stringify({parent:parent.toJSON(),text:r.toJSON()})}`);
     }
    }
   });
-  assertAsset(`${name}/${label} profile`,state.profile,state.backgrounds.profile,EXPECTED.profile);
-  assertAsset(`${name}/${label} Blazing Coins`,state.coins,state.backgrounds.coins,EXPECTED.coins);
-  assertAsset(`${name}/${label} Embers`,state.embers,state.backgrounds.embers,EXPECTED.embers);
+  assertAsset(`${name}/${label} profile`,state.profile,state.backgrounds.profile,EXPECTED.profile,state.landscapeHud);
+  assertAsset(`${name}/${label} Blazing Coins`,state.coins,state.backgrounds.coins,EXPECTED.coins,state.landscapeHud);
+  assertAsset(`${name}/${label} Embers`,state.embers,state.backgrounds.embers,EXPECTED.embers,state.landscapeHud);
   if(state.skin!=='scroll-red-black'||state.assetsMode!=='approved-runtime'||state.layout!=='v9-polish')throw new Error(`${name}/${label}: final Home HUD owner missing :: ${JSON.stringify(state)}`);
   if(!state.styleSafe)throw new Error(`${name}/${label}: scroll HUD CSS lost safe-area ownership`);
   if(state.labels.coins!=='BLAZING COINS'||state.labels.embers!=='EMBERS')throw new Error(`${name}/${label}: currency labels wrong :: ${JSON.stringify(state.labels)}`);
@@ -210,7 +215,7 @@ async function exercise(browser,name,label,contextOptions){
    await Promise.all(images.map(img=>img.decode()));
   });
   await page.screenshot({path:`test-artifacts/home-${name}-${label}.png`});
-  console.log(`Home scroll HUD smoke PASS (${name}/${label}): approved 2172px parchment assets + real profile + battleMarks->Blazing Coins + no reference assets/fake counts`);
+  console.log(`Home scroll HUD smoke PASS (${name}/${label}): one install, ${state.landscapeHud?'landscape panels':'approved parchment'}, profile, Blazing Coins, Embers and utility controls`);
  }finally{await context.close().catch(()=>{})}
 }
 
