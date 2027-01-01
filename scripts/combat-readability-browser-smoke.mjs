@@ -33,7 +33,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    }
    await page.waitForFunction(()=>window.BlazingArenaLauncher);
    await page.evaluate(()=>BlazingArenaLauncher.open());
-   await page.waitForFunction(id=>BlazingIronveil.selectedMap.id===id&&BlazingArenaLighting.snapshot().ready,map,{timeout:90000});
+   await page.waitForFunction(id=>BlazingIronveil.selectedMap.id===id&&
+    ['layered','partial','flat','cinematic'].includes(BlazingIronveil.snapshot().loadState),map,{timeout:90000});
    await page.getByRole('button',{name:'Start battle',exact:true}).tap({timeout:90000});
    await page.waitForFunction(()=>eval('S.phase==="player"'),null,{timeout:60000});
 
