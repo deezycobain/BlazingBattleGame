@@ -9,14 +9,14 @@
     return [Math.cos(angle), Math.sin(angle)];
   });
 
-  function silhouette(image, width, height, thickness, color, [sx, sy, sw, sh]) {
+  function silhouette(image, width, height, thickness, color, glow, [sx, sy, sw, sh]) {
     if (!image?.naturalWidth || width <= 0 || height <= 0 || sw <= 0 || sh <= 0) return null;
     const ratio = 160 / Math.max(sw, sh);
     const w = Math.max(1, Math.round(sw * ratio));
     const h = Math.max(1, Math.round(sh * ratio));
     const stroke = Math.max(1, Math.round(thickness * w / width));
     if (!imageIds.has(image)) imageIds.set(image, nextImageId++);
-    const key = [imageIds.get(image), sx, sy, sw, sh, stroke, color].join(':');
+    const key = [imageIds.get(image), sx, sy, sw, sh, stroke, color, glow].join(':');
     const previous = cache.get(key);
     if (previous) {
       cache.delete(key);
@@ -24,7 +24,7 @@
       return previous;
     }
     const tile = document.createElement('canvas');
-    const pad = stroke + 2;
+    const pad = stroke + Math.ceil(glow * 6) + 2;
     tile.width = w + pad * 2;
     tile.height = h + pad * 2;
     const context = tile.getContext('2d');
@@ -34,7 +34,19 @@
     context.fillRect(0, 0, tile.width, tile.height);
     context.globalCompositeOperation = 'destination-out';
     context.drawImage(image, sx, sy, sw, sh, pad, pad, w, h);
-    const entry = {tile, w, h, pad};
+    let painted = tile;
+    if (glow > 0) {
+      // The softened edge belongs to the cached sprite crop. Applying a
+      // canvas shadow during every body pass is costly on mobile WebKit.
+      painted = document.createElement('canvas');
+      painted.width = tile.width;
+      painted.height = tile.height;
+      const paint = painted.getContext('2d');
+      paint.shadowColor = color + '88';
+      paint.shadowBlur = glow * 5;
+      paint.drawImage(tile, 0, 0);
+    }
+    const entry = {tile: painted, w, h, pad};
     cache.set(key, entry);
     if (cache.size > limit) cache.delete(cache.keys().next().value);
     return entry;
@@ -48,13 +60,11 @@
   function outline(ctx, image, x, y, width, height, lock, crop = [0, 0, image.naturalWidth, image.naturalHeight]) {
     const {config, primary, now, reduced} = lock;
     if (config.style === 'Crescent Lock') return;
-    const mask = silhouette(image, width, height, config.thickness, config.color, crop);
+    const mask = silhouette(image, width, height, config.thickness, config.color, config.glow, crop);
     if (!mask) return;
     const {tile, w, h, pad} = mask;
     ctx.save();
     ctx.globalAlpha *= opacity(config, primary, now, reduced) * (config.style === 'Hybrid' ? .7 : 1);
-    ctx.shadowColor = config.color + '88';
-    ctx.shadowBlur = config.glow * 4;
     ctx.drawImage(tile, x - pad * width / w, y - pad * height / h, tile.width * width / w, tile.height * height / h);
     ctx.restore();
   }
@@ -77,12 +87,17 @@
     ctx.globalAlpha = opacity(config, primary, now, reduced);
     ctx.lineWidth = config.thickness * (primary ? 1 : .75);
     ctx.lineCap = 'round';
-    ctx.shadowColor = config.color;
-    ctx.shadowBlur = config.glow * 5;
     ctx.beginPath();
     ctx.ellipse(foot.x, foot.y, width, height, 0, -.7 + gap, .7 - gap);
     ctx.moveTo(foot.x + width * Math.cos(Math.PI - .7 + gap), foot.y + height * Math.sin(Math.PI - .7 + gap));
     ctx.ellipse(foot.x, foot.y, width, height, 0, Math.PI - .7 + gap, Math.PI + .7 - gap);
+    if (config.glow > 0) {
+      ctx.save();
+      ctx.globalAlpha *= config.glow * .4;
+      ctx.lineWidth += 3 * config.glow;
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.stroke();
     ctx.restore();
   }
