@@ -165,10 +165,19 @@ async function exercise(browser,name,label,contextOptions){
   }
   const state=await snapshot(page,requests);
   await page.evaluate(()=>{
+   const unifiedLandscape=document.documentElement.hasAttribute('data-bb-v09-shell')&&matchMedia('(orientation: landscape)').matches;
    for(const card of document.querySelectorAll('.bb-home-v5-currency,.bb-home-v5-profile')){
     const parent=card.getBoundingClientRect(),currency=card.classList.contains('bb-home-v5-currency');
     for(const el of card.querySelectorAll(currency?'.bb-home-v5-currency-copy small,.bb-home-v5-currency-copy strong':'.bb-home-v5-profile-copy small,.bb-home-v5-profile-copy strong')){
+     if(unifiedLandscape&&!currency&&el.matches('small')){
+      if(getComputedStyle(el).display!=='none')throw new Error('Landscape profile kicker should be hidden');
+      continue;
+     }
      const range=document.createRange();range.selectNodeContents(el);const r=range.getBoundingClientRect();
+     if(unifiedLandscape&&!currency){
+      if(!r.width||!r.height||r.left<parent.left||r.right>parent.right||r.top<parent.top||r.bottom>parent.bottom)throw new Error('Landscape profile name is clipped');
+      continue;
+     }
      if(r.left<parent.left+parent.width*.37||r.right>parent.left+parent.width*.87||r.top<parent.top+parent.height*.20||r.bottom>parent.top+parent.height*.63)throw new Error(`Text outside authored parchment region: ${el.textContent} ${JSON.stringify({parent:parent.toJSON(),text:r.toJSON()})}`);
     }
    }
