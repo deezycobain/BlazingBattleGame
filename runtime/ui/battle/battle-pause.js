@@ -180,7 +180,7 @@ document.addEventListener('keydown',event=>{
 });
 window.addEventListener('blur',()=>{if(active()&&!resultsOpen()&&!paused)setPaused(true)});
 window.addEventListener('resize',()=>{const button=document.getElementById(BUTTON_ID);if(button)positionButton(button)},{passive:true});
-window.BlazingBattlePause=Object.freeze({isPaused:()=>paused,activeTime:()=>performance.now()-pausedTotal-(paused?performance.now()-pausedAt:0),pause:()=>setPaused(true),resume:()=>setPaused(false),exitBattle,sync,restoreRoadReset});
+window.BlazingBattlePause=Object.freeze({isPaused:()=>paused,activeTime:(now=performance.now())=>(paused?pausedAt:now)-pausedTotal,pause:()=>setPaused(true),resume:()=>setPaused(false),exitBattle,sync,restoreRoadReset});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{ensure();sync()},{once:true});else{ensure();sync()}
 setInterval(sync,220);
 })();

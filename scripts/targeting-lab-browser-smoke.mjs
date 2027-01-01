@@ -119,7 +119,14 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   assert.deepEqual(checks.fallback,[0,1,2,5]);
   assert.deepEqual(checks.selected,[2,1,0,5]);
   await page.screenshot({path:artifacts+'/targeting-hybrid-'+name+'.png'});
-  await page.evaluate(()=>eval('resolvePlayer')());
+  // Advance directly to the authored boundary. Observing HP from Node and then
+  // sending a pause can cross the 300 ms window under a slow renderer.
+  await page.clock.install({time:0});
+  await page.clock.pauseAt(10_000);
+  const firstImpact=await page.evaluate(()=>{
+   eval('resolvePlayer')();
+   return eval('S').floaters.find(f=>f.kind==='bbItachiUltimate').impactAt;
+  });
   const active=()=>page.evaluate(()=>{
    const s=eval('S'),fx=s.floaters.find(f=>f.kind==='bbItachiUltimate');
    const enemies=window.bbLabEnemies;
@@ -128,26 +135,35 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     ko:fx?.pendingKO.has(enemies[5]),untouched:fx?!fx.reactions.has(enemies[4])&&!eval('renderWhileKO')(enemies[3].name,enemies[3]):true,chakra:s.bbChakraTurn?.unit.chakra,
     locked:fx?Object.isFrozen(fx.targets):false};
   });
-  await page.waitForFunction(()=>window.bbLabEnemies[2].hp<1000);
-  await page.evaluate(()=>BlazingBattlePause.pause());
+  await page.clock.fastForward(Math.ceil(firstImpact)+17);
+  const hit=await active();
+  assert.ok(hit.hp[2]<1000);
+  assert.equal(hit.hp[1],1000);
+  assert.equal(await page.evaluate(()=>BlazingBattlePause.pause()),true);
   const paused=await active();
   assert.equal(paused.hp[1],1000);
   assert.equal(paused.period,300);
   assert.equal(paused.stagger,475);
   assert.equal(paused.locked,true);
   assert.equal(paused.chakra,0);
-  await page.waitForTimeout(450);
+  await page.clock.fastForward(450);
   assert.deepEqual(await active(),paused);
-  await page.evaluate(()=>BlazingBattlePause.resume());
-  await page.waitForFunction(()=>window.bbLabEnemies[5].hp===0);
+  assert.equal(await page.evaluate(()=>BlazingBattlePause.resume()),false);
+  await page.clock.fastForward(750);
   const cascade=await active();
+  assert.equal(cascade.hp[5],0);
   assert.equal(cascade.ko,true);
   assert.equal(cascade.untouched,true);
   assert.ok(cascade.hp[2]<cascade.hp[1]&&cascade.hp[0]===cascade.hp[1]);
   assert.deepEqual(cascade.burn,[3,3,3,0,0,0]);
   assert.equal(cascade.hp[4],1000);
   await page.screenshot({path:artifacts+'/amaterasu-cascade-'+name+'.png'});
-  await page.waitForFunction(()=>!eval('S').floaters.some(f=>f.kind==='bbItachiUltimate'));
+  const remaining=await page.evaluate(()=>{
+   const fx=eval('S').floaters.find(f=>f.kind==='bbItachiUltimate');
+   return fx.total-fx.elapsed;
+  });
+  await page.clock.fastForward(Math.ceil(remaining)+17);
+  assert.equal(await page.evaluate(()=>eval('S').floaters.some(f=>f.kind==='bbItachiUltimate')),false);
   assert.deepEqual(errors,[]);
   console.log(name+' PASS: QA, reach, geometry, primary selection, cascade, pause, chakra and deferred KO');
  }finally{await browser.close()}
