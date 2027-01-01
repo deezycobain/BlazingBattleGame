@@ -10,6 +10,13 @@ function targets(origin,eligible,enemies,spec){
  if(!main)return [];
  return [main,...[...new Set(enemies)].filter(e=>e!==main&&e?.hp>0&&distance(main,e)<=spec.spread_radius).sort((a,b)=>distance(main,a)-distance(main,b))];
 }
+function cascadeTargets(origin,eligible,selected){
+ const enemies=[...new Set(eligible)].filter(enemy=>enemy.hp>0);
+ const primary=enemies.includes(selected)?selected:enemies.reduce((closest,enemy)=>
+  !closest||distance(origin,enemy)<distance(origin,closest)?enemy:closest,null);
+ if(!primary)return [];
+ return [primary,...enemies.filter(enemy=>enemy!==primary).sort((a,b)=>distance(primary,a)-distance(primary,b))];
+}
 function impact(unit,target,primary,spec){
  const combat=window.BlazingCombatRuntime;
  const damage=combat.computeScaledDamage(unit.attack,primary?spec.damage_multiplier:spec.splash_multiplier);
@@ -86,9 +93,12 @@ function preload(){
  loadPages(atlasPages,ASSET_ROOT,6);loadPages(bodyPages,CAST_ROOT,3);loadPages(blownPages,BLOWN_ROOT,3);
 }
 preload();
-function timing(count){
- const stagger=i=>Math.min(520,i*130);
- return {release:RELEASE,flight:FLIGHT,arrival:RELEASE+FLIGHT,ignition:IGNITION,engulf:DURATION,dissipation:DISSIPATION,cast:CAST_DURATION,stagger,total:RELEASE+FLIGHT+DURATION+stagger(Math.max(0,count-1))};
+function timing(count,cascade){
+ const stagger=cascade
+  ? i=>i===0?0:cascade.delay+(i-1)*cascade.stagger
+  : i=>Math.min(520,i*130);
+ const arrival=RELEASE+FLIGHT+(cascade?IGNITION:0);
+ return {release:RELEASE,flight:FLIGHT,arrival,ignition:cascade?0:IGNITION,engulf:DURATION,dissipation:DISSIPATION,cast:CAST_DURATION,stagger,total:arrival+DURATION+stagger(Math.max(0,count-1))};
 }
 function frameAt(age){
  if(age<0||age>=DURATION)return null;
@@ -147,6 +157,7 @@ function drawCast(ctx,fx,now,reduced){
  drawBlown(ctx,fx,age);
  for(const [i,e] of fx.targets.entries()){
   const local=age-t.arrival-t.stagger(i);
+  if(local<0||local>=t.engulf)continue;
   const g=engulfGeometry(e,i===0);
   drawFrame(ctx,g.x,g.y,g.height,local,1-clamp((local-t.engulf+t.dissipation)/t.dissipation),g.width);
  }
@@ -161,6 +172,6 @@ function drawBurn(ctx,target,x,y,now,reduced,castActive=false){
  if(!castActive)drawFrame(ctx,x,y,70*scaleAt(target),1550,reduced?.68:.62+.08*Math.sin(now/380));
  ctx.save();ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillStyle='#deacff';ctx.strokeStyle='#210b35';ctx.lineWidth=2.4;const label='BURN '+status.turns;ctx.strokeText(label,x,y-63);ctx.fillText(label,x,y-63);ctx.restore();
 }
-window.BlazingUltimate=Object.freeze({ability,available,targets,impact,tickBurn,drawCast,drawBurn,camera,timing,frameAt,bodyFrameAt,blownFrameAt,drawBody,mouthAnchor,recordMouth,withTarget,recordEnemy,captureEnemy,engulfGeometry,preload});
+window.BlazingUltimate=Object.freeze({ability,available,targets,cascadeTargets,impact,tickBurn,drawCast,drawBurn,camera,timing,frameAt,bodyFrameAt,blownFrameAt,drawBody,mouthAnchor,recordMouth,withTarget,recordEnemy,captureEnemy,engulfGeometry,preload});
 })();
 

@@ -9,6 +9,14 @@ export function withCombatPrecisionTargeting(source){
   const labId=UNIT_NAME_TO_ID[u.name]||'';
   if(!shape||!pair||!window.BlazingDesignLab.enabled()||(ability!=='basic'&&isAllySupportJutsu(u)))return {...u,shape,rotation};
   const settings=window.BlazingDesignLab.get('geometry',labId,ability);
+  if(ability==='ultimate'&&u.name==='Itachi'){
+   const bbCascade=window.BlazingDesignLab.get('amaterasu',labId,ability);
+   const nearest=aliveEnemies().reduce((best,e)=>!best||d(pair,e)<d(pair,best)?e:best,null);
+   if(nearest)rotation=Math.atan2(nearest.y-pair.y,nearest.x-pair.x);
+   const {width,depth,offset}=bbCascade;
+   const rectangle=window.BlazingAttackGeometryLab.geometry(shape,{...settings,shape:'Rectangle',width,depth,offset});
+   return {...u,shape:rectangle,rotation,bbCascade};
+  }
   const aimedShape=window.BlazingAttackGeometryLab.geometry(shape,settings);
   const nearest=(settings.centered||settings.offset!==0||settings.shape!=='Existing')
    ?aliveEnemies().reduce((best,e)=>!best||d(pair,e)<d(pair,best)?e:best,null):null;
@@ -26,6 +34,33 @@ export function withCombatPrecisionTargeting(source){
  patch("if(s.type==='circle')return d(p,e)<=s.r+er;", "if(s.type==='circle')return Math.hypot(q.x,q.y)<=s.r+er+1e-7;");
  patch('bbShadowPass=false){\n const bbAmaterasuFx', 'bbShadowPass=false,bbTargetLock=null){\n const bbAmaterasuFx');
  patch('else {if(isEnemy)window.BlazingUltimate.recordEnemy', 'else {if(bbTargetLock)window.BlazingTargetConfirmationLab.outline(ctx,spriteRef,-w/2,spriteY,w,h,bbTargetLock);if(isEnemy)window.BlazingUltimate.recordEnemy');
+ patch('let bbArenaDragPointerId=null;',`let bbArenaDragPointerId=null;
+ function bbSelectAmaterasuPrimary(pair,point){
+  if(!S.bbUltimateArmed)return false;
+  const unit=front(pair),proxy=attackProxy(unit);
+  if(!proxy.bbCascade)return false;
+  const spec=window.BlazingUltimate.ability(unit);
+  const choices=resolvePlayerTargets(pair,unit,proxy,true,spec,false).filter(enemy=>{
+   const {bounds,ground}=window.BlazingArenaAnchors.body(enemy,enemy);
+   return point.x>=bounds.x-8&&point.x<=bounds.x+bounds.width+8&&point.y>=bounds.y-8&&point.y<=ground.y+14;
+  });
+  if(!choices.length)return false;
+  // Use encounter order for overlapping targets, so repeated taps cycle predictably.
+  choices.sort((a,b)=>S.enemies.indexOf(a)-S.enemies.indexOf(b));
+  const previous=S.bbAmaterasuSelection?.turn===S.ready?S.bbAmaterasuSelection.enemy:null;
+  const enemy=choices[(choices.indexOf(previous)+1)%choices.length];
+  S.bbAmaterasuSelection={turn:S.ready,enemy};
+  S.log='Amaterasu primary · '+enemy.name;
+  return true;
+ }`);
+ patch(' let cancelMove=!!S.bbArenaMagnet?.engaged||d(p,origin)<=BB_MAGNET_ENTER;',` let cancelMove=!!S.bbArenaMagnet?.engaged||d(p,origin)<=BB_MAGNET_ENTER;
+ const release=S.bbUltimateArmed?inputPoint(ev):null;
+ const grab=S.dragGrabOffset;
+ const tapTarget=cancelMove&&S.bbUltimateArmed&&grab&&!S.bbArenaMagnet?.departed
+  &&Math.hypot(release.x-(origin.x-grab.x),release.y-(origin.y-grab.y))<10?release:null;`);
+ patch('p.x=origin.x;p.y=origin.y;S.dragOrigin=null;',`p.x=origin.x;p.y=origin.y;S.dragOrigin=null;
+       if(tapTarget&&bbSelectAmaterasuPrimary(p,tapTarget)){updateUI();return;}`);
+ patch('return bbItachiAmaterasu(u,{x:p.x,y:p.y},targets,bbUltimateSpec);','return bbItachiAmaterasu(u,{x:p.x,y:p.y},targets,bbUltimateSpec,proxy.bbCascade);');
  const from=html.indexOf('function previewHits(');
  const to=html.indexOf('function updateFacing()',from);
  if(from<0||to<0)throw Error('Combat precision preview anchor missing');
@@ -34,7 +69,10 @@ export function withCombatPrecisionTargeting(source){
  const enemies=aliveEnemies();
  const targets=enemies.filter(e=>hits(p,proxy,e));
  if(useJutsu){
-  if(u.name==='Itachi'&&bbUltimateSpec)return window.BlazingUltimate.targets(p,targets,enemies,bbUltimateSpec);
+  if(u.name==='Itachi'&&bbUltimateSpec){
+   if(proxy.bbCascade)return window.BlazingUltimate.cascadeTargets(p,targets,S.bbAmaterasuSelection?.turn===S.ready?S.bbAmaterasuSelection.enemy:null);
+   return window.BlazingUltimate.targets(p,targets,enemies,bbUltimateSpec);
+  }
   if(u.name==='Johnny Fore')return targets.filter(e=>e===proxy.johnTarget);
   if(u.name==='Nio')return targets.filter(e=>e===proxy.nioBeamTarget);
   if(['Itachi','Sadao Maou','Sub-Zero'].includes(u.name))return targets.sort((a,b)=>d(p,a)-d(p,b)).slice(0,1);

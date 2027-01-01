@@ -68,8 +68,9 @@ export function withItachiUltimate(html){
  patch("}else if(f.kind==='gaaraSandBlast'){",`}else if(f.kind==='bbItachiUltimate'){
      if(actionTokenAlive(f.actionToken))window.BlazingUltimate.drawCast(ctx,f,performance.now(),window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }else if(f.kind==='gaaraSandBlast'){`);
- patch('function bbArenaCrowCast(', `function bbItachiAmaterasu(unit,from,targets,spec){
- const primary=targets[0],timing=window.BlazingUltimate.timing(targets.length);
+ patch('function bbArenaCrowCast(', `function bbItachiAmaterasu(unit,from,targets,spec,cascade){
+ if(cascade)Object.freeze(targets);
+ const primary=targets[0],timing=window.BlazingUltimate.timing(targets.length,cascade);
  // Dedicated authored cast, separate from Fireball and the crow attack.
  const pose={kind:'amaterasu_cast',start:performance.now(),duration:timing.cast,frameMs:1000/30};
  const fx={kind:'bbItachiUltimate',actionToken:ACTIVE_ACTION_TOKEN,start:performance.now(),life:1,actor:from,primary,targets,timing,elapsed:0,impactAt:timing.arrival+timing.ignition,total:timing.total,radius:spec.spread_radius,pendingKO:new Set()};
