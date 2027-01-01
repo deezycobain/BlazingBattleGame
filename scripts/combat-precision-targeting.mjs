@@ -12,9 +12,12 @@ export function withCombatPrecisionTargeting(source){
   if(ability==='ultimate'&&u.name==='Itachi'){
    const bbCascade=window.BlazingDesignLab.get('amaterasu',labId,ability);
    const nearest=aliveEnemies().reduce((best,e)=>!best||d(pair,e)<d(pair,best)?e:best,null);
-   if(nearest)rotation=Math.atan2(nearest.y-pair.y,nearest.x-pair.x);
+   const side=nearest&&nearest.x!==pair.x?Math.sign(nearest.x-pair.x):Math.sign(Math.cos(u.rotation||0));
+   rotation=side<0?Math.PI:0;
    const {width,depth,offset}=bbCascade;
-   const rectangle=window.BlazingAttackGeometryLab.geometry(shape,{...settings,shape:'Rectangle',width,depth,offset});
+   // The generic rectangle stores forward length as depth. Amaterasu width
+   // is the battlefield's horizontal span, regardless of facing.
+   const rectangle=window.BlazingAttackGeometryLab.geometry(shape,{...settings,shape:'Rectangle',width:depth,depth:width,offset});
    return {...u,shape:rectangle,rotation,bbCascade};
   }
   const aimedShape=window.BlazingAttackGeometryLab.geometry(shape,settings);

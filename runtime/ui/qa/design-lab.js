@@ -1,16 +1,38 @@
 (() => {
   'use strict';
-  const version = 1;
+  const version = 2;
   const storageKey = 'bb.design-lab.v1';
   const categories = {
     confirmation: {
       style: ['Crescent Lock', ['Crescent Lock', 'Chakra Outline', 'Hybrid']],
       color: ['#ffc573', 'color'],
-      thickness: [2, .5, 6, .5],
-      opacity: [.8, .1, 1, .05],
+      inherit: [true, 'boolean'],
+      contrast: [2.2, 0, 6, .1],
+      thickness: [3, .5, 6, .5],
+      opacity: [.95, .1, 1, .05],
       glow: [.2, 0, 1, .05],
-      pulse: [.15, 0, 1, .05],
+      pulse: [.1, 0, 1, .05],
       marker: [true, 'boolean'],
+      markerSize: [7, 3, 15, 1],
+      markerHeight: [12, 4, 35, 1],
+    },
+    active: {
+      style: ['Combined', ['Active Aura', 'Active Crown', 'Combined']],
+      color: ['#63edff', 'color'],
+      opacity: [.88, .1, 1, .05],
+      size: [1, .65, 1.8, .05],
+      speed: [1450, 400, 3000, 50],
+      intensity: [.72, 0, 1, .05],
+      height: [20, 6, 60, 1],
+    },
+    energy: {
+      color: ['#ffffff', 'color'],
+      contrast: [3, 0, 8, .25],
+      thickness: [3, 1, 8, .25],
+      glow: [0, 0, 1, .05],
+      pulse: [0, 0, .7, .05],
+      duration: [1200, 350, 3000, 50],
+      opacity: [.055, 0, .3, .005],
     },
     geometry: {
       shape: ['Existing', ['Existing', 'Circle', 'Ellipse', 'Rectangle', 'Cone']],
@@ -26,12 +48,16 @@
       boundary: ['Solid', ['Solid', 'Gradient', 'Energy']],
     },
     amaterasu: {
-      width: [340, 10, 1400, 1],
-      depth: [440, 10, 1400, 1],
+      width: [572, 10, 1400, 1],
+      depth: [340, 10, 1400, 1],
       offset: [220, -300, 600, 1],
       delay: [300, 0, 900, 10],
       stagger: [175, 0, 500, 5],
     },
+  };
+  const energyTiers = {
+    jutsu: {color: '#278bff', glow: .65, pulse: .23, duration: 1500, opacity: .065},
+    ultimate: {color: '#ff254e', contrast: 3.5, thickness: 4, glow: .88, pulse: .36, duration: 1050, opacity: .08},
   };
   const defaults = Object.fromEntries(Object.entries(categories).map(([name, fields]) =>
     [name, Object.fromEntries(Object.entries(fields).map(([key, [value]]) => [key, value]))]));
@@ -50,9 +76,9 @@
   let openPanel;
 
   function validate(candidate) {
-    if (!record(candidate) || candidate.version !== version || !record(candidate.overrides) ||
+    if (!record(candidate) || ![1, version].includes(candidate.version) || !record(candidate.overrides) ||
         Object.keys(candidate).some(key => key !== 'version' && key !== 'overrides')) {
-      throw new Error('Expected a version 1 Design Lab configuration.');
+      throw new Error('Expected a version 1 or 2 Design Lab configuration.');
     }
     const result = empty();
     const scopes = Object.entries(candidate.overrides);
@@ -68,7 +94,9 @@
         if (parts.length !== 2 || !field || !validateValue(field, value)) {
           throw new Error('Invalid setting: ' + path);
         }
-        clean[path] = value;
+        const migrated = candidate.version === 1 && category === 'amaterasu'
+          ? {width: 'amaterasu.depth', depth: 'amaterasu.width'}[key] : null;
+        clean[migrated ?? path] = value;
       }
       if (Object.keys(clean).length) result.overrides[scope] = clean;
     }
@@ -99,7 +127,7 @@
     if (!experimental && !inspect) return defaults[category];
     const key = [category, character, ability].join(':');
     if (cache.has(key)) return cache.get(key);
-    const fields = {...defaults[category]};
+    const fields = {...defaults[category], ...(category === 'energy' ? energyTiers[ability] : {})};
     for (const scope of [...new Set(['global', 'global/' + ability, character, character + '/' + ability])]) {
       const values = config.overrides[scope];
       if (!values) continue;
@@ -146,6 +174,17 @@
       .map(([label, range]) => [label, {version, overrides: {'global/basic': {
         'geometry.range': range, ...(label === 'Forward reach' ? {'geometry.offset': 18} : {}),
       }}}]));
+    const refinements = new Map([
+      ['High Contrast Combat', {global: {'energy.contrast': 4, 'confirmation.contrast': 3}}],
+      ['Chakra Energy', {'global/jutsu': {'energy.thickness': 3.75, 'energy.glow': .8, 'energy.pulse': .28}}],
+      ['Ultimate Energy', {'global/ultimate': {'energy.thickness': 4.75, 'energy.glow': 1, 'energy.pulse': .45}}],
+      ...['Active Aura', 'Active Crown', 'Combined'].map(style => [
+        style === 'Combined' ? 'Combined Active Indicator' : style, {global: {'active.style': style}},
+      ]),
+      ...[100, 130, 150].map(percent => [
+        'Amaterasu Width ' + percent + '%', {'itachi/ultimate': {'amaterasu.width': 440 * percent / 100}},
+      ]),
+    ]);
     // Global ability overrides are also inherited by each character.
     const fields = [];
     const refresh = () => {
@@ -162,7 +201,7 @@
     };
     function refreshPresets() {
       picker.replaceChildren(new Option('Choose preset', ''));
-      for (const label of [...builtin.keys(), ...presets.keys()]) picker.add(new Option(label, label));
+      for (const label of [...builtin.keys(), ...refinements.keys(), ...presets.keys()]) picker.add(new Option(label, label));
     }
     const action = (label, callback) => {
       const button = document.createElement('button');
@@ -178,7 +217,7 @@
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
       if (saved) {
         setConfig(saved.config);
-        presets = new Map(Object.entries(saved.presets ?? {}).filter(([label]) => label.length <= 60 && !builtin.has(label))
+        presets = new Map(Object.entries(saved.presets ?? {}).filter(([label]) => label.length <= 60 && !builtin.has(label) && !refinements.has(label))
           .map(([label, value]) => [label, validate(value)]));
       }
     } catch { status.value = 'Saved Design Lab settings could not be loaded.'; }
@@ -186,7 +225,7 @@
     tools.append(mode, scope, picker, name,
       action('Save preset', () => {
         const label = name.value.trim();
-        if (!label || builtin.has(label)) throw new Error('Enter a unique preset name.');
+        if (!label || builtin.has(label) || refinements.has(label)) throw new Error('Enter a unique preset name.');
         presets.set(label, validate(config));
         persist(); refreshPresets(); picker.value = label;
         return 'Preset saved locally.';
@@ -211,6 +250,19 @@
       }), status);
     refreshPresets();
     picker.addEventListener('change', () => {
+      const refinement = refinements.get(picker.value);
+      if (refinement) {
+        const next = structuredClone(config);
+        for (const [id, patch] of Object.entries(refinement))
+          next.overrides[id] = {...next.overrides[id], ...patch};
+        setConfig(next);
+        experimental = true;
+        if (picker.value.startsWith('Amaterasu Width')) scope.value = 'itachi/ultimate';
+        else if (picker.value === 'Chakra Energy') scope.value = 'global/jutsu';
+        else if (picker.value === 'Ultimate Energy') scope.value = 'global/ultimate';
+        refresh();
+        return;
+      }
       const next = builtin.get(picker.value) ?? presets.get(picker.value);
       if (next) { setConfig(next); experimental = true; refresh(); }
     });
@@ -219,11 +271,17 @@
     for (const [category, entries] of Object.entries(categories)) {
       const section = document.createElement('details');
       const summary = document.createElement('summary');
-      summary.textContent = {confirmation: 'Enemy confirmation', geometry: 'Attack geometry', amaterasu: 'Amaterasu cascade'}[category];
+      summary.textContent = {confirmation: 'Enemy confirmation', active: 'Active unit', energy: 'Attack energy', geometry: 'Attack geometry', amaterasu: 'Amaterasu cascade'}[category];
       const labels = {
         range: 'Range', width: 'Width (world units)', depth: 'Depth (world units)',
         offset: 'Forward offset', centered: 'Center on target', corner: 'Corner radius',
         delay: 'First secondary delay (ms)', stagger: 'Secondary stagger (ms)',
+        contrast: 'Contrast stroke', inherit: 'Use attack color', thickness: 'Edge thickness',
+        duration: 'Pulse duration (ms)', pulse: 'Pulse amplitude', speed: 'Pulse period (ms)',
+        height: 'Overhead marker height', marker: 'Primary marker', markerSize: 'Primary marker size',
+        markerHeight: 'Primary marker height', glow: 'Glow intensity',
+        ...(category === 'energy' ? {opacity: 'Fill opacity'} : {}),
+        ...(category === 'amaterasu' ? {width: 'Horizontal width', depth: 'Vertical depth'} : {}),
       };
       section.append(summary);
       for (const [key, [, type, max, step]] of Object.entries(entries)) {
