@@ -1,7 +1,7 @@
 name: Blazing Battle build check
 on:
   push:
-    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview, feature/v0.11.3-battlefield-lighting, feature/v0.11.4-arena-quick-switch, feature/v0.11.5-combat-polish, feature/v0.11.6-grounded-chakra, feature/v0.11.7-official-chakra-art, feature/v0.11.8-living-chakra, feature/v0.11.9-live-chakra-v3, feature/v0.11.10-organic-chakra, feature/v0.11.11-chakra-fit, feature/v0.11.12-engineering-stabilization, feature/v0.11.13-chakra-wave, feature/v0.11.14-chakra-order, feature/v0.11.15-itachi-ultimate, feature/v0.11.16-hud-ultimate-vfx, feature/v0.11.17-amaterasu-cast, feature/v0.11.18-chakra-four-bubble, feature/v0.11.19-visual-refinement, feature/v0.11.20-chakra-exact-v5, feature/v0.11.21-battlefield-refinement, feature/v0.11.22-combat-precision, feature/v0.11.23-combat-finalization, feature/v0.11.24-targeting-lab]
+    branches: [main, dev, experimental, feature/ashbound-cinder-brute, feature/roster-reset-v1, feature/v0.11.1-engineering-stabilization, feature/v0.11.2-battlefield-preview, feature/v0.11.3-battlefield-lighting, feature/v0.11.4-arena-quick-switch, feature/v0.11.5-combat-polish, feature/v0.11.6-grounded-chakra, feature/v0.11.7-official-chakra-art, feature/v0.11.8-living-chakra, feature/v0.11.9-live-chakra-v3, feature/v0.11.10-organic-chakra, feature/v0.11.11-chakra-fit, feature/v0.11.12-engineering-stabilization, feature/v0.11.13-chakra-wave, feature/v0.11.14-chakra-order, feature/v0.11.15-itachi-ultimate, feature/v0.11.16-hud-ultimate-vfx, feature/v0.11.17-amaterasu-cast, feature/v0.11.18-chakra-four-bubble, feature/v0.11.19-visual-refinement, feature/v0.11.20-chakra-exact-v5, feature/v0.11.21-battlefield-refinement, feature/v0.11.22-combat-precision, feature/v0.11.23-combat-finalization, feature/v0.11.24-targeting-lab, feature/v0.11.25-combat-readability]
   pull_request:
     branches: [main, dev]
 permissions:
@@ -78,7 +78,7 @@ jobs:
           curl -fsS "$BB_SMOKE_URL" >/dev/null
           node scripts/run-browser-regressions.mjs legacy
       - name: Combat precision browser checks
-        if: (github.ref_name == 'feature/v0.11.22-combat-precision' || github.ref_name == 'feature/v0.11.23-combat-finalization' || github.ref_name == 'feature/v0.11.24-targeting-lab') && !cancelled()
+        if: (github.ref_name == 'feature/v0.11.22-combat-precision' || github.ref_name == 'feature/v0.11.23-combat-finalization' || github.ref_name == 'feature/v0.11.24-targeting-lab' || github.ref_name == 'feature/v0.11.25-combat-readability') && !cancelled()
         env:
           BB_SMOKE_URL: http://127.0.0.1:4174/
         run: |
@@ -87,8 +87,11 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS "$BB_SMOKE_URL" >/dev/null
           node scripts/combat-precision-browser-smoke.mjs
-          if [ "$GITHUB_REF_NAME" = "feature/v0.11.24-targeting-lab" ]; then
+          if [ "$GITHUB_REF_NAME" = "feature/v0.11.24-targeting-lab" ] || [ "$GITHUB_REF_NAME" = "feature/v0.11.25-combat-readability" ]; then
             node scripts/targeting-lab-browser-smoke.mjs
+          fi
+          if [ "$GITHUB_REF_NAME" = "feature/v0.11.25-combat-readability" ]; then
+            node scripts/combat-readability-browser-smoke.mjs
           fi
       - name: Save browser screenshots
         if: always()
@@ -100,7 +103,7 @@ jobs:
   verify-deployment:
     needs: build
     runs-on: ubuntu-latest
-    if: always() && github.event_name == 'push' && (github.ref_name == 'feature/v0.11.19-visual-refinement' || github.ref_name == 'feature/v0.11.20-chakra-exact-v5' || github.ref_name == 'feature/v0.11.21-battlefield-refinement' || github.ref_name == 'feature/v0.11.22-combat-precision' || github.ref_name == 'feature/v0.11.23-combat-finalization' || github.ref_name == 'feature/v0.11.24-targeting-lab' || (needs.build.result == 'success' && (github.ref_name == 'main' || github.ref_name == 'dev')))
+    if: always() && github.event_name == 'push' && (github.ref_name == 'feature/v0.11.19-visual-refinement' || github.ref_name == 'feature/v0.11.20-chakra-exact-v5' || github.ref_name == 'feature/v0.11.21-battlefield-refinement' || github.ref_name == 'feature/v0.11.22-combat-precision' || github.ref_name == 'feature/v0.11.23-combat-finalization' || github.ref_name == 'feature/v0.11.24-targeting-lab' || github.ref_name == 'feature/v0.11.25-combat-readability' || (needs.build.result == 'success' && (github.ref_name == 'main' || github.ref_name == 'dev')))
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -111,15 +114,18 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - name: Verify exact Cloudflare revision and full-game routes
         env:
-          BB_SMOKE_URL: ${{ github.ref_name == 'feature/v0.11.24-targeting-lab' && 'https://feature-v0-11-24-targeting-lab-blazing-battle-game.blazingbattle.workers.dev/' || github.ref_name == 'feature/v0.11.23-combat-finalization' && 'https://feature-v0-11-23-combat-finalization-blazing-battle-game.blazingbattle.workers.dev/' || github.ref_name == 'feature/v0.11.22-combat-precision' && 'https://feature-v0-11-22-combat-precision-blazing-battle-game.blazingbattle.workers.dev/' || github.ref_name == 'main' && 'https://blazing-battle-game.blazingbattle.workers.dev/' || (github.ref_name == 'dev' && 'https://dev-blazing-battle-game.blazingbattle.workers.dev/' || (github.ref_name == 'feature/v0.11.20-chakra-exact-v5' && 'https://feature-v0-11-20-chakra-exact-v5-blazing-battle-game.blazingbattle.workers.dev/' || (github.ref_name == 'feature/v0.11.21-battlefield-refinement' && 'https://feature-v0-11-21-battlefield-refinement-blazing-battle-game.blazingbattle.workers.dev/' || 'https://feature-v0-11-19-visual-refinement-blazing-battle-game.blazingbattle.workers.dev/'))) }}
+          BB_SMOKE_URL: ${{ github.ref_name == 'feature/v0.11.25-combat-readability' && 'https://feature-v0-11-25-combat-readability-blazing-battle-game.blazingbattle.workers.dev/' || github.ref_name == 'feature/v0.11.24-targeting-lab' && 'https://feature-v0-11-24-targeting-lab-blazing-battle-game.blazingbattle.workers.dev/' || github.ref_name == 'feature/v0.11.23-combat-finalization' && 'https://feature-v0-11-23-combat-finalization-blazing-battle-game.blazingbattle.workers.dev/' || github.ref_name == 'feature/v0.11.22-combat-precision' && 'https://feature-v0-11-22-combat-precision-blazing-battle-game.blazingbattle.workers.dev/' || github.ref_name == 'main' && 'https://blazing-battle-game.blazingbattle.workers.dev/' || (github.ref_name == 'dev' && 'https://dev-blazing-battle-game.blazingbattle.workers.dev/' || (github.ref_name == 'feature/v0.11.20-chakra-exact-v5' && 'https://feature-v0-11-20-chakra-exact-v5-blazing-battle-game.blazingbattle.workers.dev/' || (github.ref_name == 'feature/v0.11.21-battlefield-refinement' && 'https://feature-v0-11-21-battlefield-refinement-blazing-battle-game.blazingbattle.workers.dev/' || 'https://feature-v0-11-19-visual-refinement-blazing-battle-game.blazingbattle.workers.dev/'))) }}
           BB_EXPECT_COMMIT: ${{ github.sha }}
         run: |
           for i in {1..30}; do
             if curl -fsS "$BB_SMOKE_URL" -o /tmp/bb-deployed.html &&
               grep -Fq "commit:\"$BB_EXPECT_COMMIT\"" /tmp/bb-deployed.html; then
               npm run smoke:unified
-              if [ "$GITHUB_REF_NAME" = "feature/v0.11.24-targeting-lab" ]; then
+              if [ "$GITHUB_REF_NAME" = "feature/v0.11.24-targeting-lab" ] || [ "$GITHUB_REF_NAME" = "feature/v0.11.25-combat-readability" ]; then
                 node scripts/targeting-lab-browser-smoke.mjs
+              fi
+              if [ "$GITHUB_REF_NAME" = "feature/v0.11.25-combat-readability" ]; then
+                node scripts/combat-readability-browser-smoke.mjs
               fi
               exit
             fi
