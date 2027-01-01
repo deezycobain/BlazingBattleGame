@@ -122,7 +122,7 @@ function previewHits(p,proxy,target){
  const ultimate=showPlayer&&jutsu&&S.bbUltimateArmed?window.BlazingUltimate.ability(attackUnit):null;
  const aimed=showPlayer&&!support&&proxy.shape;
  const confirmed=aimed?resolvePlayerTargets(activePair,attackUnit,proxy,jutsu,ultimate,false):[];
- const tier=ultimate?'ultimate':jutsu?'jutsu':'basic';
+ const tier=aimed&&jutsu&&isUltimateAction(attackUnit)?'ultimate':jutsu?'jutsu':'basic';
  const labEnabled=window.BlazingDesignLab.enabled();
  const attackId=attackUnit?UNIT_NAME_TO_ID[attackUnit.name]:null;
  const energy=aimed&&labEnabled?window.BlazingDesignLab.get('energy',attackId,tier):null;

@@ -88,6 +88,24 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    }
 
    if(map===maps[0]){
+    const legacyUltimateEdge=await page.evaluate(async()=>{
+     const s=eval('S'),{unit}=window.bbReadabilityFixture;
+     const {name,jutsuShape}=unit,armed=s.bbUltimateArmed;
+     const ctx=document.getElementById('game').getContext('2d'),stroke=ctx.stroke;
+     let crimson=false;
+     unit.name='Labee';
+     unit.jutsuShape=eval('canonicalUnit')('Labee').combat.jutsu_shape;
+     s.bbUltimateArmed=false;
+     ctx.stroke=function(...args){
+      crimson||=this.strokeStyle==='#ff254e'&&this.lineWidth>=4;
+      return stroke.apply(this,args);
+     };
+     try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))}
+     finally{ctx.stroke=stroke;unit.name=name;unit.jutsuShape=jutsuShape;s.bbUltimateArmed=armed}
+     return crimson;
+    });
+    assert.ok(legacyUltimateEdge,'an ultimate in the legacy jutsu slot uses the ultimate color');
+
     for(const [label,style] of [['Active Aura','Active Aura'],['Active Crown','Active Crown'],['Combined Active Indicator','Combined']]){
      await open();await preset.selectOption(label);await resume();
      assert.equal(await page.evaluate(()=>BlazingDesignLab.get('active','itachi').style),style);
