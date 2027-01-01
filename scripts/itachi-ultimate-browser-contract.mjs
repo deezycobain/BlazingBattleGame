@@ -9,6 +9,14 @@ export async function assertItachiUltimate(page){
   const make=(x,y)=>({...template,x,y,hp:1000,maxHp:1000,defense:0,gauge:-100000,statusEffects:{}});
   const x=bounds.left+65,y=(bounds.top+bounds.bottom)/2;
   const primary=make(x+60,y),splash=make(x+140,y),far=make(x+245,y);
+  const impacts=[];
+  for(const [name,enemy] of [['primary',primary],['splash',splash],['outside',far]]){
+   let hp=enemy.hp;
+   Object.defineProperty(enemy,'hp',{enumerable:true,get:()=>hp,set(value){
+    if(value!==hp)impacts.push(name);
+    hp=value;
+   }});
+  }
   const C=window.BlazingChakra,R=window.BlazingCombatRuntime,spec=C.ability(u,'ultimate');
   const waitSettled=async token=>{
    const until=performance.now()+9500;
@@ -35,12 +43,13 @@ export async function assertItachiUltimate(page){
 
    if(!window.BlazingBattlePause.pause())throw Error('Failed to pause ultimate');
    await sleep(5000);
-   const paused={hp:[primary.hp,splash.hp,far.hp],chakra:u.chakra,token:globalThis.eval('ACTIVE_ACTION_TOKEN')};
+   const paused={hp:[primary.hp,splash.hp,far.hp],chakra:u.chakra,token:globalThis.eval('ACTIVE_ACTION_TOKEN'),impacts:impacts.length};
    window.BlazingBattlePause.resume();
-   // Sample the actual shared timeline as the primary ignites before splash.
-   const staggered=await new Promise((resolve,reject)=>{
+   // A delayed browser frame can cover both thresholds. Record HP writes in
+   // the fixtures to verify their actual order, even when they share a frame.
+   await new Promise((resolve,reject)=>{
     const deadline=performance.now()+4000;
-    const probe=()=>{if(primary.hp<1000)return resolve(splash.hp===1000);if(performance.now()>deadline)return reject(Error('Primary failed to ignite'));requestAnimationFrame(probe)};
+    const probe=()=>{if(primary.hp<1000)return resolve();if(performance.now()>deadline)return reject(Error('Primary failed to ignite'));requestAnimationFrame(probe)};
     requestAnimationFrame(probe);
    });
    const geometry=[primary,splash].map(e=>window.BlazingUltimate.engulfGeometry(e));
@@ -48,12 +57,12 @@ export async function assertItachiUltimate(page){
    const settled={hp:[primary.hp,splash.hp,far.hp],burn:[primary,splash,far].map(e=>R.getStatus(e,'burn')?.turns||0),chakra:u.chakra,phase:s.phase,armed:!!s.bbUltimateArmed};
    const damage=[R.computeScaledDamage(u.attack,spec.damage_multiplier),R.computeScaledDamage(u.attack,spec.splash_multiplier)];
    await sleep(500);
-   const later=[primary.hp,splash.hp,far.hp];
+   const later=[primary.hp,splash.hp,far.hp],impactOrder=impacts.slice();
    // Exercise the real enemy turn driver with a lethal burn, not just the isolated status helper.
    splash.hp=1;s.phase='cpu';s.ready={kind:'enemy',ref:splash};globalThis.eval('cpuTurn')();
    const lethal={hp:splash.hp,burn:R.getStatus(splash,'burn')?.turns||0};
    await waitSettled(globalThis.eval('ACTIVE_ACTION_TOKEN'));
-   return {regular,armed,deselected,marks,token,committed,paused,settled,damage,later,lethal,body,images,staggered,geometry};
+   return {regular,armed,deselected,marks,token,committed,paused,settled,damage,later,lethal,body,images,impactOrder,stagger:fx.timing.stagger(1),geometry};
   }finally{
    window.BlazingBattlePause.resume();globalThis.eval('invalidateActions')();
    s.pairs=oldPairs;s.enemies=oldEnemies;for(const [p,x,y] of oldPositions){p.x=x;p.y=y;p.gauge=-100000}
@@ -68,9 +77,10 @@ export async function assertItachiUltimate(page){
  assert.equal(result.committed,0);
  assert.deepEqual(result.body,{kind:'amaterasu_cast',duration:2200,frameMs:1000/30});
  assert.deepEqual(result.images,[...Array.from({length:6},()=>[1280,1024]),...Array.from({length:3},()=>[2560,512]),[2304,288],[2304,288],[2304,144]]);
- assert.equal(result.staggered,true,'primary must ignite before splash');
+ assert.equal(result.stagger,130,'authored gap between primary and splash');
+ assert.deepEqual(result.impactOrder,['primary','splash'],'commit primary damage before splash, once per target');
  assert.ok(result.geometry.every(g=>g.measured&&g.height>0&&g.width>0),'actual enemy body geometry must feed engulf');
- assert.deepEqual(result.paused,{hp:[1000,1000,1000],chakra:0,token:result.token});
+ assert.deepEqual(result.paused,{hp:[1000,1000,1000],chakra:0,token:result.token,impacts:0});
  assert.deepEqual(result.settled,{hp:[1000-result.damage[0],1000-result.damage[1],1000],burn:[3,3,0],chakra:1,phase:'charge',armed:false});
  assert.deepEqual(result.later,result.settled.hp);
  assert.equal(result.lethal.hp,0);
