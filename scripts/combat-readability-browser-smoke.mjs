@@ -43,7 +43,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     const unit=pair.units.find(u=>u.name==='Itachi'),template=s.enemies.find(e=>e.hp>0);
     pair.active=pair.units.indexOf(unit);pair.x=325;pair.y=350;unit.chakra=8;
     const make=(x,y)=>({...template,x,y,r:20,hp:1000,maxHp:1000,defense:0,gauge:-99999});
-    const enemies=[make(430,330),make(478,372),make(545,338),make(550,160)];
+    const enemies=[make(430,330),make(478,372),make(545,338),make(205,430)];
     s.enemies=enemies;s.phase='player';s.anim=null;s.ready={kind:'pair',ref:pair};s.action='normal';
     window.bbReadabilityFixture={pair,unit,enemies};
     return unit.name;
@@ -113,6 +113,39 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
      assert.deepEqual(boundaries,[0,0,Math.PI,Math.PI].map(angle=>[angle,width,340,true,false,true,false]));
     }
 
+    const left=await page.evaluate(async()=>{
+     const {pair,enemies}=window.bbReadabilityFixture;
+     const original=enemies.map(({x,y})=>[x,y]);
+     pair.x=640;
+     enemies.forEach((enemy,index)=>{enemy.x=640-(original[index][0]-325)});
+     const ctx=document.getElementById('game').getContext('2d'),rect=ctx.rect;
+     const transforms=[];
+     ctx.rect=function(x,y,w,h){
+      if(w===660&&h===340){
+       const {a,b,c,d}=this.getTransform();
+       transforms.push(a<0&&d<0&&Math.abs(b)<1e-6&&Math.abs(c)<1e-6);
+      }
+      return rect.call(this,x,y,w,h);
+     };
+     try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))}
+     finally{ctx.rect=rect}
+     window.bbRestoreReadabilityFixture=()=>{
+      pair.x=325;
+      enemies.forEach((enemy,index)=>{[enemy.x,enemy.y]=original[index]});
+     };
+     return transforms.length>0&&transforms.every(Boolean);
+    });
+    assert.ok(left,'the rendered left-facing rectangle remains axis-aligned');
+    await page.screenshot({path:output+'/readability-'+name+'-'+map+'-ultimate-left.png'});
+    const primaryPoint=await page.evaluate(()=>{
+     window.bbRestoreReadabilityFixture();
+     const target=window.bbReadabilityFixture.enemies[1];
+     const arena=BlazingIronveil,rect=document.getElementById('game').getBoundingClientRect();
+     const {chest}=BlazingArenaAnchors.body(target,target);
+     return {x:rect.left+(chest.x-arena.left)*rect.width/arena.width,y:rect.top+chest.y*rect.height/540};
+    });
+    await page.touchscreen.tap(primaryPoint.x,primaryPoint.y);
+    await page.waitForFunction(()=>!eval('S.anim')&&eval('S').bbAmaterasuSelection?.enemy===window.bbReadabilityFixture.enemies[1]);
     const touch=async(type,dx=0)=>page.evaluate(({type,dx})=>{
      const {pair}=window.bbReadabilityFixture,canvas=document.getElementById('game');
      const r=canvas.getBoundingClientRect(),arena=BlazingIronveil;
@@ -131,20 +164,21 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
     await page.waitForFunction(()=>eval('S.phase==="resolve"'));
     await signal.waitFor({state:'detached'});
     await page.waitForFunction(()=>!!BlazingIronveil.snapshot().camera);
-    await page.waitForFunction(()=>!eval('S').floaters.some(f=>f.kind==='bbItachiUltimate'),null,{timeout:30000});
+    await page.waitForFunction(()=>eval('S.phase!=="resolve"')&&!BlazingIronveil.snapshot().camera,null,{timeout:30000});
     const restored=await page.evaluate(()=>{
      const s=eval('S'),next=s.pairs.find(p=>p!==window.bbReadabilityFixture.pair&&eval('front')(p).hp>0);
      s.phase='player';s.anim=null;s.action='normal';s.ready={kind:'pair',ref:next};
-     return eval('front')(next).name;
+     BlazingBattleDock.sync();
+     const lit=[...document.querySelectorAll('[data-bb-active-signal]')];
+     return lit.length===1&&BlazingCombatReadability.controllable(s)===next
+      &&lit[0].closest('button').getAttribute('aria-label').startsWith(eval('front')(next).name);
     });
-    await page.waitForFunction(unit=>document.querySelector('[data-bb-active-signal]')?.closest('button').getAttribute('aria-label').startsWith(unit),restored);
-    assert.equal(await signal.count(),1);
+    assert.ok(restored,'world and portrait emphasis advance to the next controllable fighter');
     const camera=await page.evaluate(()=>{
      const arena=BlazingIronveil,canvas=document.getElementById('game');
      const r=canvas.getBoundingClientRect(),point=arena.inputPoint(canvas,{clientX:r.left+r.width/2,clientY:r.top+r.height/2},eval('S'));
      return Math.abs(point.x-(arena.left+arena.width/2))<1&&Math.abs(point.y-270)<1;
     });
-    await page.waitForFunction(()=>!BlazingIronveil.snapshot().camera);
     assert.ok(camera,'world input kept its mapping through the ultimate');
    }
    console.log(name+' '+map+' PASS: three attack categories, active portrait and battlefield readability');
