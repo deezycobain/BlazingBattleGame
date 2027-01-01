@@ -124,7 +124,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    const enemies=window.bbLabEnemies;
    return {hp:enemies.map(e=>e.hp),burn:enemies.map(e=>BlazingCombatRuntime.getStatus(e,'burn')?.turns??0),
     age:fx?.elapsed,period:fx?.timing.stagger(1),stagger:fx?.timing.stagger(2),
-    ko:fx?.pendingKO.has(enemies[5]),chakra:s.bbChakraTurn?.unit.chakra,
+    ko:fx?.pendingKO.has(enemies[5]),untouched:fx?!fx.reactions.has(enemies[4])&&!eval('renderWhileKO')(enemies[3].name,enemies[3]):true,chakra:s.bbChakraTurn?.unit.chakra,
     locked:fx?Object.isFrozen(fx.targets):false};
   });
   await page.waitForFunction(()=>window.bbLabEnemies[2].hp<1000);
@@ -141,6 +141,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.waitForFunction(()=>window.bbLabEnemies[5].hp===0);
   const cascade=await active();
   assert.equal(cascade.ko,true);
+  assert.equal(cascade.untouched,true);
   assert.ok(cascade.hp[2]<cascade.hp[1]&&cascade.hp[0]===cascade.hp[1]);
   assert.deepEqual(cascade.burn,[3,3,3,0,0,0]);
   assert.equal(cascade.hp[4],1000);

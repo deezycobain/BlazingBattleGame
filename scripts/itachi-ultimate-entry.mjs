@@ -20,7 +20,16 @@ export function withItachiUltimate(html){
  patch('window.BlazingArenaLighting.capture(ctx,{x,y}),name,','window.BlazingUltimate.captureEnemy(ctx,window.BlazingArenaLighting.capture(ctx,{x,y}),bbAmaterasuBase,lift),name,');
  // Extend the shared render-only KO predicate rather than patching individual
  // scene filters, which are rewritten by the landscape postprocessors.
- patch('function renderWhileKO(name){', "function renderWhileKO(name){\n if(S.floaters?.some(f=>f.kind==='bbItachiUltimate'&&actionTokenAlive(f.actionToken)&&f.pendingKO&&[...f.pendingKO].some(e=>e.name===name)))return true;");
+ patch('function renderWhileKO(name){', `function renderWhileKO(name,enemy){
+ const exact=enemy&&S.bbCascadeKO?.get(enemy);
+ if(exact&&(window.BlazingBattlePause?.activeTime?.()??performance.now())-exact.start<exact.duration+90)return true;
+ if(S.floaters?.some(f=>f.kind==='bbItachiUltimate'&&actionTokenAlive(f.actionToken)&&f.pendingKO
+  &&(f.reactions?f.pendingKO.has(enemy):[...f.pendingKO].some(e=>e.name===name))))return true;`);
+ html=html.replaceAll('renderWhileKO(e.name)', 'renderWhileKO(e.name,e)');
+ patch('function handleEnemyKO(e,dir=1){', 'function handleEnemyKO(e,dir=1,exact=false){');
+ patch('startKOReaction(e.name,dir);', `if(exact){
+  (S.bbCascadeKO??=new WeakMap()).set(e,{kind:'ko',start:window.BlazingBattlePause?.activeTime?.()??performance.now(),duration:520,dir,activeClock:true});
+ }else startKOReaction(e.name,dir);`);
  patch('function isUltimateAction(unit){','function isUltimateAction(unit){\n if(S.bbUltimateArmed&&S.action===\'jutsu\'&&window.BlazingUltimate.ability(unit))return true;');
  patch('function previewHits(a,u,b){',`function previewHits(a,u,b){
   if(u.name==='Itachi'&&S.action==='jutsu'){
@@ -73,7 +82,7 @@ export function withItachiUltimate(html){
  const primary=targets[0],timing=window.BlazingUltimate.timing(targets.length,cascade);
  // Dedicated authored cast, separate from Fireball and the crow attack.
  const pose={kind:'amaterasu_cast',start:performance.now(),duration:timing.cast,frameMs:1000/30};
- const fx={kind:'bbItachiUltimate',actionToken:ACTIVE_ACTION_TOKEN,start:performance.now(),life:1,actor:from,primary,targets,timing,elapsed:0,impactAt:timing.arrival+timing.ignition,total:timing.total,radius:spec.spread_radius,pendingKO:new Set()};
+ const fx={kind:'bbItachiUltimate',actionToken:ACTIVE_ACTION_TOKEN,start:performance.now(),life:1,actor:from,primary,targets,timing,elapsed:0,impactAt:timing.arrival+timing.ignition,total:timing.total,radius:spec.spread_radius,pendingKO:new Set(),reactions:cascade?new WeakMap():null};
  armActionWatchdog('Amaterasu',ACTIVE_ACTION_TOKEN,timing.total+1800);
  window.BlazingUltimate.preload();
  S.floaters.push(fx);S.jutsuDim={start:performance.now(),alpha:.24,end:null};
@@ -97,12 +106,14 @@ export function withItachiUltimate(html){
   // HP stays at zero, so no targeting, damage duplication or revival is possible.
   for(const [index,enemy] of targets.entries()){
    if(!nextRecoil.has(enemy)||elapsed<nextRecoil.get(enemy)||elapsed>=timing.arrival+timing.stagger(index)+timing.engulf-170)continue;
-   recoil(enemy,()=>{},Math.sign(enemy.x-from.x)||1,true);
+   const dir=Math.sign(enemy.x-from.x)||1;
+   if(fx.reactions)fx.reactions.set(enemy,{kind:'hit',start:window.BlazingBattlePause?.activeTime?.()??performance.now(),duration:230,dir,strong:true,activeClock:true});
+   else recoil(enemy,()=>{},dir,true);
    nextRecoil.set(enemy,elapsed+300);
   }
   return elapsed>=fx.total;
  },()=>{
-  for(const enemy of fx.pendingKO)handleEnemyKO(enemy,Math.sign(enemy.x-from.x)||1);
+  for(const enemy of fx.pendingKO)handleEnemyKO(enemy,Math.sign(enemy.x-from.x)||1,!!cascade);
   if(S.jutsuDim)S.jutsuDim.end=performance.now();checkVictoryKillshot();finishAction()
  });
 }

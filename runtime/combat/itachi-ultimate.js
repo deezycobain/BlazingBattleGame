@@ -141,9 +141,9 @@ function recordEnemy(ctx,base,lift,image,...args){
  const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y),height=Math.max(...ys)-Math.min(...ys),width=Math.max(...xs)-Math.min(...xs);
  if(height>0&&width>0)enemyGeometry.set(activeTarget,{x:activeTarget.x,y:Math.max(...ys)+(Number(lift)||0),height,width});
 }
-function captureEnemy(ctx,renderer,base,lift){
+function captureEnemy(ctx,renderer,base,lift,lock){
  if(!activeTarget)return renderer;
- return new Proxy(renderer,{get(t,k){if(k==='drawImage')return (image,...args)=>{recordEnemy(ctx,base,lift,image,...args);return t.drawImage(image,...args)};const v=Reflect.get(t,k,t);return typeof v==='function'?v.bind(t):v},set(t,k,v){return Reflect.set(t,k,v,t)}});
+ return new Proxy(renderer,{get(t,k){if(k==='drawImage')return (image,...args)=>{if(lock)window.BlazingTargetConfirmationLab.outlineSprite(ctx,image,args,lock);recordEnemy(ctx,base,lift,image,...args);return t.drawImage(image,...args)};const v=Reflect.get(t,k,t);return typeof v==='function'?v.bind(t):v},set(t,k,v){return Reflect.set(t,k,v,t)}});
 }
 function engulfGeometry(target,primary=true){
  const rendered=enemyGeometry.get(target),scale=scaleAt(target);

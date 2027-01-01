@@ -2,22 +2,25 @@
   'use strict';
   const cache = new Map();
   const limit = 80;
+  const imageIds = new WeakMap();
+  let nextImageId = 0;
   const directions = Array.from({length: 8}, (_, index) => {
     const angle = index * Math.PI / 4;
     return [Math.cos(angle), Math.sin(angle)];
   });
 
-  function silhouette(image, width, height, thickness, color) {
-    if (!image?.naturalWidth || width <= 0 || height <= 0) return null;
-    const ratio = 160 / Math.max(image.naturalWidth, image.naturalHeight);
-    const w = Math.max(1, Math.round(image.naturalWidth * ratio));
-    const h = Math.max(1, Math.round(image.naturalHeight * ratio));
+  function silhouette(image, width, height, thickness, color, [sx, sy, sw, sh]) {
+    if (!image?.naturalWidth || width <= 0 || height <= 0 || sw <= 0 || sh <= 0) return null;
+    const ratio = 160 / Math.max(sw, sh);
+    const w = Math.max(1, Math.round(sw * ratio));
+    const h = Math.max(1, Math.round(sh * ratio));
     const stroke = Math.max(1, Math.round(thickness * w / width));
-    const key = stroke + color;
-    const previous = cache.get(image);
-    if (previous?.key === key) {
-      cache.delete(image);
-      cache.set(image, previous);
+    if (!imageIds.has(image)) imageIds.set(image, nextImageId++);
+    const key = [imageIds.get(image), sx, sy, sw, sh, stroke, color].join(':');
+    const previous = cache.get(key);
+    if (previous) {
+      cache.delete(key);
+      cache.set(key, previous);
       return previous;
     }
     const tile = document.createElement('canvas');
@@ -25,15 +28,14 @@
     tile.width = w + pad * 2;
     tile.height = h + pad * 2;
     const context = tile.getContext('2d');
-    for (const [x, y] of directions) context.drawImage(image, pad + x * stroke, pad + y * stroke, w, h);
+    for (const [x, y] of directions) context.drawImage(image, sx, sy, sw, sh, pad + x * stroke, pad + y * stroke, w, h);
     context.globalCompositeOperation = 'source-in';
     context.fillStyle = color;
     context.fillRect(0, 0, tile.width, tile.height);
     context.globalCompositeOperation = 'destination-out';
-    context.drawImage(image, pad, pad, w, h);
-    cache.delete(image);
-    const entry = {key, tile, w, h, pad};
-    cache.set(image, entry);
+    context.drawImage(image, sx, sy, sw, sh, pad, pad, w, h);
+    const entry = {tile, w, h, pad};
+    cache.set(key, entry);
     if (cache.size > limit) cache.delete(cache.keys().next().value);
     return entry;
   }
@@ -43,10 +45,10 @@
     return config.opacity * (primary ? 1 : .58) * pulse;
   }
 
-  function outline(ctx, image, x, y, width, height, lock) {
+  function outline(ctx, image, x, y, width, height, lock, crop = [0, 0, image.naturalWidth, image.naturalHeight]) {
     const {config, primary, now, reduced} = lock;
     if (config.style === 'Crescent Lock') return;
-    const mask = silhouette(image, width, height, config.thickness, config.color);
+    const mask = silhouette(image, width, height, config.thickness, config.color, crop);
     if (!mask) return;
     const {tile, w, h, pad} = mask;
     ctx.save();
@@ -55,6 +57,14 @@
     ctx.shadowBlur = config.glow * 4;
     ctx.drawImage(tile, x - pad * width / w, y - pad * height / h, tile.width * width / w, tile.height * height / h);
     ctx.restore();
+  }
+
+  function outlineSprite(ctx, image, args, lock) {
+    if (args.length === 4) outline(ctx, image, ...args, lock);
+    else if (args.length === 8) {
+      const [sx, sy, sw, sh, x, y, width, height] = args;
+      outline(ctx, image, x, y, width, height, lock, [sx, sy, sw, sh]);
+    }
   }
 
   function ground(ctx, foot, radius, {config, primary, now, reduced}) {
@@ -92,5 +102,5 @@
     ctx.restore();
   }
 
-  window.BlazingTargetConfirmationLab = Object.freeze({ground, outline, marker});
+  window.BlazingTargetConfirmationLab = Object.freeze({ground, outline, outlineSprite, marker});
 })();

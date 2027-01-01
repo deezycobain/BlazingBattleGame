@@ -32,7 +32,12 @@ export function withCombatPrecisionTargeting(source){
   q.x-=s.labOffset;er=0;
  }`);
  patch("if(s.type==='circle')return d(p,e)<=s.r+er;", "if(s.type==='circle')return Math.hypot(q.x,q.y)<=s.r+er+1e-7;");
- patch('bbShadowPass=false){\n const bbAmaterasuFx', 'bbShadowPass=false,bbTargetLock=null){\n const bbAmaterasuFx');
+ patch('bbShadowPass=false){\n const bbAmaterasuFx', 'bbShadowPass=false,bbTargetLock=null,bbEnemyEffect=null){\n const bbAmaterasuFx');
+ patch('let fx=name?unitFX(name):null;', 'let fx=bbEnemyEffect||(name?unitFX(name):null);');
+ patch('let elapsed=window.BlazingArenaShadows.frameTime-fx.start;', 'let elapsed=(fx.activeClock?(window.BlazingBattlePause?.activeTime?.()??performance.now()):window.BlazingArenaShadows.frameTime)-fx.start;');
+ patch('}else if(S.anim?.unitFX){', '}else if(!bbEnemyEffect&&S.anim?.unitFX){');
+ patch('window.BlazingArenaLighting.capture(ctx,{x,y}),bbAmaterasuBase,lift),name,','window.BlazingArenaLighting.capture(ctx,{x,y}),bbAmaterasuBase,lift,bbTargetLock),name,');
+ patch('(e.sizeScale||1),true);','(e.sizeScale||1),true,null,bbUltimateShot?.reactions?.get(e)||S.bbCascadeKO?.get(e));');
  patch('else {if(isEnemy)window.BlazingUltimate.recordEnemy', 'else {if(bbTargetLock)window.BlazingTargetConfirmationLab.outline(ctx,spriteRef,-w/2,spriteY,w,h,bbTargetLock);if(isEnemy)window.BlazingUltimate.recordEnemy');
  patch('let bbArenaDragPointerId=null;',`let bbArenaDragPointerId=null;
  function bbSelectAmaterasuPrimary(pair,point){
@@ -134,7 +139,7 @@ function previewHits(p,proxy,target){
    if(item.liveHit&&confirmation)item.bbTargetLock={config:confirmation,primary:unit===confirmed[0],now:window.BlazingArenaShadows.frameTime,reduced:bbReduced};`);
  patch('if(rings.capBehind(item.ring))rings.cap(ctx,item.ring);',`if(rings.capBehind(item.ring))rings.cap(ctx,item.ring);
    if(item.bbTargetLock)window.BlazingTargetConfirmationLab.ground(ctx,foot,(unit.r||20)*depth,item.bbTargetLock);`);
- patch('(e.sizeScale||1)\n   ));','(e.sizeScale||1),false,item.bbTargetLock\n   ));');
+ patch('(e.sizeScale||1)\n   ));','(e.sizeScale||1),false,item.bbTargetLock,bbUltimateShot?.reactions?.get(e)||S.bbCascadeKO?.get(e)\n   ));');
  const before=html.indexOf("   const activePlayer=S.ready",html.indexOf(' // BODY PASS — depth sorted.'));
  const body=html.indexOf('   ctx.save();\n   ctx.globalAlpha=1;\n   window.BlazingUltimate.withTarget',before);
  if(before<0||body<0)throw Error('Combat precision enemy preview anchor missing');
