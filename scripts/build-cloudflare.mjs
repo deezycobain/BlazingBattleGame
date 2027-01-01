@@ -6,9 +6,14 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'dist');
 
 const SKIP_TOP = new Set([
-  '.git', '.github', 'node_modules', 'dist', 'scripts', 'test-artifacts', 'dev-tools', '_rollback_v0611', '_not_for_runtime'
+  '.git', '.github', 'node_modules', 'dist', 'scripts', 'test-artifacts', 'dev-tools', '_rollback_v0611', '_not_for_runtime',
+  '_design_references'
 ]);
 const SKIP_FILES = new Set([
+  // Authoring inputs, including the Wong refresh used by tools/unpack_legacy_shinobi.py.
+  'blazing-battle-ember-scout-common-assets-v1.zip', 'blazing-battle-mistblade-idle-attack-sheets.zip',
+  'blazing_battle_element_seals.zip', 'blazing_battle_rarity_option_1_upload.zip',
+  'legacy_of_the_shinobi_jackie_chan_refresh.zip',
   'BlazingBattle_SadaoMaou_Unit_Pack.zip',
   'wrangler.jsonc', 'package.json', 'package-lock.json', 'DEV_SENKU_CHECKPOINT.md', 'DEV_WORKFLOW.md',
   'legacy_of_the_shinobi_banner_pack_v1_under25.zip', 'legacy_of_the_shinobi_banner_pack_v2.zip', 'legacy_of_the_shinobi_banner_pack_v3_clean_cards.zip',
