@@ -1,0 +1,94 @@
+(() => {
+  'use strict';
+  const cache = new Map();
+  const limit = 80;
+  const directions = Array.from({length: 8}, (_, index) => {
+    const angle = index * Math.PI / 4;
+    return [Math.cos(angle), Math.sin(angle)];
+  });
+
+  function silhouette(image, width, height, thickness, color) {
+    if (!image?.naturalWidth || width <= 0 || height <= 0) return null;
+    const ratio = 160 / Math.max(image.naturalWidth, image.naturalHeight);
+    const w = Math.max(1, Math.round(image.naturalWidth * ratio));
+    const h = Math.max(1, Math.round(image.naturalHeight * ratio));
+    const stroke = Math.max(1, Math.round(thickness * w / width));
+    const key = stroke + color;
+    const previous = cache.get(image);
+    if (previous?.key === key) {
+      cache.delete(image);
+      cache.set(image, previous);
+      return previous;
+    }
+    const tile = document.createElement('canvas');
+    const pad = stroke + 2;
+    tile.width = w + pad * 2;
+    tile.height = h + pad * 2;
+    const context = tile.getContext('2d');
+    for (const [x, y] of directions) context.drawImage(image, pad + x * stroke, pad + y * stroke, w, h);
+    context.globalCompositeOperation = 'source-in';
+    context.fillStyle = color;
+    context.fillRect(0, 0, tile.width, tile.height);
+    context.globalCompositeOperation = 'destination-out';
+    context.drawImage(image, pad, pad, w, h);
+    cache.delete(image);
+    const entry = {key, tile, w, h, pad};
+    cache.set(image, entry);
+    if (cache.size > limit) cache.delete(cache.keys().next().value);
+    return entry;
+  }
+
+  function opacity(config, primary, now, reduced) {
+    const pulse = reduced ? 1 : 1 - config.pulse * (.5 + .5 * Math.sin(now / 220));
+    return config.opacity * (primary ? 1 : .58) * pulse;
+  }
+
+  function outline(ctx, image, x, y, width, height, lock) {
+    const {config, primary, now, reduced} = lock;
+    if (config.style === 'Crescent Lock') return;
+    const mask = silhouette(image, width, height, config.thickness, config.color);
+    if (!mask) return;
+    const {tile, w, h, pad} = mask;
+    ctx.save();
+    ctx.globalAlpha *= opacity(config, primary, now, reduced) * (config.style === 'Hybrid' ? .7 : 1);
+    ctx.drawImage(tile, x - pad * width / w, y - pad * height / h, tile.width * width / w, tile.height * height / h);
+    ctx.restore();
+  }
+
+  function ground(ctx, foot, radius, {config, primary, now, reduced}) {
+    if (config.style === 'Chakra Outline') return;
+    const width = Math.max(19, radius + 9);
+    const height = width * .35;
+    const gap = config.style === 'Hybrid' && !primary ? .53 : .23;
+    ctx.save();
+    ctx.strokeStyle = config.color;
+    ctx.globalAlpha = opacity(config, primary, now, reduced);
+    ctx.lineWidth = config.thickness * (primary ? 1 : .75);
+    ctx.lineCap = 'round';
+    ctx.shadowColor = config.color;
+    ctx.shadowBlur = config.glow * 5;
+    ctx.beginPath();
+    ctx.ellipse(foot.x, foot.y, width, height, 0, -.7 + gap, .7 - gap);
+    ctx.moveTo(foot.x + width * Math.cos(Math.PI - .7 + gap), foot.y + height * Math.sin(Math.PI - .7 + gap));
+    ctx.ellipse(foot.x, foot.y, width, height, 0, Math.PI - .7 + gap, Math.PI + .7 - gap);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function marker(ctx, {head, lock}) {
+    const {config, now, reduced} = lock;
+    if (config.style !== 'Hybrid' || !config.marker) return;
+    ctx.save();
+    ctx.globalAlpha = opacity(config, true, now, reduced);
+    ctx.strokeStyle = config.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(head.x - 4, head.y - 10);
+    ctx.lineTo(head.x, head.y - 6);
+    ctx.lineTo(head.x + 4, head.y - 10);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  window.BlazingTargetConfirmationLab = Object.freeze({ground, outline, marker});
+})();

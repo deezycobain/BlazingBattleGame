@@ -24,6 +24,8 @@ export function withCombatPrecisionTargeting(source){
   q.x-=s.labOffset;er=0;
  }`);
  patch("if(s.type==='circle')return d(p,e)<=s.r+er;", "if(s.type==='circle')return Math.hypot(q.x,q.y)<=s.r+er+1e-7;");
+ patch('bbShadowPass=false){\n const bbAmaterasuFx', 'bbShadowPass=false,bbTargetLock=null){\n const bbAmaterasuFx');
+ patch('else {if(isEnemy)window.BlazingUltimate.recordEnemy', 'else {if(bbTargetLock)window.BlazingTargetConfirmationLab.outline(ctx,spriteRef,-w/2,spriteY,w,h,bbTargetLock);if(isEnemy)window.BlazingUltimate.recordEnemy');
  const from=html.indexOf('function previewHits(');
  const to=html.indexOf('function updateFacing()',from);
  if(from<0||to<0)throw Error('Combat precision preview anchor missing');
@@ -74,6 +76,8 @@ function previewHits(p,proxy,target){
  const ultimate=showPlayer&&jutsu&&S.bbUltimateArmed?window.BlazingUltimate.ability(attackUnit):null;
  const aimed=showPlayer&&!support&&proxy.shape;
  const confirmed=aimed?resolvePlayerTargets(activePair,attackUnit,proxy,jutsu,ultimate,false):[];
+ const confirmation=aimed&&window.BlazingDesignLab.enabled()
+  ?window.BlazingDesignLab.get('confirmation',UNIT_NAME_TO_ID[attackUnit.name],ultimate?'ultimate':jutsu?'jutsu':'basic'):null;
  if(aimed){
    const shape=proxy.shape;
    // The committed pair position is the floor-plane destination. Sprite
@@ -88,7 +92,11 @@ function previewHits(p,proxy,target){
  const items=html.indexOf(' for(const item of scene)',ringStart);
  if(ringStart<0||items<0)throw Error('Combat precision HP preview anchor missing');
  patch(html.slice(ringStart,items),'');
- patch('item.liveHit=enemy&&unit.hp>0&&showPlayer&&activePair&&!ringSupport&&previewHits(activePair,ringProxy,unit);','item.liveHit=enemy&&confirmed.includes(unit);');
+ patch('item.liveHit=enemy&&unit.hp>0&&showPlayer&&activePair&&!ringSupport&&previewHits(activePair,ringProxy,unit);',`item.liveHit=enemy&&confirmed.includes(unit);
+   if(item.liveHit&&confirmation)item.bbTargetLock={config:confirmation,primary:unit===confirmed[0],now:window.BlazingArenaShadows.frameTime,reduced:bbReduced};`);
+ patch('if(rings.capBehind(item.ring))rings.cap(ctx,item.ring);',`if(rings.capBehind(item.ring))rings.cap(ctx,item.ring);
+   if(item.bbTargetLock)window.BlazingTargetConfirmationLab.ground(ctx,foot,(unit.r||20)*depth,item.bbTargetLock);`);
+ patch('(e.sizeScale||1)\n   ));','(e.sizeScale||1),false,item.bbTargetLock\n   ));');
  const before=html.indexOf("   const activePlayer=S.ready",html.indexOf(' // BODY PASS — depth sorted.'));
  const body=html.indexOf('   ctx.save();\n   ctx.globalAlpha=1;\n   window.BlazingUltimate.withTarget',before);
  if(before<0||body<0)throw Error('Combat precision enemy preview anchor missing');
@@ -96,7 +104,11 @@ function previewHits(p,proxy,target){
  const lock=html.indexOf("   if(targetLock&&targetLock.color");
  const lockEnd=html.indexOf('\n });',lock);
  if(lock<0||lockEnd<0)throw Error('Combat precision lock anchor missing');
- patch(html.slice(lock,lockEnd),`   if(aimed&&e.hp>0){
+ patch(html.slice(lock,lockEnd),`   if(item.bbTargetLock?.primary){
+     const {head}=window.BlazingArenaAnchors.body(pos,e);
+     window.BlazingIronveil.trackTargetLock({head,lock:item.bbTargetLock},window.BlazingTargetConfirmationLab.marker);
+   }
+   if(!confirmation&&aimed&&e.hp>0){
      const {chest,bounds}=window.BlazingArenaAnchors.body(pos,e);
      window.BlazingIronveil.trackTargetLock(
        {x:chest.x,y:chest.y,width:bounds.width,height:bounds.height,valid:item.liveHit},
