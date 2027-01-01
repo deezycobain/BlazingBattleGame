@@ -154,7 +154,8 @@
 
     ctx.save();
     ctx.translate(origin.x,origin.y+visualOffsetY);
-    if(!precision||s.type!=='circle')ctx.rotate(rotation||0);
+    if(s.lab||!precision||s.type!=='circle')ctx.rotate(rotation||0);
+    if(s.labOffset)ctx.translate(s.labOffset,0);
     if(!precision)ctx.scale(pulse,pulse);
 
     if(icyCone){
@@ -202,6 +203,7 @@
     const path=()=>{
       ctx.beginPath();
       if(s.type==='circle')ctx.arc(0,0,s.r,0,Math.PI*2);
+      else if(s.type==='ellipse')ctx.ellipse(0,0,s.rx,s.ry,0,0,Math.PI*2);
       else if(s.type==='pear'){
         const rear=Number(s.rear??48),reach=Number(s.reach??140),segments=40;
         for(let i=0;i<=segments;i++){
@@ -214,7 +216,11 @@
         }
         ctx.closePath();
       }
-      else if(s.type==='rect')ctx.rect((s.offset_x||0)-s.w/2,(s.offset_y||0)-s.h/2,s.w,s.h);
+      else if(s.type==='rect'){
+        const x=(s.offset_x||0)-s.w/2,y=(s.offset_y||0)-s.h/2;
+        if(s.corner)ctx.roundRect(x,y,s.w,s.h,s.corner);
+        else ctx.rect(x,y,s.w,s.h);
+      }
       else if(s.type==='square')ctx.rect(-s.s/2,-s.s/2,s.s,s.s);
       else if(s.type==='cross'){
         const h=s.l/2,t=s.t/2;
@@ -236,6 +242,29 @@
       }
     };
 
+    if(s.lab){
+      const {color,opacity,thickness,boundary}=s.lab;
+      ctx.fillStyle=color;
+      ctx.globalAlpha=opacity;
+      path();ctx.fill('evenodd');
+      ctx.globalAlpha=.9;
+      ctx.lineWidth=thickness;
+      ctx.strokeStyle=color;
+      if(boundary==='Gradient'){
+        const span=s.r||s.rx||s.w/2||s.o||s.l/2||s.s/2||s.reach||50;
+        const gradient=ctx.createLinearGradient(-span,0,span,0);
+        gradient.addColorStop(0,color+'55');
+        gradient.addColorStop(.65,color);
+        gradient.addColorStop(1,color+'aa');
+        ctx.strokeStyle=gradient;
+      }else if(boundary==='Energy'){
+        ctx.shadowColor=color;
+        ctx.shadowBlur=5;
+      }
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     path();ctx.fill('evenodd');ctx.stroke();
     if(precision&&s.type==='rect')drawWhisperCorners(ctx,(s.offset_x||0)-s.w/2,(s.offset_y||0)-s.h/2,s.w,s.h);
     if(precision&&s.type==='square')drawWhisperCorners(ctx,-s.s/2,-s.s/2,s.s,s.s);

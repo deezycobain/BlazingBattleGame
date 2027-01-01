@@ -3,6 +3,27 @@ import {replaceOne} from './widescreen-preview-entry.mjs';
 export function withCombatPrecisionTargeting(source){
  let html=source;
  const patch=(a,b)=>{html=replaceOne(html,a,b)};
+ patch('return {...u,shape:attackShape(u),rotation}', `const shape=attackShape(u);
+  const pair=S.ready?.kind==='pair'?S.ready.ref:null;
+  const ability=S.action!=='jutsu'?'basic':S.bbUltimateArmed?'ultimate':'jutsu';
+  const labId=UNIT_NAME_TO_ID[u.name]||'';
+  if(!shape||!pair||!window.BlazingDesignLab.enabled()||(ability!=='basic'&&isAllySupportJutsu(u)))return {...u,shape,rotation};
+  const settings=window.BlazingDesignLab.get('geometry',labId,ability);
+  const aimedShape=window.BlazingAttackGeometryLab.geometry(shape,settings);
+  const nearest=(settings.centered||settings.offset!==0||settings.shape!=='Existing')
+   ?aliveEnemies().reduce((best,e)=>!best||d(pair,e)<d(pair,best)?e:best,null):null;
+  const aimCenter=settings.centered&&nearest&&hits(pair,{shape,rotation},nearest)?nearest:null;
+  if(nearest&&!aimCenter)rotation=Math.atan2(nearest.y-pair.y,nearest.x-pair.x);
+  return {...u,shape:aimedShape,rotation,aimCenter}`);
+ patch('function hits(p,u,e){let s=u.shape,q=local(p,u,e),er=e.r||20;', `function hits(p,u,e){
+ const s=u.shape;
+ let q=local(u.aimCenter||p,u,e),er=e.r||20;
+ if(s.lab){
+  const contains=window.BlazingAttackGeometryLab.contains(s,q);
+  if(contains!==null)return contains;
+  q.x-=s.labOffset;er=0;
+ }`);
+ patch("if(s.type==='circle')return d(p,e)<=s.r+er;", "if(s.type==='circle')return Math.hypot(q.x,q.y)<=s.r+er+1e-7;");
  const from=html.indexOf('function previewHits(');
  const to=html.indexOf('function updateFacing()',from);
  if(from<0||to<0)throw Error('Combat precision preview anchor missing');
@@ -46,7 +67,7 @@ function previewHits(p,proxy,target){
  const jutsu=S.action==='jutsu';
  const showPlayer=!!attackUnit&&attackUnit.hp>0&&S.phase==='player'&&!S.anim
   &&!window.BlazingBattlePause?.isPaused?.()
-  &&(S.drag?(!S.bbArenaMagnet?.engaged&&d(activePair,S.dragOrigin)>BB_MAGNET_ENTER):jutsu)
+  &&(S.drag?(!S.bbArenaMagnet?.engaged&&d(activePair,S.dragOrigin)>BB_MAGNET_ENTER):jutsu||window.BlazingDesignLab.enabled())
   &&(!jutsu||window.BlazingChakra.available(attackUnit,S.bbUltimateArmed?'ultimate':'jutsu'));
  const proxy=showPlayer?attackProxy(attackUnit):null;
  const support=jutsu&&attackUnit&&isAllySupportJutsu(attackUnit);
@@ -57,7 +78,7 @@ function previewHits(p,proxy,target){
    const shape=proxy.shape;
    // The committed pair position is the floor-plane destination. Sprite
    // registration offsets and the camera's visual actor scale stay out of range math.
-   const options={origin:activePair,shape,rotation:proxy.rotation||0,bounds:BATTLE_BOUNDS,precision:true};
+   const options={origin:proxy.aimCenter||activePair,shape,rotation:proxy.rotation||0,bounds:BATTLE_BOUNDS,precision:true};
    const draw=window.BlazingBattlefieldRenderer.drawShape;
    window.BlazingIronveil.trackAim(options,point=>hits(activePair,proxy,point),draw);
    draw(ctx,options);
