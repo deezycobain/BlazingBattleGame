@@ -113,7 +113,7 @@
     ctx.stroke();
   }
 
-  function drawShape(ctx,{origin,shape,rotation=0,color,glow=false,visualOffsetY=0,bounds,precision=false,now=performance.now()}){
+  function drawShape(ctx,{origin,shape,rotation=0,color,glow=false,visualOffsetY=0,bounds,precision=false,energy=null,reduced=false,now=performance.now()}){
     const s=shape;
     if(!s)return;
     const icyCone=!precision&&s.type==='cone'&&s.visual_style==='subzero_ice';
@@ -126,6 +126,12 @@
       const w=(bounds.right-bounds.left)-pad*2;
       const h=(bounds.bottom-bounds.top)-pad*2;
       ctx.save();
+      if(energy){
+        ctx.beginPath();ctx.rect(x,y,w,h);
+        window.BlazingCombatReadability.boundary(ctx,energy,now,reduced);
+        ctx.restore();
+        return;
+      }
       const ultimateRed=color==='#ff3548'||color==='#ff3348';
       if(precision){
         ctx.fillStyle='rgba(230,192,126,.032)';
@@ -164,7 +170,9 @@
       return;
     }
 
-    if(precision){
+    if(energy){
+      ctx.shadowBlur=0;
+    }else if(precision){
       ctx.shadowBlur=0;
       ctx.fillStyle='rgba(230,192,126,.035)';
       ctx.strokeStyle='rgba(235,200,136,.66)';
@@ -242,6 +250,12 @@
       }
     };
 
+    if(energy){
+      path();
+      window.BlazingCombatReadability.boundary(ctx,energy,now,reduced);
+      ctx.restore();
+      return;
+    }
     if(s.lab){
       const {color,opacity,thickness,boundary}=s.lab;
       ctx.fillStyle=color;

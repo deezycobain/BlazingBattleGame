@@ -140,7 +140,7 @@ patch('   ctx.globalAlpha=1;\n   if(bbAmaterasuFx)', '   ctx.globalAlpha=koOpaci
 patch('bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null);',
  'bbJohnShot?johnKickCamera(bbJohnShot,performance.now(),bbShotView,bbReduced):null,S.enemies,window.BlazingBattlePause?.activeTime?.()??performance.now(),bbReduced);');
 patch('<head>','<head><script src="runtime/rendering/experiments/arena-attack-lighting.js"></script>');
-patch('<head>','<head><link rel="stylesheet" href="runtime/ui/qa/design-lab.css"><script src="runtime/ui/qa/design-lab.js"></script><script src="runtime/combat/attack-geometry-lab.js"></script><script src="runtime/rendering/experiments/target-confirmation-lab.js"></script>');
+patch('<head>','<head><link rel="stylesheet" href="runtime/ui/qa/design-lab.css"><script src="runtime/ui/qa/design-lab.js"></script><script src="runtime/combat/attack-geometry-lab.js"></script><script src="runtime/rendering/experiments/target-confirmation-lab.js"></script><link rel="stylesheet" href="runtime/ui/qa/combat-readability.css"><script src="runtime/rendering/experiments/combat-readability.js"></script>');
 patch(' updateFacing();\n drawField();',` updateFacing();
  drawField();
  window.BlazingArenaAttackLighting.begin(performance.now(),bbUltimateShot,bbNioShot,bbJohnShot,window.BlazingNioBeam.timing,JOHN_TIMING);

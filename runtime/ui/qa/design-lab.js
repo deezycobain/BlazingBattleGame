@@ -26,6 +26,7 @@
       height: [20, 6, 60, 1],
     },
     energy: {
+      enabled: [true, 'boolean'],
       color: ['#ffffff', 'color'],
       contrast: [3, 0, 8, .25],
       thickness: [3, 1, 8, .25],

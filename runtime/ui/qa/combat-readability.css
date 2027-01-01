@@ -1,0 +1,9 @@
+#bbBattleDock .bb-dock-portrait[data-bb-active-signal] .bb-active-art {
+  outline: 2px solid var(--bb-active-signal-color);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px #101522;
+}
+
+#bbBattleDock .bb-dock-portrait[data-bb-active-signal] .bb-active-art {
+  outline-color: color-mix(in srgb, var(--bb-active-signal-color) calc(var(--bb-active-signal-alpha) * 100%), transparent);
+}
