@@ -84,3 +84,17 @@ The main remaining runtime overrides are Road shared-HP, Road terrain and render
 ## Phase 5 asset follow-up
 
 All 47 postprocessors remain in their Phase 4 order. The deployment asset policy applies through the existing copy and artifact verification steps. Summon warmup ownership moved within `runtime/ui/progression/summon-cinematic.js`. The progression postprocessor still mounts the authored UI. `legacy-shinobi-postprocess.mjs` still injects normalized animation cache and authored motion, `september27-asset-integration-postprocess.mjs` still writes active visual mappings, and the active animation and sprite postprocessors still generate runtime contracts. Canonical media aliases and source-tree exclusions were insufficient to retire any of those outputs. See [ASSET_PIPELINE.md](ASSET_PIPELINE.md) for current ownership and route dependencies.
+
+## Phase 6 performance follow-up
+
+The build still runs 47 postprocessors. The shipped frame loader owns deferred frame sequences and encounter registrations. The shared combat presentation controller owns the existing asset-ready gate. Nio, Johnny Fore, Itachi, Maou, Obito, and Scorpion register their approved groups at their existing integration points. The Nio controller rewrite and the Johnny and Maou encounter array splices are gone. Uploaded effects are resolved only by consumers, and unused eager crow images were removed from the Itachi emitter. Their art files remain in the asset tree.
+
+| Remaining responsibility | Debt and verification needed before migration |
+| --- | --- |
+| `scripts/combat-stabilization-postprocess.mjs` | Still wires the generated battle entry and configured action lifecycle into the controller. Keep the readiness and impact tests attached to the authoritative source before retiring the generated adapter. |
+| Nio, Johnny, common-fire, legacy and Maou integration | Generated templates still carry action names, image paths, side effects and QA switches. Migrate data registration in each owning system after validating legacy, animation QA and active roster variants. |
+| `scripts/uploaded-character-motion-postprocess.mjs`, animation V2, September 27 and visual normalization passes | Selected assets have several frame registries and compatibility lookups. Several legacy source sheets still crop or decode in the browser. Record each consumer before changing image representation, sprite registration or fallbacks. |
+| Unified landscape finalizer and Ironveil entry | Still adapt legacy rendering, action dispatch, and pause-aware cast behavior. The battlefield loader defers artwork to the picker or a direct battle entry. Carry map load failure, restoration, and alternate-entry tests through any future consolidation. |
+| Home and progression passes | The landscape route uses its approved initial art and drops the hidden wallpaper audit. The remaining compatibility layers still attach DOM observers, Home menus and progression behavior. |
+
+The preview cache and font transport options belong to `scripts/serve-dist.mjs`. They do not change the generated game, font bytes, or Cloudflare settings.

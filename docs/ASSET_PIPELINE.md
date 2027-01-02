@@ -31,3 +31,10 @@ The Phase 5 inventory includes paths emitted under `dist/`, observed network ini
 - Evaluate any recode by decoded pixel equality, alpha bounds, color metadata, size and decode costs. Atlas sampling does not justify converting a full animation set. Do not add a runtime rewrite to route around an asset path conflict.
 
 The build dependency register remains [BUILD_POSTPROCESSOR_MAP.md](BUILD_POSTPROCESSOR_MAP.md). The first post-cleanup gameplay milestone remains combat readability and QA usability refinement.
+
+## Phase 6 loading contract
+
+- The unified Home can initialize without drawing the battle canvas, loading the selected battlefield, or creating registered combat images. The picker warms the active team once it becomes visible. A direct combat entry uses the same readiness gate even when the picker is skipped.
+- `runtime/animation/frame-runtime.js` owns deferred frame arrays and encounter registration. Readiness in `runtime/combat/combat-presentation-controller.js` joins selected idle and Basic frames with registered movement, recoil, casts and VFX. The first frame access starts the sequence. Already instantiated images are reused within the document.
+- `runtime/rendering/experiments/ironveil-layered.js` creates one artwork promise for the selected map. The landscape touch and desktop browser entry logic can use it without changing Home's readiness definition. The generated Arena encounter still prepares all distinct enemy families in its seeded plan, including later waves, so reinforcement transitions require no asset download.
+- The optional owner-preview configuration negotiates Brotli for the original archive fonts. Content-addressed embedded files can be reused as immutable resources. Other files revalidate with representation-specific ETags. Generated game configuration and production cache settings retain their separate ownership.
