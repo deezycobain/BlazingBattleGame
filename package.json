@@ -23,7 +23,7 @@
     "test:chakra": "node scripts/test-chakra-v2.mjs",
     "smoke:chakra": "node scripts/chakra-v2-browser-smoke.mjs",
     "smoke:landscape": "node scripts/landscape-experiment-smoke.mjs && node scripts/landscape-combat-smoke.mjs",
-    "postbuild": "node scripts/landscape-experiment-postprocess.mjs && node scripts/widescreen-preview-postprocess.mjs && node scripts/unified-landscape-postprocess.mjs",
+    "postbuild": "node scripts/landscape-experiment-postprocess.mjs && node scripts/widescreen-preview-postprocess.mjs && node scripts/unified-landscape-postprocess.mjs && node scripts/copilot-cinematic-postprocess.mjs",
     "smoke:unified": "node scripts/unified-landscape-browser-smoke.mjs"
   },
   "devDependencies": {
