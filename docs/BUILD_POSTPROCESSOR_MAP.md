@@ -80,3 +80,7 @@ flowchart LR
 - Persistence and QA: collection, economy and Road persistence own their keys. The build still emits QA account copies and mode-specific results. Preserve their origin and namespace behavior.
 
 The main remaining runtime overrides are Road shared-HP, Road terrain and renderer wrappers, Road initiative/map scaling, legacy Home compatibility writers, summon presentation timer/handler wrappers, document capture input routing, portrait/Arena compatibility adapters and generated QA ownership/economy bridges.
+
+## Phase 5 asset follow-up
+
+All 47 postprocessors remain in their Phase 4 order. The deployment asset policy applies through the existing copy and artifact verification steps. Summon warmup ownership moved within `runtime/ui/progression/summon-cinematic.js`. The progression postprocessor still mounts the authored UI. `legacy-shinobi-postprocess.mjs` still injects normalized animation cache and authored motion, `september27-asset-integration-postprocess.mjs` still writes active visual mappings, and the active animation and sprite postprocessors still generate runtime contracts. Canonical media aliases and source-tree exclusions were insufficient to retire any of those outputs. See [ASSET_PIPELINE.md](ASSET_PIPELINE.md) for current ownership and route dependencies.
