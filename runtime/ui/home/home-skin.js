@@ -171,8 +171,7 @@ function utilityButton(key,label,asset){
 }
 
 function navButton(key,label,asset){
- const canDefer=document.documentElement.hasAttribute('data-bb-v09-shell');
- return `<button class="bb-home-v4-nav" type="button" data-nav="${key}" aria-label="${label}"><img src="${ASSET}${asset}"${canDefer?' loading="lazy"':''} alt="" draggable="false"><span class="bb-home-v4-sr">${label}</span></button>`;
+ return `<button class="bb-home-v4-nav" type="button" data-nav="${key}" aria-label="${label}"><img src="${ASSET}${asset}" alt="" draggable="false"><span class="bb-home-v4-sr">${label}</span></button>`;
 }
 
 function ensureShell(root){
@@ -217,9 +216,9 @@ function ensureShell(root){
 
   <nav class="bb-home-v4-dock" aria-label="Main menu">
    ${navButton('battle','Battle','navigation/battle.png')}
-   ${navButton('summon','Summon','navigation/summon.png')}
+   ${navButton('summon','Summon','navigation/summon-scroll-v2.png')}
    ${navButton('units','Units','navigation/units.png')}
-   ${navButton('forge','Forge','navigation/forge.png')}
+   ${navButton('forge','Forge','navigation/forge-scroll-v2.png')}
   </nav>
 
   <section class="bb-home-v4-battle" hidden aria-label="Battle modes">

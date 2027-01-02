@@ -3,15 +3,8 @@
 const SHELL_ID='bbHomeApproved';
 const STYLE_ID='bb-main-logo-style';
 const SLOT_CLASS='bb-main-logo-slot';
-const ART=Object.freeze({
-  logo:'assets/ui/home/branding/blazing-battle-logo-v2.png',
-  wallpaper:'assets/ui/home/backgrounds/home-wallpaper-v2.png',
-  battle:'assets/ui/home/navigation/battle.png',
-  summon:'assets/ui/home/navigation/summon-scroll-v2.png',
-  units:'assets/ui/home/navigation/units.png',
-  forge:'assets/ui/home/navigation/forge-scroll-v2.png'
-});
-const LOGO=ART.logo;
+const LOGO='assets/ui/home/branding/blazing-battle-logo-v2.png';
+const WALLPAPER='assets/ui/home/backgrounds/home-wallpaper-v2.png';
 const WIDE_WALLPAPER='assets/ui/home/backgrounds/obsidian-ember-sanctuary.webp';
 const WIDE_LOGO='assets/ui/home/branding/blazing-battle-obsidian-ember.png';
 function syncWideBrand(slot){
@@ -50,7 +43,7 @@ function ensureStyle(){
   style.id=STYLE_ID;
   style.textContent=`
 html body #menuScreen.bb-home-theme.bb-home-v4:before{
-  background-image:linear-gradient(180deg,rgba(10,8,13,.03) 0%,rgba(10,8,13,.02) 44%,rgba(9,7,12,.28) 72%,rgba(7,6,10,.72) 100%),url("${ART.wallpaper}")!important;
+  background-image:linear-gradient(180deg,rgba(10,8,13,.03) 0%,rgba(10,8,13,.02) 44%,rgba(9,7,12,.28) 72%,rgba(7,6,10,.72) 100%),url("${WALLPAPER}")!important;
   background-size:cover!important;background-repeat:no-repeat!important;background-position:center 45%!important;
   filter:saturate(1.06) contrast(1.03)!important;
 }
@@ -86,18 +79,6 @@ html body #menuScreen.bb-home-theme.bb-home-v4:before{
   document.head.appendChild(style);
 }
 
-function syncNav(shell){
-  const map={battle:ART.battle,summon:ART.summon,units:ART.units,forge:ART.forge};
-  shell.querySelectorAll('.bb-home-v4-nav[data-nav]').forEach(btn=>{
-    const src=map[btn.dataset.nav];
-    const img=btn.querySelector('img');
-    if(!src||!img)return;
-    if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-    if(img.getAttribute('alt')!=='')img.setAttribute('alt','');
-    if(img.getAttribute('draggable')!=='false')img.setAttribute('draggable','false');
-  });
-}
-
 function install(){
   ensureStyle();
   const shell=document.getElementById(SHELL_ID);
@@ -116,7 +97,6 @@ function install(){
     const img=slot.querySelector('img');
     if(img&&img.getAttribute('src')!==LOGO)img.setAttribute('src',LOGO);
   }
-  syncNav(shell);
   const branding=wide?'obsidian-ember-v102':'scroll-v2';
   if(shell.dataset.bbMainLogo!==branding)shell.dataset.bbMainLogo=branding;
   if(shell.dataset.bbMainMenuArt!=='scroll-v2')shell.dataset.bbMainMenuArt='scroll-v2';
