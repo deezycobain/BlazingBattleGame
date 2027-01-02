@@ -196,5 +196,7 @@ function auditHomeWallpaper(){
 
 window.addEventListener('bb:economy',syncHud);
 window.BlazingMatchResults=Object.freeze({returnHome,launch,syncHud,renderRoadIntermission});
-labelSecondaryButtons();syncHud();auditHomeWallpaper();setInterval(tick,180);
+labelSecondaryButtons();syncHud();
+if(!document.documentElement.hasAttribute('data-bb-v09-shell'))auditHomeWallpaper();
+setInterval(tick,180);
 })();

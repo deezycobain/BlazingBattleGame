@@ -171,7 +171,8 @@ function utilityButton(key,label,asset){
 }
 
 function navButton(key,label,asset){
- return `<button class="bb-home-v4-nav" type="button" data-nav="${key}" aria-label="${label}"><img src="${ASSET}${asset}" alt="" draggable="false"><span class="bb-home-v4-sr">${label}</span></button>`;
+ const canDefer=document.documentElement.hasAttribute('data-bb-v09-shell');
+ return `<button class="bb-home-v4-nav" type="button" data-nav="${key}" aria-label="${label}"><img src="${ASSET}${asset}"${canDefer?' loading="lazy"':''} alt="" draggable="false"><span class="bb-home-v4-sr">${label}</span></button>`;
 }
 
 function ensureShell(root){

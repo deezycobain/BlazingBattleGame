@@ -102,15 +102,15 @@ function install(){
   ensureStyle();
   const shell=document.getElementById(SHELL_ID);
   if(!shell)return false;
+  const wide=document.documentElement.hasAttribute('data-bb-v09-shell');
   let slot=shell.querySelector('.'+SLOT_CLASS);
   if(!slot){
     slot=document.createElement('div');
     slot.className=SLOT_CLASS;
     slot.setAttribute('aria-label','Blazing Battle');
-    slot.innerHTML=`<img src="${LOGO}" alt="Blazing Battle" draggable="false">`;
+    if(!wide)slot.innerHTML=`<img src="${LOGO}" alt="Blazing Battle" draggable="false">`;
     shell.appendChild(slot);
   }
-  const wide=document.documentElement.hasAttribute('data-bb-v09-shell');
   if(wide)syncWideBrand(slot);
   else {
     const img=slot.querySelector('img');

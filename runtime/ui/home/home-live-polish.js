@@ -13,13 +13,16 @@ function ensureStyle(){
  const style=document.createElement('style');
  style.id=STYLE_ID;
  style.textContent=`
+@media (orientation:landscape){
+ html[data-bb-v09-shell] #menuScreen{--bb-live-wallpaper:var(--bb-home-wallpaper,none)}
+}
 #menuScreen.bb-home-theme.bb-home-v4{
  --bb-home-bg-x:0px;--bb-home-bg-y:0px;--bb-home-leader-x:0px;--bb-home-leader-y:0px;--bb-home-ui-x:0px;--bb-home-ui-y:0px;
  background:#0d1018!important;
 }
 #menuScreen.bb-home-theme.bb-home-v4:before{
  inset:-5%!important;
- background-image:linear-gradient(180deg,rgba(8,9,15,.02) 0%,rgba(8,9,15,.02) 47%,rgba(10,7,12,.22) 70%,rgba(7,5,9,.76) 100%),url("${ORIGINAL_WALLPAPER}")!important;
+ background-image:linear-gradient(180deg,rgba(8,9,15,.02) 0%,rgba(8,9,15,.02) 47%,rgba(10,7,12,.22) 70%,rgba(7,5,9,.76) 100%),var(--bb-live-wallpaper,url("${ORIGINAL_WALLPAPER}"))!important;
  background-size:cover!important;background-repeat:no-repeat!important;background-position:center center!important;
  filter:saturate(1.04) contrast(1.02)!important;
  transform:translate3d(var(--bb-home-bg-x),var(--bb-home-bg-y),0) scale(1.08)!important;
