@@ -1,7 +1,7 @@
 name: Landscape experiment check
 on:
   push:
-    branches: [experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration, feature/obsidian-ember-menu, feature/v5-arena-lighting-qa, feature/v105-floating-tactical]
+    branches: [experiment/copilot-cinematic-director, experiment/landscape-combat, experiment/widescreen-full-game, experiment/nio-combat-qa, experiment/johnny-fore-qa, experiment/v090-landscape-integration, feature/obsidian-ember-menu, feature/v5-arena-lighting-qa, feature/v105-floating-tactical]
   workflow_dispatch:
 permissions:
   contents: read
@@ -66,6 +66,18 @@ jobs:
           npm run smoke:landscape || failed=1
           node scripts/ironveil-layered-browser-smoke.mjs || failed=1
           exit "$failed"
+      - name: Verify Ascension unified entry
+        if: github.ref_name == 'experiment/copilot-cinematic-director'
+        run: |
+          grep -Fq 'runtime/rendering/experiments/copilot-cinematic-director.js' dist/index.html
+          PORT=4174 node scripts/serve-dist.mjs >/tmp/bb-ascension.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4174/ >/dev/null; then break; fi
+            sleep 1
+          done
+          BB_SMOKE_URL=http://127.0.0.1:4174/ BB_EXPECT_COMMIT="$GITHUB_SHA" npm run smoke:unified
       - uses: actions/upload-artifact@v4
         if: always()
         with:
