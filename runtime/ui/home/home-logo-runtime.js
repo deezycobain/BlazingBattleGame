@@ -130,5 +130,5 @@ function start(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
 else start();
-window.BlazingMainLogo={install,syncNav,asset:LOGO,art:ART};
+window.BlazingMainLogo={install,asset:LOGO,art:{logo:LOGO,wallpaper:WALLPAPER}};
 })();
