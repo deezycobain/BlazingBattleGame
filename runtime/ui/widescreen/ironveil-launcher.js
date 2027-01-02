@@ -111,6 +111,7 @@
   }
   const steamKey = 'steam';
   let artReady = false;
+  let artRequested = false;
   let battleArtFailed = false;
   let field;
 
@@ -182,7 +183,16 @@
   function sync() {
     const wasHidden = launcher.hidden;
     launcher.hidden = (unified && location.hash !== route) || battle.classList.contains('active') || team.style.display === 'block';
-    if (unified && wasHidden && !launcher.hidden) centerSelection?.();
+    if (!launcher.hidden && !artRequested) {
+      artRequested = true;
+      arena.ready.catch(() => {
+        status.textContent = 'Battlefield art failed to load. Reload to retry.';
+      });
+    }
+    if (unified && wasHidden && !launcher.hidden) {
+      centerSelection?.();
+      window.BlazingCombatPresentation.warmTeam(window.getActiveTeam());
+    }
     const pending=floating&&focusedMap.id!==arena.selectedMap.id;
     start.disabled=mapNavigating||!landscape.matches||(!pending&&(!artReady||!window.BlazingBattleEntry?.startRoad));
     if(!battleArtFailed)start.textContent=pending?'Load '+focusedMap.title:(unified?'Start battle':'Start test battle');
@@ -223,7 +233,7 @@
   document.addEventListener('fullscreenchange', refreshViewport);
   fitViewport();
   window.addEventListener('load', sync, { once: true });
-  window.BlazingIronveil.ready.then(mode => {
+  window.addEventListener('bb:arena-art-ready', ({detail:mode}) => {
     const { masterURL, flatURL } = window.BlazingIronveil;
     if (flatURL) {
       battle.style.setProperty('--bb-flat-arena-plate', `url("${flatURL}")`);
@@ -241,7 +251,7 @@
       : mode === 'partial' ? 'Some foreground art is unavailable.'
       : !masterURL ? 'Master artwork unavailable. Using the previous layered artwork.' : '';
     sync();
-  });
+  }, {once:true});
   sync();
 })();
 

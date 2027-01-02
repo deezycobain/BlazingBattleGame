@@ -255,7 +255,7 @@ export async function verifyFinalArtifact(directory) {
     const html = pages[entry];
     if (!html) continue;
     for (const action of ['IDLE','RUN','ATTACK','CAST']) {
-      const pattern = new RegExp('const NIO_' + action + '_FRAMES=[^;]*?loadFrames\\((\\[[^\\]]*\\])\\)');
+      const pattern = new RegExp('const NIO_' + action + '_FRAMES=[^;]*?loadFrames\\((\\[[^\\]]*\\])(?:,\\{defer:[^}]*\\})?\\)');
       await inlineFrames(html, entry, 'Nio ' + action, html.match(pattern), []);
     }
     await inlineFrames(html, entry, 'Johnny Fore actions', html.match(/Object\.entries\((\{[^\n]*?\})\)\.map\(\(\[k,p\]\)/),

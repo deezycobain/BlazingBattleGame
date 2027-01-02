@@ -15,9 +15,6 @@ export function withArenaBodyScale(controller) {
   controller = replaceOne(controller,'if(factor===1)return {height,width,y};', "if(['Ashbound Foot Soldier','Cinder Brute'].includes(name))return {height:height*factor,width:width*factor,y:y+height-height*factor*461/512};\n if(factor===1)return {height,width,y};");
   // Nio's running frames must face where he actually travels, including the
   // normal configured melee return; the other fighters keep their old behavior.
-  // The controller owns encounter readiness; include both sequences only for Nio.
-  controller = replaceOne(controller, 'flattenImages(actor?.attack,images)}',
-    "flattenImages(actor?.attack,images);if(actor?.name==='Nio')flattenImages(window.BB_NIO_QA_ACTION_FRAMES,images)}");
   controller = replaceOne(controller, "if(phase==='approach'){const t=", "if(phase==='approach'){if((['Nio','Johnny Fore','Ashbound Foot Soldier','Cinder Brute'].includes(unitName)||unitName.startsWith('Ashbound Foot Soldier ')||unitName.startsWith('Cinder Brute ')))lockFacing(live,unitName,from,contact);const t=");
   controller = replaceOne(controller, "phase='return';attackStart=now;if(live.attackPose)", "phase='return';attackStart=now;if((['Nio','Johnny Fore','Ashbound Foot Soldier','Cinder Brute'].includes(unitName)||unitName.startsWith('Ashbound Foot Soldier ')||unitName.startsWith('Cinder Brute ')))lockFacing(live,unitName,contact,from);if(live.attackPose)");
   return withDeferredConfiguredReturn(controller);
@@ -220,13 +217,12 @@ export async function createIronveilEntry(landscape) {
 </head>`);
   patch("window.BB_LANDSCAPE_MAP||fallback", 'fallback');
   patch("state.log='IRONVEIL BRIDGE — Widescreen combat experiment';", "state.log=window.BlazingIronveil.selectedMap.title+' — Landscape battlefield';");
-  patch('function render(){\n try{', `function render(){
- try{
- window.BlazingIronveil.fit(ctx,S,BATTLE_BOUNDS,RENDER_DPR);
+  patch(' // Start every frame from a known-good canvas state.', ` window.BlazingIronveil.fit(ctx,S,BATTLE_BOUNDS,RENDER_DPR);
  const bbNioShot=S.floaters?.find(f=>f.kind==='nioEnergyBeam'&&actionTokenAlive(f.actionToken));
  const bbMaouShot=S.floaters?.find(f=>f.kind==='bbMaouAwakening'&&actionTokenAlive(f.actionToken));
  const bbArena=window.BlazingIronveil,bbShotView={left:bbArena.left,width:bbArena.width,height:H,top:bbArena.visibleTop},bbReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- bbArena.setCinematicCamera(ctx,bbNioShot?window.BlazingNioBeam.camera(bbNioShot,performance.now(),bbShotView,bbReduced):bbMaouShot?bbArenaMaouShot(bbMaouShot,performance.now(),bbShotView,bbReduced):null);`);
+ bbArena.setCinematicCamera(ctx,bbNioShot?window.BlazingNioBeam.camera(bbNioShot,performance.now(),bbShotView,bbReduced):bbMaouShot?bbArenaMaouShot(bbMaouShot,performance.now(),bbShotView,bbReduced):null);
+ // Start every frame from a known-good canvas state.`);
   patch(' let r=cvs.getBoundingClientRect();\n return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};',
     ' return window.BlazingIronveil.inputPoint(cvs,ev,S);');
   patch('ctx.fillRect(0,0,W,H);ctx.restore()}',

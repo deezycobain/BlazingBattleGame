@@ -102,29 +102,34 @@ const pairStyle=`<style id="bb-team-pair-style">
 html=html.replace(/<\/head>/i,pairStyle+'</head>');
 
 const frameRuntime=String.raw`
-const ITACHI_IDLE_FRAMES=makeImageFrames([
+const ITACHI_IDLE_FRAMES=window.BlazingFrameRuntime.loadFrames([
  'assets/characters/itachi/sprites/runtime/idle/frame_01.png','assets/characters/itachi/sprites/runtime/idle/frame_02.png','assets/characters/itachi/sprites/runtime/idle/frame_03.png','assets/characters/itachi/sprites/runtime/idle/frame_04.png','assets/characters/itachi/sprites/runtime/idle/frame_05.png','assets/characters/itachi/sprites/runtime/idle/frame_06.png','assets/characters/itachi/sprites/runtime/idle/frame_07.png','assets/characters/itachi/sprites/runtime/idle/frame_08.png','assets/characters/itachi/sprites/runtime/idle/frame_09.png','assets/characters/itachi/sprites/runtime/idle/frame_10.png','assets/characters/itachi/sprites/runtime/idle/frame_11.png','assets/characters/itachi/sprites/runtime/idle/frame_12.png'
-]);
-const ITACHI_RUN_FRAMES=makeImageFrames([
+],{defer:document.documentElement.hasAttribute('data-bb-unified')});
+const ITACHI_RUN_FRAMES=window.BlazingFrameRuntime.loadFrames([
  'assets/characters/itachi/sprites/runtime/run/frame_01.png','assets/characters/itachi/sprites/runtime/run/frame_02.png','assets/characters/itachi/sprites/runtime/run/frame_03.png','assets/characters/itachi/sprites/runtime/run/frame_04.png','assets/characters/itachi/sprites/runtime/run/frame_05.png','assets/characters/itachi/sprites/runtime/run/frame_06.png','assets/characters/itachi/sprites/runtime/run/frame_07.png','assets/characters/itachi/sprites/runtime/run/frame_08.png','assets/characters/itachi/sprites/runtime/run/frame_09.png','assets/characters/itachi/sprites/runtime/run/frame_10.png','assets/characters/itachi/sprites/runtime/run/frame_11.png','assets/characters/itachi/sprites/runtime/run/frame_12.png'
-]);
-const ITACHI_BASIC_FRAMES=makeImageFrames([
+],{defer:document.documentElement.hasAttribute('data-bb-unified')});
+const ITACHI_BASIC_FRAMES=window.BlazingFrameRuntime.loadFrames([
  'assets/characters/itachi/sprites/runtime/attack/basic/frame_01.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_02.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_03.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_04.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_05.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_06.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_07.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_08.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_09.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_10.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_11.png','assets/characters/itachi/sprites/runtime/attack/basic/frame_12.png'
-]);
-const ITACHI_CROW_ATTACK_VFX_FRAMES=makeImageFrames([
+],{defer:document.documentElement.hasAttribute('data-bb-unified')});
+const ITACHI_CROW_ATTACK_VFX_FRAMES=window.BlazingFrameRuntime.loadFrames([
  'assets/characters/itachi/vfx/basic/crows/runtime/frame_01.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_02.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_03.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_04.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_05.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_06.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_07.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_08.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_09.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_10.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_11.png','assets/characters/itachi/vfx/basic/crows/runtime/frame_12.png'
-]);
-const ITACHI_TSUKUYOMI_FRAMES=makeImageFrames([
+],{defer:document.documentElement.hasAttribute('data-bb-unified')});
+const ITACHI_TSUKUYOMI_FRAMES=window.BlazingFrameRuntime.loadFrames([
  'assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_01.png','assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_02.png','assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_03.png','assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_04.png','assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_05.png','assets/characters/itachi/sprites/runtime/jutsu/tsukuyomi/cast/frame_06.png'
-]);
-const ITACHI_TSUKUYOMI_OVERLAY_FRAMES=makeImageFrames([
+],{defer:document.documentElement.hasAttribute('data-bb-unified')});
+const ITACHI_TSUKUYOMI_OVERLAY_FRAMES=window.BlazingFrameRuntime.loadFrames([
  'assets/characters/itachi/vfx/jutsu/tsukuyomi/overlay/frame_01.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/overlay/frame_02.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/overlay/frame_03.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/overlay/frame_04.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/overlay/frame_05.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/overlay/frame_06.png'
-]);
-const ITACHI_TSUKUYOMI_MANDALA_FRAMES=makeImageFrames([
+],{defer:document.documentElement.hasAttribute('data-bb-unified')});
+const ITACHI_TSUKUYOMI_MANDALA_FRAMES=window.BlazingFrameRuntime.loadFrames([
  'assets/characters/itachi/vfx/jutsu/tsukuyomi/mandala/frame_01.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/mandala/frame_02.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/mandala/frame_03.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/mandala/frame_04.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/mandala/frame_05.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/mandala/frame_06.png'
-]);
-const ITACHI_TSUKUYOMI_TARGET_FRAMES=makeImageFrames([
+],{defer:document.documentElement.hasAttribute('data-bb-unified')});
+const ITACHI_TSUKUYOMI_TARGET_FRAMES=window.BlazingFrameRuntime.loadFrames([
  'assets/characters/itachi/vfx/jutsu/tsukuyomi/target/frame_01.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/target/frame_02.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/target/frame_03.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/target/frame_04.png','assets/characters/itachi/vfx/jutsu/tsukuyomi/target/frame_05.png'
+],{defer:document.documentElement.hasAttribute('data-bb-unified')});
+window.BlazingFrameRuntime.registerEncounterFrames('Itachi',()=>[
+ ITACHI_IDLE_FRAMES,ITACHI_RUN_FRAMES,ITACHI_BASIC_FRAMES,ITACHI_CROW_ATTACK_VFX_FRAMES,
+ ITACHI_TSUKUYOMI_FRAMES,ITACHI_TSUKUYOMI_OVERLAY_FRAMES,ITACHI_TSUKUYOMI_MANDALA_FRAMES,ITACHI_TSUKUYOMI_TARGET_FRAMES,
+ window.BlazingUltimate?.preload()
 ]);
 function ensureItachiTsukuyomiCinematic(){
  let style=document.getElementById('bb-itachi-tsukuyomi-style');
@@ -181,10 +186,6 @@ function startItachiTsukuyomiCinematic(totalDuration,nightmareAt,revealAt){
  window.__bbItachiTsukuyomiStop=stop;
  return stop;
 }
-const ITACHI_CROW_BURST=new Image();ITACHI_CROW_BURST.src='assets/characters/itachi/vfx/basic/crows/crow_chakra_burst.png';
-const ITACHI_CROW_SWARM=new Image();ITACHI_CROW_SWARM.src='assets/characters/itachi/vfx/basic/crows/crow_swarm.png';
-const ITACHI_CROW_VORTEX=new Image();ITACHI_CROW_VORTEX.src='assets/characters/itachi/vfx/basic/crows/crow_vortex_ring.png';
-const ITACHI_CROW_FEATHERSTORM=new Image();ITACHI_CROW_FEATHERSTORM.src='assets/characters/itachi/vfx/basic/crows/crow_featherstorm.png';
 `;
 const idleAnchor='function unitIdleFrames(name){';
 const idleAt=html.indexOf(idleAnchor);
@@ -358,7 +359,7 @@ for(const marker of [
   "const DEFAULT_ACTIVE_TEAM=Object.freeze(['Scorpion','Itachi','Egyptian Gaara','Solar Pharaoh Naruto','Obito','Madara']);",
   "const TEAM_STORAGE_KEY='blazingBattle.activeTeam.v6';",
   'ITACHI_IDLE_FRAMES','ITACHI_RUN_FRAMES','ITACHI_BASIC_FRAMES','ITACHI_CROW_ATTACK_VFX_FRAMES','ITACHI_TSUKUYOMI_FRAMES','ITACHI_TSUKUYOMI_OVERLAY_FRAMES','ITACHI_TSUKUYOMI_MANDALA_FRAMES','ITACHI_TSUKUYOMI_TARGET_FRAMES',
-  'crow_chakra_burst.png','crow_swarm.png','crow_vortex_ring.png','crow_featherstorm.png','vfx/basic/crows/runtime/frame_12.png','drawItachiCrowFrame',
+  'vfx/basic/crows/runtime/frame_12.png','drawItachiCrowFrame',
   "if(name==='Itachi')return ITACHI_IDLE_FRAMES",
   "if(name==='Itachi'){if(kind==='tsukuyomi'",
   'function animateItachiCrowStrike(','function animateItachiTsukuyomi(','function ensureItachiTsukuyomiCinematic(','function startItachiTsukuyomiCinematic(',

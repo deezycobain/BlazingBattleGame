@@ -279,7 +279,14 @@
     return loadState;
   }
 
-  const ready = loadArtwork();
+  let artwork;
+  function prepareArtwork() {
+    artwork ??= loadArtwork().then(mode => {
+      window.dispatchEvent(new CustomEvent('bb:arena-art-ready', { detail: mode }));
+      return mode;
+    });
+    return artwork;
+  }
 
   function measure(element, rect) {
     field = element;
@@ -569,7 +576,7 @@
   document.addEventListener('visibilitychange', () => { previousFrame = null; });
   window.BlazingIronveil = Object.freeze({
     get visibleTop(){return visibleTop;},
-    ready, actorScale, measure, fit, setCinematicCamera, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
+    get ready() { return prepareArtwork(); }, actorScale, measure, fit, setCinematicCamera, inputPoint, drawBackground, protectActor, trackAim, trackTargetLock, drawForeground, drawAtmosphere, drawIndicators,
     get masterURL() { return masterURL; },
     get flatURL() { return flatURL; },
     maps, selectedMap,

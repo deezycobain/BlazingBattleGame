@@ -4561,6 +4561,10 @@ function drawVictoryOverlay(){
 }
 
 function render(){
+ if(!gameStarted||!battleScreen.classList.contains('active')){
+   requestAnimationFrame(render);
+   return;
+ }
  try{
  // Start every frame from a known-good canvas state.
  ctx.globalAlpha=1;
@@ -4891,24 +4895,29 @@ function render(){
  requestAnimationFrame(render);
 }
 
+const meterIcons=[];
 function updateMeter(){
- [...meter.querySelectorAll('.icon')].forEach(n=>n.remove());
- let entries=[];
- S.pairs.forEach((p,i)=>{if(pairAlive(p)){ensureFront(p);entries.push({label:front(p).mark,name:front(p).name,speed:front(p).speed,g:p.gauge,color:COLORS[i]})}});
- S.enemies.forEach(e=>{if(e.hp>0)entries.push({label:e.boss?'BOSS':'E'+e.mark,name:e.name,speed:e.speed,g:e.gauge,color:'#d84b54'})});
- entries.forEach(e=>{
- let n=document.createElement('div');
- n.className='icon';
- n.style.background=e.color;
+ const entries=[];
+ S.pairs.forEach((p,i)=>{if(pairAlive(p)){ensureFront(p);entries.push({label:front(p).mark,g:p.gauge,color:COLORS[i]})}});
+ S.enemies.forEach(e=>{if(e.hp>0)entries.push({label:e.boss?'BOSS':'E'+e.mark,g:e.gauge,color:'#d84b54'})});
  const startX=26;
- const readyInset=13; // must match .ready { right:13px }
+ const readyInset=13; // matches the inset in .ready
  const readyX=Math.max(startX,meter.clientWidth-readyInset);
- const progress=Math.min(100,Math.max(0,e.g))/100;
- const centerX=startX+(readyX-startX)*progress;
- n.style.left=`${centerX-21}px`;
- n.textContent=e.label;
- meter.appendChild(n)
-})
+ while(meterIcons.length>entries.length)meterIcons.pop().remove();
+ entries.forEach(({label,g,color},i)=>{
+   let icon=meterIcons[i];
+   if(!icon){
+     icon=document.createElement('div');
+     icon.className='icon';
+     meter.appendChild(icon);
+     meterIcons.push(icon);
+   }
+   const x=startX+(readyX-startX)*Math.min(100,Math.max(0,g))/100;
+   const left=`${x-21}px`;
+   if(icon.style.left!==left)icon.style.left=left;
+   if(icon.dataset.color!==color){icon.dataset.color=color;icon.style.background=color;}
+   if(icon.textContent!==label)icon.textContent=label;
+ });
 }
 
 function tacticalTickerItems(){

@@ -8,6 +8,11 @@ async function decodeImage(image,label='battle image'){
  catch(error){throw new Error(`${label} failed to decode: ${image.currentSrc||image.src||'unknown source'}`,{cause:error})}
 }
 function flattenImages(value,out=new Set()){if(!value)return out;if(typeof HTMLImageElement!=='undefined'&&value instanceof HTMLImageElement){out.add(value);return out}if(Array.isArray(value))for(const item of value)flattenImages(item,out);return out}
+function encounterFrames(name){return window.BlazingFrameRuntime?.encounterFrames?.(name)}
+function warmTeam(names){
+ const selected=new Set((names||[]).filter(name=>name&&name!=='—'));
+ for(const name of selected)flattenImages(encounterFrames(name));
+}
 function measureFrame(image){
  if(!image||frameBounds.has(image))return frameBounds.get(image)||null;
  const width=image.naturalWidth||image.width||0,height=image.naturalHeight||image.height||0;
@@ -61,7 +66,12 @@ function contactPoint({from,target,state,bounds,padding=8}={}){
  return constrainPoint({state,point:desired,from,bounds,padding});
 }
 async function prepareEncounter({mapImage,actors=[]}={}){
- const id=++encounter.id;encounter={status:'loading',id,error:null};const images=new Set();flattenImages(mapImage,images);for(const actor of actors){flattenImages(actor?.idle,images);flattenImages(actor?.attack,images)}
+ const id=++encounter.id;encounter={status:'loading',id,error:null};const images=new Set();flattenImages(mapImage,images);
+ for(const actor of actors){
+  flattenImages(actor?.idle,images);
+  flattenImages(actor?.attack,images);
+  flattenImages(encounterFrames(actor?.name),images);
+ }
  try{await Promise.all([...images].map((image,index)=>decodeImage(image,`battle asset ${index+1}`)));for(const actor of actors||[])referenceFor(actor?.name,actor?.idle||[]);if(id!==encounter.id)return false;encounter={status:'ready',id,error:null};return true}
  catch(error){if(id===encounter.id)encounter={status:'error',id,error};console.error('[Battle readiness] Encounter blocked because required art is unavailable.',error);throw error}
 }
@@ -112,5 +122,5 @@ function runConfiguredAttack({unitData,unitName,from,target,frames,attackKind='b
 }
 function constrainPoint({state,point,from,bounds,padding=4}){if(state?.bbRunMode==='road'&&window.BlazingRoadContent?.constrainMovementPoint)return window.BlazingRoadContent.constrainMovementPoint(state.bbRoadContent?.map,point,from||point,{padding});return{x:Math.max(bounds.left,Math.min(bounds.right,point.x)),y:Math.max(bounds.top,Math.min(bounds.bottom,point.y))}}
 const allowFallbackToken=()=>encounter.status!=='ready';const snapshot=()=>Object.freeze({...encounter});
-window.BlazingCombatPresentation=Object.freeze({approvedBodyPlacement,decodeImage,prepareEncounter,measureFrame,spritePlacement,configuredBasic,isConfiguredMeleeBasic,contactPoint,timelineFor,runConfiguredAttack,constrainPoint,allowFallbackToken,snapshot,validImage});
+window.BlazingCombatPresentation=Object.freeze({approvedBodyPlacement,decodeImage,prepareEncounter,warmTeam,measureFrame,spritePlacement,configuredBasic,isConfiguredMeleeBasic,contactPoint,timelineFor,runConfiguredAttack,constrainPoint,allowFallbackToken,snapshot,validImage});
 })();

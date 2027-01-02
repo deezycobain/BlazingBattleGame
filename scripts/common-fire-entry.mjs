@@ -32,8 +32,8 @@ function unitIdleFrames(name){
    if(age>=0&&age<fx.duration){const f=frames[Math.min(frames.length-1,Math.floor(age/100))];if(f?.complete&&f.naturalWidth>0)sprite=f;}
  }
  if(name==='Johnny Fore'&&fx?.kind==='hit'){`);
- patch("...(unit.name==='Johnny Fore'?[...JOHN_ART.idle,...JOHN_ART.run,...JOHN_ART.jutsu,...JOHN_ART.vfx,...JOHN_ART.recoil]:[])",
- "...(unit.name==='Johnny Fore'?[...JOHN_ART.idle,...JOHN_ART.run,...JOHN_ART.jutsu,...JOHN_ART.vfx,...JOHN_ART.recoil]:[]),...(commonFire(unit.name)?[...commonFrames(unit.name,'idle'),...commonFrames(unit.name,'run'),...commonFrames(unit.name,'recoil')]:[])");
+ patch("attack:unitAttackFrames(unit.name,'basic_attack')",
+ "attack:[unitAttackFrames(unit.name,'basic_attack'),...(commonFire(unit.name)?[commonFrames(unit.name,'idle'),commonFrames(unit.name,'run'),commonFrames(unit.name,'recoil')]:[])]");
  // Movement follows the shared landscape drag and terrain bounds. Never cap
  // a Common Fire fighter by the legacy movement_range metadata.
  // Add to the existing free QA pool without changing the banner odds of individual entries.

@@ -10,6 +10,6 @@ export const suites = {
   legacy: [...boot, 'results-browser-smoke', 'unit-progression-browser-smoke',
     'player-profile-browser-smoke', 'road-browser-smoke', 'road-gameplay-browser-smoke',
     'battle-pause-browser-smoke', 'display-quality-smoke'],
-  unified: ['unified-landscape-browser-smoke', 'summon-asset-loading-browser-smoke', 'common-fire-browser-smoke', 'roster-reset-qa-browser-smoke', 'animation-scale-browser-audit', 'v6-arena-browser-smoke']
+  unified: ['unified-landscape-browser-smoke', 'encounter-loading-browser-smoke', 'summon-asset-loading-browser-smoke', 'common-fire-browser-smoke', 'roster-reset-qa-browser-smoke', 'animation-scale-browser-audit', 'v6-arena-browser-smoke']
 };
 

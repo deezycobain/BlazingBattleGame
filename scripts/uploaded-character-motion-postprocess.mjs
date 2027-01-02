@@ -76,16 +76,18 @@ const BLAZING_UPLOADED_VFX=Object.freeze({
 });
 window.BlazingUploadedVfx=BLAZING_UPLOADED_VFX;
 const UPLOADED_VFX_MOBILE_GUARD=window.matchMedia?.('(max-width:700px)').matches===true&&/AppleWebKit/i.test(String(navigator.userAgent||''));
-// Do not instantiate 144 high-resolution VFX frames on iPhone during boot.
-// Empty sequences preserve the established renderer fallbacks (rather than a black field).
-const UPLOADED_VFX_FRAMES=Object.freeze(Object.fromEntries(Object.entries(BLAZING_UPLOADED_VFX).map(([key,root])=>[key,UPLOADED_VFX_MOBILE_GUARD?[]:makeImageFrames(Array.from({length:12},(_,index)=>root+'/frame_'+String(index+1).padStart(2,'0')+'.png?uploadedVfx=v2'))])));
-const UPLOADED_VFX_LAZY_CACHE=new Map();
+// The source paths are registered above. Only consuming actions request images.
+const uploadedVfxCache=new Map();
 function uploadedVfxFrames(key){
- const eager=UPLOADED_VFX_FRAMES[key];if(eager?.length)return eager;
  const root=BLAZING_UPLOADED_VFX[key];if(!root)return [];
- if(!UPLOADED_VFX_LAZY_CACHE.has(key))UPLOADED_VFX_LAZY_CACHE.set(key,makeImageFrames(Array.from({length:12},(_,index)=>root+'/frame_'+String(index+1).padStart(2,'0')+'.png?uploadedVfx=lazy-v2')));
- return UPLOADED_VFX_LAZY_CACHE.get(key);
+ if(!uploadedVfxCache.has(key)){
+  const version=UPLOADED_VFX_MOBILE_GUARD?'lazy-v2':'v2';
+  uploadedVfxCache.set(key,makeImageFrames(Array.from({length:12},(_,index)=>root+'/frame_'+String(index+1).padStart(2,'0')+'.png?uploadedVfx='+version)));
+ }
+ return uploadedVfxCache.get(key);
 }
+window.BlazingFrameRuntime.registerEncounterFrames('Scorpion',()=>uploadedVfxFrames('scorpionSpear'));
+window.BlazingFrameRuntime.registerEncounterFrames('Sub-Zero',()=>UPLOADED_VFX_MOBILE_GUARD?[]:uploadedVfxFrames('subZeroIceBall'));
 `;
 
 const idleAnchor="function unitIdleFrames(name){const itachiMotionFrames=name==='Itachi'?";
@@ -115,7 +117,7 @@ ${spriteAnchor}`);
 
 const iceFrameAnchor='const img=SUBZERO_FREEZE_PROJECTILE_FRAMES[frameIndex];';
 if(!html.includes(iceFrameAnchor))fail('Sub-Zero projectile renderer anchor missing');
-html=html.replace(iceFrameAnchor,"const uploadedIceFrames=UPLOADED_VFX_FRAMES.subZeroIceBall;const uploadedIceIndex=Math.min(uploadedIceFrames.length-1,Math.floor(t*uploadedIceFrames.length));const img=uploadedIceFrames[uploadedIceIndex]?.complete&&uploadedIceFrames[uploadedIceIndex].naturalWidth>0?uploadedIceFrames[uploadedIceIndex]:SUBZERO_FREEZE_PROJECTILE_FRAMES[frameIndex];");
+html=html.replace(iceFrameAnchor,"const uploadedIceFrames=UPLOADED_VFX_MOBILE_GUARD?[]:uploadedVfxFrames('subZeroIceBall');const uploadedIceIndex=Math.min(uploadedIceFrames.length-1,Math.floor(t*uploadedIceFrames.length));const img=uploadedIceFrames[uploadedIceIndex]?.complete&&uploadedIceFrames[uploadedIceIndex].naturalWidth>0?uploadedIceFrames[uploadedIceIndex]:SUBZERO_FREEZE_PROJECTILE_FRAMES[frameIndex];");
 
 const spearRendererAnchor="}else if(f.kind==='iceProjectile'){";
 if(!html.includes(spearRendererAnchor))fail('Scorpion spear renderer anchor missing');
@@ -141,6 +143,6 @@ const basicDriverAnchor="}else if(au.name==='Obito'){\n      runBasicAttack=anim
 if(!html.includes(basicDriverAnchor))fail('basic attack routing anchor missing');
 html=html.replace(basicDriverAnchor,"}else if(au.name==='Scorpion'){\n      runBasicAttack=animateScorpionSpearStrike;basicTarget=enemy;\n    }else if(au.name==='Obito'){\n      runBasicAttack=animateObitoFireball;basicTarget=enemy;");
 
-for(const marker of ['UPLOADED_CHARACTER_MOTION','BlazingUploadedCharacterMotion','mobileSafeNames','Scorpion','Mashle','normalizedScorpionFrames',"name==='Scorpion'&&!mobileRendererGuard()",'uploadedRunReady','uploadedIdleReady',"const preload=(name,kinds=['idle','run'],limit=3)=>",'BLAZING_UPLOADED_VFX','UPLOADED_VFX_FRAMES','uploadedVfxFrames','uploadedScorpionSpear','animateScorpionSpearStrike','releaseDelay=420','scorpionSpear','subZeroIceBall','uploadedRunning','uploadedBasic','recoilFrames'])if(!html.includes(marker))fail('missing '+marker);
+for(const marker of ['UPLOADED_CHARACTER_MOTION','BlazingUploadedCharacterMotion','mobileSafeNames','Scorpion','Mashle','normalizedScorpionFrames',"name==='Scorpion'&&!mobileRendererGuard()",'uploadedRunReady','uploadedIdleReady',"const preload=(name,kinds=['idle','run'],limit=3)=>",'BLAZING_UPLOADED_VFX','uploadedVfxCache','uploadedVfxFrames','uploadedScorpionSpear','animateScorpionSpearStrike','releaseDelay=420','scorpionSpear','subZeroIceBall','uploadedRunning','uploadedBasic','recoilFrames'])if(!html.includes(marker))fail('missing '+marker);
 await fs.writeFile(file,html);
 console.log('Uploaded character motion PASS: twelve-frame idle/run/basic/recoil packs are isolated and active; Scorpion spear and Sub-Zero ice ball use supplied VFX; elemental sequences are reusable.');

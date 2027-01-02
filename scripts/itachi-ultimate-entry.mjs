@@ -2,7 +2,7 @@
 // Keep the existing Jutsu action/turn engine and use an explicit tier selection.
 export function withItachiUltimate(html){
  const patch=(a,b)=>{if(html.split(a).length!==2)throw Error('Itachi ultimate anchor mismatch: '+a.slice(0,100));html=html.replace(a,()=>b)};
- patch('<head>','<head>'+Array.from({length:6},(_,i)=>'<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="assets/characters/itachi/vfx/ultimate/amaterasu/atlas-'+i+'.webp">').join('')+['sprites/runtime/ultimate/amaterasu','vfx/ultimate/amaterasu-blown'].flatMap(root=>Array.from({length:3},(_,i)=>'<link rel="preload" as="image" type="image/webp" fetchpriority="low" href="assets/characters/itachi/'+root+'/atlas-'+i+'.webp">')).join('')+'<script src="runtime/combat/itachi-ultimate.js"></script>');
+ patch('<head>','<head><script src="runtime/combat/itachi-ultimate.js"></script>');
  // Use the authored cast only during Amaterasu. Preserve the idle canvas
  // registration, current depth, locked facing, lighting and both shadow/body passes.
  patch('sizeScale=1,bbShadowPass=false){', 'sizeScale=1,bbShadowPass=false){\n const bbAmaterasuFx=!isEnemy&&name===\'Itachi\'?S.floaters?.find(f=>f.kind===\'bbItachiUltimate\'&&actionTokenAlive(f.actionToken)&&f.elapsed<f.timing.cast):null;\n const bbAmaterasuBase=(bbAmaterasuFx||isEnemy)&&!bbShadowPass?ctx.getTransform():null;');

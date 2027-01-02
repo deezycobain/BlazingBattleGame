@@ -2,8 +2,9 @@
 const MAOU_RUNTIME=(()=>{
  const data=window.BLAZING_UNIT_DATA.sadao_maou_mgronald,cache={};
  if(data)for(const [kind,spec] of Object.entries({...data.animation_standard.animations,...data.animation_standard.vfx})){
-  cache[kind]=window.BlazingFrameRuntime.loadFrames(spec.frames.map(rel=>'assets/characters/'+data.id+'/'+rel));
+  cache[kind]=window.BlazingFrameRuntime.loadFrames(spec.frames.map(rel=>'assets/characters/'+data.id+'/'+rel),{defer:true});
  }
+ if(data)window.BlazingFrameRuntime.registerEncounterFrames('Sadao Maou',()=>Object.values(cache));
  return Object.freeze({frames:kind=>cache[kind]||[],all:()=>Object.values(cache).flat(),
   moving:()=>S?.drag&&S?.dragUnitName==='Sadao Maou',
   draw(ctx,fx){

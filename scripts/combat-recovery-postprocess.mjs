@@ -5,7 +5,9 @@ const replace=(from,to)=>{if(html.split(from).length!==2)throw Error('Recovery a
 html=html.replace('<head>','<head><script src="runtime/core/animation-qa-storage.js"></script>');
 // This pass runs after all historical animation and account patches.
 replace("testMode?['Itachi',null,'Obito',null,'Scorpion',null]","testMode?['Itachi','Obito','Lebee','Zabuza','Sub-Zero','Senku']");
-replace("function unitIdleFrames(name){",`const RECOVERY_SCORPION_RUN=makeImageFrames(Array.from({length:12},(_,i)=>'assets/characters/scorpion/sprites/runtime/run/frame_'+String(i+1).padStart(2,'0')+'.png'));
+replace("function unitIdleFrames(name){",`const RECOVERY_SCORPION_RUN=window.BlazingFrameRuntime.loadFrames(Array.from({length:12},(_,i)=>'assets/characters/scorpion/sprites/runtime/run/frame_'+String(i+1).padStart(2,'0')+'.png'),{defer:document.documentElement.hasAttribute('data-bb-unified')});
+window.BlazingFrameRuntime.registerEncounterFrames('Scorpion',()=>RECOVERY_SCORPION_RUN);
+window.BlazingFrameRuntime.registerEncounterFrames('Obito',()=>LEGACY_SHINOBI_BODY_RUNTIME.run('Obito'));
 function unitIdleFrames(name){
  const moving=S?.drag&&S?.dragUnitName===name;
  const approvedRun=moving?(name==='Itachi'?ITACHI_RUN_FRAMES:name==='Obito'?LEGACY_SHINOBI_BODY_RUNTIME.run(name):name==='Scorpion'?RECOVERY_SCORPION_RUN:null):null;
@@ -13,8 +15,6 @@ function unitIdleFrames(name){
 // Recover legacy saves with a living fighter stranded in a partner-only pair.
 // Ownership is still validated after promotion; no fighter is granted here.
 replace("   const saved=JSON.parse(localStorage.getItem(TEAM_STORAGE_KEY)||'null');", "   const saved=JSON.parse(localStorage.getItem(TEAM_STORAGE_KEY)||'null');\n   if(Array.isArray(saved)&&saved.length===6)for(const i of [0,2,4])if(saved[i]===null&&saved[i+1]){saved[i]=saved[i+1];saved[i+1]=null;}");
-// Warm the lazy approved sequence before the first gesture.
-replace("let S=fresh();","let S=fresh();\nsetTimeout(()=>{LEGACY_SHINOBI_BODY_RUNTIME.run('Obito');},0);");
 replace("let p=S.ready.ref;if(back(p).hp<=0)return;","let p=S.ready?.kind==='pair'?S.ready.ref:null;if(!p||!back(p)||back(p).hp<=0||back(p).name==='—')return;");
 replace("if(!name||!BATTLE_ROSTER[name]){console.error('Team unit \"'+name+'\" is not registered in BATTLE_ROSTER.');return emptyReserve();}","if(!name)return emptyReserve();if(!BATTLE_ROSTER[name]){console.error('Unregistered team unit',name);return emptyReserve();}");
 replace("window.BLAZING_ACTIVE_TEAM=[...team];\n try{localStorage.setItem(TEAM_STORAGE_KEY,JSON.stringify(team));}catch(_){}", "localStorage.setItem(TEAM_STORAGE_KEY,JSON.stringify(team));\n window.BLAZING_ACTIVE_TEAM=[...team];");

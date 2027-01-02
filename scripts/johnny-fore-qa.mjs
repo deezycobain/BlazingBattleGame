@@ -15,7 +15,8 @@ export const johnRuntime=`
 const JOHN_TIMING=${JSON.stringify(johnTimings)};
 const JOHN_BODY_SCALE=${johnBodyScale};
 const JOHN_RUN_SCALE=${johnRunScale};
-const JOHN_ART=window.BlazingPreview.qa?Object.fromEntries(Object.entries(${JSON.stringify(allPaths)}).map(([k,p])=>[k,window.BlazingFrameRuntime.loadFrames(p)])):{};
+const JOHN_ART=window.BlazingPreview.qa?Object.fromEntries(Object.entries(${JSON.stringify(allPaths)}).map(([k,p])=>[k,window.BlazingFrameRuntime.loadFrames(p,{defer:typeof document!=='undefined'&&document.documentElement.hasAttribute('data-bb-unified')})])):{};
+window.BlazingFrameRuntime.registerEncounterFrames?.('Johnny Fore',()=>Object.values(JOHN_ART));
 // Aim the narrow forward lane at exactly one living enemy, using its collision radius.
 function johnAim(origin,unit,shape,enemies){
  const distance=e=>Math.hypot(e.x-origin.x,e.y-origin.y);
@@ -211,7 +212,6 @@ export function withJohnnyQa(html){
  patch("const runActiveJutsu=u.name==='Nio'?","const runActiveJutsu=u.name==='Johnny Fore'?bbJohnnyBicycle:u.name==='Nio'?");
  patch("const activeTarget=(u.name==='Nio'||","const activeTarget=(u.name==='Johnny Fore'||u.name==='Nio'||");
  patch("   if(f.kind==='nioEnergyBeam'){","   if(f.kind==='johnBicycleBall'){if(actionTokenAlive(f.actionToken))johnDrawBall(ctx,f,performance.now());\n   }else if(f.kind==='nioEnergyBeam'){");
- patch("...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[])","...(unit.name==='Sadao Maou'?MAOU_RUNTIME.all():[]),...(unit.name==='Johnny Fore'?[...JOHN_ART.idle,...JOHN_ART.run,...JOHN_ART.jutsu,...JOHN_ART.vfx,...JOHN_ART.recoil]:[])");
  // Ground indicators are drawn once, after ground shadows and before ANY body.
  const hpStart=html.indexOf(' S.enemies.forEach(e=>{\n   if(e.hp<=0)return;\n   if(renderWhileKO(e.name))return;');
  const hpEnd=html.indexOf('\n S.floaters.forEach(f=>{',hpStart);
