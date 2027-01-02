@@ -1,14 +1,15 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {sourceOnlyDirectories} from './deployment-asset-policy.mjs';
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'dist');
 
 const SKIP_TOP = new Set([
-  '.git', '.github', 'node_modules', 'dist', 'scripts', 'test-artifacts', 'dev-tools', '_rollback_v0611', '_not_for_runtime',
-  '_design_references'
+  '.git', '.github', 'node_modules', 'dist', 'scripts', 'test-artifacts', 'dev-tools', '_rollback_v0611', '_not_for_runtime'
 ]);
+const SOURCE_ONLY = new Set(sourceOnlyDirectories);
 const SKIP_FILES = new Set([
   // Authoring inputs, including the Wong refresh used by tools/unpack_legacy_shinobi.py.
   'blazing-battle-ember-scout-common-assets-v1.zip', 'blazing-battle-mistblade-idle-attack-sheets.zip',
@@ -40,11 +41,13 @@ async function copyTree(src, dst, topLevel = true) {
   await fs.mkdir(dst, { recursive: true });
   for (const entry of await fs.readdir(src, { withFileTypes: true })) {
     if (topLevel && (SKIP_TOP.has(entry.name) || SKIP_FILES.has(entry.name) || entry.name === 'index.html')) continue;
-    if (entry.isDirectory() && shouldSkipDirectory(entry.name)) continue;
     const from = path.join(src, entry.name);
     const to = path.join(dst, entry.name);
-    if (entry.isDirectory()) await copyTree(from, to, false);
-    else if (entry.isFile()) await fs.copyFile(from, to);
+    if (entry.isDirectory()) {
+      const relativePath = path.relative(ROOT, from).split(path.sep).join('/');
+      if (shouldSkipDirectory(entry.name) || SOURCE_ONLY.has(relativePath)) continue;
+      await copyTree(from, to, false);
+    } else if (entry.isFile()) await fs.copyFile(from, to);
   }
 }
 

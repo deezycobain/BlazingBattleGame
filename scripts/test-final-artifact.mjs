@@ -33,6 +33,15 @@ async function negative(rel, expected, mutate) {
 }
 try {
   await linkTree(root,fixture);
+  const sourceOnly=path.join(fixture,'assets','events','legacy-of-shinobi');
+  await fs.mkdir(sourceOnly,{recursive:true});
+  try {
+    const publication=await verifyFinalArtifact(fixture);
+    assert.ok(publication.errors.includes('publication: source-only path is present assets/events/legacy-of-shinobi'));
+    console.log('Negative PASS: source-only Legacy Shinobi authoring directory is rejected');
+  } finally {
+    await fs.rmdir(sourceOnly);
+  }
   await negative('index.html','missing, empty or invalid file index.html');
   await negative('runtime/ui/widescreen/display.js','missing, empty or invalid file runtime/ui/widescreen/display.js');
   await negative('assets/characters/ashbound/run/frame_01.webp','ashbound run: missing');

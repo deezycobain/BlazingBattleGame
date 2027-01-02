@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { fighterRendererIssues } from './verify-fighter-renderer.mjs';
+import {sourceOnlyDirectories} from './deployment-asset-policy.mjs';
 
 const ENTRIES = ['index.html','widescreen.html','ironveil-qa.html','ironveil-layered.html',
   'widescreen-qa.html','legacy-portrait.html','legacy-widescreen.html','landscape.html'];
@@ -28,6 +29,14 @@ export async function verifyFinalArtifact(directory) {
   const root = path.resolve(directory);
   const errors = [], warnings = [], refs = new Set(), checked = new Map();
   const fail = (context, detail) => errors.push(context + ': ' + detail);
+  for (const directory of sourceOnlyDirectories) {
+    try {
+      await fs.lstat(path.join(root, directory));
+      fail('publication', 'source-only path is present ' + directory);
+    } catch (error) {
+      if (error.code !== 'ENOENT') fail('publication', 'cannot check ' + directory);
+    }
+  }
   async function file(rel, context) {
     if (!rel || path.isAbsolute(rel) || rel.split(/[\\/]/).includes('..')) {
       fail(context, 'invalid local path ' + rel); return false;
