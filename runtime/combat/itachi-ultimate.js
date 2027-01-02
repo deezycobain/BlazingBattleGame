@@ -93,7 +93,7 @@ function preload(){
  loadPages(atlasPages,ASSET_ROOT,6);loadPages(bodyPages,CAST_ROOT,3);loadPages(blownPages,BLOWN_ROOT,3);
  return [atlasPages,bodyPages,blownPages];
 }
-if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-bb-unified'))preload();
+if(!globalThis.document?.documentElement?.hasAttribute('data-bb-unified'))preload();
 function timing(count,cascade){
  const stagger=cascade
   ? i=>i===0?0:cascade.delay+(i-1)*cascade.stagger
