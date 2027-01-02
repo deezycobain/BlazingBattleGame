@@ -8,7 +8,7 @@ const EXPECTED_PRESENTATION={
  'Sub-Zero':{element:'Water',subtype:'Ice',summon:'assets/characters/subzero/art/full_art_absolute_zero_v2.jpeg',forge:'assets/characters/subzero/art/full_art_absolute_zero_v2.jpeg'},
  'Labee':{element:'Light',summon:'assets/characters/lebee/art/full_art_cosmic_wish.jpeg',forge:'assets/characters/lebee/art/full_art_cosmic_wish.jpeg'},
  'Senku':{element:'Nature',summon:'assets/characters/senku/cards/senku_card.jpeg',forge:'assets/characters/senku/art/senku_full_art.jpeg'},
- 'Tyler':{element:'Earth',summon:'assets/characters/tyler/cards/current_collection_card.png',forge:'assets/characters/tyler/art/current_collection_art.png'},
+ 'Tyler':{element:'Earth',summon:'assets/characters/tyler/art/current_collection_art.png',forge:'assets/characters/tyler/art/current_collection_art.png'},
  'Itachi':{element:'Fire',summon:'assets/characters/itachi/art/itachi_full_art.png',forge:'assets/characters/itachi/art/itachi_full_art.png'},
  'Kakashi':{element:'Lightning',summon:'assets/characters/kakashi/cards/legacy_summon_art.png',forge:'assets/characters/kakashi/cards/legacy_summon_art.png'},
  'Obito':{element:'Fire',summon:'assets/characters/obito/cards/legacy_summon_art.png',forge:'assets/characters/obito/cards/legacy_summon_art.png'},

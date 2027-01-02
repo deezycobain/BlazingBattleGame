@@ -26,7 +26,7 @@ const CARD_ART={
  'Sub-Zero':'assets/characters/subzero/art/full_art_absolute_zero_v2.jpeg',
  'Lebee':'assets/characters/lebee/art/full_art_cosmic_wish.jpeg',
  'Senku':'assets/characters/senku/cards/senku_card.jpeg',
- 'Tyler':'assets/characters/tyler/cards/current_collection_card.png',
+ 'Tyler':'assets/characters/tyler/art/current_collection_art.png',
  'Itachi':'assets/characters/itachi/art/itachi_full_art.png',
  'Kakashi':'assets/characters/kakashi/cards/legacy_summon_art.png',
  'Obito':'assets/characters/obito/cards/legacy_summon_art.png',

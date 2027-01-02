@@ -107,7 +107,7 @@
   },
   "assets": {
     "art": "art/itachi_full_art.png",
-    "card": "cards/itachi_card.png",
+    "card": "art/itachi_full_art.png",
     "portrait": "art/itachi_full_art.png",
     "icon": null,
     "shiny_foreground": "art/shiny_foreground_cutout_v1.webp",

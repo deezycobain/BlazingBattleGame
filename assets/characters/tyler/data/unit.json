@@ -59,7 +59,7 @@
   },
   "assets": {
     "art": "art/current_collection_art.png",
-    "card": "cards/current_collection_card.png",
+    "card": "art/current_collection_art.png",
     "portrait": "art/current_collection_art.png",
     "icon": null,
     "sprites": {
