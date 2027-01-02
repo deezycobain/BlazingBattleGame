@@ -14,10 +14,12 @@ const cardFrame=path=>path.startsWith('/assets/ui/summon/reveal/');
 for(const [name,engine] of Object.entries({chromium,webkit})){
  if(process.env.BB_SMOKE_BROWSER&&process.env.BB_SMOKE_BROWSER!==name)continue;
  const browser=await engine.launch();
+ let stage='Home';
  try{
   const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+  page.setDefaultTimeout(20000);
   const requests=[],byRequest=new Map(),errors=[];
-  let stage='Home',start=performance.now();
+  const start=performance.now();
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',request=>{
    const address=new URL(request.url());
@@ -61,7 +63,17 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   stage='Standard summon lobby';
   await page.locator('#bbHomeApproved [data-nav="summon"]').tap();
   await page.locator('#summonScreen.active #singleSummonBtn').waitFor();
-  await page.locator('#singleSummonBtn').tap();
+  // The normal roster can roll Itachi. Select Nio for the standard reveal fixture.
+  await page.locator('#singleSummonBtn').evaluate(button=>{
+   const roster=eval('ACTIVE_PLAYABLE_UNITS');
+   const index=roster.indexOf('Nio');
+   if(index<0)throw new Error('Nio is missing from the standard summon roster');
+   const random=Math.random;
+   try{
+    Math.random=()=>(index+.5)/roster.length;
+    button.click();
+   }finally{Math.random=random;}
+  });
   await stageReady();
   assert.ok(paths(portal).length>0,'standard portal must load for its reveal');
   assert.ok(paths(cardFrame).length>0,'shared card art must load for the reveal');
@@ -69,6 +81,33 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   assert.ok(await page.locator('#pullScene .bb-card-front .summonedTradingCard').evaluate(im=>im.complete&&im.naturalWidth>0));
   await showResults();
 
+  stage='Collection';
+  await page.locator('#summonBackBtn').tap();
+  await page.locator('#bbHomeApproved [data-nav="units"]').tap();
+  const cards=page.locator('#bbInventory:not([hidden]) .bb-fighter-item img');
+  await cards.first().waitFor();
+  await cards.first().scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>{
+   const art=document.querySelector('#bbInventory:not([hidden]) .bb-fighter-item img');
+   return art?.complete&&art.naturalWidth>0;
+  });
+
+  stage='Animation QA entry';
+  const animationQa=new URL(url);
+  animationQa.searchParams.set('bbAnimationTest','1');
+  await page.goto(animationQa.href,{waitUntil:'domcontentloaded',timeout:90000});
+  await page.locator('#bb-loading-screen').waitFor({state:'hidden',timeout:60000});
+  assert.equal(await page.evaluate(()=>BlazingRosterEligibility.normal),false);
+  if(await profile.isVisible()){
+   await profile.fill('Summon Asset QA');
+   await page.locator('#bbHomeProfileGate button').tap();
+  }
+  assert.deepEqual(paths(p=>portal(p)||legendary(p)||treasury(p)||cardFrame(p),stage),[]);
+
+  stage='Animation QA summon lobby';
+  await page.locator('#teamHomeBtn').tap();
+  await page.locator('#bbHomeApproved [data-nav="summon"]').tap();
+  await page.locator('#summonScreen.active #singleSummonBtn').waitFor();
   stage='Treasury banner and reveal';
   await page.locator('.bb-banner-tab[data-banner="treasury"]').tap();
   await page.locator('#treasurySummonOne').tap();
@@ -93,15 +132,10 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   assert.equal(await page.locator('#pullScene .bb-card-front .summonedTradingCard').evaluate(im=>new URL(im.src).pathname),'/assets/characters/itachi/art/itachi_full_art.png');
   await showResults();
 
-  stage='Collection';
-  await page.locator('#summonBackBtn').tap();
-  await page.locator('#bbHomeApproved [data-nav="units"]').tap();
-  const cards=page.locator('#bbInventory:not([hidden]) .bb-fighter-item img');
-  await cards.first().waitFor();
-  await cards.first().evaluate(im=>im.decode());
-  assert.ok(await cards.count()>0);
   assert.deepEqual(errors,[]);
   if(evidence)await fs.appendFile(evidence,JSON.stringify({engine:name,commit,requests})+'\n');
   console.log(`${name} PASS: cold Home, standard portal, Treasury atlas, Itachi reveal and collection art`);
+ }catch(error){
+  throw new Error(`${name} asset loading failed during ${stage}`,{cause:error});
  }finally{await browser.close()}
 }
