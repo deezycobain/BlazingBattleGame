@@ -14,8 +14,9 @@ function snapshot(){return Object.freeze({...settings})}
 function update(key,value){if(key==='enabled')settings.enabled=!!value;else if(ranges[key]){const n=Number(value);if(Number.isFinite(n))settings[key]=clamp(n,...ranges[key])}return snapshot()}
 function reset(){settings={...defaults};return snapshot()}
 function camera(fx,now,view,reduced=false){
+ if(!fx)return null;
  const baseline=original(fx,now,view,reduced);
- if(!settings.enabled||reduced||!fx||!view||!fx.actor||!fx.target)return baseline;
+ if(!settings.enabled||reduced||!view||!fx.actor||!fx.target)return baseline;
  const timing=beam.timing,t=now-fx.start;
  if(!Number.isFinite(t)||t<0||t>=timing.total)return null;
  const W=Number(view.width),H=Number(view.height),L=Number(view.left),a=fx.actor,b=fx.target;
@@ -23,12 +24,12 @@ function camera(fx,now,view,reduced=false){
  const charge=smooth(t/(440/settings.transition));
  const handoff=smooth((t-timing.charge+85)/(260/settings.transition));
  const recoveryStart=timing.charge+timing.travel+timing.hold;
- const out=1-smooth((t-recoveryStart)/(timing.fade/settings.restore));
+ const out=1-Math.pow(smooth((t-recoveryStart)/timing.fade),1/settings.restore);
  const blend=charge*out;
  const focusX=mix(a.x,b.x,handoff),focusY=mix(a.y-54,b.y-46,handoff);
- const maxZoom=clamp(Math.min(settings.zoom,W/Math.max(130,Math.abs(a.x-b.x)*.58+105),H/260),1,1.9);
+ const maxZoom=clamp(Math.min(settings.zoom,W/(Math.abs(a.x-b.x)+156),H/(Math.abs(a.y-b.y)+162)),1,1.9);
  const zoom=1+(maxZoom-1)*blend,halfW=W/(2*zoom),halfH=H/(2*zoom);
- const age=Number.isFinite(fx.lastImpactAt)?now-fx.lastImpactAt:Infinity;
+ const age='hitCount' in fx?(Number.isFinite(fx.lastImpactAt)?now-fx.lastImpactAt:Infinity):beam.sample(t).hitAge;
  const impulse=age>=0&&age<125?Math.sin(age*.11)*settings.shake*3.4*(1-age/125)*blend:0;
  const cx=mix(L+W/2,focusX,blend)+impulse,cy=mix(H/2,focusY,blend)+impulse*.38;
  return {zoom,x:clamp(cx,L+halfW,L+W-halfW),y:clamp(cy,halfH,H-halfH),darken:settings.darken*blend};
@@ -53,7 +54,7 @@ function mount(){
 }
 if(typeof document!=='undefined'){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
- const observer=new MutationObserver(()=>{if(document.getElementById('bbBattlePause')){mount();observer.disconnect()}});
+ const observer=new MutationObserver(()=>{mount()});
  observer.observe(document.documentElement,{childList:true,subtree:true});
 }
 })(typeof window==='object'?window:globalThis);
